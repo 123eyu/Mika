@@ -572,7 +572,7 @@ phone_take_user_app #5916cb97839f
 phone_present_to_user #e8d2d4215d2c
 phone_app_after_task #1b6ad7e372ef
 phone_share_text #a68241065b81
-phone_open_link #ae20aa9cfdb1
+phone_open_link #e4bd4d362594
 phone_set_alarm #5150e4035482
 phone_set_timer #af4b216664f5
 phone_show_alarms #e751fa4ec7c8
