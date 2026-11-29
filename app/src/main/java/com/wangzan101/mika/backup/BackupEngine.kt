@@ -61,6 +61,8 @@ data class BackupManifest(
     val skippedPrefs: Map<String, List<String>> = emptyMap(),
     /** Directories and files deliberately not included (large or not transferable). */
     val excluded: List<String> = emptyList(),
+    /** Selected app language tag (BCP-47, e.g. "en", "zh-CN"), or null when following system. */
+    val appLanguageTag: String? = null,
 ) {
     companion object {
         const val CURRENT_FORMAT_VERSION = 1
@@ -74,6 +76,8 @@ class BackupEngine(
     private val clock: () -> Long = System::currentTimeMillis,
     private val appVersionName: String = "",
     private val appVersionCode: Long = 0,
+    private val readAppLanguage: () -> String? = { null },
+    private val applyAppLanguage: (String?) -> Unit = {},
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -118,6 +122,8 @@ class BackupEngine(
                 cipherFor = { alias -> com.wangzan101.mika.settings.KeystoreKeyCipher(alias) },
                 appVersionName = com.wangzan101.mika.BuildConfig.VERSION_NAME,
                 appVersionCode = com.wangzan101.mika.BuildConfig.VERSION_CODE.toLong(),
+                readAppLanguage = { com.wangzan101.mika.i18n.AppLanguage.current(app).tag },
+                applyAppLanguage = { tag -> com.wangzan101.mika.i18n.AppLanguage.restoreTag(app, tag) },
             )
         }
     }
@@ -221,6 +227,7 @@ class BackupEngine(
             skippedPrefs = skippedPrefs,
             excluded = excludedDirs.map { "$it/ (large, not included)" } +
                 listOf("noBackupFilesDir/adb/ (wireless-debugging key, must re-pair)"),
+            appLanguageTag = readAppLanguage(),
         )
         ZipOutputStream(output).use { zip ->
             zip.putNextEntry(ZipEntry(MANIFEST_PATH))
@@ -310,6 +317,7 @@ class BackupEngine(
             if (e is BackupException) throw e
             throw BackupException("Import failed: ${e.message}")
         }
+        if (manifest.appLanguageTag != null) applyAppLanguage(manifest.appLanguageTag)
         return manifest
     }
 
