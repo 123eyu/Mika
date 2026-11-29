@@ -151,7 +151,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IMikaShell, session: 
                         }
                         val bytes = stats.getLong("downBytes")
                         if (!w.aiActive) {
-                            if (callAudioHasStarted(greeting, bytes, stats.getLong("upBytes"))) {
+                            if (callAudioHasStarted(greeting, bytes, stats.getLong("upBytes"), w.mediaCounters.heardOther())) {
                                 if (!notifications.show(w.id, notification, ringing = false)) {
                                     throw CallProblem("电话通知不可用，已交还系统")
                                 }
