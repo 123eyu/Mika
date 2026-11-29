@@ -263,6 +263,8 @@
     <string name="settings_capabilities">기능</string>
     <string name="settings_preferences">환경설정</string>
     <string name="settings_data">데이터</string>
+    <string name="settings_keep_run_screens">실행 스크린샷 보관</string>
+    <string name="settings_keep_run_screens_sub">실행 기록에는 Mika가 읽은 화면이 남아 나중에 확인할 수 있어요. 끄면 더 이상 저장하지 않고 이미 저장된 것도 삭제해요.</string>
     <string name="settings_extensions">확장 및 연결</string>
     <string name="settings_network">네트워크</string>
     <string name="settings_runtime">런타임</string>

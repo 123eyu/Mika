@@ -263,6 +263,8 @@
     <string name="settings_capabilities">能力</string>
     <string name="settings_preferences">偏好</string>
     <string name="settings_data">数据</string>
+    <string name="settings_keep_run_screens">保留运行截图</string>
+    <string name="settings_keep_run_screens_sub">运行记录会留下 Mika 读到的屏幕画面，方便事后查看。关掉后不再保存，已存的也会删掉。</string>
     <string name="settings_extensions">扩展与连接</string>
     <string name="settings_network">网络</string>
     <string name="settings_runtime">运行环境</string>

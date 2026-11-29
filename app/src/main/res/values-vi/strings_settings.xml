@@ -263,6 +263,8 @@
     <string name="settings_capabilities">Khả năng</string>
     <string name="settings_preferences">Tùy chọn</string>
     <string name="settings_data">Dữ liệu</string>
+    <string name="settings_keep_run_screens">Giữ ảnh chụp màn hình khi chạy</string>
+    <string name="settings_keep_run_screens_sub">Bản ghi lượt chạy giữ lại các màn hình Mika đã đọc để bạn xem lại sau. Tắt để ngừng lưu và xóa những ảnh đã lưu.</string>
     <string name="settings_extensions">Tiện ích mở rộng &amp; kết nối</string>
     <string name="settings_network">Mạng</string>
     <string name="settings_runtime">Môi trường chạy</string>

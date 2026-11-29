@@ -279,6 +279,8 @@
     <string name="settings_capabilities">قابلیت‌ها</string>
     <string name="settings_preferences">ترجیحات</string>
     <string name="settings_data">داده‌ها</string>
+    <string name="settings_keep_run_screens">نگه‌داشتن نماگرفت‌های اجرا</string>
+    <string name="settings_keep_run_screens_sub">سوابق اجرا صفحه‌هایی را که میکا خوانده نگه می‌دارند تا بعداً بتوانید کار را مرور کنید. با خاموش کردن، دیگر ذخیره نمی‌شوند و موارد ذخیره‌شده هم حذف می‌شوند.</string>
     <string name="settings_extensions">افزونه‌ها و اتصالات</string>
     <string name="settings_network">شبکه</string>
     <string name="settings_runtime">محیط اجرا</string>

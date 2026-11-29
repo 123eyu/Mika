@@ -273,6 +273,8 @@
     <string name="settings_capabilities">Recursos</string>
     <string name="settings_preferences">Preferências</string>
     <string name="settings_data">Dados</string>
+    <string name="settings_keep_run_screens">Manter capturas das execuções</string>
+    <string name="settings_keep_run_screens_sub">Os registros de execução guardam as telas que o Mika leu para você revisar a tarefa depois. Desative para parar de salvá-las e apagar as já salvas.</string>
     <string name="settings_extensions">Extensões e conexões</string>
     <string name="settings_network">Rede</string>
     <string name="settings_runtime">Ambiente de execução</string>

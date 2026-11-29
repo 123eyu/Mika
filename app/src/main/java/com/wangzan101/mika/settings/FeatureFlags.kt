@@ -156,6 +156,13 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun setExcludeFromRecents(on: Boolean): Boolean = prefs.edit().putBoolean(EXCLUDE_FROM_RECENTS, on).commit()
 
+    /** 运行记录里是否保留读屏画面(screens 目录里的 JPG,明文存在 App 私有目录);关掉后新运行不再存,已有的删掉(#241)。 */
+    fun keepRunScreens(): Boolean = prefs.getBoolean(KEEP_RUN_SCREENS, true)
+
+    fun setKeepRunScreens(on: Boolean) {
+        prefs.edit().putBoolean(KEEP_RUN_SCREENS, on).apply()
+    }
+
     fun showTaskCost(): Boolean = prefs.getBoolean(SHOW_TASK_COST, false)
 
     fun setShowTaskCost(on: Boolean) {
@@ -508,6 +515,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val PROACTIVE_DAILY_TOKEN_BUDGET = "proactive_daily_token_budget"
         private const val KEEP_SCREEN_ON = "keep_screen_on"
         private const val EXCLUDE_FROM_RECENTS = "exclude_from_recents"
+        private const val KEEP_RUN_SCREENS = "keep_run_screens"
         private const val SHOW_TASK_COST = "show_task_cost"
         private const val MUTE_TARGET = "mute_target"
         private const val OPERATING_PACE = "operating_pace"

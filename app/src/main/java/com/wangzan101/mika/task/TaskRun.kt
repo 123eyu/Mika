@@ -699,10 +699,13 @@ class TaskRun(
 
     suspend fun execute(priorTurns: List<Turn>): TaskState {
         // 每次启动（UI、定时、渠道都一样）重读所属对话（前台派出的子对话跟着前台对话）；此后整次运行只用这一份不可变路由。
-        val choice = withContext(Dispatchers.IO) {
-            runCatching { ConversationStore.shared(service).runMainChoice(conversationId) }.getOrNull()
+        val (choice, effort) = withContext(Dispatchers.IO) {
+            runCatching {
+                val conversations = ConversationStore.shared(service)
+                conversations.runMainChoice(conversationId) to conversations.runReasoningEffort(conversationId)
+            }.getOrDefault(null to null)
         }
-        val snapshot = env.modelSnapshot(service, session, choice).also { modelSnapshot = it }
+        val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
         noticeTainted = NoticeTurn.tainted(priorTurns)
         phone = null
         val a = RunAssembly(

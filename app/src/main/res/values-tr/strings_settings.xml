@@ -268,6 +268,8 @@
     <string name="settings_capabilities">Yetenekler</string>
     <string name="settings_preferences">Tercihler</string>
     <string name="settings_data">Veriler</string>
+    <string name="settings_keep_run_screens">Çalışma ekran görüntülerini sakla</string>
+    <string name="settings_keep_run_screens_sub">Çalışma kayıtları, görevi sonra inceleyebilmeniz için Mika\'nın okuduğu ekranları saklar. Kapatırsanız artık kaydedilmez ve kayıtlı olanlar silinir.</string>
     <string name="settings_extensions">Uzantılar ve bağlantılar</string>
     <string name="settings_network">Ağ</string>
     <string name="settings_runtime">Çalışma zamanı</string>

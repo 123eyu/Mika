@@ -288,6 +288,8 @@
     <string name="settings_capabilities">القدرات</string>
     <string name="settings_preferences">التفضيلات</string>
     <string name="settings_data">البيانات</string>
+    <string name="settings_keep_run_screens">الاحتفاظ بلقطات شاشة التشغيل</string>
+    <string name="settings_keep_run_screens_sub">تحتفظ سجلات التشغيل بالشاشات التي قرأها Mika لتتمكن من مراجعة المهمة لاحقًا. أوقفه لإيقاف حفظها وحذف ما حُفظ منها.</string>
     <string name="settings_extensions">الإضافات والاتصالات</string>
     <string name="settings_network">الشبكة</string>
     <string name="settings_runtime">بيئة التشغيل</string>

@@ -273,6 +273,8 @@
     <string name="settings_capabilities">Capacidades</string>
     <string name="settings_preferences">Preferencias</string>
     <string name="settings_data">Datos</string>
+    <string name="settings_keep_run_screens">Guardar capturas de las ejecuciones</string>
+    <string name="settings_keep_run_screens_sub">Los registros de ejecución guardan las pantallas que leyó Mika para que puedas revisar la tarea después. Desactívalo para dejar de guardarlas y borrar las ya guardadas.</string>
     <string name="settings_extensions">Extensiones y conexiones</string>
     <string name="settings_network">Red</string>
     <string name="settings_runtime">Entorno de ejecución</string>
