@@ -435,7 +435,8 @@ fun ChatScreen(
                 contentPadding = with(density) {
                     PaddingValues(
                         start = if (emptyConversation) 0.dp else 16.dp, end = if (emptyConversation) 0.dp else 16.dp,
-                        top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + 12.dp,
+                        // 空对话底部不留白:示例那两排贴着输入栏
+                        top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + if (emptyConversation) 0.dp else 12.dp,
                     )
                 },
             ) {

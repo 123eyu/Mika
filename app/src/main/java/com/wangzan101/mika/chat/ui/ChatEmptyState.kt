@@ -107,7 +107,6 @@ internal fun EmptyState(
         ideas?.rows?.forEachIndexed { i, row ->
             MarqueeRow(row, reverse = i % 2 == 1, animate = !reduceMotion, onPick = onPick, modifier = Modifier.padding(top = if (i == 0) 0.dp else 8.dp))
         }
-        Spacer(Modifier.height(4.dp))
     }
 }
 
