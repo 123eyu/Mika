@@ -576,6 +576,7 @@ fun ChatScreen(
             onRemoveQuote = vm::clearQuote,
             mainModel = ui.mainModel,
             onMainModel = { showMainModel = true },
+            onResetMainModel = { vm.chooseMainModel(null) },
             voice = voice,
             // 说的话接在已有的字后面;任务在跑时先作为补充消息排队
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },
@@ -637,6 +638,8 @@ fun ChatScreen(
         if (showPlus) {
             ChatPlusSheet(
                 selected = ui.attachments,
+                mainModel = ui.mainModel,
+                onMainModel = { showPlus = false; showMainModel = true },
                 onDismiss = { showPlus = false },
                 onPicked = { uris ->
                     vm.attach(uris, ui.conversationId)
