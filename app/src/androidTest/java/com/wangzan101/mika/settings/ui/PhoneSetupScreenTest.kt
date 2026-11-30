@@ -27,6 +27,8 @@ import com.wangzan101.mika.core.device.shell.SetupInputs
 import com.wangzan101.mika.core.device.shell.SetupStep
 import com.wangzan101.mika.core.device.shell.SetupSuspect
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -120,20 +122,32 @@ class PhoneSetupScreenTest {
     /** 走到配对一步、无障碍跳过了:配对码只能填在通知里。 */
     private val pairingWithoutA11y = SetupInputs(true, true, BuiltinShellStatus.NotPaired, accessibility = false, accessibilitySkipped = true)
 
-    /** 「复制诊断信息」底部一直在;失败时出错的那一步里也有一个。 */
+    /** 「复制诊断信息」一直在顶栏「…」里;失败时出错的那一步里也有一条链接。 */
     @Test
-    fun diagnosticsButtonAtBottomAndInFailedStep() {
+    fun diagnosticsInTopBarMenuAndInFailedStep() {
         show(SetupInputs(true, true, BuiltinShellStatus.Failed(BuiltinShellFailure.ConnectFailed)), diagnostics = true)
         compose.onNodeWithTag("setup-diagnostics-failed").performScrollTo().performClick()
-        compose.onNodeWithTag("setup-diagnostics").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("setup-more").assertIsDisplayed().performClick()
+        // 菜单里那一项(出错那一步里的链接带 tag,排除掉)
+        compose.onNode(hasText(PhoneSetupCopy.DIAGNOSTICS) and !hasTestTag("setup-diagnostics-failed")).performClick()
         assertEquals(listOf("diagnostics", "diagnostics"), calls)
     }
 
     @Test
-    fun diagnosticsButtonInGuidePhase() {
+    fun diagnosticsMenuInGuidePhase() {
         show(SetupInputs(false, false, BuiltinShellStatus.NotPaired), diagnostics = true)
-        compose.onNodeWithTag("setup-diagnostics").assertIsDisplayed()
+        compose.onNodeWithTag("setup-more").assertIsDisplayed()
         compose.onNodeWithTag("setup-diagnostics-failed").assertDoesNotExist()
+    }
+
+    /** 少见情况收在「遇到问题?」里,点开才出现。 */
+    @Test
+    fun troubleTipsAreFoldedUntilTapped() {
+        show(SetupInputs(true, false, BuiltinShellStatus.NotPaired, usbDebugging = false))
+        val tip = PhoneSetupCopy.trouble(SetupStep.UsbDebugging, assistedDeveloper = false, autoRead = false).first()
+        compose.onNodeWithText(tip, substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("setup-trouble").performScrollTo().performClick()
+        compose.onNodeWithText(tip, substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -219,7 +233,6 @@ class PhoneSetupScreenTest {
         compose.onNodeWithTag("setup-step-UsbDebugging").performScrollTo().performClick()
         // 后面没做的不能点
         compose.onNodeWithTag("setup-step-Connect").assertHasNoClickAction()
-        compose.onNodeWithText(PhoneSetupCopy.REVISIT_NOTE).performScrollTo().assertIsDisplayed()
         assertEquals(listOf("revisit UsbDebugging"), calls)
     }
 
