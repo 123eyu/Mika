@@ -37,6 +37,23 @@ class ValuesTest {
         assertEquals("amount: expected a number", failure(to(ColType.money, JsonPrimitive("三十"), "amount")))
     }
 
+    /** 短短的指数写法不能让换算卡住或吃光内存（直接 setScale 会造出上亿位的整数）。 */
+    @Test(timeout = 2_000) fun hugeExponentsFailFast() {
+        listOf(ColType.money, ColType.time, ColType.ref, ColType.number).forEach { t ->
+            assertTrue(t.name, to(t, JsonPrimitive("1e100000000")).isFailure)
+            assertTrue(t.name, to(t, JsonPrimitive("-1e100000000")).isFailure)
+        }
+        // 极小的值四舍五入成 0，同样不能慢
+        assertEquals(0L, to(ColType.money, JsonPrimitive("1e-100000000")).getOrThrow())
+        assertEquals(0L, to(ColType.time, JsonPrimitive("1e-100000000")).getOrThrow())
+        assertTrue(to(ColType.ref, JsonPrimitive("1e-100000000")).isFailure)
+        // 边界：放得下 Long 的照收，放不下的拒
+        assertEquals(Long.MAX_VALUE, to(ColType.time, JsonPrimitive(Long.MAX_VALUE.toString())).getOrThrow())
+        assertTrue(to(ColType.time, JsonPrimitive("9223372036854775808")).isFailure)
+        assertEquals(1L, to(ColType.money, JsonPrimitive("0.005")).getOrThrow())
+        assertEquals(0L, to(ColType.money, JsonPrimitive("0.004")).getOrThrow())
+    }
+
     @Test fun timeAcceptsIsoAndNow() {
         assertEquals(now, to(ColType.time, JsonPrimitive("2026-11-30T12:00")).getOrThrow())
         assertEquals(now, to(ColType.time, JsonPrimitive("now")).getOrThrow())

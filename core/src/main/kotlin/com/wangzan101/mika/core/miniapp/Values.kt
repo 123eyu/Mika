@@ -30,11 +30,10 @@ object Values {
         val text = p?.content?.trim()
         val value: Any? = when (col.type) {
             ColType.text -> p?.content
-            ColType.number -> text?.let(::decimal)?.toDouble()
-            ColType.money -> text?.let(::decimal)?.let { yuan ->
-                // 按十进制原文换算到分，避免 1.005 这类二进制误差
-                runCatching { yuan.movePointRight(2).setScale(0, RoundingMode.HALF_UP).longValueExact() }.getOrNull()
-            }
+            ColType.number -> text?.let(::decimal)?.toDouble()?.takeIf { it.isFinite() }
+            // 按十进制原文换算到分，避免 1.005 这类二进制误差；用 scaleByPowerOfTen 只改小数位，
+            // movePointRight 会把负的小数位补成整数（1e100000000 时就是上亿位）
+            ColType.money -> text?.let(::decimal)?.let { roundToLong(it.scaleByPowerOfTen(2)) }
             ColType.bool -> when (text) {
                 "true", "1" -> 1L
                 "false", "0" -> 0L
@@ -86,9 +85,23 @@ object Values {
     /** 数字或数字字符串；NaN、Infinity 这类 BigDecimal 不认，正好拒掉。 */
     private fun decimal(s: String): BigDecimal? = s.toBigDecimalOrNull()
 
+    /**
+     * 四舍五入成 Long，放不下时为 null。先按数量级挡掉：1e100000000 这种短字符串直接 setScale
+     * 会造出上亿位的整数（卡几十秒再内存溢出），1e-100000000 则要除以 10 的上亿次方。
+     */
+    private fun roundToLong(d: BigDecimal): Long? {
+        val intDigits = d.precision() - d.scale()
+        return when {
+            intDigits > 19 -> null
+            // 绝对值小于 0.1，四舍五入必是 0
+            intDigits < 0 -> 0L
+            else -> runCatching { d.setScale(0, RoundingMode.HALF_UP).longValueExact() }.getOrNull()
+        }
+    }
+
     private fun time(s: String, nowMs: Long, zone: ZoneId): Long? {
         if (s == "now") return nowMs
-        decimal(s)?.let { return runCatching { it.setScale(0, RoundingMode.HALF_UP).longValueExact() }.getOrNull() }
+        decimal(s)?.let { return roundToLong(it) }
         return try {
             LocalDateTime.parse(s).atZone(zone).toInstant().toEpochMilli()
         } catch (_: DateTimeParseException) {
