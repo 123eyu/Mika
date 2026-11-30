@@ -178,8 +178,11 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(MUTE_TARGET, on).commit()
     }
 
-    /** 干活时关掉系统动画、结束后还原(见 [com.wangzan101.mika.task.AnimationHold]);默认开,用户可以关。 */
-    fun animationsOffInTasks(): Boolean = prefs.getBoolean(ANIMATIONS_OFF, true)
+    /**
+     * 干活时关掉系统动画、结束后还原(见 [com.wangzan101.mika.task.AnimationHold]);默认关,用户可以开。
+     * 系统动画是整台手机共用的:任务在后台屏上跑时用户还在用手机,开着会让用户自己切页面也没有动画。
+     */
+    fun animationsOffInTasks(): Boolean = prefs.getBoolean(ANIMATIONS_OFF, false)
 
     fun setAnimationsOffInTasks(on: Boolean) {
         prefs.edit().putBoolean(ANIMATIONS_OFF, on).commit()
