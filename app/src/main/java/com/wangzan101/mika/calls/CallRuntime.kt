@@ -119,6 +119,7 @@ class CallRuntime(internal val app: MikaApp) {
     internal val telephony get() = app.getSystemService(TelephonyManager::class.java)
     internal val notifications = CallNotifications(app)
     internal val records = CallHistory(app)
+    internal val recordings get() = records.recordings!!
     val history = records.state
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val accessLock = Mutex()

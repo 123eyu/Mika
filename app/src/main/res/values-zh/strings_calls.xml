@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">接听所有来电</string>
     <string name="calls_all_note">包含名单外号码及隐藏号码</string>
     <string name="calls_allowlist">允许自动接听的号码</string>
-    <string name="calls_privacy_note">仅在 AI 接管期间向所选语音服务发送通话音频，不保存录音。文字记录加密保存在本机，可随时人工接管。</string>
+    <string name="calls_privacy_note">仅在 AI 接管期间向所选语音服务发送通话音频，默认不保存录音，可在电话设置里开启。文字记录加密保存在本机，可随时人工接管。</string>
     <string name="calls_history_empty">暂无 AI 通话记录</string>
     <string name="calls_collapse">收起</string>
     <string name="calls_transcript">展开文字记录</string>
