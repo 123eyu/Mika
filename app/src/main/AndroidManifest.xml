@@ -289,8 +289,26 @@
                 android:resource="@xml/accessibility_service" />
         </service>
 
-        <!-- 默认数字助理(app/assist/ 只放这三个入口,实现在 app/assistant/):系统只认 BIND_VOICE_INTERACTION 绑定;
-             RecognitionService 是成为可选助理的硬性要求,只是占位。全名不能改,系统设置里存着它们。 -->
+        <!-- 默认数字助理(app/assist/ 只放这几个入口,实现在 app/assistant/):系统只认 BIND_VOICE_INTERACTION 绑定;
+             RecognitionService 是成为可选助理的硬性要求,只是占位。全名不能改,系统设置里存着它们。
+             MikaAssistActivity 接按 Activity 启动助手的入口(ASSIST / VOICE_COMMAND),有的系统不把语音交互服务交给第三方,只走这条。 -->
+        <activity
+            android:name=".assist.MikaAssistActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".assist.MikaVoiceInteractionService"
             android:exported="true"
