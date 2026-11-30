@@ -66,8 +66,12 @@ class ReadOnlySqlTest {
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM _mika_log"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM _MIKA_META"))
         assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM \"_mika_log\""))
-        // 字面量和注释里提到不算查表
-        assertNull(ReadOnlySql.check("SELECT '_mika_log' /* _mika_meta */ FROM expense"))
+        // SQLite 把单引号字面量也当表名认，表值函数也能读结构：单引号里出现也拒
+        assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM '_mika_log'"))
+        assertEquals("internal_table", ReadOnlySql.check("SELECT * FROM main.'_Mika_Log'"))
+        assertEquals("internal_table", ReadOnlySql.check("SELECT name FROM pragma_table_info('_mika_log')"))
+        // 只在注释里提到不算查表
+        assertNull(ReadOnlySql.check("SELECT amount /* _mika_meta */ FROM expense -- _mika_log"))
     }
 
     private fun rows(columns: List<String>, data: List<List<JsonElement>>, total: Int = data.size) =
