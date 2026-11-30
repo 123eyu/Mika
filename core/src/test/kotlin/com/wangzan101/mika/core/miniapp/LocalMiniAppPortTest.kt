@@ -306,7 +306,7 @@ class LocalMiniAppPortTest {
         val card = port.card(id)!!
         assertTrue(card, "entries 3 rows" in card)
         assertTrue(card, "add(amount*, category, note, at)" in card)
-        assertTrue(card, "ui/index.html ${LEDGER_HTML.toByteArray().size} B: mika-form, mika-list" in card)
+        assertTrue(card, "ui/index.html ${LEDGER_HTML.toByteArray().size} B: mika-stat, mika-form, mika-chart, mika-list" in card)
         assertEquals(LEDGER_HTML, port.file(id, "ui/index.html"))
         assertEquals(ledger, parseManifest(port.file(id, "app.json")!!).getOrThrow())
         assertNull(port.file(id, "ui/missing.html"))

@@ -47,11 +47,13 @@ class MiniAppCardTest {
             actions = m.actions + mapOf(
                 "guess" to ActionDecl("猜价", ActionKind.ai, prompt = "猜 {{name}} 的价格", params = listOf("name", "hint"), then = "record_price"),
                 "tidy" to ActionDecl("整理", ActionKind.script, file = "scripts/tidy.py", writes = listOf("remove_product")),
+                "check_one" to ActionDecl("看这件", ActionKind.ask_mika, goal = "打开 {{url}} 看「{{name}}」的价格", params = listOf("product", "name", "url")),
             ),
         )
         val card = MiniAppCard.render(entry("price-8c21", "价格盯梢"), withAi, mapOf("products" to 2, "prices" to 0), emptyMap(), emptyMap(), ZoneOffset.UTC)
         // 模板里引用的参数必填，没引用的选填
-        assertTrue(card, "check_now(product*, name*, url*) ask_mika · 现在去看" in card)
+        assertTrue(card, "check_now() ask_mika · 现在去看" in card)
+        assertTrue(card, "check_one(product, name*, url*) ask_mika · 看这件" in card)
         assertTrue(card, "guess(name*, hint) ai → record_price · 猜价" in card)
         assertTrue(card, "tidy() script scripts/tidy.py writes remove_product · 整理" in card)
         assertTrue(card, "prices 0 rows: product ref→products required, price money required, at time default now" in card)

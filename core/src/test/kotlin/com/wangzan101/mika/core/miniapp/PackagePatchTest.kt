@@ -165,7 +165,7 @@ class PackagePatchTest {
 
     @Test fun editCountMismatchFails() {
         val r = PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit("<mika-", "<x-")))))
-        assertEquals("ui/index.html edits[0]: found 2, expected 1", failure(r))
+        assertEquals("ui/index.html edits[0]: found 4, expected 1", failure(r))
         val none = PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(
             FileEdit("<title>账本</title>", "<title>记账</title>"),
             FileEdit("nothing-here", "x"),
@@ -177,13 +177,13 @@ class PackagePatchTest {
 
     @Test fun editsApplyInOrder() {
         val out = PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(
-            FileEdit("<mika-", "<my-", expect = 2),
+            FileEdit("<mika-", "<my-", expect = 4),
             // 第二处只看得到第一处改过的文字
             FileEdit("<my-list", "<my-table"),
         )))).getOrThrow()
         val html = out.getValue("ui/index.html").decodeToString()
-        assertTrue("<my-form action=\"add\">" in html)
-        assertTrue("<my-table action=\"summary\">" in html)
+        assertTrue("<my-form table=\"entries\" action=\"add\"" in html)
+        assertTrue("<my-table delete=\"remove\"" in html)
         assertFalse("<mika-form" in html)
         assertArrayEquals(base.getValue("app.json"), out.getValue("app.json"))
     }
