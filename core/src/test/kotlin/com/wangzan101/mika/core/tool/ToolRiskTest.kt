@@ -91,6 +91,20 @@ class ToolRiskTest {
         override suspend fun speak(request: TtsRequest) {}
     }
 
+    private object NoMiniApps : com.wangzan101.mika.core.miniapp.MiniAppPort {
+        override fun list(): List<com.wangzan101.mika.core.miniapp.IndexApp> = error("read call reached mini apps")
+        override fun card(id: String): String? = error("read call reached mini apps")
+        override fun file(id: String, path: String): String? = error("read call reached mini apps")
+        override fun query(id: String, action: String?, sql: String?, params: JsonObject, forModel: Boolean): com.wangzan101.mika.core.miniapp.ActionResult =
+            error("read call reached mini apps")
+        override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): com.wangzan101.mika.core.miniapp.ActionResult =
+            error("read call reached mini apps")
+        override fun undo(id: String, batch: Long, source: String): com.wangzan101.mika.core.miniapp.ActionResult = error("read call reached mini apps")
+        override suspend fun save(req: com.wangzan101.mika.core.miniapp.SaveRequest): com.wangzan101.mika.core.miniapp.SaveOutcome = error("read call reached mini apps")
+        override fun boundTo(conversationId: String): String? = null
+        override fun signals(id: String, signals: Set<String>) {}
+    }
+
     private object NoImagePort : ImagePort {
         override val modelName = "test-image"
         override val capabilities = ImageCapabilities(supportsEdit = true, maxReferences = 1, maxCount = 1)
@@ -110,7 +124,8 @@ class ToolRiskTest {
                 "audio_generate", "audio_save", "audio_transcribe", "speak",
                 "image_generate", "image_edit", "image_save",
                 "video_frames", "video_info", "video_save", "video_generate", "wechat_send_owner",
-                "phone_data_read", "phone_data_write", "sms_send", "copy_media_to_workspace")
+                "phone_data_read", "phone_data_write", "sms_send", "copy_media_to_workspace",
+                "miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo", "miniapp_save")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
         // root 命令、通话工具都只在给了端口时登记:各给一个,所有工具都在
         val d = toolDispatcher(FakeScreen(), audio = NoAudioPort, audioSaveEnabled = true, audioSpeakTool = true, transcribe = NoTranscribePort,
@@ -132,7 +147,7 @@ class ToolRiskTest {
             override suspend fun sendSms(to: String, text: String, sim: String?): JsonObject = error("read call reached phone data")
         }, mediaImporter = com.wangzan101.mika.core.cap.phonedata.MediaImporter { _, _ -> error("read call reached media import") }, wechatOwner = com.wangzan101.mika.core.cap.wechat.WechatOwnerPort {
             com.wangzan101.mika.core.cap.wechat.WechatOwnerResult(com.wangzan101.mika.core.cap.wechat.WechatOwnerResult.Status.Unavailable)
-        })
+        }, miniapps = NoMiniApps)
         for (name in names) {
             val r = d.executeRead(Part.ToolCall("c", name, "{}")).content
             assertEquals(name, name in refused, r["error"] == JsonPrimitive("not_a_read"))

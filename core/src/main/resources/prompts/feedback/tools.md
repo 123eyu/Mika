@@ -666,3 +666,117 @@ The command hit its time limit and was stopped. Use a larger timeoutSec (up to 3
 
 ## root.truncated
 The output was clipped to its head and tail. Narrow the command (grep, head, tail, a smaller query) to see the part you need.
+
+## miniapp.none
+There are no mini apps yet.
+
+## miniapp.no_app
+There is no mini app {{id}}. Call miniapp_open without id to list the mini apps and their ids.
+
+## miniapp.no_file
+{{id}} has no file {{path}}. The card (miniapp_open with the id) lists its files; app.json is the manifest.
+
+## miniapp.file_truncated
+Only the first {{shown}} of {{total}} characters are shown. Edit this file with find-and-replace on text you have seen.
+
+## miniapp.out_of_scope
+This run only works with the mini app {{scope}}; {{id}} cannot be used here.
+
+## miniapp.no_action
+{{detail}}. Call miniapp_open with the id to see the actions this app declares.
+
+## miniapp.bad_params
+The parameters do not fit this action: {{detail}}. Nothing was written. Check the action's parameters in the card (miniapp_open with the id) and call again with corrected values; ask the user if a required value is unknown.
+
+## miniapp.not_write
+{{detail}}. Nothing was written: a script may only write through the write actions listed in its writes.
+
+## miniapp.not_query
+{{detail}}. miniapp_query only runs query and aggregate actions or read-only SQL; write actions go through miniapp_run.
+
+## miniapp.no_row
+{{detail}}. Nothing was changed. Look up the row's _id with miniapp_query first.
+
+## miniapp.no_batch
+{{detail}}. Use the undo number (batch) returned by the write you want to undo.
+
+## miniapp.already_undone
+{{detail}}. Nothing changed; do not undo it again. To bring the rows back, undo the undo with the batch number it returned.
+
+## miniapp.nothing_to_undo
+{{detail}}. Nothing was changed.
+
+## miniapp.bad_manifest
+The app's own definition is broken here: {{detail}}. Nothing was written. Tell the user; the app needs fixing before this action can work.
+
+## miniapp.sql_error
+SQLite could not run the query: {{detail}}. Check the table and column names in the card (miniapp_open with the id) and try again.
+
+## miniapp.timeout
+The query was stopped: {{detail}}.
+
+## miniapp.multiple_statements
+Not run: {{detail}}. Send one SELECT (or WITH … SELECT) and nothing after it.
+
+## miniapp.not_select
+Not run: {{detail}}. miniapp_query only reads; change data through the app's actions with miniapp_run.
+
+## miniapp.forbidden_keyword
+Not run: {{detail}}. Read-only SQL cannot use ATTACH, DETACH, PRAGMA or anything that changes data or tables.
+
+## miniapp.internal_table
+Not run: {{detail}}. Query the app's own tables listed in its card.
+
+## miniapp.paused
+Not run: {{detail}}. Tell the user this action works again once Mika is resumed.
+
+## miniapp.ask_from_mika
+This action only hands a task to Mika ({{detail}}). Do what it describes yourself, then record the result with the app's write action.
+
+## miniapp.ask_failed
+The task could not be started: {{detail}}.
+
+## miniapp.ai_failed
+The model call for this action failed: {{detail}}. Nothing was written.
+
+## miniapp.ai_bad_output
+The model's reply for this action could not be used: {{detail}}. Nothing was written.
+
+## miniapp.no_sandbox
+Not run: {{detail}}. Nothing was written; script actions need the Linux sandbox on this phone.
+
+## miniapp.script_failed
+The script failed: {{detail}}. Nothing was written.
+
+## miniapp.script_bad_output
+The script's output could not be used: {{detail}}. Nothing was written.
+
+## miniapp.script_undeclared_write
+The script tried a write it does not declare: {{detail}}.
+
+## miniapp.rejected
+The mini app refused this: {{detail}}.
+
+## miniapp.needs_confirm
+Not saved: this change would delete data:
+{{items}}
+Ask the user with ask_user whether to go ahead, saying what would be lost. Only if they agree, call miniapp_save again with the same changes and confirmDestructive: true.
+
+## miniapp.destructive_item
+- {{what}} ({{rows}} rows with a value)
+
+## miniapp.invalid
+Not saved:
+{{issues}}
+Fix these and call miniapp_save again.
+
+## miniapp.conflict
+Not saved: the app is at version {{current}} now, not your baseVersion; it was changed elsewhere. Open it again with miniapp_open (and re-read any file you edit), then redo the change on version {{current}}.
+
+## miniapp.probe_failed
+Not saved: the new UI failed its test load:
+{{errors}}
+Fix the files and call miniapp_save again.
+
+## miniapp.item
+- {{text}}

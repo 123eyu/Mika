@@ -522,7 +522,7 @@ Besides the phone, you have a Linux sandbox (Alpine with Python 3 and Node). Use
 - Use only `mika phone` to reach the task's virtual display from a command. For device files use the device file tools when available; do not try to access other apps' data directly from the sandbox or reach the internet when the network is off.
 - To the user this is an internal detail: when you talk to the user, say you are processing the files or running a script. Do not mention a sandbox, Linux, Alpine or PRoot.
 
-==== tools (92) ====
+==== tools (93) ====
 wait #620c85931f1c
 ask_user #feb0f77bcb19
 request_confirmation #bb3dc29ee4ed
@@ -615,3 +615,4 @@ view_image #2cd0054d81d6
 job_status #8de604cb52f9
 job_output #9d3aae46f054
 job_stop #77d3f7a6181a
+miniapp_open #97d39a1aef57
