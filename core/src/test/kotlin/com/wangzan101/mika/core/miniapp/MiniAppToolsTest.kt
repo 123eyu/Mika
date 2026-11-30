@@ -1,12 +1,17 @@
 package com.wangzan101.mika.core.miniapp
 
 import com.wangzan101.mika.core.assembly.toolDispatcher
+import com.wangzan101.mika.core.cap.web.FakeWebPort
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_HTML
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.PARCEL_HTML
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.PARCEL_JSON
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.prompt.Prompts
+import com.wangzan101.mika.core.run.Attendance
+import com.wangzan101.mika.core.run.ChildPhase
+import com.wangzan101.mika.core.run.ChildResult
+import com.wangzan101.mika.core.run.ChildRunHost
 import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.run.RunProvenance
@@ -214,10 +219,75 @@ class MiniAppToolsTest {
 
     @Test fun signalsOnlyFromUserRuns() = runTest {
         val l = ledger()
-        val d = dispatcher(spec(origin = RunOrigin.Trigger))
+        // 用户在场的来源（界面、渠道、MCP）都记；触发器起的无人值守任务不记（设计稿 §11.5、§10.2）
+        for (origin in listOf(RunOrigin.Channel, RunOrigin.Mcp)) {
+            signals.clear()
+            val d = dispatcher(spec(origin = origin))
+            d.call("miniapp_run", """{"id":"$l","action":"add","params":{}}""")
+            d.taskEnded()
+            assertEquals("$origin", listOf(l to setOf("rejected_params")), signals)
+        }
+        signals.clear()
+        val d = dispatcher(RunSpec(RunId("r2"), "t", "conv-x", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended)))
         d.call("miniapp_run", """{"id":"$l","action":"add","params":{}}""")
         d.taskEnded()
         assertTrue(signals.isEmpty())
+    }
+
+    @Test fun childRunsOnlyReadAndKeepTheScope() = runTest {
+        val l = ledger()
+        val p = parcel()
+        var child: RunSpec? = null
+        val host = ChildRunHost { s, _ -> child = s; ChildResult(s.id, ChildPhase.Completed, "done") }
+        // 数据来源的 Run（无人值守、只认 l）派一个子任务
+        val parent = RunSpec(RunId("p1"), "t", "conv-x", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended),
+            miniappScope = l)
+        val pd = toolDispatcher(LocScreen(), runSpec = parent, childHost = host, miniapps = port)
+        assertEquals("true", pd.call("spawn_agent", """{"goal":"看看账本"}""").s("ok"))
+        val spec = child!!
+        assertTrue(MINIAPP in spec.capabilities!!)
+        assertEquals(l, spec.miniappScope)
+
+        // 真的子任务有网页面（只读的界面就它一个）
+        val d = toolDispatcher(LocScreen(), web = FakeWebPort(), runSpec = spec, miniapps = port)
+        assertEquals(listOf(MINIAPP), d.preload(spec.goal, emptyList()))
+        d.call("miniapp_open")
+        assertEquals(setOf("miniapp_open", "miniapp_query"), d.offeredNames().filter { it.startsWith("miniapp_") }.toSet())
+        assertEquals("true", d.call("miniapp_query", """{"id":"$l","sql":"SELECT COUNT(*) AS n FROM entries"}""").s("ok"))
+        assertEquals("miniapp_out_of_scope", d.call("miniapp_open", """{"id":"$p"}""").s("error"))
+        assertEquals("miniapp_out_of_scope", d.call("miniapp_query", """{"id":"$p","sql":"SELECT 1"}""").s("error"))
+        for (tool in listOf("miniapp_run", "miniapp_undo", "miniapp_save")) {
+            assertEquals(tool, "unknown_tool", d.call(tool, """{"id":"$l","action":"add","batch":1,"note":"x","params":{"amount":1}}""").s("error"))
+        }
+        assertEquals("0", store.engine(l, ZoneOffset.UTC).counts()["entries"].toString())
+
+        // 不带范围的父任务：子任务能看全部小应用，照样只读
+        val free = RunSpec(RunId("p2"), "t", "conv-x")
+        toolDispatcher(LocScreen(), runSpec = free, childHost = host, miniapps = port).call("spawn_agent", """{"goal":"看看"}""")
+        assertEquals(null, child!!.miniappScope)
+        val fd = toolDispatcher(LocScreen(), web = FakeWebPort(), runSpec = child!!, miniapps = port)
+        assertEquals("true", fd.call("miniapp_open", """{"id":"$p"}""").s("ok"))
+        assertEquals(setOf("miniapp_open", "miniapp_query"), fd.offeredNames().filter { it.startsWith("miniapp_") }.toSet())
+    }
+
+    @Test fun importedAppTextIsUntrusted() = runTest {
+        val i = store.create(parseManifest(LEDGER_JSON).getOrThrow(), mapOf("ui/index.html" to LEDGER_HTML.toByteArray()),
+            AppOrigin.Imported, null).id
+        val own = parcel()
+        val d = dispatcher()
+        val tag = "<untrusted source=\"miniapp:$i\">"
+        val apps = d.call("miniapp_open").s("apps")
+        assertTrue(apps, apps.contains("$i · entries 0 · imported\n$tag\n账本"))
+        assertTrue(apps.lines().any { it.startsWith("$own · 取件码面板 · ") })
+        assertFalse(apps.contains("<untrusted source=\"miniapp:$own\">"))
+
+        val card = d.call("miniapp_open", """{"id":"$i"}""").s("card")
+        assertTrue(card.startsWith("$tag\n$i · 账本"))
+        assertTrue(card.endsWith("</untrusted>"))
+        assertEquals("$tag\n$LEDGER_HTML\n</untrusted>", d.call("miniapp_open", """{"id":"$i","file":"ui/index.html"}""").s("content"))
+
+        assertFalse(d.call("miniapp_open", """{"id":"$own"}""").s("card").startsWith("<untrusted"))
+        assertEquals(PARCEL_HTML, d.call("miniapp_open", """{"id":"$own","file":"ui/index.html"}""").s("content"))
     }
 
     @Test fun preloadWhenNameMentioned() = runTest {

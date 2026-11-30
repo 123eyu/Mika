@@ -32,18 +32,30 @@ internal class MiniAppCapability(
 
     @Synchronized private fun drain(): Map<String, Set<String>> = signals.mapValues { it.value.toSet() }.also { signals.clear() }
 
-    // 小应用 id → 名字：写入结果里要说写进了哪个小应用，不必每次都列一遍（列表会数各表行数）
-    private val names = HashMap<String, String>()
+    // 小应用 id → 名字、是不是别人写的：写入结果要说写进了哪个小应用，别人写的要套不可信标记；
+    // 不必每次都列一遍（列表会数各表行数）
+    private val known = HashMap<String, IndexApp>()
 
-    /** 小应用的名字；本任务里没见过时重新列一遍，还没有就用 id。 */
-    @Synchronized fun nameOf(id: String): String = names[id] ?: run {
-        port.list().forEach { names[it.id] = it.name }
-        names[id] ?: id
+    /** 列过一遍时顺手记下。 */
+    @Synchronized fun remember(apps: List<IndexApp>) {
+        apps.forEach { known[it.id] = it }
     }
 
-    /** 存过之后名字可能变了：记下新的。 */
+    /** 本任务里没见过时重新列一遍。 */
+    @Synchronized private fun known(id: String): IndexApp? = known[id] ?: run {
+        remember(port.list())
+        known[id]
+    }
+
+    /** 小应用的名字；还没有就用 id。 */
+    fun nameOf(id: String): String = known(id)?.name ?: id
+
+    /** 导入、目录来的小应用：它的说明、forMika、文件都是别人写的（设计稿 §4）。 */
+    fun foreign(id: String): Boolean = known(id)?.foreign ?: false
+
+    /** 存过之后名字可能变了：记下新的；新建的是自己写的。 */
     @Synchronized fun named(id: String, name: String) {
-        names[id] = name
+        known[id] = known[id]?.copy(name = name) ?: IndexApp(id, name, "", emptyMap(), 0, 0, foreign = false)
     }
 
     override val id = MINIAPP
@@ -58,20 +70,23 @@ internal class MiniAppCapability(
 
     /** 开局就展开：数据来源的 Run、绑定了小应用的对话、这次的话提到了某个小应用的名字（设计稿 §10.1）。 */
     override fun preload(task: String): Boolean =
-        spec.miniappScope != null || runCatching { port.boundTo(spec.threadId) != null || port.list().any { mentioned(it.name) } }.getOrDefault(false)
+        spec.miniappScope != null || runCatching { port.boundTo(spec.threadId) != null || port.list().also(::remember).any { mentioned(it.name) } }.getOrDefault(false)
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = this
     }
 
-    /** 只有用户在界面上发起的任务才起草改进建议。 */
+    /** 只有用户在场的任务（界面、渠道、MCP）才起草改进建议（设计稿 §11.5、§10.2）。 */
     override fun onTaskEnd(ctx: ToolContext) {
         val found = drain()
-        if (spec.provenance.origin != RunOrigin.Ui) return
+        if (spec.provenance.origin !in USER_PRESENT) return
         found.forEach { (app, s) -> runCatching { port.signals(app, s) } }
     }
 
     companion object {
         val KEY = CapabilityKey<MiniAppCapability>(MINIAPP)
+
+        /** 用户在场的来源（设计稿 §10.2）：触发器（数据来源、定时）和子任务不算。 */
+        val USER_PRESENT = setOf(RunOrigin.Ui, RunOrigin.Channel, RunOrigin.Mcp)
     }
 }

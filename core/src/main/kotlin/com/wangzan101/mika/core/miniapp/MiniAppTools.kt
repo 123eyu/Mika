@@ -65,7 +65,7 @@ internal object MiniAppOpen : AgentTool {
         val file = a.str("file", max = 200)
         if (id == null) {
             if (file != null) throw ArgError("file", "needs id")
-            val apps = cap.port.list().filter { cap.spec.miniappScope == null || it.id == cap.spec.miniappScope }
+            val apps = cap.port.list().also(cap::remember).filter { cap.spec.miniappScope == null || it.id == cap.spec.miniappScope }
             return ok {
                 put("count", apps.size)
                 put("apps", apps.joinToString("\n", transform = ::line))
@@ -75,7 +75,7 @@ internal object MiniAppOpen : AgentTool {
         outOfScope(cap, id)?.let { return it }
         if (file == null) {
             val card = cap.port.card(id) ?: return noApp(id)
-            return ok { put("id", id); put("card", card) }
+            return ok { put("id", id); put("card", foreign(cap, id, card)) }
         }
         val text = cap.port.file(id, file) ?: return if (cap.port.card(id) == null) noApp(id)
         else fail("miniapp_no_file", Feedback.format("miniapp.no_file", "id" to id, "path" to file))
@@ -83,7 +83,7 @@ internal object MiniAppOpen : AgentTool {
         return ok {
             put("id", id)
             put("path", file)
-            put("content", shown)
+            put("content", foreign(cap, id, shown))
             put("truncated", shown.length < text.length)
             if (shown.length < text.length) put("note", Feedback.format("miniapp.file_truncated", "shown" to shown.length, "total" to text.length))
         }
@@ -91,13 +91,21 @@ internal object MiniAppOpen : AgentTool {
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = (o["id"] as? JsonPrimitive)?.content
 
-    /** 一个小应用一行：id · 名字 · forMika（截短）· 各表行数；别人写的标 imported。 */
-    private fun line(app: IndexApp): String = listOfNotNull(
-        app.id, app.name,
-        app.forMika.takeIf { it.isNotBlank() }?.let { if (it.length > FOR_MIKA_CHARS) it.take(FOR_MIKA_CHARS) + "…" else it },
-        app.tables.entries.joinToString(", ") { (t, n) -> "$t $n" }.takeIf { it.isNotEmpty() },
-        "imported".takeIf { app.foreign },
-    ).joinToString(" · ")
+    /**
+     * 一个小应用一行：id · 名字 · forMika（截短）· 各表行数。
+     * 别人写的标 imported，名字和 forMika 挪到下面套上不可信标记（设计稿 §4）。
+     */
+    private fun line(app: IndexApp): String {
+        val forMika = app.forMika.takeIf { it.isNotBlank() }?.let { if (it.length > FOR_MIKA_CHARS) it.take(FOR_MIKA_CHARS) + "…" else it }
+        val tables = app.tables.entries.joinToString(", ") { (t, n) -> "$t $n" }.takeIf { it.isNotEmpty() }
+        if (!app.foreign) return listOfNotNull(app.id, app.name, forMika, tables).joinToString(" · ")
+        return listOfNotNull(app.id, tables, "imported").joinToString(" · ") + "\n" +
+            Untrusted.wrap(listOfNotNull(app.name, forMika).joinToString(" · "), "miniapp:${app.id}")
+    }
+
+    /** 别人写的小应用，它的名片、文件原文套上不可信标记；自己的原样给。 */
+    private fun foreign(cap: MiniAppCapability, id: String, text: String): String =
+        if (cap.foreign(id)) Untrusted.wrap(text, "miniapp:$id") else text
 
     /** 超过 [FILE_MAX_TOKENS] 时截到放得下的前一段（不劈开代理对）。 */
     private fun clip(text: String): String {
