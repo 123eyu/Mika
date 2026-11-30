@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 9b3e53faebc0 -->
+<!-- translated-from: README.md @ e2777c5f68fd -->
 
 <div align="center">
 
@@ -16,7 +16,7 @@
 
 <sub>오픈 소스, 무료 · 서버 없음 · 루팅 불필요</sub>
 
-<img src="../media/readme/hero.webp" width="100%" alt="Mika 소개 애니메이션: &quot;근처 밀크티 가게 세 곳 비교해서 표로 만들어 줘&quot;라고 말하면, 내가 휴대폰을 계속 보는 동안 Mika가 백그라운드 화면에서 배달 앱을 열어 가게를 하나씩 비교하고 표를 돌려줍니다. 이어서 실제 화면 녹화 세 편: 웹에서 휴대폰 두 대를 비교해 표로 만들기, 샤오훙수에서 본 카페 세 곳을 다중뎬핑에 저장하기, 청구서로 차트 그리기. 마지막으로 할 수 있는 여덟 가지 일" />
+<img src="../media/readme/hero.webp" width="100%" alt="Mika 소개 애니메이션: 먼저 Mika 아이콘과 &quot;휴대폰 속 AI 비서&quot;가 나오고, 이어서 &quot;근처 밀크티 가게 세 곳 비교해서 표로 만들어 줘&quot;라고 말하면, 내가 휴대폰을 계속 보는 동안 Mika가 백그라운드 화면에서 배달 앱을 열어 가게를 하나씩 비교하고 표를 돌려줍니다. 이어서 실제 화면 녹화 세 편: 웹에서 휴대폰 두 대를 비교해 표로 만들기, 샤오훙수에서 본 카페 세 곳을 다중뎬핑에 저장하기, 청구서로 차트 그리기. 마지막으로 할 수 있는 여덟 가지 일" />
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · 한국어 · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
 

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 9b3e53faebc0 -->
+<!-- translated-from: README.md @ e2777c5f68fd -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -15,7 +15,7 @@ Nó điều khiển ứng dụng, duyệt web, chạy code, tạo ảnh và vide
 
 <sub>Mã nguồn mở và miễn phí · Không máy chủ · Không cần root</sub>
 
-<img src="../media/readme/hero.webp" width="100%" alt="Hoạt ảnh giới thiệu Mika: nói &quot;so sánh ba quán trà sữa gần đây và lập bảng&quot;, bạn vẫn lướt điện thoại trong khi Mika mở một ứng dụng giao đồ ăn trên màn hình nền, so sánh từng quán và trả lại một bảng; tiếp theo là ba đoạn quay màn hình thật: so sánh hai điện thoại trên web thành bảng, lưu ba quán cà phê thấy trên Xiaohongshu vào Dianping, và vẽ biểu đồ một hóa đơn; cuối cùng là tám loại việc nó làm được" />
+<img src="../media/readme/hero.webp" width="100%" alt="Hoạt ảnh giới thiệu Mika: mở đầu bằng logo Mika và câu &quot;trợ lý AI sống trong điện thoại của bạn&quot;; sau đó nói &quot;so sánh ba quán trà sữa gần đây và lập bảng&quot;, bạn vẫn lướt điện thoại trong khi Mika mở một ứng dụng giao đồ ăn trên màn hình nền, so sánh từng quán và trả lại một bảng; tiếp theo là ba đoạn quay màn hình thật: so sánh hai điện thoại trên web thành bảng, lưu ba quán cà phê thấy trên Xiaohongshu vào Dianping, và vẽ biểu đồ một hóa đơn; cuối cùng là tám loại việc nó làm được" />
 
 [English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · Tiếng Việt
 

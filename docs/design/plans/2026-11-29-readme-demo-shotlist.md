@@ -28,7 +28,7 @@
 
 - **为什么换**：H 原样录屏放首屏显得粗糙，只讲了一件事。首屏改成自己做的动态设计片，H 挪到「操作任何 App」里当例子。
 - **做法**：`docs/design/prototypes/readme-draft/hero/hero.html` 是网页动画，`render(t)` 按时间画每一帧；用无头 Chrome 逐帧截图（脚本在会话草稿区，CDP 调 `render` 再截屏），ffmpeg 合成 mp4，img2webp 压成动图。真机片段从原始录屏重剪、不带倍速角标，拆成逐帧 jpg 放在 `hero/real/`（无头 Chrome 里的 video 截不到新画面）。
-- **成片**：横屏 1280×720，26 秒循环；`hero/hero.webp` 放 README：去掉片头（`?nointro=1`，README 顶上已有同样的图标和标语），24 秒、960 宽、15 fps、1.3 MB；`hero/hero.mp4` 是带片头的完整版（26 秒、2.3 MB），留给 B 站、X。
+- **成片**：横屏 1280×720，26 秒循环；README 首屏放带片头的完整版（`docs/media/readme/hero.webp`，26 秒、960 宽、15 fps、1.7 MB；去片头的版本 `?nointro=1` 开头太突兀，已弃用；逐帧截图时网址要带 `?capture=1`，不然页面自动播放会盖掉画面）；`hero/hero.mp4` 是带片头的完整版（26 秒、2.3 MB），留给 B 站、X。
 - **分镜**：星云开场「住在你手机里的 AI 助手」→ 画出来的讲解（01 说一句「比比附近三家奶茶，做成表格」→ 02 你照常刷手机，绿框后台屏里搜店、逐家框选 → 03 结果表格回到对话，问要不要下单）→ 真机录屏「上网、操作 App、算账画图，都是一句话的事」（W1、A1、F1 三台并排）→ 能力环「一句话，交给 Mika」八项 → 结尾标语和标签。
 - **约束**：画面里不出现第三方品牌（外卖 App、店名、价格都是虚构的通用样子）；只画它真能做的事。
 
@@ -123,4 +123,4 @@ README 不只讲「操作 App」。按能力分八类，每类一个主案例做
 
 - 草稿已落地：`docs/readme/README.zh-CN.md` 换成新版，英文 `README.md` 按同样的结构和图片重写，繁中、日、韩、西、土、越六种译文跟着重写。草稿 `README.zh-CN.md` 删掉。
 - README 用到的素材从草稿目录挪到 `docs/media/readme/`，按内容重新命名（如 `app-capsule-order.webp`、`files-bill-chart.webp`），`takes/` 和 `hero/hero.webp` 不再留在草稿里。
-- 英文版首屏仍是中文界面的片子；以后有英文首屏片再替换 `hero.webp`。`docs/media/` 里旧的 gif 新 README 已不再引用。
+- 首屏换回带片头的完整版（2026-11-30）。英文版首屏仍是中文界面的片子；以后有英文首屏片再替换 `hero.webp`。`docs/media/` 里旧的 gif 新 README 已不再引用。
