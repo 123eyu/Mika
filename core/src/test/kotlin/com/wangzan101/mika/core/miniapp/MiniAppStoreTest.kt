@@ -1,0 +1,306 @@
+package com.wangzan101.mika.core.miniapp
+
+import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_HTML
+import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_JSON
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.time.ZoneOffset
+import kotlin.random.Random
+
+/** 小应用的文件布局（设计稿 §6.1）、版本与快照（§11.3）、回退（§11.4）。 */
+class MiniAppStoreTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private var now = 1_800_000_000_000L
+    private val changes = mutableListOf<String>()
+    private val store by lazy {
+        MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { now }, Random(7)).also { s -> s.onChange = { changes += it } }
+    }
+
+    private val ledger = parseManifest(LEDGER_JSON).getOrThrow()
+    private val entries = ledger.tables.getValue("entries")
+    private val ui = mapOf("ui/index.html" to LEDGER_HTML.toByteArray())
+
+    @After fun closeAll() = store.list().forEach { store.delete(it.id) }
+
+    /** 账本的 entries 表改成 [f] 改过的列。 */
+    private fun ledgerWith(f: (MutableMap<String, ColumnDecl>) -> Unit): MiniAppManifest {
+        val cols = LinkedHashMap(entries.columns).also(f)
+        return ledger.copy(tables = ledger.tables + ("entries" to TableDecl(cols)))
+    }
+
+    private fun create() = store.create(ledger, ui, AppOrigin.Own, "conv-1")
+
+    /** 从当前版本的清单改到 [m]，迁移计划现算。 */
+    private fun commit(id: String, m: MiniAppManifest, note: String = "改", files: Map<String, ByteArray> = ui): MiniAppEntry {
+        val plan = SchemaDiff.plan(store.manifest(id), m, emptyList(), store.db(id))
+        return store.commit(id, m, files, plan, note)
+    }
+
+    private fun add(id: String, amount: Int, note: String? = null) {
+        val r = store.engine(id, ZoneOffset.UTC).run(
+            "add",
+            buildJsonObject { put("amount", amount); note?.let { put("note", it) } },
+            "user",
+        )
+        assertTrue(r.toString(), r is ActionResult.Wrote)
+    }
+
+    private fun SqlDb.columns(table: String) = query("PRAGMA table_info(\"$table\")").let { r ->
+        r.rows.map { it[r.columns.indexOf("name")] as String }
+    }
+    private fun SqlDb.tables() =
+        query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").rows.map { it.single() as String }
+    private fun SqlDb.rows(sql: String) = query(sql).rows
+
+    private fun appDir(id: String) = tmp.root.resolve("miniapps/$id")
+    private fun current(id: String) = appDir(id).resolve("current").readText().trim()
+
+    @Test fun createWritesVersionOne() {
+        val e = create()
+        assertTrue(e.id, Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$").matches(e.id))
+        assertEquals(1, e.version)
+        assertEquals("账本", e.name)
+        assertEquals(AppOrigin.Own, e.origin)
+        assertEquals(now, e.createdMs)
+        assertEquals("1", current(e.id))
+        val v1 = appDir(e.id).resolve("versions/1")
+        assertTrue(v1.resolve("app.json").isFile)
+        assertArrayEquals(LEDGER_HTML.toByteArray(), v1.resolve("ui/index.html").readBytes())
+        assertTrue(appDir(e.id).resolve("data/app.db").isFile)
+
+        assertEquals(listOf(e), store.list())
+        val index = tmp.root.resolve("miniapps/index.json").readText()
+        assertTrue(index, e.id in index)
+        // 重新打开也读得到
+        assertEquals(listOf(e), MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { now }).list())
+
+        assertEquals(ledger, store.manifest(e.id))
+        assertEquals(mapOf("ui/index.html" to LEDGER_HTML.toByteArray().size.toLong()), store.files(e.id))
+        assertArrayEquals(LEDGER_HTML.toByteArray(), store.read(e.id, "ui/index.html"))
+        assertNull(store.read(e.id, "ui/missing.html"))
+        assertEquals(v1.canonicalFile, store.uiDir(e.id).canonicalFile)
+        assertTrue("entries" in store.db(e.id).tables())
+        assertEquals(listOf(VersionInfo(1, now, "")), store.versions(e.id))
+        assertEquals(e.id, store.boundTo("conv-1"))
+        assertNull(store.boundTo("conv-2"))
+    }
+
+    @Test fun commitKeepsDataAndBumpsVersion() {
+        val id = create().id
+        add(id, 35, "午饭")
+        add(id, 12)
+        assertEquals(2L, store.dataVersion(id))
+        now += 60_000
+        val v2 = ledgerWith { it["budget"] = ColumnDecl(ColType.money) }
+        val html2 = mapOf("ui/index.html" to "<p>v2</p>".toByteArray(), "ui/app.js" to "1".toByteArray())
+        val e = commit(id, v2, "加预算", html2)
+        assertEquals(2, e.version)
+        assertEquals(now, e.updatedMs)
+        assertEquals("2", current(id))
+        assertEquals(v2, store.manifest(id))
+        assertEquals(ledger, store.manifest(id, 1))
+        assertEquals(setOf("ui/index.html", "ui/app.js"), store.files(id).keys)
+        assertArrayEquals("<p>v2</p>".toByteArray(), store.read(id, "ui/index.html"))
+        assertArrayEquals(LEDGER_HTML.toByteArray(), store.read(id, "ui/index.html", 1))
+        assertEquals(listOf(VersionInfo(1, now - 60_000, ""), VersionInfo(2, now, "加预算")), store.versions(id))
+        assertEquals(listOf(listOf<Any?>(3500L, "午饭", null), listOf<Any?>(1200L, null, null)),
+            store.db(id).rows("SELECT amount, note, budget FROM entries ORDER BY _id"))
+        assertEquals(3L, store.dataVersion(id))
+        assertEquals(listOf(id, id, id), changes)
+        // 迁移前的快照
+        assertTrue(appDir(id).resolve("data/snapshots/1.db").isFile)
+        // 新清单的引擎认新列
+        val r = store.engine(id, ZoneOffset.UTC).run("add", buildJsonObject { put("amount", 1); put("budget", 100) }, "user")
+        assertTrue(r.toString(), r is ActionResult.Wrote)
+    }
+
+    @Test fun commitFailureRestoresEverything() {
+        val id = create().id
+        add(id, 35, "午饭")
+        val before = store.entry(id)
+        val index = tmp.root.resolve("miniapps/index.json").readText()
+        val bad = SchemaPlan(listOf(SchemaStep.Rebuild("nosuch", entries, emptyMap(), emptyList())), emptyList())
+        assertThrows(Exception::class.java) { store.commit(id, ledger, ui, bad, "坏") }
+        assertEquals(before, store.entry(id))
+        assertEquals(index, tmp.root.resolve("miniapps/index.json").readText())
+        assertEquals("1", current(id))
+        assertEquals(listOf("1"), appDir(id).resolve("versions").list()!!.toList())
+        assertEquals(listOf("_mika_log", "_mika_meta", "entries"), store.db(id).tables())
+        assertEquals(listOf(listOf<Any?>(3500L, "午饭")), store.db(id).rows("SELECT amount, note FROM entries"))
+        assertEquals(emptyList<String>(), appDir(id).resolve("data/snapshots").list()?.toList().orEmpty())
+    }
+
+    @Test fun failureAfterMigrationRestoresDatabase() {
+        val id = create().id
+        add(id, 35, "午饭")
+        val before = store.entry(id)
+        // index.json 的临时文件位置被一个目录占着：迁移做完之后写登记时失败
+        val blocker = tmp.root.resolve("miniapps/index.json.tmp").also { it.mkdirs() }
+        val v2 = ledgerWith { it.remove("note"); it["budget"] = ColumnDecl(ColType.money) }
+        assertThrows(Exception::class.java) { commit(id, v2) }
+        assertEquals(before, store.entry(id))
+        assertEquals("1", current(id))
+        assertEquals(listOf("1"), appDir(id).resolve("versions").list()!!.toList())
+        assertEquals(listOf("_id", "_created", "_updated", "_source", "amount", "category", "note", "at"), store.db(id).columns("entries"))
+        assertEquals(listOf(listOf<Any?>(3500L, "午饭")), store.db(id).rows("SELECT amount, note FROM entries"))
+        assertEquals(emptyList<String>(), appDir(id).resolve("data/snapshots").list()?.toList().orEmpty())
+        // 挪开之后照常能存，写入也照常
+        blocker.delete()
+        assertEquals(2, commit(id, v2).version)
+        add(id, 1)
+    }
+
+    @Test fun keepsTwentyVersionsAndThreeSnapshots() {
+        val id = create().id
+        var m = ledger
+        for (i in 1..24) {
+            now += 1_000
+            m = ledgerWith { cols -> (1..i).forEach { cols["c$it"] = ColumnDecl(ColType.text) } }
+            commit(id, m, "v${i + 1}")
+        }
+        assertEquals(25, store.entry(id)!!.version)
+        assertEquals((6..25).toList(), store.versions(id).map { it.version })
+        assertEquals((6..25).map { "$it" }.toSet(), appDir(id).resolve("versions").list()!!.toSet())
+        assertEquals(setOf("22.db", "23.db", "24.db"), appDir(id).resolve("data/snapshots").list()!!.toSet())
+        assertEquals(m, store.manifest(id))
+    }
+
+    @Test fun rollbackToSubsetSchemaIsDirect() {
+        val id = create().id
+        add(id, 35, "午饭")
+        val v2 = ledgerWith { it["budget"] = ColumnDecl(ColType.money) }
+        commit(id, v2, "加预算", mapOf("ui/index.html" to "<p>v2</p>".toByteArray()))
+        store.engine(id, ZoneOffset.UTC).run("add", buildJsonObject { put("amount", 5); put("budget", 100) }, "user")
+        val dv = store.dataVersion(id)
+
+        assertEquals(RollbackResult.Done, store.rollback(id, 1, useSnapshot = false))
+        assertEquals(1, store.entry(id)!!.version)
+        assertEquals("1", current(id))
+        assertEquals(ledger, store.manifest(id))
+        assertArrayEquals(LEDGER_HTML.toByteArray(), store.read(id, "ui/index.html"))
+        assertEquals(dv + 1, store.dataVersion(id))
+        // 多出的列留着不显示，数据都在
+        assertEquals(listOf(listOf<Any?>(3500L, null), listOf<Any?>(500L, 10000L)),
+            store.db(id).rows("SELECT amount, budget FROM entries ORDER BY _id"))
+        add(id, 7)
+        // 版本不删：还能回到第 2 版
+        assertEquals((1..2).toList(), store.versions(id).map { it.version })
+        // 再存新版本号接着最大的往上
+        assertEquals(3, commit(id, v2).version)
+        assertEquals(listOf(listOf<Any?>(3500L, null), listOf<Any?>(500L, 10000L), listOf<Any?>(700L, null)),
+            store.db(id).rows("SELECT amount, budget FROM entries ORDER BY _id"))
+    }
+
+    @Test fun rollbackToIncompatibleNeedsSnapshot() {
+        val id = create().id
+        add(id, 35, "午饭")
+        now += 60_000
+        val snapshotAt = now
+        val v2 = ledgerWith { it.remove("note") }
+        commit(id, v2, "删备注")
+        now += 60_000
+        add(id, 12)
+        add(id, 8)
+
+        assertEquals(RollbackResult.NeedsSnapshot(snapshotAt, 2), store.rollback(id, 1, useSnapshot = false))
+        assertEquals(2, store.entry(id)!!.version)
+        val dv = store.dataVersion(id)
+
+        assertEquals(RollbackResult.Done, store.rollback(id, 1, useSnapshot = true))
+        assertEquals(1, store.entry(id)!!.version)
+        assertEquals("1", current(id))
+        assertEquals(dv + 1, store.dataVersion(id))
+        assertEquals(listOf(listOf<Any?>(3500L, "午饭")), store.db(id).rows("SELECT amount, note FROM entries"))
+        assertEquals(listOf(listOf<Any?>(3500L, "午饭")), store.readDb(id).rows("SELECT amount, note FROM entries"))
+        assertEquals(emptyList<List<Any?>>(), store.db(id).rows("SELECT * FROM _mika_meta WHERE key = 'snapshot_at'"))
+        add(id, 9, "回来了")
+        assertEquals(2L, store.db(id).rows("SELECT count(*) FROM entries").single().single())
+    }
+
+    @Test fun rollbackWithoutSnapshotSaysSo() {
+        val id = create().id
+        commit(id, ledgerWith { it.remove("note") })
+        appDir(id).resolve("data/snapshots/1.db").delete()
+        assertEquals(RollbackResult.NoSnapshot, store.rollback(id, 1, useSnapshot = false))
+        assertEquals(RollbackResult.NoSnapshot, store.rollback(id, 1, useSnapshot = true))
+        assertEquals(2, store.entry(id)!!.version)
+        assertThrows(IllegalArgumentException::class.java) { store.rollback(id, 9, useSnapshot = false) }
+    }
+
+    @Test fun idsAreUniqueAndValid() {
+        val idRule = Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$")
+        val zh = store.newId("账本")
+        assertTrue(zh, Regex("^app-[0-9a-f]{4}$").matches(zh))
+        val pw = store.newId("Price Watch")
+        assertTrue(pw, Regex("^price-watch-[0-9a-f]{4}$").matches(pw))
+        val mixed = store.newId("  记账 Pro  2.0!! ")
+        assertTrue(mixed, Regex("^pro-2-0-[0-9a-f]{4}$").matches(mixed))
+        // 名字一样的两个小应用 id 不同
+        val a = store.create(ledger, ui, AppOrigin.Own, null).id
+        val b = store.create(ledger, ui, AppOrigin.Imported, null).id
+        assertTrue(a != b)
+        listOf(zh, pw, mixed, a, b).forEach { assertTrue(it, idRule.matches(it)) }
+        // 固定种子的随机数一直撞已有的 id 也能换到新的
+        val clash = MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { now }, Random(7))
+        val ids = (1..5).map { clash.create(ledger, ui, AppOrigin.Own, null).id }
+        assertEquals(ids.size, (ids + a + b).toSet().size - 2)
+        ids.forEach(clash::delete)
+    }
+
+    @Test fun unsafePathsAreRejected() {
+        val bad = listOf("/etc/passwd", "../x", "ui/../../x", "ui/a b.html", "app.json", "ui\\x", "ui//x", "ui/", "", "ui/é.html")
+        bad.forEach { p ->
+            assertThrows(p, IllegalArgumentException::class.java) {
+                store.create(ledger, ui + (p to "x".toByteArray()), AppOrigin.Own, null)
+            }
+        }
+        assertEquals(emptyList<MiniAppEntry>(), store.list())
+        assertEquals(emptyList<String>(), tmp.root.resolve("miniapps").list()?.filter { it != "index.json" }.orEmpty())
+        val id = create().id
+        bad.forEach { p ->
+            assertThrows(p, IllegalArgumentException::class.java) { store.commit(id, ledger, ui + (p to "x".toByteArray()), SchemaPlan(emptyList(), emptyList()), "") }
+            if (p != "app.json") assertNull(p, store.read(id, p))
+        }
+        assertEquals(1, store.entry(id)!!.version)
+        assertEquals(listOf("1"), appDir(id).resolve("versions").list()!!.toList())
+    }
+
+    @Test fun updateAndDelete() {
+        val id = create().id
+        store.update(id) { it.copy(usedMs = 42, shortcut = true, suggestions = listOf(Suggestion("s1", "加报销", "加一个报销字段", "raw_sql", 5))) }
+        assertEquals(42, store.entry(id)!!.usedMs)
+        assertTrue(store.entry(id)!!.shortcut)
+        assertEquals("加报销", store.entry(id)!!.suggestions.single().text)
+        assertThrows(IllegalArgumentException::class.java) { store.update(id) { it.copy(id = "other-0000") } }
+        store.delete(id)
+        assertNull(store.entry(id))
+        assertFalse(appDir(id).exists())
+        assertNull(store.boundTo("conv-1"))
+    }
+
+    @Test fun engineWritesBumpDataVersion() {
+        val id = create().id
+        assertEquals(0L, store.dataVersion(id))
+        add(id, 1)
+        val e = store.engine(id, ZoneOffset.UTC)
+        val w = e.run("add", buildJsonObject { put("amount", JsonPrimitive(2)) }, "user") as ActionResult.Wrote
+        e.undo(w.batch, "user")
+        assertEquals(3L, store.dataVersion(id))
+        // 查询不算
+        e.run("summary", buildJsonObject { }, "user")
+        assertEquals(3L, store.dataVersion(id))
+        assertEquals(listOf(id, id, id), changes)
+    }
+}
