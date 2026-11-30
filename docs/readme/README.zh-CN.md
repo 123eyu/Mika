@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 
 <div align="center">
 
@@ -34,58 +34,48 @@
 
 ## 它能替你办什么
 
-说一句话就行。下面都是测试机上的真实录屏和截图，右边是更多可以直接说的话。
+说一句话就行。下面都是测试机上的真实录屏和截图。
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="你在看视频，点胶囊说「美团上点一份上次那家的外卖」，Mika 在胶囊面板的小画面里打开美团找到上次那家，停在下单前等你同意，视频一直没停" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="看着小红书的咖啡店名单，点胶囊问这一屏说「把前三家都在大众点评收藏」，Mika 在后台打开大众点评逐家收藏" /></td>
-<td width="62%">
-<h3>📱 操作任何 App</h3>
-<p><b>正刷着视频，点胶囊说：「美团上点一份上次那家的外卖」</b><br/>视频不停，它在后台屏上找到上次那家、选好，停在下单前等你同意；胶囊面板里能看它的实时小画面。</p>
-<p><b>看着小红书的咖啡店名单，点胶囊「问这一屏」：「把前三家都在大众点评收藏」</b><br/>带着你正在看的这一屏，到大众点评一家家搜到、收藏好；同名的杂货店、多家分店它都会分清楚，再告诉你收的是哪家。</p>
-<p>也可以说：</p>
-<ul><li>「总结一下群里今天聊了啥」</li><li>设成默认数字助理后，长按电源键也能带着这一屏叫它</li></ul>
-<p><sub>什么 App 都能用，不用 Root，也不用每个 App 单独适配；登录、验证码、付款交给你。</sub></p>
-</td>
+<th colspan="2" align="center">📱 操作任何 App</th>
+<th align="center">🌐 上网</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="后台浏览器翻网页，对话里出两款手机的对比表格" /></td>
-<td width="62%">
-<h3>🌐 上网</h3>
-<p><b>「上网对比一下 iPhone 17 Pro 和小米 17 Pro 的售价、电池和屏幕，做成表格发我」</b><br/>在后台浏览器里翻官网和评测，对话里出对比表格，数据来源和口径差别也写清楚。</p>
-<p>也可以说：</p>
-<ul><li>「搜搜大家对这款耳机的评价，总结优缺点和常见毛病」</li><li>「把这篇论文的 PDF 下下来，翻成中文」</li><li>「对比三款扫地机器人的价格和差评，做成 Excel」</li></ul>
-<p><sub>内置电脑版浏览器：登录过的网站保持登录，能下载、上传；遇到风控验证交给你。</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="你在看视频，点胶囊说「美团上点一份上次那家的外卖」，Mika 在胶囊面板的小画面里打开美团找到上次那家，停在下单前等你同意，视频一直没停" /><br/><b>「美团上点一份上次那家的外卖」</b><br/><sub>刷着视频点胶囊说，视频不停；停在下单前等你同意</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="看着小红书的咖啡店名单，点胶囊问这一屏说「把前三家都在大众点评收藏」，Mika 在后台打开大众点评逐家收藏" /><br/><b>「把前三家都在大众点评收藏」</b><br/><sub>看着小红书的名单「问这一屏」，它一家家搜到收好</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="后台浏览器翻网页，对话里出两款手机的对比表格" /><br/><b>「对比 iPhone 17 Pro 和小米 17 Pro，做成表格」</b><br/><sub>后台浏览器翻官网和评测，表格附上来源</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="发一份账单，Mika 跑 Python 画出花销图" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="从相册挑出这个月的票据照片，合成一个 PDF 发到对话里" /></td>
-<td width="62%">
-<h3>🧮 文件与计算</h3>
-<p><b>发一份账单：「看看上个月钱都花哪了，画个图」</b><br/>在手机里跑 Python，回你一张图和几句结论。</p>
-<p><b>「把相册里这个月的票据照片找出来，合成一个 PDF 发我」</b><br/>直接从相册挑出票据，合成 PDF 发到对话里，点开就能翻。</p>
-<p>也可以说：</p>
-<ul><li>「把这段录音转成文字，整理成会议纪要」</li><li>「把这几张截图里的表格汇总成一个 Excel」</li></ul>
-<p><sub>每个对话一个 Linux 沙箱，能跑 Python、Node 和 shell；结果存到手机的「下载/Mika」。</sub></p>
-</td>
+<th colspan="2" align="center">🧮 文件与计算</th>
+<th align="center">🎨 生成图片和视频</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="对话里出一张米色邀请函风的「慢读一本书」读书会海报，附手机用 PNG 和 A4 打印用 PDF" /><br/><b>🎨 生成图片和视频</b><br/><sub>「给周末的读书会做一张海报」<br/>出图，另附能直接打印的 A4 PDF</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="AI 接打电话的接听页：自动接听来电待命中，可设接听范围、接听等待、始终由本人接听、开场白和给 AI 的交代" /><br/><b>📞 接打电话</b><br/><sub>来电它替你接，要办的事它替你打<br/>挂断后给你摘要和待办</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="问「最近 7 天我刷得最多的是哪几个 App」，Mika 直接读手机的使用时长，几秒出排行" /><br/><b>🗂️ 读写手机数据</b><br/><sub>「最近 7 天我刷得最多的是哪几个 App？」<br/>不开 App，几秒出排行</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="说「每天早上 8 点看看 GitHub 上 wangzan101/Mika 新开的 issue，挑出 bug 排个序发我」，Mika 定好排序规则，确认定时任务每天 08:00 运行" /><br/><b>⏰ 自动化</b><br/><sub>「每天 8 点看看新开的 issue，挑出 bug 排个序」<br/>建好定时任务，到点自己办</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="发一份账单，Mika 跑 Python 画出花销图" /><br/><b>「看看上个月钱都花哪了，画个图」</b><br/><sub>在手机里跑 Python，回你一张图和几句结论</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="从相册挑出这个月的票据照片，合成一个 PDF 发到对话里" /><br/><b>「把这个月的票据照片合成一个 PDF」</b><br/><sub>直接从相册挑出票据，PDF 发到对话里</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="对话里出一张米色邀请函风的「慢读一本书」读书会海报，附手机用 PNG 和 A4 打印用 PDF" /><br/><b>「给周末的读书会做一张海报」</b><br/><sub>出图，另附能直接打印的 A4 PDF</sub></td>
+</tr>
+<tr>
+<th align="center">📞 接打电话</th>
+<th align="center">🗂️ 读写手机数据</th>
+<th align="center">⏰ 自动化</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI 接打电话的接听页：自动接听来电待命中，可设接听范围、接听等待、始终由本人接听、开场白和给 AI 的交代" /><br/><b>来电它替你接，要办的事它替你打</b><br/><sub>挂断后给你摘要和待办</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="问「最近 7 天我刷得最多的是哪几个 App」，Mika 直接读手机的使用时长，几秒出排行" /><br/><b>「最近 7 天我刷得最多的是哪几个 App？」</b><br/><sub>不开 App，几秒出排行</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="说「每天早上 8 点看看 GitHub 上 wangzan101/Mika 新开的 issue，挑出 bug 排个序发我」，Mika 定好排序规则，确认定时任务每天 08:00 运行" /><br/><b>「每天 8 点看看新开的 issue，挑出 bug 排个序」</b><br/><sub>建好定时任务，到点自己办</sub></td>
 </tr>
 </table>
 
 还可以说：
 
+- **操作 App**：「总结一下群里今天聊了啥」；设成默认数字助理后，长按电源键也能带着这一屏叫它<sub>（什么 App 都能用，不用 Root、不用逐个适配；登录、验证码、付款交给你）</sub>
+- **上网**：「搜搜大家对这款耳机的评价，总结优缺点」「把这篇论文的 PDF 下下来，翻成中文」<sub>（内置电脑版浏览器，登录过的网站保持登录，能下载上传）</sub>
+- **文件**：「把这段录音转成文字，整理成会议纪要」「把这几张截图里的表格汇总成一个 Excel」<sub>（每个对话一个 Linux 沙箱，能跑 Python、Node 和 shell）</sub>
 - **生成**：发一张照片「背景换成海边」；「用这张照片做一段 5 秒的视频」<sub>（画图用 OpenAI 或 Gemini，做视频用火山方舟 Seedance，都用你自己的 Key）</sub>
 - **电话**：「打给王师傅，问明天几点能来修空调」；接完电话，顺手起草一条微信跟进消息<sub>（实时语音用 OpenAI Realtime 或火山方舟豆包）</sub>
-- **手机数据**：「明天的会改到 4 点，短信告诉参会的人」「刚才那条验证码是多少」「开勿扰，明早 7 点关掉」<sub>（短信、通话记录、联系人、日历、相册、健康数据、系统开关；删除、发短信前先问你）</sub>
-- **自动化**：「把淘宝、京东、支付宝的签到都做了，以后每天 8 点自动做」「这件降价超过 50 块告诉我」「每天早上看看天气，下雨才提醒我」
+- **手机数据**：「明天的会改到 4 点，短信告诉参会的人」「刚才那条验证码是多少」「开勿扰，明早 7 点关掉」<sub>（删除、发短信前先问你）</sub>
+- **自动化**：「把淘宝、京东、支付宝的签到都做了，以后每天 8 点自动做」「这件降价超过 50 块告诉我」
 
 ## 在哪都能叫它
 

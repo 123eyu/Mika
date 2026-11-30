@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 
 <div align="center">
 
@@ -36,60 +36,50 @@
 
 ## 대신 해 줄 수 있는 일
 
-말만 하면 됩니다. 아래는 모두 테스트 휴대폰에서 찍은 실제 화면 녹화와 스크린샷이고, 오른쪽에는 더 해 볼 수 있는 말을 적었습니다.
+말만 하면 됩니다. 아래는 모두 테스트 휴대폰에서 찍은 실제 화면 녹화와 스크린샷입니다.
 
 <sub>몇몇 데모에는 중국에서 많이 쓰는 앱이 나옵니다: WeChat은 중국의 대표 메신저, 메이퇀(Meituan)은 배달 앱, 샤오훙수(RED)와 다중뎬핑(Dianping)은 갈 곳을 찾는 앱입니다. Mika는 이 앱들 전용이 아니라 휴대폰에 있는 어떤 앱이나 사이트에서도 동작합니다.</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="동영상을 보다가 캡슐을 탭하고 &quot;메이퇀에서 지난번 그 가게 배달 똑같이 시켜 줘&quot;라고 말하면, Mika가 캡슐의 작은 실시간 화면에서 메이퇀을 열어 그 가게를 찾고 결제 직전에 멈춰 기다립니다. 동영상은 한 번도 멈추지 않습니다" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="샤오훙수에서 카페 목록을 보다가 캡슐을 탭해 이 화면에 대해 묻고 &quot;위의 세 곳 다중뎬핑에 저장해 줘&quot;라고 말하면, Mika가 백그라운드에서 다중뎬핑을 열어 하나씩 저장합니다" /></td>
-<td width="62%">
-<h3>📱 어떤 앱이든 조작</h3>
-<p><b>동영상을 보다가 캡슐을 탭: "메이퇀에서 지난번 그 가게 배달 똑같이 시켜 줘"</b><br/>동영상은 계속 재생됩니다. 백그라운드 화면에서 그 가게를 찾아 주문을 고르고, 결제 직전에 멈춰 내 확인을 기다립니다. 캡슐 패널에서 작은 실시간 화면을 볼 수 있습니다.</p>
-<p><b>샤오훙수에서 카페 목록을 보다가 캡슐을 탭, '이 화면에 대해 묻기': "위의 세 곳 다중뎬핑에 저장해 줘"</b><br/>보고 있던 화면을 들고 다중뎬핑으로 가서 한 곳씩 찾아 저장하고, 이름이 같은 가게나 체인 지점도 구분한 뒤 어느 곳을 저장했는지 알려 줍니다.</p>
-<p>이렇게도 말해 보세요:</p>
-<ul><li>"단톡방에서 오늘 무슨 얘기 했는지 정리해 줘"</li><li>Mika를 기본 디지털 어시스턴트로 설정하면 전원 버튼을 길게 눌러 지금 화면과 함께 부를 수 있습니다</li></ul>
-<p><sub>어떤 앱이든 동작하며 루팅도, 앱별 연동도 필요 없습니다. 로그인, 인증 코드, 결제는 사용자에게 넘깁니다.</sub></p>
-</td>
+<th colspan="2" align="center">📱 어떤 앱이든 조작</th>
+<th align="center">🌐 웹 검색</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="백그라운드 브라우저가 웹페이지를 훑고, 채팅에 휴대폰 두 대의 비교표가 나타납니다" /></td>
-<td width="62%">
-<h3>🌐 웹 검색</h3>
-<p><b>"iPhone 17 Pro와 Xiaomi 17 Pro의 가격, 배터리, 화면을 인터넷에서 비교해서 표로 보내 줘"</b><br/>백그라운드 브라우저에서 공식 사이트와 리뷰를 읽고, 출처와 수치 측정 방식의 차이까지 담은 비교표를 채팅에 올려 줍니다.</p>
-<p>이렇게도 말해 보세요:</p>
-<ul><li>"이 이어폰 평이 어떤지 찾아보고 장단점과 흔한 문제를 정리해 줘"</li><li>"이 논문 PDF를 내려받아서 한국어로 번역해 줘"</li><li>"로봇청소기 세 대의 가격과 악평을 엑셀 표로 비교해 줘"</li></ul>
-<p><sub>PC급 브라우저 내장: 로그인한 사이트는 로그인 상태를 유지하고, 다운로드와 업로드도 합니다. 봇 확인 절차는 사용자에게 넘깁니다.</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="동영상을 보다가 캡슐을 탭하고 &quot;메이퇀에서 지난번 그 가게 배달 똑같이 시켜 줘&quot;라고 말하면, Mika가 캡슐의 작은 실시간 화면에서 메이퇀을 열어 그 가게를 찾고 결제 직전에 멈춰 기다립니다. 동영상은 한 번도 멈추지 않습니다" /><br/><b>"메이퇀에서 지난번 그 가게 배달 똑같이 시켜 줘"</b><br/><sub>동영상을 보면서 캡슐로 말하면 결제 직전에 멈춰 확인을 기다립니다</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="샤오훙수에서 카페 목록을 보다가 캡슐을 탭해 이 화면에 대해 묻고 &quot;위의 세 곳 다중뎬핑에 저장해 줘&quot;라고 말하면, Mika가 백그라운드에서 다중뎬핑을 열어 하나씩 저장합니다" /><br/><b>"위의 세 곳 다중뎬핑에 저장해 줘"</b><br/><sub>샤오훙수 목록에서 '이 화면에 대해 묻기', 한 곳씩 찾아 저장</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="백그라운드 브라우저가 웹페이지를 훑고, 채팅에 휴대폰 두 대의 비교표가 나타납니다" /><br/><b>"iPhone 17 Pro와 Xiaomi 17 Pro를 표로 비교해 줘"</b><br/><sub>백그라운드 브라우저로 공식 사이트와 리뷰를 읽고 출처까지 첨부</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="청구서를 보내면 Mika가 Python을 실행해 지출 차트를 그립니다" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="갤러리에서 이번 달 영수증 사진을 골라 PDF 하나로 묶어 채팅에 보냅니다" /></td>
-<td width="62%">
-<h3>🧮 파일과 계산</h3>
-<p><b>청구서를 보내며: "지난달에 돈을 어디에 썼는지 차트로 그려 줘"</b><br/>휴대폰에서 Python을 실행해 차트와 몇 가지 요점을 답해 줍니다.</p>
-<p><b>"갤러리에서 이번 달 영수증 사진을 찾아서 PDF 하나로 묶어 줘"</b><br/>갤러리에서 영수증을 바로 골라 PDF로 만들어 채팅에 보내 주니, 열어서 넘겨 보기만 하면 됩니다.</p>
-<p>이렇게도 말해 보세요:</p>
-<ul><li>"이 녹음을 받아 적어서 회의록으로 정리해 줘"</li><li>"이 스크린샷들에 있는 표를 엑셀 하나로 합쳐 줘"</li></ul>
-<p><sub>대화마다 Linux 샌드박스가 있어 Python, Node, 셸을 실행합니다. 결과는 휴대폰의 Download/Mika 폴더에 저장됩니다.</sub></p>
-</td>
+<th colspan="2" align="center">🧮 파일과 계산</th>
+<th align="center">🎨 이미지와 동영상</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="베이지색 초대장 스타일의 독서 모임 포스터가 채팅에 나타나고, 휴대폰용 PNG와 인쇄용 A4 PDF가 함께 옵니다" /><br/><b>🎨 이미지와 동영상</b><br/><sub>"이번 주말 독서 모임 포스터 만들어 줘"<br/>바로 인쇄할 수 있는 A4 PDF도 함께</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="AI 전화의 받기 탭: 자동 응답이 대기 중이고, 받을 상대, 기다릴 시간, 항상 직접 받을 사람, 인사말, AI에게 줄 지시를 설정할 수 있습니다" /><br/><b>📞 전화 받기와 걸기</b><br/><sub>대신 전화를 받고, 볼일이 있으면 대신 걸어 줍니다<br/>끊고 나면 요약과 할 일을 정리해 줍니다</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="최근 7일 동안 가장 많이 쓴 앱을 물으면, Mika가 휴대폰의 사용 통계를 직접 읽어 몇 초 만에 순위를 매깁니다" /><br/><b>🗂️ 휴대폰 데이터</b><br/><sub>"최근 7일 동안 내가 가장 많이 쓴 앱은?"<br/>앱을 열지 않고 몇 초 만에 순위 정리</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="&quot;매일 아침 8시에 GitHub의 wangzan101/Mika에 새로 올라온 issue를 확인해서 버그만 골라 순위를 매겨 줘&quot;라고 말하면, Mika가 순위 기준을 정하고 매일 08:00에 실행되는 예약 작업을 확인합니다" /><br/><b>⏰ 자동화</b><br/><sub>"매일 8시에 새 issue를 확인해서 버그 순위를 매겨 줘"<br/>예약 작업을 만들어 제시간에 실행</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="청구서를 보내면 Mika가 Python을 실행해 지출 차트를 그립니다" /><br/><b>"지난달에 돈을 어디에 썼는지 차트로 그려 줘"</b><br/><sub>휴대폰에서 Python을 실행해 차트와 요점을 답해 줍니다</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="갤러리에서 이번 달 영수증 사진을 골라 PDF 하나로 묶어 채팅에 보냅니다" /><br/><b>"이번 달 영수증 사진을 PDF 하나로 묶어 줘"</b><br/><sub>갤러리에서 영수증을 골라 PDF로 채팅에 보내 줍니다</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="베이지색 초대장 스타일의 독서 모임 포스터가 채팅에 나타나고, 휴대폰용 PNG와 인쇄용 A4 PDF가 함께 옵니다" /><br/><b>"이번 주말 독서 모임 포스터 만들어 줘"</b><br/><sub>바로 인쇄할 수 있는 A4 PDF도 함께</sub></td>
+</tr>
+<tr>
+<th align="center">📞 전화 받기와 걸기</th>
+<th align="center">🗂️ 휴대폰 데이터</th>
+<th align="center">⏰ 자동화</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI 전화의 받기 탭: 자동 응답이 대기 중이고, 받을 상대, 기다릴 시간, 항상 직접 받을 사람, 인사말, AI에게 줄 지시를 설정할 수 있습니다" /><br/><b>대신 전화를 받고, 볼일이 있으면 대신 걸어 줍니다</b><br/><sub>끊고 나면 요약과 할 일을 정리해 줍니다</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="최근 7일 동안 가장 많이 쓴 앱을 물으면, Mika가 휴대폰의 사용 통계를 직접 읽어 몇 초 만에 순위를 매깁니다" /><br/><b>"최근 7일 동안 내가 가장 많이 쓴 앱은?"</b><br/><sub>앱을 열지 않고 몇 초 만에 순위 정리</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="&quot;매일 아침 8시에 GitHub의 wangzan101/Mika에 새로 올라온 issue를 확인해서 버그만 골라 순위를 매겨 줘&quot;라고 말하면, Mika가 순위 기준을 정하고 매일 08:00에 실행되는 예약 작업을 확인합니다" /><br/><b>"매일 8시에 새 issue를 확인해서 버그 순위를 매겨 줘"</b><br/><sub>예약 작업을 만들어 제시간에 실행</sub></td>
 </tr>
 </table>
 
 이렇게도 말해 보세요:
 
+- **앱**: "단톡방에서 오늘 무슨 얘기 했는지 정리해 줘", 기본 디지털 어시스턴트로 설정하면 전원 버튼을 길게 눌러 지금 화면과 함께 호출 <sub>(어떤 앱이든 동작, 루팅도 앱별 연동도 필요 없음. 로그인, 인증 코드, 결제는 사용자에게 넘깁니다)</sub>
+- **웹**: "이 이어폰 평이 어떤지 찾아보고 장단점을 정리해 줘", "이 논문 PDF를 내려받아서 한국어로 번역해 줘" <sub>(PC급 브라우저 내장, 로그인 상태 유지, 다운로드와 업로드 지원)</sub>
+- **파일**: "이 녹음을 받아 적어서 회의록으로 정리해 줘", "이 스크린샷들에 있는 표를 엑셀 하나로 합쳐 줘" <sub>(대화마다 Python, Node, 셸을 실행하는 Linux 샌드박스)</sub>
 - **만들기**: 사진을 보내며 "배경을 해변으로 바꿔 줘", "이 사진으로 5초짜리 동영상 만들어 줘" <sub>(이미지는 OpenAI 또는 Gemini, 동영상은 Volcengine Ark Seedance, 모두 내 키로)</sub>
 - **전화**: "수리 기사님께 전화해서 내일 몇 시에 에어컨 고치러 올 수 있는지 물어봐 줘", 통화가 끝나면 후속 메시지 초안 작성 <sub>(실시간 음성은 OpenAI Realtime 또는 Volcengine Ark Doubao)</sub>
-- **휴대폰 데이터**: "내일 회의를 4시로 옮기고 참석자 모두에게 문자 보내 줘", "방금 온 인증 코드 뭐였지?", "방해 금지 모드 켜고 내일 7시에 꺼 줘" <sub>(문자, 통화 기록, 연락처, 캘린더, 사진, 건강 데이터, 시스템 설정 스위치. 삭제하거나 문자를 보내기 전에 먼저 물어봅니다)</sub>
-- **자동화**: "이 쇼핑 앱들 출석 체크 해 주고, 앞으로 매일 8시에도 해 줘", "이거 50달러 넘게 떨어지면 알려 줘", "매일 아침 날씨 보고 비 올 때만 알려 줘"
+- **휴대폰 데이터**: "내일 회의를 4시로 옮기고 참석자 모두에게 문자 보내 줘", "방금 온 인증 코드 뭐였지?", "방해 금지 모드 켜고 내일 7시에 꺼 줘" <sub>(삭제하거나 문자를 보내기 전에 먼저 물어봅니다)</sub>
+- **자동화**: "이 쇼핑 앱들 출석 체크 해 주고, 앞으로 매일 8시에도 해 줘", "이거 50달러 넘게 떨어지면 알려 줘"
 
 ## 어디서든 부르기
 

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 
 <div align="center">
 
@@ -36,60 +36,50 @@
 
 ## 它能幫你辦什麼
 
-說一句話就好。下面都是測試機上的實際錄影和截圖，右邊是更多可以直接說的話。
+說一句話就好。下面都是測試機上的實際錄影和截圖。
 
 <sub>部分示範用到中國大陸常見的 App：美團用來叫外送，小紅書和大眾點評用來找店家。Mika 不綁定這些 App，手機上任何 App 和網站都能用。</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="你正在看影片，點膠囊說「美團上點一份上次那家的外送」，Mika 在膠囊面板的小畫面裡打開美團找到上次那家，停在下單前等你同意，影片一直沒停" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="看著小紅書的咖啡店清單，點膠囊「問這一屏」說「把前三家都在大眾點評收藏」，Mika 在背景打開大眾點評逐家收藏" /></td>
-<td width="62%">
-<h3>📱 操作任何 App</h3>
-<p><b>正在滑影片，點膠囊說：「美團上點一份上次那家的外送」</b><br/>影片不停，它在背景螢幕上找到上次那家、選好，停在下單前等你同意；膠囊面板裡能看它的即時小畫面。</p>
-<p><b>看著小紅書的咖啡店清單，點膠囊「問這一屏」：「把前三家都在大眾點評收藏」</b><br/>帶著你正在看的這個畫面，到大眾點評一家家搜尋、收藏好；同名的雜貨店、連鎖的多家分店它都會分清楚，再告訴你收的是哪家。</p>
-<p>也可以說：</p>
-<ul><li>「總結一下群組裡今天聊了什麼」</li><li>設成預設數位助理後，長按電源鍵也能帶著這個畫面叫它</li></ul>
-<p><sub>什麼 App 都能用，不用 Root，也不用每個 App 單獨適配；登入、驗證碼、付款交給你。</sub></p>
-</td>
+<th colspan="2" align="center">📱 操作任何 App</th>
+<th align="center">🌐 上網</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="背景瀏覽器翻網頁，對話裡出現兩款手機的比較表格" /></td>
-<td width="62%">
-<h3>🌐 上網</h3>
-<p><b>「上網比較一下 iPhone 17 Pro 和小米 17 Pro 的售價、電池和螢幕，做成表格傳給我」</b><br/>在背景瀏覽器裡翻官網和評測，對話裡出比較表格，資料來源和量測口徑的差別也寫清楚。</p>
-<p>也可以說：</p>
-<ul><li>「搜搜大家對這款耳機的評價，總結優缺點和常見毛病」</li><li>「把這篇論文的 PDF 下載下來，翻成中文」</li><li>「比較三款掃地機器人的價格和負評，做成 Excel」</li></ul>
-<p><sub>內建電腦版瀏覽器：登入過的網站保持登入，能下載、上傳；遇到機器人驗證交給你。</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="你正在看影片，點膠囊說「美團上點一份上次那家的外送」，Mika 在膠囊面板的小畫面裡打開美團找到上次那家，停在下單前等你同意，影片一直沒停" /><br/><b>「美團上點一份上次那家的外送」</b><br/><sub>滑著影片點膠囊說，影片不停；停在下單前等你同意</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="看著小紅書的咖啡店清單，點膠囊「問這一屏」說「把前三家都在大眾點評收藏」，Mika 在背景打開大眾點評逐家收藏" /><br/><b>「把前三家都在大眾點評收藏」</b><br/><sub>看著小紅書的清單「問這一屏」，它一家家搜到收好</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="背景瀏覽器翻網頁，對話裡出現兩款手機的比較表格" /><br/><b>「比較 iPhone 17 Pro 和小米 17 Pro，做成表格」</b><br/><sub>背景瀏覽器翻官網和評測，表格附上資料來源</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="傳一份帳單，Mika 跑 Python 畫出花費圖" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="從相簿挑出這個月的單據照片，合成一個 PDF 傳到對話裡" /></td>
-<td width="62%">
-<h3>🧮 檔案與運算</h3>
-<p><b>傳一份帳單：「看看上個月錢都花到哪了，畫個圖」</b><br/>在手機裡跑 Python，回你一張圖和幾句結論。</p>
-<p><b>「把相簿裡這個月的單據照片找出來，合成一個 PDF 傳給我」</b><br/>直接從相簿挑出單據，合成 PDF 傳到對話裡，點開就能翻。</p>
-<p>也可以說：</p>
-<ul><li>「把這段錄音轉成文字，整理成會議紀錄」</li><li>「把這幾張截圖裡的表格彙整成一個 Excel」</li></ul>
-<p><sub>每個對話一個 Linux 沙箱，能跑 Python、Node 和 shell；結果存到手機的「下載/Mika」。</sub></p>
-</td>
+<th colspan="2" align="center">🧮 檔案與運算</th>
+<th align="center">🎨 生成圖片和影片</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="對話裡出現一張米色邀請函風格的「慢讀一本書」讀書會海報，附手機用 PNG 和 A4 列印用 PDF" /><br/><b>🎨 生成圖片和影片</b><br/><sub>「幫週末的讀書會做一張海報」<br/>出圖，另附可以直接列印的 A4 PDF</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="AI 接打電話的接聽頁：自動接聽來電待命中，可設定接聽範圍、接聽等待、始終由本人接聽、開場白和給 AI 的交代" /><br/><b>📞 接打電話</b><br/><sub>來電它幫你接，要辦的事它幫你打<br/>掛斷後給你摘要和待辦</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="問「最近 7 天我滑最多的是哪幾個 App」，Mika 直接讀手機的使用時間，幾秒就排出名次" /><br/><b>🗂️ 讀寫手機資料</b><br/><sub>「最近 7 天我滑最多的是哪幾個 App？」<br/>不開 App，幾秒排出名次</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="說「每天早上 8 點看看 GitHub 上 wangzan101/Mika 新開的 issue，挑出 bug 排個序傳給我」，Mika 定好排序規則，確認排程任務每天 08:00 執行" /><br/><b>⏰ 自動化</b><br/><sub>「每天 8 點看看新開的 issue，挑出 bug 排個序」<br/>建好排程任務，時間到自己辦</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="傳一份帳單，Mika 跑 Python 畫出花費圖" /><br/><b>「看看上個月錢都花到哪了，畫個圖」</b><br/><sub>在手機裡跑 Python，回你一張圖和幾句結論</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="從相簿挑出這個月的單據照片，合成一個 PDF 傳到對話裡" /><br/><b>「把這個月的單據照片合成一個 PDF」</b><br/><sub>直接從相簿挑出單據，PDF 傳到對話裡</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="對話裡出現一張米色邀請函風格的「慢讀一本書」讀書會海報，附手機用 PNG 和 A4 列印用 PDF" /><br/><b>「幫週末的讀書會做一張海報」</b><br/><sub>出圖，另附可以直接列印的 A4 PDF</sub></td>
+</tr>
+<tr>
+<th align="center">📞 接打電話</th>
+<th align="center">🗂️ 讀寫手機資料</th>
+<th align="center">⏰ 自動化</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI 接打電話的接聽頁：自動接聽來電待命中，可設定接聽範圍、接聽等待、始終由本人接聽、開場白和給 AI 的交代" /><br/><b>來電它幫你接，要辦的事它幫你打</b><br/><sub>掛斷後給你摘要和待辦</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="問「最近 7 天我滑最多的是哪幾個 App」，Mika 直接讀手機的使用時間，幾秒就排出名次" /><br/><b>「最近 7 天我滑最多的是哪幾個 App？」</b><br/><sub>不開 App，幾秒排出名次</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="說「每天早上 8 點看看 GitHub 上 wangzan101/Mika 新開的 issue，挑出 bug 排個序傳給我」，Mika 定好排序規則，確認排程任務每天 08:00 執行" /><br/><b>「每天 8 點看看新開的 issue，挑出 bug 排個序」</b><br/><sub>建好排程任務，時間到自己辦</sub></td>
 </tr>
 </table>
 
 還可以說：
 
+- **操作 App**：「總結一下群組裡今天聊了什麼」；設成預設數位助理後，長按電源鍵也能帶著這個畫面叫它<sub>（什麼 App 都能用，不用 Root、不用每個 App 單獨適配；登入、驗證碼、付款交給你）</sub>
+- **上網**：「搜搜大家對這款耳機的評價，總結優缺點」「把這篇論文的 PDF 下載下來，翻成中文」<sub>（內建電腦版瀏覽器，登入過的網站保持登入，能下載、上傳）</sub>
+- **檔案**：「把這段錄音轉成文字，整理成會議紀錄」「把這幾張截圖裡的表格彙整成一個 Excel」<sub>（每個對話一個 Linux 沙箱，能跑 Python、Node 和 shell）</sub>
 - **生成**：傳一張照片「背景換成海邊」；「用這張照片做一段 5 秒的影片」<sub>（畫圖用 OpenAI 或 Gemini，做影片用火山方舟 Seedance，都用你自己的 Key）</sub>
 - **電話**：「打給王師傅，問明天幾點能來修冷氣」；接完電話，順手起草一則微信跟進訊息<sub>（即時語音用 OpenAI Realtime 或火山方舟豆包）</sub>
-- **手機資料**：「明天的會改到 4 點，傳簡訊告訴與會的人」「剛才那則驗證碼是多少」「開勿擾，明早 7 點關掉」<sub>（簡訊、通話紀錄、聯絡人、行事曆、相簿、健康資料、系統開關；刪除、傳簡訊前先問你）</sub>
-- **自動化**：「把幾個購物 App 的簽到都做了，以後每天 8 點自動做」「這件降價超過 50 元告訴我」「每天早上看看天氣，會下雨才提醒我」
+- **手機資料**：「明天的會改到 4 點，傳簡訊告訴與會的人」「剛才那則驗證碼是多少」「開勿擾，明早 7 點關掉」<sub>（刪除、傳簡訊前先問你）</sub>
+- **自動化**：「把幾個購物 App 的簽到都做了，以後每天 8 點自動做」「這件降價超過 50 元告訴我」
 
 ## 在哪都能叫它
 

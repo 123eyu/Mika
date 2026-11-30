@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -35,60 +35,50 @@ Mika mengoperasikan aplikasi, menjelajah web, menjalankan kode, membuat gambar d
 
 ## Apa yang bisa Mika lakukan untuk Anda
 
-Cukup ucapkan. Semua di bawah ini adalah rekaman layar atau tangkapan layar asli dari ponsel uji; di sebelah kanan ada hal lain yang bisa Anda ucapkan.
+Cukup ucapkan. Semua di bawah ini adalah rekaman layar atau tangkapan layar asli dari ponsel uji.
 
 <sub>Beberapa demo memakai aplikasi yang populer di Tiongkok: WeChat adalah aplikasi perpesanan utama di sana, Meituan untuk pesan-antar makanan, sedangkan Xiaohongshu (RED) dan Dianping untuk mencari tempat yang ingin dikunjungi. Mika tidak terikat pada aplikasi-aplikasi itu; Mika bisa dipakai dengan aplikasi atau situs web apa pun di ponsel Anda.</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="Sambil menonton video, ketuk kapsul dan ucapkan &quot;pesan makanan yang sama seperti terakhir kali di Meituan&quot;; Mika membuka Meituan di tampilan langsung kecil pada kapsul, menemukan restoran itu dan berhenti sebelum pembayaran untuk menunggu Anda; videonya tidak pernah berhenti" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="Sambil melihat daftar kafe di Xiaohongshu, ketuk kapsul, tanya tentang layar ini dan ucapkan &quot;simpan tiga teratas di Dianping&quot;; Mika membuka Dianping di latar belakang dan menyimpannya satu per satu" /></td>
-<td width="62%">
-<h3>📱 Mengoperasikan aplikasi apa pun</h3>
-<p><b>Sambil menonton video, ketuk kapsul: "Pesan makanan yang sama seperti terakhir kali di Meituan"</b><br/>Videonya tetap berjalan. Di layar latar belakang, Mika menemukan restoran itu, memilih pesanannya dan berhenti sebelum pembayaran untuk menunggu persetujuan Anda; panel kapsul menampilkan tampilan langsung kecil.</p>
-<p><b>Sambil melihat daftar kafe di Xiaohongshu, ketuk kapsul, "Tanya tentang layar ini": "Simpan tiga teratas di Dianping"</b><br/>Mika membawa layar yang sedang Anda lihat ke Dianping, mencari dan menyimpan setiap tempat, membedakan toko bernama sama dan cabang jaringan, lalu memberi tahu Anda mana saja yang sudah disimpan.</p>
-<p>Anda juga bisa mengucapkan:</p>
-<ul><li>"Rangkum apa saja yang dibahas grup hari ini"</li><li>Jadikan Mika asisten digital default, lalu tekan lama tombol daya untuk memanggilnya beserta layar saat ini</li></ul>
-<p><sub>Bisa dengan aplikasi apa pun, tanpa root dan tanpa integrasi khusus per aplikasi; login, kode verifikasi, dan pembayaran diserahkan kepada Anda.</sub></p>
-</td>
+<th colspan="2" align="center">📱 Mengoperasikan aplikasi apa pun</th>
+<th align="center">🌐 Menjelajah web</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="Peramban latar belakang menelusuri halaman web dan tabel perbandingan dua ponsel muncul di obrolan" /></td>
-<td width="62%">
-<h3>🌐 Menjelajah web</h3>
-<p><b>"Bandingkan harga, baterai, dan layar iPhone 17 Pro dan Xiaomi 17 Pro secara online lalu kirimi saya tabelnya"</b><br/>Mika membaca situs resmi dan ulasan di peramban latar belakang lalu menaruh tabel perbandingan di obrolan, lengkap dengan sumber dan perbedaan cara pengukuran angkanya.</p>
-<p>Anda juga bisa mengucapkan:</p>
-<ul><li>"Lihat apa kata orang tentang earbud ini dan rangkum kelebihan, kekurangan, serta masalah yang sering muncul"</li><li>"Unduh PDF makalah ini dan terjemahkan ke bahasa Indonesia"</li><li>"Bandingkan harga dan ulasan buruk tiga robot vakum dalam lembar Excel"</li></ul>
-<p><sub>Peramban bawaan kelas desktop: tetap masuk di situs yang pernah Anda masuki, bisa mengunduh dan mengunggah; pemeriksaan anti-bot diserahkan kepada Anda.</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="Sambil menonton video, ketuk kapsul dan ucapkan &quot;pesan makanan yang sama seperti terakhir kali di Meituan&quot;; Mika membuka Meituan di tampilan langsung kecil pada kapsul, menemukan restoran itu dan berhenti sebelum pembayaran untuk menunggu Anda; videonya tidak pernah berhenti" /><br/><b>"Pesan makanan yang sama seperti terakhir kali di Meituan"</b><br/><sub>Diucapkan dari kapsul sambil video diputar; berhenti sebelum pembayaran untuk menunggu persetujuan Anda</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="Sambil melihat daftar kafe di Xiaohongshu, ketuk kapsul, tanya tentang layar ini dan ucapkan &quot;simpan tiga teratas di Dianping&quot;; Mika membuka Dianping di latar belakang dan menyimpannya satu per satu" /><br/><b>"Simpan tiga teratas di Dianping"</b><br/><sub>"Tanya tentang layar ini" pada daftar Xiaohongshu; Mika mencari dan menyimpan setiap tempat</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="Peramban latar belakang menelusuri halaman web dan tabel perbandingan dua ponsel muncul di obrolan" /><br/><b>"Bandingkan iPhone 17 Pro dan Xiaomi 17 Pro dalam tabel"</b><br/><sub>Membaca situs resmi dan ulasan di peramban latar belakang; lengkap dengan sumber</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="Kirim sebuah tagihan dan Mika menjalankan Python untuk menggambar grafik pengeluaran" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="Memilih foto struk bulan ini dari galeri dan menggabungkannya menjadi satu PDF di obrolan" /></td>
-<td width="62%">
-<h3>🧮 File dan komputasi</h3>
-<p><b>Kirim sebuah tagihan: "Bulan lalu uang saya habis ke mana? Buatkan grafiknya"</b><br/>Mika menjalankan Python di ponsel dan membalas dengan grafik serta beberapa kesimpulan.</p>
-<p><b>"Cari foto struk bulan ini di galeri saya dan gabungkan menjadi satu PDF"</b><br/>Mika memilih struk langsung dari galeri, membuat PDF dan mengirimkannya ke obrolan, siap dibuka-buka.</p>
-<p>Anda juga bisa mengucapkan:</p>
-<ul><li>"Transkripsikan rekaman ini dan jadikan notulen rapat"</li><li>"Gabungkan tabel di tangkapan layar ini menjadi satu lembar Excel"</li></ul>
-<p><sub>Setiap obrolan punya sandbox Linux yang menjalankan Python, Node, dan shell; hasilnya disimpan di folder Download/Mika di ponsel.</sub></p>
-</td>
+<th colspan="2" align="center">🧮 File dan komputasi</th>
+<th align="center">🎨 Gambar dan video</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="Poster bergaya undangan berwarna krem untuk klub buku muncul di obrolan, dengan PNG untuk ponsel dan PDF A4 untuk dicetak" /><br/><b>🎨 Gambar dan video</b><br/><sub>"Buatkan poster untuk klub buku akhir pekan ini"<br/>Plus PDF A4 yang siap dicetak</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="Tab menjawab pada panggilan AI: jawab otomatis dalam keadaan siaga, dengan pengaturan siapa yang dijawab, berapa lama menunggu, siapa yang selalu Anda jawab sendiri, salam pembuka, dan instruksi untuk AI" /><br/><b>📞 Menerima dan melakukan panggilan</b><br/><sub>Menjawab panggilan untuk Anda dan menelepon untuk menyelesaikan urusan<br/>Setelah ditutup, Anda mendapat ringkasan dan daftar tindak lanjut</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="Ditanya aplikasi mana yang paling sering dipakai dalam 7 hari terakhir, Mika langsung membaca statistik penggunaan ponsel dan mengurutkannya dalam hitungan detik" /><br/><b>🗂️ Data ponsel</b><br/><sub>"Aplikasi apa yang paling sering saya pakai 7 hari terakhir?"<br/>Tanpa membuka aplikasi apa pun, diurutkan dalam hitungan detik</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="Ucapkan &quot;setiap pagi jam 8, periksa issue baru di wangzan101/Mika di GitHub, pilih yang berupa bug dan urutkan&quot;; Mika menyepakati aturan pengurutannya dan mengonfirmasi tugas terjadwal yang berjalan setiap hari pukul 08.00" /><br/><b>⏰ Otomatisasi</b><br/><sub>"Setiap hari jam 8, periksa issue baru dan urutkan bug-nya"<br/>Membuat tugas terjadwal yang berjalan tepat waktu</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="Kirim sebuah tagihan dan Mika menjalankan Python untuk menggambar grafik pengeluaran" /><br/><b>"Bulan lalu uang saya habis ke mana? Buatkan grafiknya"</b><br/><sub>Menjalankan Python di ponsel dan membalas dengan grafik serta beberapa kesimpulan</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="Memilih foto struk bulan ini dari galeri dan menggabungkannya menjadi satu PDF di obrolan" /><br/><b>"Gabungkan foto struk bulan ini menjadi satu PDF"</b><br/><sub>Memilih struk dari galeri dan mengirim PDF-nya ke obrolan</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="Poster bergaya undangan berwarna krem untuk klub buku muncul di obrolan, dengan PNG untuk ponsel dan PDF A4 untuk dicetak" /><br/><b>"Buatkan poster untuk klub buku akhir pekan ini"</b><br/><sub>Plus PDF A4 yang siap dicetak</sub></td>
+</tr>
+<tr>
+<th align="center">📞 Menerima dan melakukan panggilan</th>
+<th align="center">🗂️ Data ponsel</th>
+<th align="center">⏰ Otomatisasi</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="Tab menjawab pada panggilan AI: jawab otomatis dalam keadaan siaga, dengan pengaturan siapa yang dijawab, berapa lama menunggu, siapa yang selalu Anda jawab sendiri, salam pembuka, dan instruksi untuk AI" /><br/><b>Menjawab panggilan untuk Anda dan menelepon untuk menyelesaikan urusan</b><br/><sub>Setelah ditutup, Anda mendapat ringkasan dan daftar tindak lanjut</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Ditanya aplikasi mana yang paling sering dipakai dalam 7 hari terakhir, Mika langsung membaca statistik penggunaan ponsel dan mengurutkannya dalam hitungan detik" /><br/><b>"Aplikasi apa yang paling sering saya pakai 7 hari terakhir?"</b><br/><sub>Tanpa membuka aplikasi apa pun, diurutkan dalam hitungan detik</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Ucapkan &quot;setiap pagi jam 8, periksa issue baru di wangzan101/Mika di GitHub, pilih yang berupa bug dan urutkan&quot;; Mika menyepakati aturan pengurutannya dan mengonfirmasi tugas terjadwal yang berjalan setiap hari pukul 08.00" /><br/><b>"Setiap hari jam 8, periksa issue baru dan urutkan bug-nya"</b><br/><sub>Membuat tugas terjadwal yang berjalan tepat waktu</sub></td>
 </tr>
 </table>
 
 Anda juga bisa mengucapkan:
 
+- **Aplikasi**: "Rangkum apa saja yang dibahas grup hari ini"; jadikan Mika asisten digital default, lalu tekan lama tombol daya untuk memanggilnya beserta layar saat ini <sub>(bisa dengan aplikasi apa pun, tanpa root dan tanpa integrasi khusus per aplikasi; login, kode verifikasi, dan pembayaran diserahkan kepada Anda)</sub>
+- **Web**: "Lihat apa kata orang tentang earbud ini dan rangkum kelebihan dan kekurangannya", "Unduh PDF makalah ini dan terjemahkan ke bahasa Indonesia" <sub>(peramban bawaan kelas desktop yang tetap masuk, bisa mengunduh dan mengunggah)</sub>
+- **File**: "Transkripsikan rekaman ini dan jadikan notulen rapat", "Gabungkan tabel di tangkapan layar ini menjadi satu lembar Excel" <sub>(setiap obrolan punya sandbox Linux yang menjalankan Python, Node, dan shell)</sub>
 - **Kreasi**: kirim foto, "ganti latar belakangnya jadi pantai"; "buat video 5 detik dari foto ini" <sub>(gambar dengan OpenAI atau Gemini, video dengan Volcengine Ark Seedance, semuanya memakai kunci Anda sendiri)</sub>
 - **Panggilan**: "Telepon tukang servis dan tanyakan jam berapa dia bisa datang memperbaiki AC besok"; setelah panggilan, susun pesan tindak lanjut <sub>(suara real-time dengan OpenAI Realtime atau Volcengine Ark Doubao)</sub>
-- **Data ponsel**: "Pindahkan rapat besok ke jam 4 dan kirim SMS ke semua yang diundang", "Kode verifikasi barusan berapa?", "Nyalakan Jangan Ganggu dan matikan besok jam 7" <sub>(SMS, log panggilan, kontak, kalender, foto, data kesehatan, sakelar sistem; bertanya dulu sebelum menghapus atau mengirim SMS)</sub>
-- **Otomatisasi**: "Lakukan check-in harian saya di aplikasi belanja ini, dan mulai sekarang setiap hari jam 8", "Beri tahu saya kalau harga barang ini turun lebih dari Rp500.000", "Cek cuaca setiap pagi dan ingatkan saya hanya kalau akan hujan"
+- **Data ponsel**: "Pindahkan rapat besok ke jam 4 dan kirim SMS ke semua yang diundang", "Kode verifikasi barusan berapa?", "Nyalakan Jangan Ganggu dan matikan besok jam 7" <sub>(bertanya dulu sebelum menghapus atau mengirim SMS)</sub>
+- **Otomatisasi**: "Lakukan check-in harian saya di aplikasi belanja ini, dan mulai sekarang setiap hari jam 8", "Beri tahu saya kalau harga barang ini turun lebih dari Rp500.000"
 
 ## Panggil dari mana saja
 

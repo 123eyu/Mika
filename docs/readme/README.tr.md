@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -33,60 +33,50 @@ Uygulamaları kullanır, web'de gezinir, kod çalıştırır, görsel ve video �
 
 ## Senin için neler yapabilir
 
-Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran kaydı ya da ekran görüntüsü; sağda söyleyebileceğin başka şeyler var.
+Söylemen yeterli. Aşağıdakilerin hepsi bir test telefonundan gerçek ekran kaydı ya da ekran görüntüsü.
 
 <sub>Demoların bazıları Çin'de yaygın uygulamaları kullanıyor: WeChat oradaki ana mesajlaşma uygulaması, Meituan yemek siparişi için, Xiaohongshu (RED) ve Dianping ise gidilecek yer bulmak için kullanılıyor. Mika onlara bağlı değil; telefonundaki her uygulama ve web sitesiyle çalışır.</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="Video izlerken kapsüle dokunup &quot;Meituan'dan geçen seferki yemeğin aynısını sipariş et&quot; demek; Mika Meituan'ı kapsülün küçük canlı görünümünde açar, o restoranı bulur ve ödemeden önce durup seni bekler; video hiç durmaz" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="Xiaohongshu'da bir kafe listesine bakarken kapsüle dokunup bu ekran hakkında sormak ve &quot;ilk üçünü Dianping'e kaydet&quot; demek; Mika arka planda Dianping'i açar ve onları tek tek kaydeder" /></td>
-<td width="62%">
-<h3>📱 Her uygulamayı kullanır</h3>
-<p><b>Video izlerken kapsüle dokun: "Meituan'dan geçen seferki yemeğin aynısını sipariş et"</b><br/>Video oynamaya devam eder. Arka plan ekranında o restoranı bulur, siparişi seçer ve ödemeden önce onayın için durur; kapsül panelinde küçük bir canlı görünüm vardır.</p>
-<p><b>Xiaohongshu'da bir kafe listesine bakarken kapsüle dokun, "Bu ekran hakkında sor": "İlk üçünü Dianping'e kaydet"</b><br/>Baktığın ekranı Dianping'e götürür, her yeri bulup kaydeder, aynı adlı dükkânları ve zincir şubelerini birbirinden ayırır, sonra hangilerini kaydettiğini söyler.</p>
-<p>Şunları da söyleyebilirsin:</p>
-<ul><li>"Grupta bugün neler konuşulduğunu özetle"</li><li>Mika'yı varsayılan dijital asistan yap ve o anki ekranla çağırmak için güç düğmesine uzun bas</li></ul>
-<p><sub>Her uygulamayla çalışır, root ve uygulama başına entegrasyon gerekmez; girişler, doğrulama kodları ve ödemeler sana bırakılır.</sub></p>
-</td>
+<th colspan="2" align="center">📱 Her uygulamayı kullanır</th>
+<th align="center">🌐 Web'de gezinir</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="Arka plandaki tarayıcı web sayfalarını geziyor ve sohbette iki telefonun karşılaştırma tablosu beliriyor" /></td>
-<td width="62%">
-<h3>🌐 Web'de gezinir</h3>
-<p><b>"iPhone 17 Pro ile Xiaomi 17 Pro'nun fiyatını, pilini ve ekranını internette karşılaştır, bana tablo gönder"</b><br/>Arka plandaki tarayıcıda resmî siteleri ve incelemeleri okur, sohbete kaynakları ve sayıların ölçülme biçimindeki farkları da içeren bir karşılaştırma tablosu koyar.</p>
-<p>Şunları da söyleyebilirsin:</p>
-<ul><li>"İnsanların bu kulaklıklar hakkında ne dediğine bak, artılarını, eksilerini ve sık görülen sorunları özetle"</li><li>"Bu makalenin PDF'ini indir ve Türkçeye çevir"</li><li>"Üç robot süpürgenin fiyatlarını ve kötü yorumlarını bir Excel tablosunda karşılaştır"</li></ul>
-<p><sub>Yerleşik, masaüstü sınıfı bir tarayıcı: giriş yaptığın sitelerde oturumunu açık tutar, indirir ve yükler; bot kontrollerini sana bırakır.</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="Video izlerken kapsüle dokunup &quot;Meituan'dan geçen seferki yemeğin aynısını sipariş et&quot; demek; Mika Meituan'ı kapsülün küçük canlı görünümünde açar, o restoranı bulur ve ödemeden önce durup seni bekler; video hiç durmaz" /><br/><b>"Meituan'dan geçen seferki yemeğin aynısını sipariş et"</b><br/><sub>Video oynarken kapsülden söylenir; ödemeden önce onayın için durur</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="Xiaohongshu'da bir kafe listesine bakarken kapsüle dokunup bu ekran hakkında sormak ve &quot;ilk üçünü Dianping'e kaydet&quot; demek; Mika arka planda Dianping'i açar ve onları tek tek kaydeder" /><br/><b>"İlk üçünü Dianping'e kaydet"</b><br/><sub>Xiaohongshu listesinde "Bu ekran hakkında sor"; her birini bulup kaydeder</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="Arka plandaki tarayıcı web sayfalarını geziyor ve sohbette iki telefonun karşılaştırma tablosu beliriyor" /><br/><b>"iPhone 17 Pro ile Xiaomi 17 Pro'yu bir tabloda karşılaştır"</b><br/><sub>Arka plandaki tarayıcıda resmî siteleri ve incelemeleri okur; kaynaklar dahil</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="Bir fatura gönder, Mika Python çalıştırıp bir harcama grafiği çizsin" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="Galeriden bu ayın fiş fotoğraflarını seçip sohbette tek bir PDF'te topluyor" /></td>
-<td width="62%">
-<h3>🧮 Dosyalar ve hesaplama</h3>
-<p><b>Bir fatura gönder: "Geçen ay param nereye gitti? Bir grafik çiz"</b><br/>Telefonda Python çalıştırır ve bir grafikle birkaç çıkarım içeren bir cevap verir.</p>
-<p><b>"Galerimde bu ayın fiş fotoğraflarını bul ve hepsini tek bir PDF'te topla"</b><br/>Fişleri doğrudan galeriden seçer, bir PDF hazırlar ve göz atmaya hazır hâlde sohbete gönderir.</p>
-<p>Şunları da söyleyebilirsin:</p>
-<ul><li>"Bu kaydı yazıya dök ve toplantı notuna çevir"</li><li>"Bu ekran görüntülerindeki tabloları tek bir Excel tablosunda birleştir"</li></ul>
-<p><sub>Her sohbetin Python, Node ve shell çalıştıran bir Linux sandbox'ı var; sonuçlar telefonun Download/Mika klasörüne kaydedilir.</sub></p>
-</td>
+<th colspan="2" align="center">🧮 Dosyalar ve hesaplama</th>
+<th align="center">🎨 Görseller ve videolar</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="Sohbette bir kitap kulübü için bej renkli, davetiye tarzı bir afiş beliriyor; telefonlar için bir PNG ve baskı için A4 bir PDF ile birlikte" /><br/><b>🎨 Görseller ve videolar</b><br/><sub>"Bu hafta sonunun kitap kulübü için bir afiş yap"<br/>Üstüne baskıya hazır A4 bir PDF</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="AI aramalarının yanıtlama sekmesi: otomatik yanıtlama beklemede; kime yanıt verileceği, ne kadar bekleneceği, her zaman kendin yanıtlayacağın kişiler, karşılama mesajı ve yapay zekâ için talimat ayarları" /><br/><b>📞 Aramaları yanıtla ve arama yap</b><br/><sub>Senin yerine aramaları yanıtlar, iş halletmek için arama yapar<br/>Kapattıktan sonra bir özet ve yapılacaklar listesi gelir</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="Son 7 günde en çok hangi uygulamaların kullanıldığı sorulunca Mika telefonun kullanım istatistiklerini doğrudan okur ve saniyeler içinde sıralar" /><br/><b>🗂️ Telefon verileri</b><br/><sub>"Son 7 günde en çok hangi uygulamaları kullandım?"<br/>Hiçbir uygulama açılmadan, saniyeler içinde sıralanır</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="&quot;Her sabah 8'de GitHub'da wangzan101/Mika'daki yeni issue'lara bak, hataları ayıkla ve sırala&quot; de; Mika sıralama kurallarında seninle anlaşır ve her gün 08:00'de çalışan zamanlanmış bir görevi onaylar" /><br/><b>⏰ Otomasyon</b><br/><sub>"Her gün 8'de yeni issue'lara bak ve hataları sırala"<br/>Zamanında çalışan bir zamanlanmış görev kurar</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="Bir fatura gönder, Mika Python çalıştırıp bir harcama grafiği çizsin" /><br/><b>"Geçen ay param nereye gitti? Bir grafik çiz"</b><br/><sub>Telefonda Python çalıştırır, bir grafik ve birkaç çıkarımla cevap verir</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="Galeriden bu ayın fiş fotoğraflarını seçip sohbette tek bir PDF'te topluyor" /><br/><b>"Bu ayın fiş fotoğraflarını tek bir PDF'te topla"</b><br/><sub>Fişleri galeriden seçer ve PDF'i sohbete gönderir</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="Sohbette bir kitap kulübü için bej renkli, davetiye tarzı bir afiş beliriyor; telefonlar için bir PNG ve baskı için A4 bir PDF ile birlikte" /><br/><b>"Bu hafta sonunun kitap kulübü için bir afiş yap"</b><br/><sub>Üstüne baskıya hazır A4 bir PDF</sub></td>
+</tr>
+<tr>
+<th align="center">📞 Aramaları yanıtla ve arama yap</th>
+<th align="center">🗂️ Telefon verileri</th>
+<th align="center">⏰ Otomasyon</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI aramalarının yanıtlama sekmesi: otomatik yanıtlama beklemede; kime yanıt verileceği, ne kadar bekleneceği, her zaman kendin yanıtlayacağın kişiler, karşılama mesajı ve yapay zekâ için talimat ayarları" /><br/><b>Senin yerine aramaları yanıtlar, iş halletmek için arama yapar</b><br/><sub>Kapattıktan sonra bir özet ve yapılacaklar listesi gelir</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Son 7 günde en çok hangi uygulamaların kullanıldığı sorulunca Mika telefonun kullanım istatistiklerini doğrudan okur ve saniyeler içinde sıralar" /><br/><b>"Son 7 günde en çok hangi uygulamaları kullandım?"</b><br/><sub>Hiçbir uygulama açılmadan, saniyeler içinde sıralanır</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="&quot;Her sabah 8'de GitHub'da wangzan101/Mika'daki yeni issue'lara bak, hataları ayıkla ve sırala&quot; de; Mika sıralama kurallarında seninle anlaşır ve her gün 08:00'de çalışan zamanlanmış bir görevi onaylar" /><br/><b>"Her gün 8'de yeni issue'lara bak ve hataları sırala"</b><br/><sub>Zamanında çalışan bir zamanlanmış görev kurar</sub></td>
 </tr>
 </table>
 
 Şunları da söyleyebilirsin:
 
+- **Uygulamalar**: "Grupta bugün neler konuşulduğunu özetle"; Mika'yı varsayılan dijital asistan yap ve o anki ekranla çağırmak için güç düğmesine uzun bas <sub>(her uygulamayla çalışır, root ve uygulama başına entegrasyon gerekmez; girişler, doğrulama kodları ve ödemeler sana bırakılır)</sub>
+- **Web**: "İnsanların bu kulaklıklar hakkında ne dediğine bak, artılarını ve eksilerini özetle", "Bu makalenin PDF'ini indir ve Türkçeye çevir" <sub>(yerleşik, masaüstü sınıfı bir tarayıcı: oturumunu açık tutar, indirir ve yükler)</sub>
+- **Dosyalar**: "Bu kaydı yazıya dök ve toplantı notuna çevir", "Bu ekran görüntülerindeki tabloları tek bir Excel tablosunda birleştir" <sub>(her sohbetin Python, Node ve shell çalıştıran bir Linux sandbox'ı var)</sub>
 - **Üret**: bir fotoğraf gönder, "arka planı bir plajla değiştir"; "bu fotoğraftan 5 saniyelik bir video yap" <sub>(görseller OpenAI veya Gemini ile, videolar Volcengine Ark Seedance ile, hepsi kendi anahtarınla)</sub>
 - **Aramalar**: "Tamirciyi ara ve yarın klimayı tamire saat kaçta gelebileceğini sor"; bir aramadan sonra takip mesajı taslağı hazırla <sub>(OpenAI Realtime veya Volcengine Ark Doubao ile gerçek zamanlı ses)</sub>
-- **Telefon verileri**: "Yarınki toplantıyı 4'e al ve davet edilen herkese mesaj at", "Az önceki doğrulama kodu neydi?", "Rahatsız Etmeyin'i aç ve yarın 7'de kapat" <sub>(SMS, arama kaydı, kişiler, takvim, fotoğraflar, sağlık verileri, sistem ayarları; silmeden ya da mesaj atmadan önce sana sorar)</sub>
-- **Otomasyon**: "Bu alışveriş uygulamalarında günlük girişlerimi yap, bundan sonra da her gün 8'de", "Bunun fiyatı 50 dolardan fazla düşünce bana haber ver", "Her sabah hava durumuna bak, sadece yağmur yağacaksa bana hatırlat"
+- **Telefon verileri**: "Yarınki toplantıyı 4'e al ve davet edilen herkese mesaj at", "Az önceki doğrulama kodu neydi?", "Rahatsız Etmeyin'i aç ve yarın 7'de kapat" <sub>(silmeden ya da mesaj atmadan önce sana sorar)</sub>
+- **Otomasyon**: "Bu alışveriş uygulamalarında günlük girişlerimi yap, bundan sonra da her gün 8'de", "Bunun fiyatı 50 dolardan fazla düşünce bana haber ver"
 
 ## Her yerden çağır
 

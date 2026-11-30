@@ -32,60 +32,50 @@ English · [简体中文](docs/readme/README.zh-CN.md) · [繁體中文](docs/re
 
 ## What it can do for you
 
-Just say it. Everything below is a real screen recording or screenshot from a test phone; on the right are more things you can say.
+Just say it. Everything below is a real screen recording or screenshot from a test phone.
 
 <sub>Several demos use apps popular in China: WeChat is the main messaging app there, Meituan is for food delivery, and Xiaohongshu (RED) and Dianping are for finding places to go. Mika isn't tied to them; it works with any app or website on your phone.</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="docs/media/readme/app-capsule-order.webp" width="150" alt="While watching a video, tap the capsule and say &quot;order the same takeout as last time on Meituan&quot;; Mika opens Meituan in the capsule's small live view, finds that restaurant and stops before checkout to wait for you; the video never pauses" /> <img src="docs/media/readme/app-ask-screen-save.webp" width="150" alt="Looking at a list of cafés on Xiaohongshu, tap the capsule, ask about this screen and say &quot;save the top three on Dianping&quot;; Mika opens Dianping in the background and saves them one by one" /></td>
-<td width="62%">
-<h3>📱 Operate any app</h3>
-<p><b>Watching a video, tap the capsule: "Order the same takeout as last time on Meituan"</b><br/>The video keeps playing. On the background screen it finds that restaurant, picks the order and stops before checkout for your OK; the capsule panel shows a small live view.</p>
-<p><b>Looking at a café list on Xiaohongshu, tap the capsule, "Ask about this screen": "Save the top three on Dianping"</b><br/>It takes the screen you're looking at to Dianping, finds and saves each place, tells apart same-name shops and chain branches, then tells you which ones it saved.</p>
-<p>You can also say:</p>
-<ul><li>"Sum up what the group chatted about today"</li><li>Set Mika as the default digital assistant and long-press the power button to call it with the current screen</li></ul>
-<p><sub>Works with any app, no root and no per-app integration; logins, verification codes and payments are handed to you.</sub></p>
-</td>
+<th colspan="2" align="center">📱 Operate any app</th>
+<th align="center">🌐 Browse the web</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="docs/media/readme/web-compare-phones.webp" width="150" alt="The background browser goes through web pages and a comparison table of two phones appears in the chat" /></td>
-<td width="62%">
-<h3>🌐 Browse the web</h3>
-<p><b>"Compare the price, battery and screen of the iPhone 17 Pro and Xiaomi 17 Pro online and send me a table"</b><br/>It reads official sites and reviews in the background browser and puts a comparison table in the chat, with sources and any differences in how the numbers were measured.</p>
-<p>You can also say:</p>
-<ul><li>"See what people say about these earbuds and sum up the pros, cons and common problems"</li><li>"Download this paper's PDF and translate it into Chinese"</li><li>"Compare the prices and bad reviews of three robot vacuums in an Excel sheet"</li></ul>
-<p><sub>A built-in desktop-class browser: stays signed in to sites you've logged into, downloads and uploads; hands bot checks to you.</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="docs/media/readme/app-capsule-order.webp" width="220" alt="While watching a video, tap the capsule and say &quot;order the same takeout as last time on Meituan&quot;; Mika opens Meituan in the capsule's small live view, finds that restaurant and stops before checkout to wait for you; the video never pauses" /><br/><b>"Order the same takeout as last time on Meituan"</b><br/><sub>Said from the capsule while a video plays; it stops before checkout for your OK</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/media/readme/app-ask-screen-save.webp" width="220" alt="Looking at a list of cafés on Xiaohongshu, tap the capsule, ask about this screen and say &quot;save the top three on Dianping&quot;; Mika opens Dianping in the background and saves them one by one" /><br/><b>"Save the top three on Dianping"</b><br/><sub>"Ask about this screen" on a Xiaohongshu list; it finds and saves each one</sub></td>
+<td align="center" valign="top" width="33%"><img src="docs/media/readme/web-compare-phones.webp" width="220" alt="The background browser goes through web pages and a comparison table of two phones appears in the chat" /><br/><b>"Compare the iPhone 17 Pro and Xiaomi 17 Pro in a table"</b><br/><sub>Reads official sites and reviews in the background browser; sources included</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="docs/media/readme/files-bill-chart.webp" width="150" alt="Send a bill and Mika runs Python to draw a spending chart" /> <img src="docs/media/readme/files-receipts-pdf.webp" width="150" alt="Picks this month's receipt photos from the gallery and puts them into one PDF in the chat" /></td>
-<td width="62%">
-<h3>🧮 Files and computing</h3>
-<p><b>Send a bill: "Where did my money go last month? Draw a chart"</b><br/>It runs Python on the phone and replies with a chart and a few takeaways.</p>
-<p><b>"Find this month's receipt photos in my gallery and put them into one PDF"</b><br/>It picks the receipts straight from the gallery, makes a PDF and sends it to the chat, ready to flip through.</p>
-<p>You can also say:</p>
-<ul><li>"Transcribe this recording and turn it into meeting notes"</li><li>"Combine the tables in these screenshots into one Excel sheet"</li></ul>
-<p><sub>Each conversation has a Linux sandbox that runs Python, Node and shell; results are saved to the phone's Download/Mika folder.</sub></p>
-</td>
+<th colspan="2" align="center">🧮 Files and computing</th>
+<th align="center">🎨 Images and videos</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="docs/media/readme/gen-poster.webp" width="180" alt="A beige invitation-style poster for a book club appears in the chat, with a PNG for phones and an A4 PDF for printing" /><br/><b>🎨 Images and videos</b><br/><sub>"Make a poster for this weekend's book club"<br/>Plus an A4 PDF ready to print</sub></td>
-<td align="center" width="25%" valign="top"><img src="docs/media/readme/phone-auto-answer.webp" width="180" alt="The answer tab of AI calls: auto-answer is on standby, with settings for who to answer, how long to wait, who you always answer yourself, the greeting and instructions for the AI" /><br/><b>📞 Answer and place calls</b><br/><sub>It answers calls for you and makes calls to get things done<br/>You get a summary and to-dos after hang-up</sub></td>
-<td align="center" width="25%" valign="top"><img src="docs/media/readme/data-app-usage.webp" width="180" alt="Asked which apps were used most in the last 7 days, Mika reads the phone's usage stats directly and ranks them in seconds" /><br/><b>🗂️ Phone data</b><br/><sub>"Which apps did I use most in the last 7 days?"<br/>No app opened, ranked in seconds</sub></td>
-<td align="center" width="25%" valign="top"><img src="docs/media/readme/auto-daily-issues.webp" width="180" alt="Say &quot;every morning at 8, check new issues in wangzan101/Mika on GitHub, pick out the bugs and rank them&quot;; Mika agrees on the ranking rules and confirms a scheduled task that runs daily at 08:00" /><br/><b>⏰ Automation</b><br/><sub>"Every day at 8, check new issues and rank the bugs"<br/>Sets up a scheduled task that runs on time</sub></td>
+<td align="center" valign="top"><img src="docs/media/readme/files-bill-chart.webp" width="220" alt="Send a bill and Mika runs Python to draw a spending chart" /><br/><b>"Where did my money go last month? Draw a chart"</b><br/><sub>Runs Python on the phone and replies with a chart and takeaways</sub></td>
+<td align="center" valign="top"><img src="docs/media/readme/files-receipts-pdf.webp" width="220" alt="Picks this month's receipt photos from the gallery and puts them into one PDF in the chat" /><br/><b>"Put this month's receipt photos into one PDF"</b><br/><sub>Picks the receipts from the gallery and sends the PDF to the chat</sub></td>
+<td align="center" valign="top"><img src="docs/media/readme/gen-poster.webp" width="220" alt="A beige invitation-style poster for a book club appears in the chat, with a PNG for phones and an A4 PDF for printing" /><br/><b>"Make a poster for this weekend's book club"</b><br/><sub>Plus an A4 PDF ready to print</sub></td>
+</tr>
+<tr>
+<th align="center">📞 Answer and place calls</th>
+<th align="center">🗂️ Phone data</th>
+<th align="center">⏰ Automation</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/media/readme/phone-auto-answer.webp" width="220" alt="The answer tab of AI calls: auto-answer is on standby, with settings for who to answer, how long to wait, who you always answer yourself, the greeting and instructions for the AI" /><br/><b>It answers calls for you and makes calls to get things done</b><br/><sub>You get a summary and to-dos after hang-up</sub></td>
+<td align="center" valign="top"><img src="docs/media/readme/data-app-usage.webp" width="220" alt="Asked which apps were used most in the last 7 days, Mika reads the phone's usage stats directly and ranks them in seconds" /><br/><b>"Which apps did I use most in the last 7 days?"</b><br/><sub>No app opened, ranked in seconds</sub></td>
+<td align="center" valign="top"><img src="docs/media/readme/auto-daily-issues.webp" width="220" alt="Say &quot;every morning at 8, check new issues in wangzan101/Mika on GitHub, pick out the bugs and rank them&quot;; Mika agrees on the ranking rules and confirms a scheduled task that runs daily at 08:00" /><br/><b>"Every day at 8, check new issues and rank the bugs"</b><br/><sub>Sets up a scheduled task that runs on time</sub></td>
 </tr>
 </table>
 
 You can also say:
 
+- **Apps**: "Sum up what the group chatted about today"; set Mika as the default digital assistant and long-press the power button to call it with the current screen <sub>(works with any app, no root, no per-app integration; logins, verification codes and payments are handed to you)</sub>
+- **Web**: "See what people say about these earbuds and sum up the pros and cons", "Download this paper's PDF and translate it into Chinese" <sub>(a built-in desktop-class browser that stays signed in, downloads and uploads)</sub>
+- **Files**: "Transcribe this recording and turn it into meeting notes", "Combine the tables in these screenshots into one Excel sheet" <sub>(each conversation has a Linux sandbox that runs Python, Node and shell)</sub>
 - **Create**: send a photo, "change the background to a beach"; "make a 5-second video from this photo" <sub>(images with OpenAI or Gemini, videos with Volcengine Ark Seedance, all on your own key)</sub>
 - **Calls**: "Call the repairman and ask what time he can come fix the AC tomorrow"; after a call, draft a follow-up message <sub>(real-time voice with OpenAI Realtime or Volcengine Ark Doubao)</sub>
-- **Phone data**: "Move tomorrow's meeting to 4 and text everyone invited", "What was that verification code just now?", "Turn on Do Not Disturb and turn it off at 7 tomorrow" <sub>(SMS, call log, contacts, calendar, photos, health data, system toggles; asks you before deleting or texting)</sub>
-- **Automation**: "Do my daily check-ins in these shopping apps, and every day at 8 from now on", "Tell me when this drops by more than $50", "Check the weather every morning and only remind me if it will rain"
+- **Phone data**: "Move tomorrow's meeting to 4 and text everyone invited", "What was that verification code just now?", "Turn on Do Not Disturb and turn it off at 7 tomorrow" <sub>(asks you before deleting or texting)</sub>
+- **Automation**: "Do my daily check-ins in these shopping apps, and every day at 8 from now on", "Tell me when this drops by more than $50"
 
 ## Call it from anywhere
 

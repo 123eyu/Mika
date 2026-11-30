@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -35,60 +35,50 @@ Nó điều khiển ứng dụng, duyệt web, chạy code, tạo ảnh và vide
 
 ## Mika làm được gì cho bạn
 
-Cứ nói ra là được. Mọi thứ bên dưới đều là bản quay hoặc ảnh chụp màn hình thật từ một điện thoại thử nghiệm; bên phải là những câu khác bạn có thể nói.
+Cứ nói ra là được. Mọi thứ bên dưới đều là bản quay hoặc ảnh chụp màn hình thật từ một điện thoại thử nghiệm.
 
 <sub>Một số bản demo dùng các ứng dụng phổ biến ở Trung Quốc: WeChat là ứng dụng nhắn tin chính ở đó, Meituan dùng để đặt đồ ăn, còn Xiaohongshu (RED) và Dianping dùng để tìm chỗ đi chơi. Mika không gắn với chúng; nó hoạt động với mọi ứng dụng hoặc trang web trên điện thoại của bạn.</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="Đang xem video, chạm vào viên nang và nói &quot;đặt lại món giống lần trước trên Meituan&quot;; Mika mở Meituan trong khung xem trực tiếp nhỏ của viên nang, tìm đúng nhà hàng đó và dừng trước bước thanh toán để chờ bạn; video không hề dừng" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="Đang xem danh sách quán cà phê trên Xiaohongshu, chạm vào viên nang, hỏi về màn hình này và nói &quot;lưu ba quán đầu vào Dianping&quot;; Mika mở Dianping trong nền và lưu từng quán một" /></td>
-<td width="62%">
-<h3>📱 Điều khiển mọi ứng dụng</h3>
-<p><b>Đang xem video, chạm vào viên nang: "Đặt lại món giống lần trước trên Meituan"</b><br/>Video vẫn tiếp tục phát. Trên màn hình nền, nó tìm đúng nhà hàng đó, chọn món và dừng trước bước thanh toán để chờ bạn đồng ý; bảng của viên nang hiện một khung xem trực tiếp nhỏ.</p>
-<p><b>Đang xem danh sách quán cà phê trên Xiaohongshu, chạm vào viên nang, "Hỏi về màn hình này": "Lưu ba quán đầu vào Dianping"</b><br/>Nó mang màn hình bạn đang xem sang Dianping, tìm và lưu từng địa điểm, phân biệt các quán trùng tên và các chi nhánh của chuỗi, rồi báo bạn đã lưu những quán nào.</p>
-<p>Bạn cũng có thể nói:</p>
-<ul><li>"Tóm tắt hôm nay nhóm đã nói những gì"</li><li>Đặt Mika làm trợ lý kỹ thuật số mặc định và nhấn giữ nút nguồn để gọi nó kèm màn hình hiện tại</li></ul>
-<p><sub>Hoạt động với mọi ứng dụng, không cần root và không cần tích hợp riêng cho từng ứng dụng; đăng nhập, mã xác minh và thanh toán được giao lại cho bạn.</sub></p>
-</td>
+<th colspan="2" align="center">📱 Điều khiển mọi ứng dụng</th>
+<th align="center">🌐 Duyệt web</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="Trình duyệt nền lướt qua các trang web và một bảng so sánh hai điện thoại xuất hiện trong cuộc trò chuyện" /></td>
-<td width="62%">
-<h3>🌐 Duyệt web</h3>
-<p><b>"So sánh giá, pin và màn hình của iPhone 17 Pro và Xiaomi 17 Pro trên mạng rồi gửi tôi một bảng"</b><br/>Nó đọc trang chính thức và các bài đánh giá trong trình duyệt nền, rồi đưa vào cuộc trò chuyện một bảng so sánh, kèm nguồn và những khác biệt trong cách đo các con số.</p>
-<p>Bạn cũng có thể nói:</p>
-<ul><li>"Xem mọi người nói gì về cặp tai nghe này và tóm tắt ưu điểm, nhược điểm và các lỗi hay gặp"</li><li>"Tải PDF của bài báo này và dịch sang tiếng Việt"</li><li>"So sánh giá và các đánh giá xấu của ba robot hút bụi trong một bảng Excel"</li></ul>
-<p><sub>Một trình duyệt tích hợp đẳng cấp máy tính để bàn: giữ đăng nhập ở các trang bạn đã đăng nhập, tải xuống và tải lên; chuyển các bước kiểm tra chống bot cho bạn.</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="Đang xem video, chạm vào viên nang và nói &quot;đặt lại món giống lần trước trên Meituan&quot;; Mika mở Meituan trong khung xem trực tiếp nhỏ của viên nang, tìm đúng nhà hàng đó và dừng trước bước thanh toán để chờ bạn; video không hề dừng" /><br/><b>"Đặt lại món giống lần trước trên Meituan"</b><br/><sub>Nói từ viên nang khi video đang phát; dừng trước bước thanh toán chờ bạn đồng ý</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="Đang xem danh sách quán cà phê trên Xiaohongshu, chạm vào viên nang, hỏi về màn hình này và nói &quot;lưu ba quán đầu vào Dianping&quot;; Mika mở Dianping trong nền và lưu từng quán một" /><br/><b>"Lưu ba quán đầu vào Dianping"</b><br/><sub>"Hỏi về màn hình này" trên danh sách Xiaohongshu; nó tìm và lưu từng quán</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="Trình duyệt nền lướt qua các trang web và một bảng so sánh hai điện thoại xuất hiện trong cuộc trò chuyện" /><br/><b>"So sánh iPhone 17 Pro và Xiaomi 17 Pro trong một bảng"</b><br/><sub>Đọc trang chính thức và bài đánh giá trong trình duyệt nền; kèm nguồn</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="Gửi một hóa đơn và Mika chạy Python để vẽ biểu đồ chi tiêu" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="Chọn ảnh hóa đơn của tháng này từ thư viện ảnh và gộp thành một file PDF trong cuộc trò chuyện" /></td>
-<td width="62%">
-<h3>🧮 Tệp và tính toán</h3>
-<p><b>Gửi một hóa đơn: "Tháng trước tiền của tôi đi đâu hết? Vẽ biểu đồ giúp tôi"</b><br/>Nó chạy Python ngay trên điện thoại và trả lời bằng một biểu đồ kèm vài nhận xét chính.</p>
-<p><b>"Tìm ảnh hóa đơn của tháng này trong thư viện ảnh và gộp thành một file PDF"</b><br/>Nó chọn hóa đơn thẳng từ thư viện ảnh, tạo file PDF và gửi vào cuộc trò chuyện, sẵn sàng để lật xem.</p>
-<p>Bạn cũng có thể nói:</p>
-<ul><li>"Chép lại bản ghi âm này và biến nó thành biên bản cuộc họp"</li><li>"Gộp các bảng trong những ảnh chụp màn hình này thành một bảng Excel"</li></ul>
-<p><sub>Mỗi cuộc trò chuyện có một sandbox Linux chạy Python, Node và shell; kết quả được lưu vào thư mục Download/Mika của điện thoại.</sub></p>
-</td>
+<th colspan="2" align="center">🧮 Tệp và tính toán</th>
+<th align="center">🎨 Ảnh và video</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="Một tấm poster kiểu thiệp mời màu be cho câu lạc bộ sách xuất hiện trong cuộc trò chuyện, kèm một file PNG cho điện thoại và một file PDF khổ A4 để in" /><br/><b>🎨 Ảnh và video</b><br/><sub>"Làm một tấm poster cho buổi câu lạc bộ sách cuối tuần này"<br/>Kèm thêm file PDF khổ A4 sẵn sàng để in</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="Thẻ nghe máy của cuộc gọi AI: tự động nghe máy đang chờ, với các thiết lập nghe máy cho ai, chờ bao lâu, những ai bạn luôn tự nghe, lời chào và chỉ dẫn cho AI" /><br/><b>📞 Nghe và gọi điện thoại</b><br/><sub>Nghe máy thay bạn và gọi điện để giải quyết việc<br/>Gác máy xong bạn nhận được bản tóm tắt và việc cần làm</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="Khi được hỏi ứng dụng nào được dùng nhiều nhất trong 7 ngày qua, Mika đọc thẳng số liệu sử dụng của điện thoại và xếp hạng trong vài giây" /><br/><b>🗂️ Dữ liệu điện thoại</b><br/><sub>"7 ngày qua tôi dùng ứng dụng nào nhiều nhất?"<br/>Không cần mở ứng dụng nào, xếp hạng trong vài giây</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="Nói &quot;mỗi sáng lúc 8 giờ, kiểm tra issue mới của wangzan101/Mika trên GitHub, lọc ra các lỗi và xếp hạng chúng&quot;; Mika thống nhất quy tắc xếp hạng và xác nhận một tác vụ định kỳ chạy lúc 08:00 mỗi ngày" /><br/><b>⏰ Tự động hóa</b><br/><sub>"Mỗi ngày lúc 8 giờ, kiểm tra issue mới và xếp hạng các lỗi"<br/>Tạo một tác vụ định kỳ chạy đúng giờ</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="Gửi một hóa đơn và Mika chạy Python để vẽ biểu đồ chi tiêu" /><br/><b>"Tháng trước tiền của tôi đi đâu hết? Vẽ biểu đồ giúp tôi"</b><br/><sub>Chạy Python trên điện thoại, trả lời bằng biểu đồ kèm vài nhận xét chính</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="Chọn ảnh hóa đơn của tháng này từ thư viện ảnh và gộp thành một file PDF trong cuộc trò chuyện" /><br/><b>"Gộp ảnh hóa đơn của tháng này thành một file PDF"</b><br/><sub>Chọn hóa đơn từ thư viện ảnh và gửi file PDF vào cuộc trò chuyện</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="Một tấm poster kiểu thiệp mời màu be cho câu lạc bộ sách xuất hiện trong cuộc trò chuyện, kèm một file PNG cho điện thoại và một file PDF khổ A4 để in" /><br/><b>"Làm một tấm poster cho buổi câu lạc bộ sách cuối tuần này"</b><br/><sub>Kèm thêm file PDF khổ A4 sẵn sàng để in</sub></td>
+</tr>
+<tr>
+<th align="center">📞 Nghe và gọi điện thoại</th>
+<th align="center">🗂️ Dữ liệu điện thoại</th>
+<th align="center">⏰ Tự động hóa</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="Thẻ nghe máy của cuộc gọi AI: tự động nghe máy đang chờ, với các thiết lập nghe máy cho ai, chờ bao lâu, những ai bạn luôn tự nghe, lời chào và chỉ dẫn cho AI" /><br/><b>Nghe máy thay bạn và gọi điện để giải quyết việc</b><br/><sub>Gác máy xong bạn nhận được bản tóm tắt và việc cần làm</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Khi được hỏi ứng dụng nào được dùng nhiều nhất trong 7 ngày qua, Mika đọc thẳng số liệu sử dụng của điện thoại và xếp hạng trong vài giây" /><br/><b>"7 ngày qua tôi dùng ứng dụng nào nhiều nhất?"</b><br/><sub>Không cần mở ứng dụng nào, xếp hạng trong vài giây</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Nói &quot;mỗi sáng lúc 8 giờ, kiểm tra issue mới của wangzan101/Mika trên GitHub, lọc ra các lỗi và xếp hạng chúng&quot;; Mika thống nhất quy tắc xếp hạng và xác nhận một tác vụ định kỳ chạy lúc 08:00 mỗi ngày" /><br/><b>"Mỗi ngày lúc 8 giờ, kiểm tra issue mới và xếp hạng các lỗi"</b><br/><sub>Tạo một tác vụ định kỳ chạy đúng giờ</sub></td>
 </tr>
 </table>
 
 Bạn cũng có thể nói:
 
+- **Ứng dụng**: "Tóm tắt hôm nay nhóm đã nói những gì"; đặt Mika làm trợ lý kỹ thuật số mặc định và nhấn giữ nút nguồn để gọi nó kèm màn hình hiện tại <sub>(hoạt động với mọi ứng dụng, không cần root, không cần tích hợp riêng cho từng ứng dụng; đăng nhập, mã xác minh và thanh toán được giao lại cho bạn)</sub>
+- **Web**: "Xem mọi người nói gì về cặp tai nghe này và tóm tắt ưu điểm, nhược điểm", "Tải PDF của bài báo này và dịch sang tiếng Việt" <sub>(trình duyệt tích hợp đẳng cấp máy tính để bàn, giữ đăng nhập, tải xuống và tải lên)</sub>
+- **Tệp**: "Chép lại bản ghi âm này và biến nó thành biên bản cuộc họp", "Gộp các bảng trong những ảnh chụp màn hình này thành một bảng Excel" <sub>(mỗi cuộc trò chuyện có một sandbox Linux chạy Python, Node và shell)</sub>
 - **Sáng tạo**: gửi một tấm ảnh, "đổi phông nền thành bãi biển"; "làm một video 5 giây từ tấm ảnh này" <sub>(ảnh với OpenAI hoặc Gemini, video với Volcengine Ark Seedance, tất cả bằng khóa của riêng bạn)</sub>
 - **Cuộc gọi**: "Gọi cho thợ sửa và hỏi mai mấy giờ anh ấy qua sửa máy lạnh được"; sau cuộc gọi, soạn sẵn một tin nhắn tiếp nối <sub>(giọng nói thời gian thực với OpenAI Realtime hoặc Volcengine Ark Doubao)</sub>
-- **Dữ liệu điện thoại**: "Dời cuộc họp ngày mai sang 4 giờ và nhắn tin cho mọi người được mời", "Mã xác minh vừa nãy là gì?", "Bật Không làm phiền và tắt nó lúc 7 giờ sáng mai" <sub>(SMS, nhật ký cuộc gọi, danh bạ, lịch, ảnh, dữ liệu sức khỏe, công tắc hệ thống; hỏi bạn trước khi xóa hoặc nhắn tin)</sub>
-- **Tự động hóa**: "Điểm danh hằng ngày giúp tôi trong mấy ứng dụng mua sắm này, và từ giờ làm vào 8 giờ mỗi ngày", "Báo tôi khi món này giảm hơn 50 đô la", "Kiểm tra thời tiết mỗi sáng và chỉ nhắc tôi nếu trời sẽ mưa"
+- **Dữ liệu điện thoại**: "Dời cuộc họp ngày mai sang 4 giờ và nhắn tin cho mọi người được mời", "Mã xác minh vừa nãy là gì?", "Bật Không làm phiền và tắt nó lúc 7 giờ sáng mai" <sub>(hỏi bạn trước khi xóa hoặc nhắn tin)</sub>
+- **Tự động hóa**: "Điểm danh hằng ngày giúp tôi trong mấy ứng dụng mua sắm này, và từ giờ làm vào 8 giờ mỗi ngày", "Báo tôi khi món này giảm hơn 50 đô la"
 
 ## Gọi nó từ bất cứ đâu
 

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 
 <div align="center">
 
@@ -36,60 +36,50 @@
 
 ## Mika にできること
 
-ひと言いえば大丈夫。以下はすべてテスト機での実際の画面録画とスクリーンショットです。右側には、そのまま話しかけられる例をさらに載せています。
+ひと言いえば大丈夫。以下はすべてテスト機での実際の画面録画とスクリーンショットです。
 
 <sub>いくつかのデモでは中国でよく使われるアプリが登場します。WeChat は中国の主要なメッセージアプリ、美団（Meituan）はフードデリバリー、小紅書（RED）と大衆点評（Dianping）はお店探しに使われます。Mika はこれらのアプリ専用ではなく、スマホに入っているどのアプリやサイトでも使えます。</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="動画を見ながらカプセルをタップして「美団で前回と同じお店のデリバリーを頼んで」と言うと、Mika はカプセルパネルの小さなライブ画面で美団を開いて前回のお店を見つけ、注文の手前で止まってあなたの OK を待つ。動画は止まらない" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="小紅書のカフェ一覧を見ながらカプセルをタップし、「この画面について聞く」で「上位 3 軒を大衆点評で保存して」と言うと、Mika はバックグラウンドで大衆点評を開いて 1 軒ずつ保存する" /></td>
-<td width="62%">
-<h3>📱 どんなアプリも操作</h3>
-<p><b>動画を見ながらカプセルをタップ：「美団で前回と同じお店のデリバリーを頼んで」</b><br/>動画は止まりません。バックグラウンド画面で前回のお店を見つけて注文内容を選び、注文確定の手前であなたの OK を待ちます。カプセルパネルで小さなライブ画面を見られます。</p>
-<p><b>小紅書のカフェ一覧を見ながらカプセルをタップし、「この画面について聞く」：「上位 3 軒を大衆点評で保存して」</b><br/>今見ている画面を持って大衆点評へ行き、1 軒ずつ検索して保存します。同じ名前の雑貨店やチェーンの支店もきちんと見分け、どのお店を保存したかを教えてくれます。</p>
-<p>こんな言い方もできます：</p>
-<ul><li>「グループで今日なにを話してたかまとめて」</li><li>Mika をデフォルトのデジタルアシスタントにすれば、電源ボタンの長押しでも今の画面ごと呼び出せます</li></ul>
-<p><sub>どのアプリでも使え、Root もアプリごとの対応も不要。ログイン、認証コード、支払いはあなたに任せます。</sub></p>
-</td>
+<th colspan="2" align="center">📱 どんなアプリも操作</th>
+<th align="center">🌐 ウェブを使う</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="バックグラウンドのブラウザでウェブページを読み、会話に 2 機種の比較表が出てくる" /></td>
-<td width="62%">
-<h3>🌐 ウェブを使う</h3>
-<p><b>「iPhone 17 Pro と Xiaomi 17 Pro の価格、バッテリー、画面をネットで比べて、表にして送って」</b><br/>バックグラウンドのブラウザで公式サイトやレビューを読み、会話に比較表を出します。情報源や数値の測り方の違いも書き添えます。</p>
-<p>こんな言い方もできます：</p>
-<ul><li>「このイヤホンの評判を調べて、長所と短所、よくある不具合をまとめて」</li><li>「この論文の PDF をダウンロードして日本語に訳して」</li><li>「ロボット掃除機 3 機種の価格と低評価レビューを比べて Excel にして」</li></ul>
-<p><sub>PC 版相当の内蔵ブラウザ：ログインしたサイトはログインしたまま、ダウンロードもアップロードもできます。ボット判定の確認はあなたに渡します。</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="動画を見ながらカプセルをタップして「美団で前回と同じお店のデリバリーを頼んで」と言うと、Mika はカプセルパネルの小さなライブ画面で美団を開いて前回のお店を見つけ、注文の手前で止まってあなたの OK を待つ。動画は止まらない" /><br/><b>「美団で前回と同じお店のデリバリーを頼んで」</b><br/><sub>動画を見ながらカプセルから。注文確定の手前であなたの OK を待つ</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="小紅書のカフェ一覧を見ながらカプセルをタップし、「この画面について聞く」で「上位 3 軒を大衆点評で保存して」と言うと、Mika はバックグラウンドで大衆点評を開いて 1 軒ずつ保存する" /><br/><b>「上位 3 軒を大衆点評で保存して」</b><br/><sub>小紅書の一覧で「この画面について聞く」。1 軒ずつ探して保存</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="バックグラウンドのブラウザでウェブページを読み、会話に 2 機種の比較表が出てくる" /><br/><b>「iPhone 17 Pro と Xiaomi 17 Pro を比べて表にして」</b><br/><sub>バックグラウンドのブラウザで公式サイトやレビューを読み、情報源つき</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="明細を送ると、Mika が Python を実行して支出のグラフを描く" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="ギャラリーから今月のレシートの写真を選び出し、1 つの PDF にまとめて会話に送る" /></td>
-<td width="62%">
-<h3>🧮 ファイルと計算</h3>
-<p><b>明細を送って：「先月のお金、何に使ったか見てグラフにして」</b><br/>スマホの中で Python を実行し、グラフとひと言の結論を返します。</p>
-<p><b>「ギャラリーから今月のレシートの写真を探して、1 つの PDF にまとめて」</b><br/>ギャラリーから直接レシートを選び出して PDF にまとめ、会話に送ります。タップすればそのままめくれます。</p>
-<p>こんな言い方もできます：</p>
-<ul><li>「この録音を文字起こしして、議事録にまとめて」</li><li>「このスクリーンショットの表を 1 つの Excel にまとめて」</li></ul>
-<p><sub>会話ごとに Linux サンドボックスがあり、Python、Node、シェルを実行できます。結果はスマホの「Download/Mika」に保存されます。</sub></p>
-</td>
+<th colspan="2" align="center">🧮 ファイルと計算</th>
+<th align="center">🎨 画像と動画の生成</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="会話にベージュの招待状風の読書会ポスターが出てくる。スマホ用の PNG と A4 印刷用の PDF つき" /><br/><b>🎨 画像と動画の生成</b><br/><sub>「週末の読書会のポスターを作って」<br/>画像に加えて、そのまま印刷できる A4 PDF も</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="AI 通話の応答タブ：着信の自動応答が待機中。応答する相手、応答までの待ち時間、常に自分で出る相手、最初のあいさつ、AI への指示を設定できる" /><br/><b>📞 電話の応答と発信</b><br/><sub>かかってきた電話に代わりに出て、用事の電話もかけてくれる<br/>切ったあとに要約と ToDo</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="「この 7 日間でいちばん使ったアプリは？」と聞くと、Mika はスマホの利用時間を直接読み取り、数秒でランキングを出す" /><br/><b>🗂️ スマホのデータ</b><br/><sub>「この 7 日間でいちばん使ったアプリは？」<br/>アプリを開かず、数秒でランキング</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="「毎朝 8 時に GitHub の wangzan101/Mika で新しく立った issue を見て、バグを選んで並べて送って」と言うと、Mika は並べ方のルールを決め、毎日 08:00 に動く定期タスクを確定する" /><br/><b>⏰ 自動化</b><br/><sub>「毎日 8 時に新しい issue を見て、バグを並べて」<br/>定期タスクを作り、時間になれば自分でこなす</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="明細を送ると、Mika が Python を実行して支出のグラフを描く" /><br/><b>「先月のお金、何に使ったか見てグラフにして」</b><br/><sub>スマホの中で Python を実行し、グラフとひと言の結論を返す</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="ギャラリーから今月のレシートの写真を選び出し、1 つの PDF にまとめて会話に送る" /><br/><b>「今月のレシートの写真を 1 つの PDF にまとめて」</b><br/><sub>ギャラリーから直接レシートを選び、PDF を会話に送る</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="会話にベージュの招待状風の読書会ポスターが出てくる。スマホ用の PNG と A4 印刷用の PDF つき" /><br/><b>「週末の読書会のポスターを作って」</b><br/><sub>画像に加えて、そのまま印刷できる A4 PDF も</sub></td>
+</tr>
+<tr>
+<th align="center">📞 電話の応答と発信</th>
+<th align="center">🗂️ スマホのデータ</th>
+<th align="center">⏰ 自動化</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="AI 通話の応答タブ：着信の自動応答が待機中。応答する相手、応答までの待ち時間、常に自分で出る相手、最初のあいさつ、AI への指示を設定できる" /><br/><b>かかってきた電話に代わりに出て、用事の電話もかけてくれる</b><br/><sub>切ったあとに要約と ToDo</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="「この 7 日間でいちばん使ったアプリは？」と聞くと、Mika はスマホの利用時間を直接読み取り、数秒でランキングを出す" /><br/><b>「この 7 日間でいちばん使ったアプリは？」</b><br/><sub>アプリを開かず、数秒でランキング</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="「毎朝 8 時に GitHub の wangzan101/Mika で新しく立った issue を見て、バグを選んで並べて送って」と言うと、Mika は並べ方のルールを決め、毎日 08:00 に動く定期タスクを確定する" /><br/><b>「毎日 8 時に新しい issue を見て、バグを並べて」</b><br/><sub>定期タスクを作り、時間になれば自分でこなす</sub></td>
 </tr>
 </table>
 
 ほかにもこんなことが言えます：
 
+- **アプリ**：「グループで今日なにを話してたかまとめて」、Mika をデフォルトのデジタルアシスタントにすれば、電源ボタンの長押しでも今の画面ごと呼び出せる<sub>（どのアプリでも使え、Root もアプリごとの対応も不要。ログイン、認証コード、支払いはあなたに任せます）</sub>
+- **ウェブ**：「このイヤホンの評判を調べて、長所と短所をまとめて」「この論文の PDF をダウンロードして日本語に訳して」<sub>（PC 版相当の内蔵ブラウザ。ログインしたままにでき、ダウンロードもアップロードもできます）</sub>
+- **ファイル**：「この録音を文字起こしして、議事録にまとめて」「このスクリーンショットの表を 1 つの Excel にまとめて」<sub>（会話ごとに Linux サンドボックスがあり、Python、Node、シェルを実行できます）</sub>
 - **生成**：写真を送って「背景を海辺に変えて」、「この写真から 5 秒の動画を作って」<sub>（画像は OpenAI か Gemini、動画は Volcengine Ark の Seedance。どれも自分の API キーで）</sub>
 - **電話**：「修理屋さんに電話して、明日何時にエアコンを直しに来られるか聞いて」、電話のあとにフォローアップのメッセージを下書き<sub>（リアルタイム音声は OpenAI Realtime か Volcengine Ark の Doubao）</sub>
-- **スマホのデータ**：「明日の会議を 4 時に変更して、参加者に SMS で知らせて」「さっきの認証コードは何だった？」「おやすみモードをオンにして、明日の朝 7 時にオフにして」<sub>（SMS、通話履歴、連絡先、カレンダー、写真、ヘルスケアデータ、システムの切り替え。削除や SMS 送信の前には確認します）</sub>
-- **自動化**：「いくつかのショッピングアプリのデイリーチェックインを済ませて、これからは毎日 8 時に自動で」「この商品が 1,000 円以上値下がりしたら教えて」「毎朝天気を見て、雨のときだけ知らせて」
+- **スマホのデータ**：「明日の会議を 4 時に変更して、参加者に SMS で知らせて」「さっきの認証コードは何だった？」「おやすみモードをオンにして、明日の朝 7 時にオフにして」<sub>（削除や SMS 送信の前には確認します）</sub>
+- **自動化**：「いくつかのショッピングアプリのデイリーチェックインを済ませて、これからは毎日 8 時に自動で」「この商品が 1,000 円以上値下がりしたら教えて」
 
 ## どこからでも呼べる
 

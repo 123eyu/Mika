@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ 15bd2a2f2744 -->
+<!-- translated-from: README.md @ 5011961c26fb -->
 
 <div align="center">
 
@@ -36,60 +36,50 @@ Maneja apps, navega por la web, ejecuta código, crea imágenes y vídeos, conte
 
 ## Qué puede hacer por ti
 
-Basta con decirlo. Todo lo de abajo son grabaciones de pantalla o capturas reales de un móvil de pruebas; a la derecha tienes más cosas que puedes decirle.
+Basta con decirlo. Todo lo de abajo son grabaciones de pantalla o capturas reales de un móvil de pruebas.
 
 <sub>Varias demos usan apps populares en China: WeChat es allí la principal app de mensajería, Meituan sirve para pedir comida a domicilio, y Xiaohongshu (RED) y Dianping sirven para encontrar sitios a los que ir. Mika no depende de ellas: funciona con cualquier app o sitio web de tu móvil.</sub>
 
 <table>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/app-capsule-order.webp" width="150" alt="Mientras ves un vídeo, tocas la cápsula y dices «pide en Meituan la misma comida que la última vez»; Mika abre Meituan en la pequeña vista en directo de la cápsula, encuentra ese restaurante y se detiene antes de pagar para esperarte; el vídeo no se pausa en ningún momento" /> <img src="../media/readme/app-ask-screen-save.webp" width="150" alt="Mirando una lista de cafeterías en Xiaohongshu, tocas la cápsula, preguntas sobre esta pantalla y dices «guarda las tres primeras en Dianping»; Mika abre Dianping en segundo plano y las guarda una a una" /></td>
-<td width="62%">
-<h3>📱 Maneja cualquier app</h3>
-<p><b>Viendo un vídeo, tocas la cápsula: «Pide en Meituan la misma comida que la última vez»</b><br/>El vídeo sigue reproduciéndose. En la pantalla en segundo plano encuentra ese restaurante, elige el pedido y se detiene antes de pagar para que des el visto bueno; el panel de la cápsula muestra una pequeña vista en directo.</p>
-<p><b>Mirando una lista de cafeterías en Xiaohongshu, tocas la cápsula, «Preguntar sobre esta pantalla»: «Guarda las tres primeras en Dianping»</b><br/>Se lleva a Dianping la pantalla que estás viendo, busca y guarda cada sitio, distingue locales con el mismo nombre y sucursales de una cadena, y luego te dice cuáles ha guardado.</p>
-<p>También puedes decir:</p>
-<ul><li>«Resume de qué se habló hoy en el grupo»</li><li>Configura Mika como asistente digital predeterminado y mantén pulsado el botón de encendido para llamarlo con la pantalla actual</li></ul>
-<p><sub>Funciona con cualquier app, sin root ni integraciones por app; los inicios de sesión, códigos de verificación y pagos te los deja a ti.</sub></p>
-</td>
+<th colspan="2" align="center">📱 Maneja cualquier app</th>
+<th align="center">🌐 Navega por la web</th>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/web-compare-phones.webp" width="150" alt="El navegador en segundo plano recorre páginas web y en el chat aparece una tabla comparativa de dos móviles" /></td>
-<td width="62%">
-<h3>🌐 Navega por la web</h3>
-<p><b>«Compara en internet el precio, la batería y la pantalla del iPhone 17 Pro y el Xiaomi 17 Pro y mándame una tabla»</b><br/>Lee webs oficiales y análisis en el navegador en segundo plano y deja en el chat una tabla comparativa, con las fuentes y cualquier diferencia en cómo se midieron las cifras.</p>
-<p>También puedes decir:</p>
-<ul><li>«Mira qué opina la gente de estos auriculares y resume pros, contras y problemas habituales»</li><li>«Descarga el PDF de este artículo y tradúcelo al español»</li><li>«Compara en una hoja de Excel los precios y las malas reseñas de tres robots aspiradores»</li></ul>
-<p><sub>Un navegador integrado de tipo escritorio: mantiene la sesión en los sitios donde ya has entrado, descarga y sube archivos; las comprobaciones antibots te las pasa a ti.</sub></p>
-</td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-capsule-order.webp" width="220" alt="Mientras ves un vídeo, tocas la cápsula y dices «pide en Meituan la misma comida que la última vez»; Mika abre Meituan en la pequeña vista en directo de la cápsula, encuentra ese restaurante y se detiene antes de pagar para esperarte; el vídeo no se pausa en ningún momento" /><br/><b>«Pide en Meituan la misma comida que la última vez»</b><br/><sub>Se lo dices desde la cápsula mientras ves un vídeo; se detiene antes de pagar para que des el visto bueno</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/app-ask-screen-save.webp" width="220" alt="Mirando una lista de cafeterías en Xiaohongshu, tocas la cápsula, preguntas sobre esta pantalla y dices «guarda las tres primeras en Dianping»; Mika abre Dianping en segundo plano y las guarda una a una" /><br/><b>«Guarda las tres primeras en Dianping»</b><br/><sub>«Preguntar sobre esta pantalla» en una lista de Xiaohongshu; busca y guarda cada sitio</sub></td>
+<td align="center" valign="top" width="33%"><img src="../media/readme/web-compare-phones.webp" width="220" alt="El navegador en segundo plano recorre páginas web y en el chat aparece una tabla comparativa de dos móviles" /><br/><b>«Compara el iPhone 17 Pro y el Xiaomi 17 Pro en una tabla»</b><br/><sub>Lee webs oficiales y análisis en el navegador en segundo plano; con fuentes</sub></td>
 </tr>
 <tr>
-<td width="38%" align="center"><img src="../media/readme/files-bill-chart.webp" width="150" alt="Envías una factura y Mika ejecuta Python para dibujar un gráfico de gastos" /> <img src="../media/readme/files-receipts-pdf.webp" width="150" alt="Elige de la galería las fotos de recibos de este mes y las junta en un solo PDF en el chat" /></td>
-<td width="62%">
-<h3>🧮 Archivos y cálculo</h3>
-<p><b>Envías una factura: «¿En qué se me fue el dinero el mes pasado? Hazme un gráfico»</b><br/>Ejecuta Python en el móvil y te responde con un gráfico y algunas conclusiones.</p>
-<p><b>«Busca en la galería las fotos de recibos de este mes y júntalas en un PDF»</b><br/>Elige los recibos directamente de la galería, crea un PDF y lo envía al chat, listo para hojearlo.</p>
-<p>También puedes decir:</p>
-<ul><li>«Transcribe esta grabación y conviértela en un acta de la reunión»</li><li>«Junta en una sola hoja de Excel las tablas de estas capturas»</li></ul>
-<p><sub>Cada conversación tiene un sandbox de Linux que ejecuta Python, Node y shell; los resultados se guardan en la carpeta Download/Mika del móvil.</sub></p>
-</td>
+<th colspan="2" align="center">🧮 Archivos y cálculo</th>
+<th align="center">🎨 Imágenes y vídeos</th>
 </tr>
-</table>
-
-<table>
 <tr>
-<td align="center" width="25%" valign="top"><img src="../media/readme/gen-poster.webp" width="180" alt="En el chat aparece un póster beis con estilo de invitación para un club de lectura, con un PNG para el móvil y un PDF A4 para imprimir" /><br/><b>🎨 Imágenes y vídeos</b><br/><sub>«Haz un póster para el club de lectura de este fin de semana»<br/>Y además un PDF A4 listo para imprimir</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="180" alt="La pestaña de contestar de las llamadas con IA: la respuesta automática está en espera, con ajustes de a quién contestar, cuánto esperar, a quién contestas siempre tú, el saludo y las instrucciones para la IA" /><br/><b>📞 Contesta y hace llamadas</b><br/><sub>Contesta llamadas por ti y llama para resolver cosas<br/>Al colgar recibes un resumen y las tareas pendientes</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/data-app-usage.webp" width="180" alt="Al preguntarle qué apps se usaron más en los últimos 7 días, Mika lee directamente las estadísticas de uso del móvil y las ordena en segundos" /><br/><b>🗂️ Datos del móvil</b><br/><sub>«¿Qué apps he usado más en los últimos 7 días?»<br/>Sin abrir ninguna app, ordenadas en segundos</sub></td>
-<td align="center" width="25%" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="180" alt="Dices «cada mañana a las 8, revisa los issues nuevos de wangzan101/Mika en GitHub, quédate con los bugs y ordénalos»; Mika acuerda contigo el criterio de orden y confirma una tarea programada que se ejecuta cada día a las 08:00" /><br/><b>⏰ Automatización</b><br/><sub>«Cada día a las 8, revisa los issues nuevos y ordena los bugs»<br/>Crea una tarea programada que se ejecuta puntual</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-bill-chart.webp" width="220" alt="Envías una factura y Mika ejecuta Python para dibujar un gráfico de gastos" /><br/><b>«¿En qué se me fue el dinero el mes pasado? Hazme un gráfico»</b><br/><sub>Ejecuta Python en el móvil y responde con un gráfico y algunas conclusiones</sub></td>
+<td align="center" valign="top"><img src="../media/readme/files-receipts-pdf.webp" width="220" alt="Elige de la galería las fotos de recibos de este mes y las junta en un solo PDF en el chat" /><br/><b>«Junta en un PDF las fotos de recibos de este mes»</b><br/><sub>Elige los recibos de la galería y envía el PDF al chat</sub></td>
+<td align="center" valign="top"><img src="../media/readme/gen-poster.webp" width="220" alt="En el chat aparece un póster beis con estilo de invitación para un club de lectura, con un PNG para el móvil y un PDF A4 para imprimir" /><br/><b>«Haz un póster para el club de lectura de este fin de semana»</b><br/><sub>Y además un PDF A4 listo para imprimir</sub></td>
+</tr>
+<tr>
+<th align="center">📞 Contesta y hace llamadas</th>
+<th align="center">🗂️ Datos del móvil</th>
+<th align="center">⏰ Automatización</th>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="../media/readme/phone-auto-answer.webp" width="220" alt="La pestaña de contestar de las llamadas con IA: la respuesta automática está en espera, con ajustes de a quién contestar, cuánto esperar, a quién contestas siempre tú, el saludo y las instrucciones para la IA" /><br/><b>Contesta llamadas por ti y llama para resolver cosas</b><br/><sub>Al colgar recibes un resumen y las tareas pendientes</sub></td>
+<td align="center" valign="top"><img src="../media/readme/data-app-usage.webp" width="220" alt="Al preguntarle qué apps se usaron más en los últimos 7 días, Mika lee directamente las estadísticas de uso del móvil y las ordena en segundos" /><br/><b>«¿Qué apps he usado más en los últimos 7 días?»</b><br/><sub>Sin abrir ninguna app, ordenadas en segundos</sub></td>
+<td align="center" valign="top"><img src="../media/readme/auto-daily-issues.webp" width="220" alt="Dices «cada mañana a las 8, revisa los issues nuevos de wangzan101/Mika en GitHub, quédate con los bugs y ordénalos»; Mika acuerda contigo el criterio de orden y confirma una tarea programada que se ejecuta cada día a las 08:00" /><br/><b>«Cada día a las 8, revisa los issues nuevos y ordena los bugs»</b><br/><sub>Crea una tarea programada que se ejecuta puntual</sub></td>
 </tr>
 </table>
 
 También puedes decir:
 
+- **Apps**: «Resume de qué se habló hoy en el grupo»; configura Mika como asistente digital predeterminado y mantén pulsado el botón de encendido para llamarlo con la pantalla actual <sub>(funciona con cualquier app, sin root ni integraciones por app; inicios de sesión, códigos de verificación y pagos te los deja a ti)</sub>
+- **Web**: «Mira qué opina la gente de estos auriculares y resume pros y contras», «Descarga el PDF de este artículo y tradúcelo al español» <sub>(un navegador integrado de tipo escritorio que mantiene la sesión, descarga y sube archivos)</sub>
+- **Archivos**: «Transcribe esta grabación y conviértela en un acta de la reunión», «Junta en una sola hoja de Excel las tablas de estas capturas» <sub>(cada conversación tiene un sandbox de Linux que ejecuta Python, Node y shell)</sub>
 - **Crear**: envías una foto, «cambia el fondo por una playa»; «haz un vídeo de 5 segundos con esta foto» <sub>(imágenes con OpenAI o Gemini, vídeos con Volcengine Ark Seedance, todo con tu propia clave)</sub>
 - **Llamadas**: «Llama al técnico y pregúntale a qué hora puede venir mañana a arreglar el aire acondicionado»; después de una llamada, redacta un mensaje de seguimiento <sub>(voz en tiempo real con OpenAI Realtime o Volcengine Ark Doubao)</sub>
-- **Datos del móvil**: «Pasa la reunión de mañana a las 4 y avisa por SMS a todos los invitados», «¿Cuál era el código de verificación de hace un momento?», «Activa No molestar y desactívalo mañana a las 7» <sub>(SMS, registro de llamadas, contactos, calendario, fotos, datos de salud, interruptores del sistema; te pregunta antes de borrar algo o enviar un SMS)</sub>
-- **Automatización**: «Haz mis check-ins diarios en estas apps de compras, y a partir de ahora cada día a las 8», «Avísame cuando esto baje más de 50 dólares», «Mira el tiempo cada mañana y avísame solo si va a llover»
+- **Datos del móvil**: «Pasa la reunión de mañana a las 4 y avisa por SMS a todos los invitados», «¿Cuál era el código de verificación de hace un momento?», «Activa No molestar y desactívalo mañana a las 7» <sub>(te pregunta antes de borrar algo o enviar un SMS)</sub>
+- **Automatización**: «Haz mis check-ins diarios en estas apps de compras, y a partir de ahora cada día a las 8», «Avísame cuando esto baje más de 50 dólares»
 
 ## Llámalo desde cualquier sitio
 
