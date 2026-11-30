@@ -52,7 +52,7 @@ object SchemaDiff {
             }
             val tableRenames = byTable[name].orEmpty().associate { it.from to it.to }
             val renamedFrom = tableRenames.entries.associate { (from, to) -> to to from }
-            val dropped = oldDecl.columns.keys.filter { it !in tableRenames && it !in decl.columns }
+            val sources = mutableSetOf<String>()
             val added = mutableListOf<String>()
             var typeChanged = false
             decl.columns.forEach { (col, d) ->
@@ -61,6 +61,7 @@ object SchemaDiff {
                     added += col
                     return@forEach
                 }
+                sources += source
                 val was = oldDecl.columns.getValue(source)
                 when {
                     was.type != d.type -> {
@@ -75,6 +76,10 @@ object SchemaDiff {
                     }
                 }
             }
+            // 旧列没被新表的任何一列接过去就算删掉：包括别的列改名改到它的名字上、把它原来的值盖掉的情况。
+            // 回退后库里留着的隐藏列被改名占了名字，同样会丢
+            val dropped = oldDecl.columns.keys.filter { it !in sources } +
+                physical.keys.filter { it !in oldDecl.columns && it in renamedFrom }
             dropped.forEach { destructive += Destructive("$name.$it", countNotNull(db, name, it)) }
             val leftover = added.any { it in physical }
             if (tableRenames.isNotEmpty() || dropped.isNotEmpty() || typeChanged || leftover) {
@@ -114,18 +119,21 @@ object SchemaDiff {
         }
     }
 
-    /** 建 `<表>__new` → 按新类型拷过去（内部列原样）→ 删旧表 → 改名；AUTOINCREMENT 的序号也接上，删过的 _id 不会被再用。 */
+    /**
+     * 建 `<表>__new` → 按新类型拷过去（内部列原样）→ 删旧表 → 改名；AUTOINCREMENT 的序号也接上，删过的 _id 不会被再用。
+     * 库里有、新清单里没有、也没被删或改名用掉的列（回退到子集结构后留下的，设计稿 §11.4）按原存储类型接在声明的列后面一起带过去。
+     */
     private fun rebuild(db: SqlDb, step: SchemaStep.Rebuild, zone: ZoneId) {
         val table = step.table
         val tmp = "${table}__new"
         val physical = columnTypes(db, table)
         val renamedFrom = step.renames.entries.associate { (from, to) -> to to from }
-        db.exec(SchemaSql.createTable(tmp, step.decl))
-        val targets = INTERNAL_COLUMNS + step.decl.columns.keys
         val exprs = INTERNAL_COLUMNS.map(SchemaSql::quote).toMutableList()
         val args = mutableListOf<Any?>()
+        val sources = mutableSetOf<String>()
         step.decl.columns.forEach { (col, d) ->
             val source = renamedFrom[col] ?: col.takeIf { it in physical && it !in step.renames }
+            source?.let(sources::add)
             val type = SchemaSql.sqlType(d.type)
             exprs += when {
                 source == null -> "?".also { args += backfill(d, zone) }
@@ -134,6 +142,13 @@ object SchemaDiff {
                 else -> "CAST(${SchemaSql.quote(source)} AS $type)"
             }
         }
+        val kept = physical.keys.filter {
+            it !in INTERNAL_COLUMNS && it !in sources && it !in step.dropped && it !in step.decl.columns
+        }
+        exprs += kept.map(SchemaSql::quote)
+        val targets = INTERNAL_COLUMNS + step.decl.columns.keys + kept
+        db.exec(SchemaSql.createTable(tmp, step.decl))
+        kept.forEach { db.exec("ALTER TABLE ${SchemaSql.quote(tmp)} ADD COLUMN ${SchemaSql.quote(it)} ${physical.getValue(it)}") }
         db.exec(
             "INSERT INTO ${SchemaSql.quote(tmp)} (${targets.joinToString(", ", transform = SchemaSql::quote)}) " +
                 "SELECT ${exprs.joinToString(", ")} FROM ${SchemaSql.quote(table)}",

@@ -186,6 +186,49 @@ class SchemaDiffTest {
         assertEquals(listOf(listOf<Any?>("午饭")), db.query("SELECT note FROM entries").rows)
     }
 
+    /** 回退后留在库里的隐藏列，之后因为别的原因重建这张表时也照样留着（设计稿 §11.4：多出的列保留不显示）。 */
+    @Test fun rebuildKeepsLeftoverColumns() = open().use { db ->
+        db.add(3500, "吃饭", "午饭")
+        val withoutNote = ledgerWith { it.remove("note") }
+        val next = ledgerWith { it.remove("note"); it.remove("category") }
+        val plan = SchemaDiff.plan(withoutNote, next, emptyList(), db)
+        assertEquals(listOf(Destructive("entries.category", 1)), plan.destructive)
+        assertEquals(listOf<SchemaStep>(Rebuild("entries", next.tables.getValue("entries"), emptyMap(), listOf("category"))), plan.steps)
+
+        SchemaDiff.apply(db, plan)
+        assertEquals(listOf("_id", "_created", "_updated", "_source", "amount", "at", "note"), db.columns("entries"))
+        assertEquals("TEXT", db.query("PRAGMA table_info(\"entries\")").let { r -> r.rows.last()[r.columns.indexOf("type")] })
+        assertEquals(listOf(listOf<Any?>(3500L, "午饭")), db.query("SELECT amount, note FROM entries").rows)
+    }
+
+    /** 改名改到一个原本就有的列上，那一列原来的值会被盖掉：记成删列，要先问用户。 */
+    @Test fun renameOntoExistingColumnIsDestructive() = open().use { db ->
+        val withMemo = ledgerWith { it["memo"] = ColumnDecl(ColType.text) }
+        SchemaDiff.apply(db, SchemaDiff.plan(ledger, withMemo, emptyList(), db))
+        db.exec("INSERT INTO entries (amount, note, memo) VALUES (100, '笔记', '备忘')")
+        db.exec("INSERT INTO entries (amount, note, memo) VALUES (200, NULL, '备忘2')")
+        val next = ledgerWith { it.remove("note"); it["memo"] = ColumnDecl(ColType.text) }
+        val plan = SchemaDiff.plan(withMemo, next, listOf(Rename("entries", "note", "memo")), db)
+        assertEquals(listOf(Destructive("entries.memo", 2)), plan.destructive)
+        assertEquals(listOf<SchemaStep>(Rebuild("entries", next.tables.getValue("entries"), mapOf("note" to "memo"), listOf("memo"))), plan.steps)
+
+        SchemaDiff.apply(db, plan)
+        assertEquals(listOf(listOf<Any?>("笔记"), listOf<Any?>(null)), db.query("SELECT memo FROM entries ORDER BY _id").rows)
+    }
+
+    /** 隐藏列被改名占了名字也会丢，同样要记下来。 */
+    @Test fun renameOntoLeftoverColumnIsDestructive() = open().use { db ->
+        val withMemo = ledgerWith { it["memo"] = ColumnDecl(ColType.text) }
+        SchemaDiff.apply(db, SchemaDiff.plan(ledger, withMemo, emptyList(), db))
+        db.exec("INSERT INTO entries (amount, note, memo) VALUES (100, '笔记', '备忘')")
+        // 回退到没有 memo 的账本：库里 memo 列还在
+        val next = ledgerWith { it.remove("note"); it["memo"] = ColumnDecl(ColType.text) }
+        val plan = SchemaDiff.plan(ledger, next, listOf(Rename("entries", "note", "memo")), db)
+        assertEquals(listOf(Destructive("entries.memo", 1)), plan.destructive)
+        SchemaDiff.apply(db, plan)
+        assertEquals(listOf(listOf<Any?>("笔记")), db.query("SELECT memo FROM entries").rows)
+    }
+
     @Test fun failedMigrationLeavesTableUntouched() = open().use { real ->
         real.tx { repeat(5) { real.add(100L + it, "其他", "n$it") } }
         val before = real.tableInfo("entries")
