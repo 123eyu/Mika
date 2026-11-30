@@ -140,15 +140,21 @@ class MiniAppStore(
 
     // ---- 新建与存新版本 ----
 
-    /** 新建：写第 1 版、建库、登记。任何一步失败都把这个小应用的目录删掉再抛出。 */
-    fun create(m: MiniAppManifest, files: Map<String, ByteArray>, origin: AppOrigin, conversationId: String?): MiniAppEntry {
+    /** 新建：写第 1 版（[note] 是这一版的变更说明）、建库、登记。任何一步失败都把这个小应用的目录删掉再抛出。 */
+    fun create(
+        m: MiniAppManifest,
+        files: Map<String, ByteArray>,
+        origin: AppOrigin,
+        conversationId: String?,
+        note: String = "",
+    ): MiniAppEntry {
         checkFiles(files)
         val entry = synchronized(lock) {
             val id = newId(m.name)
             val now = clock()
             val dir = root.resolve(id)
             try {
-                writeVersion(versionDir(id, 1), m, files, now, "")
+                writeVersion(versionDir(id, 1), m, files, now, note)
                 writeCurrent(id, 1)
                 SchemaSql.init(db(id), m)
                 MiniAppEntry(id, m.name, 1, now, now, now, origin, conversationId).also { saveIndex(loadIndex() + it) }
