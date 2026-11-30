@@ -11,6 +11,7 @@ import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
 import com.wangzan101.mika.core.miniapp.parseManifest
 import com.wangzan101.mika.core.remote.RemoteTaskService
+import com.wangzan101.mika.core.run.PauseFlag
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -163,6 +164,22 @@ class McpMiniAppToolsTest {
         }
         val rows = port.query(l, null, "SELECT count(*) FROM entries", none, forModel = false) as ActionResult.Rows
         assertEquals("0", rows.rows.single().single().jsonPrimitive.content)
+    }
+
+    @Test fun pausedRefusesRunButStillListsAndQueries() = runTest {
+        val l = ledger()
+        // 暂停 Mika：电脑是远程的 Agent，不是用户自己在手机上手动记，写入和其他会动手机的工具一样拒
+        val pausedTools = McpTaskTools(RemoteTaskService(FakeRemoteTasks(), paused = PauseFlag { true }), miniapps = port)
+        try {
+            pausedTools.call(McpMiniAppTools.RUN, args("""{"id":"$l","action":"add","params":{"amount":30}}"""))
+            fail("run should be refused while paused")
+        } catch (e: McpTaskTools.ToolError) {
+            assertEquals(PauseFlag.REMOTE_MESSAGE, e.message)
+        }
+        assertEquals("1", pausedTools.call(McpMiniAppTools.LIST, none).s("count"))
+        val q = pausedTools.call(McpMiniAppTools.QUERY, args("""{"id":"$l","sql":"SELECT count(*) AS n FROM entries"}"""))
+        assertEquals("true", q.s("ok"))
+        assertEquals("n\n0", q.s("table"))
     }
 
     @Test fun absentWhenNoPort() {

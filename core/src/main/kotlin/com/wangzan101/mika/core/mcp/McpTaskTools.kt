@@ -138,7 +138,7 @@ class McpTaskTools(
                 }
             }
             else -> {
-                // 会动手机的设备与通话工具:暂停时和任务工具同样拒;读状态、挂断、交还听筒照常
+                // 会动手机的设备、通话工具和小应用写入:暂停时和任务工具同样拒;读状态、挂断、交还听筒、列出和查询小应用照常
                 if (name in PAUSE_REFUSED) service.paused.refuseRemote()
                 if (deviceTools?.tools?.any { it.name == name } == true) deviceTools.call(name, args)
                 else if (callTools?.tools?.any { it.name == name } == true) callTools.call(name, args)
@@ -185,8 +185,8 @@ class McpTaskTools(
     }
 
     companion object {
-        /** 暂停时拒绝的设备与通话工具(任务工具的拒绝在 [RemoteTaskService] 与任务入口里)。 */
-        private val PAUSE_REFUSED = setOf(McpDeviceTools.WAKE, McpDeviceTools.UNLOCK, McpCallTools.DIAL, McpCallTools.ANSWER)
+        /** 暂停时拒绝的设备、通话与小应用写入工具(任务工具的拒绝在 [RemoteTaskService] 与任务入口里)。 */
+        private val PAUSE_REFUSED = setOf(McpDeviceTools.WAKE, McpDeviceTools.UNLOCK, McpCallTools.DIAL, McpCallTools.ANSWER, McpMiniAppTools.RUN)
         const val RUN = "mika_run_task"
         const val STEER = "mika_steer_task"
         const val STATUS = "mika_task_status"
