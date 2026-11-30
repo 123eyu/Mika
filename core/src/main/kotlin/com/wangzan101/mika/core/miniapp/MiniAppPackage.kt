@@ -121,18 +121,23 @@ object MiniAppPackage {
         val entries = LinkedHashMap<String, ByteArray>()
         val dirs = HashSet<String>()
         var total = 0L
+        var count = 0
         ZipInputStream(bytes.inputStream()).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
                 val name = entry.name
+                // 目录也算条目：不然几万个空目录条目也能塞进 5 MB
+                if (++count > MAX_FILES) fail("package has more than $MAX_FILES entries")
                 if (name in entries || name in dirs) fail("duplicate entry \"$name\"")
                 if (entry.isDirectory) {
                     dirIssue(name)?.let { fail("bad entry \"$name\": $it") }
+                    // 目录条目不该有内容。不读就跳过的话，下一次 nextEntry 会把它的数据整个解压掉且不计数（目录形式的 zip 炸弹）；
+                    // 只试读一个字节，有就直接失败
+                    if (zip.read() >= 0) fail("directory entry \"$name\" has data")
                     dirs += name
                     continue
                 }
                 entryIssue(name)?.let { fail("bad entry \"$name\": $it") }
-                if (entries.size + 1 > MAX_FILES) fail("package has more than $MAX_FILES files")
                 val data = readLimited(zip, MAX_BYTES - total)
                 total += data.size
                 entries[name] = data

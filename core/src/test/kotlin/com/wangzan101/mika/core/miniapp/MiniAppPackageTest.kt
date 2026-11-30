@@ -183,11 +183,23 @@ class MiniAppPackageTest {
     }
 
     @Test fun tooManyFilesIsRejected() {
-        // app.json、meta.json 也算，目录不算
-        val ok = (1..MiniAppPackage.MAX_FILES - 2).map { "ui/f$it.txt" to "a".toByteArray() }
-        assertTrue(MiniAppPackage.read(valid("ui/" to ByteArray(0), *ok.toTypedArray())).isSuccess)
+        // 每个条目都算：app.json、meta.json、目录也算
+        val ok = listOf("ui/" to ByteArray(0)) + (1..MiniAppPackage.MAX_FILES - 3).map { "ui/f$it.txt" to "a".toByteArray() }
+        assertTrue(MiniAppPackage.read(valid(*ok.toTypedArray())).isSuccess)
         val tooMany = ok + ("ui/one-more.txt" to "a".toByteArray())
         assertRejected(valid(*tooMany.toTypedArray()), "200")
+        // 只有目录条目也一样拦：201 个空目录
+        val dirs = (1..MiniAppPackage.MAX_FILES + 1).map { "ui/d$it/" to ByteArray(0) }
+        assertRejected(zip(*dirs.toTypedArray()), "200")
+    }
+
+    @Test fun directoryEntryCarryingDataIsRejected() {
+        // 名字是合规目录、里面却塞了 6 MB 全零：不能在跳过时被悄悄整个解压掉
+        val bomb = valid("ui/d0/" to ByteArray(6 * 1024 * 1024))
+        assertTrue(bomb.size < 100 * 1024)
+        assertRejected(bomb, "ui/d0/")
+        // 哪怕只有一个字节也不行
+        assertRejected(valid("ui/d1/" to byteArrayOf(0)), "has data")
     }
 
     @Test fun requiredEntriesAndMetaAreChecked() {
