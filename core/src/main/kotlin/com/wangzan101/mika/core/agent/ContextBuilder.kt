@@ -52,6 +52,8 @@ enum class ContextKind(val wire: String, val layer: ContextLayer, val trust: Tru
     SiteKnowledge("site_knowledge", ContextLayer.Knowledge, Trust.Reference, pinned = true),
     /** 某 App 的屏图(页面结构,见 [com.wangzan101.mika.core.screenmap]);和 APP.md 一样是参考资料,折叠时保留。 */
     ScreenMap("screen_map", ContextLayer.Knowledge, Trust.Reference, pinned = true),
+    /** 小应用索引(见 [com.wangzan101.mika.core.miniapp.MiniAppIndex]):每个小应用一行,任务内不改;任务层,压缩时保留。 */
+    MiniApps("miniapps", ContextLayer.Task, Trust.Reference, pinned = true),
     SkillsIndex("skills_index", ContextLayer.Skills, Trust.Reference, pinned = true),
     Channel("channel", ContextLayer.Runtime, Trust.Runtime, pinned = true),
     /** 用户发来的此刻的屏幕(见 [com.wangzan101.mika.core.screen.user.UserScreenPrompt]):紧跟在那句话后面,压缩时保留。 */
@@ -113,7 +115,7 @@ class ContextBuilder(
     private val screenMapped = mutableSetOf<String>()
 
     /**
-     * 开局:之前几轮、记忆、任务原话、可用渠道、参考资料、知识与技能索引,按这个顺序。
+     * 开局:之前几轮、记忆、任务原话、可用渠道、参考资料、小应用索引、知识与技能索引,按这个顺序。
      * 超预算时先裁 L2,L5 不丢;索引([skillsIndex])是模型知道有哪些技能的唯一入口,也整份给、不截不丢。
      * 原话带着用户此刻的屏幕时,截图([taskImages],主模型看得到图时才有)接在原话里,屏幕的详情([screens]:来源 → 正文)紧跟在原话后面。
      */
@@ -129,6 +131,8 @@ class ContextBuilder(
         knowledge: List<KnowledgeEntry> = emptyList(),
         knowledgeNote: String = "",
         withLinks: Boolean = false,
+        /** 小应用索引(已经限过长,见 MiniAppIndex);没有小应用就不带。 */
+        miniapps: String? = null,
         skillsIndex: String? = null,
         taskImages: List<Part> = emptyList(),
         screens: List<Pair<String, String>> = emptyList(),
@@ -144,6 +148,8 @@ class ContextBuilder(
         channel?.let { pieces += Piece(ContextKind.Channel, "installed apps and websites", body = it) }
         val fresh = knowledge.filter { it.body != null && injected.size < budget.maxKnowledge && injected.add(it.name to it.surface) }
         fresh.forEach { pieces += knowledgePiece(it, knowledgeNote, withLinks) }
+        // 不给 clip:索引自己已经限过长(600 token),而且别人写的那段套着不可信标记,从中间截会丢掉结束标记
+        miniapps?.let { pieces += Piece(ContextKind.MiniApps, "mini apps", body = it) }
         skillsIndex?.let { pieces += Piece(ContextKind.SkillsIndex, "knowledge and skills index", body = it) }
 
         val kept = fit(pieces)
@@ -281,7 +287,7 @@ class ContextBuilder(
         private const val CLOSE = "</context>"
         private val PRIORITY = listOf(ContextLayer.Task, ContextLayer.Knowledge, ContextLayer.Skills)
         private val BEFORE_TASK = setOf(ContextKind.PriorTurns, ContextKind.Memory, ContextKind.Observed, ContextKind.DeskNote)
-        private val RANK = listOf(ContextKind.Memory, ContextKind.PriorTurns, ContextKind.Observed, ContextKind.DeskNote,
+        private val RANK = listOf(ContextKind.Memory, ContextKind.PriorTurns, ContextKind.Observed, ContextKind.DeskNote, ContextKind.MiniApps,
             ContextKind.AppKnowledge, ContextKind.SiteKnowledge, ContextKind.SkillsIndex)
         private val TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
         private const val EXCERPT_CHARS = 60

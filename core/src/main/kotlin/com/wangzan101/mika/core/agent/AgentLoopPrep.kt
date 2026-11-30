@@ -95,6 +95,7 @@ internal suspend fun AgentLoop.prepareHistory(opening: LoopOpening): LoopHistory
         deskNote = deskNote,
         channel = listOfNotNull(if (knowledge != null) channelLine(matched) else null, AppCandidates.line(candidates)).joinToString("\n").ifEmpty { null },
         knowledge = matched, knowledgeNote = toolsNote(tools.scriptsOffered()), withLinks = flags.deepLinks,
+        miniapps = miniapps,
         skillsIndex = index,
         taskImages = opening.screen?.images.orEmpty(), screens = opening.screen?.details.orEmpty(),
     )
