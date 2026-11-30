@@ -118,3 +118,9 @@ README 不只讲「操作 App」。按能力分八类，每类一个主案例做
 - 草稿和 README 实际用到的素材进 main：`README.zh-CN.md`、`takes/` 里用到的 webp、`hero/hero.webp`、`hero/hero.mp4`、`hero/hero.html`、分享卡片。草稿里的图片和链接改成按草稿所在目录写，GitHub 上直接打开草稿就能看效果。
 - 没进仓库：`hero/real/`（真机片段和逐帧 jpg，60 多 MB）、原始录屏、旧占位 svg、本地预览页。要重渲首屏片，先按上面的剪辑参数从原始录屏重新导出 `hero/real/`。
 - 正式替换中文 README 要和英文 `README.md` 及各语言译文一起改：`ReadmeTranslationsTest` 要求译文的 `##` 小节数和本地图片跟英文版一致。
+
+### 正式替换（2026-11-30）
+
+- 草稿已落地：`docs/readme/README.zh-CN.md` 换成新版，英文 `README.md` 按同样的结构和图片重写，繁中、日、韩、西、土、越六种译文跟着重写。草稿 `README.zh-CN.md` 删掉。
+- README 用到的素材从草稿目录挪到 `docs/media/readme/`，按内容重新命名（如 `app-capsule-order.webp`、`files-bill-chart.webp`），`takes/` 和 `hero/hero.webp` 不再留在草稿里。
+- 英文版首屏仍是中文界面的片子；以后有英文首屏片再替换 `hero.webp`。`docs/media/` 里旧的 gif 新 README 已不再引用。
