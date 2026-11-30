@@ -34,6 +34,28 @@ class CallFarewellPolicyTest {
         ).forEach { assertFalse(it, CallFarewellPolicy.isExplicitCallerFarewell(it)) }
     }
 
+    @Test fun traditionalChineseReportedOrSuggestedClosingsAreNotAssistantClosings() {
+        // 转述别人的话、教对方怎么说,繁体写法和简体一样不算收尾
+        val reported = listOf(
+            "對方說，謝謝，我們先這樣吧。", "遇到推銷電話，您可以說：謝謝，我們就聊到這裡。",
+            "舉例來說，謝謝您，那就先這樣。", "請跟對方說，我們先這樣吧。",
+        )
+        assertEquals(emptyList<String>(), reported.filter(CallFarewellPolicy::isAssistantClosing))
+        listOf("謝謝，我們先這樣吧。", "謝謝，我們就聊到這裡。", "謝謝您，那就先這樣。").forEach {
+            assertTrue(it, CallFarewellPolicy.isAssistantClosing(it))
+        }
+    }
+
+    @Test fun talkingUpToHereIsAClosingNotReportedSpeech() {
+        // 「就说到这里」是收尾,不能被「就说」当成教对方怎么说;简繁都认
+        listOf("那我们就说到这里吧。", "好，那就说到这里。", "那我們就說到這裡吧。", "謝謝，我們先說到這裡。").forEach {
+            assertTrue(it, CallFarewellPolicy.isAssistantClosing(it))
+        }
+        listOf("您可以说：我们就说到这里。", "請跟對方說，我們就說到這裡。").forEach {
+            assertFalse(it, CallFarewellPolicy.isAssistantClosing(it))
+        }
+    }
+
     @Test fun aFarewellWithMoreBusinessStillLeavesTheCallOpen() {
         listOf(
             "再见，等一下我还有个问题", "我先挂了吧，不过再确认一遍", "好，改成三点，再见",
