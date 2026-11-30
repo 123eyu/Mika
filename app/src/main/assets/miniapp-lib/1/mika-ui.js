@@ -307,16 +307,18 @@
       return v === null ? '' : v.trim();
     }
 
-    /** 取数（fetchData）→ 画（render）；后发的请求先回来时丢掉先发的。 */
+    /** 取数（fetchData）→ 画（render）；后发的请求先回来时丢掉先发的。取数和画时出的错都显示在组件里。 */
     load() {
       var token = this._token = (this._token || 0) + 1;
       var self = this;
       Promise.resolve().then(function () { return self.fetchData(); }).then(function (data) {
         if (token === self._token) self.render(data);
-      }, function (e) {
+      }).catch(function (e) {
         if (token !== self._token) return;
         console.warn(self.localName, e);
-        self.replaceChildren(el('div', 'mk-error', S('loadFailed') + ': ' + detailOf(e)));
+        // 带上错误码：页面写错（no_table、sql_error…）时一眼能看出是哪种
+        var text = e && e.code ? e.code + (e.detail ? ': ' + e.detail : '') : detailOf(e);
+        self.replaceChildren(el('div', 'mk-error', S('loadFailed') + ': ' + text));
       });
     }
 

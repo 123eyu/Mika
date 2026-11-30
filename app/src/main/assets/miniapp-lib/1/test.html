@@ -316,6 +316,12 @@
   <mika-empty text="Nothing planned yet"></mika-empty>
   <mika-list query="SELECT title FROM todos WHERE 0"></mika-list>
 
+  <div class="case">errors thrown while rendering show in the component (unknown table / unknown column)</div>
+  <div class="expect-error">
+    <mika-form id="badtable" table="nope" action="add"></mika-form>
+    <mika-form id="badcolumn" table="entries" action="add" fields="amount,nope"></mika-form>
+  </div>
+
   <div class="case">mika-ask</div>
   <mika-ask action="check_now" params="{}"></mika-ask>
 
@@ -338,6 +344,9 @@
     function $(sel) { return document.querySelector(sel); }
     function rows() { return document.querySelectorAll('#list .mk-row').length; }
     function stat() { return $('mika-stat .mk-stat-value').textContent; }
+    // 故意写错的两个组件之外不该有看得见的错误
+    function unexpectedErrors() { return document.querySelectorAll('.mk-error:not([hidden]):not(.expect-error .mk-error)').length; }
+    function shownError(id) { var e = document.querySelector('#' + id + ' .mk-error:not([hidden])'); return e ? e.textContent : ''; }
     function canvas(id) { var c = document.querySelector('#' + id + ' canvas'); return c ? c.toDataURL() : ''; }
 
     wait(400).then(function () {
@@ -348,8 +357,10 @@
       check(document.querySelectorAll('#list mika-source-badge:not([hidden])').length === 2, 'two non-user rows carry a visible badge');
       check(document.getElementById('userbadge').hidden, 'user badge hidden');
       check(document.querySelectorAll('.mk-cal-item').length >= 3, 'calendar shows items');
+      check(shownError('badtable').indexOf('no_table') >= 0, 'unknown table shows an error in the form: ' + shownError('badtable'));
+      check(shownError('badcolumn').indexOf('no_column') >= 0, 'unknown column shows an error in the form: ' + shownError('badcolumn'));
       check(document.querySelectorAll('mika-list')[1].querySelectorAll('.mk-row').length === 3, 'action list shows 3 rows');
-      check(document.querySelectorAll('.mk-error').length === document.querySelectorAll('.mk-error[hidden]').length, 'no visible errors');
+      check(unexpectedErrors() === 0, 'no visible errors');
 
       var before = { stat: stat(), pie: canvas('pie'), bar: canvas('bar'), line: canvas('line') };
       var form = $('mika-form form');
@@ -401,7 +412,7 @@
       del.click();
       return wait(300).then(function () { check(rows() === 4, 'second tap deletes, got ' + rows()); });
     }).then(function () {
-      check(document.querySelectorAll('.mk-error').length === document.querySelectorAll('.mk-error[hidden]').length, 'still no visible errors');
+      check(unexpectedErrors() === 0, 'still no visible errors');
       var text = problems.length ? 'SELFTEST FAIL\n' + problems.join('\n') : 'SELFTEST PASS (' + window.__fake.calls.length + ' bridge calls, toasts: ' + window.__fake.toasts.join(' | ') + ')';
       out.textContent = text;
       (problems.length ? console.error : console.log)(text);
