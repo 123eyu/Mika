@@ -353,13 +353,21 @@ class MiniAppStore(
         }
     }.getOrElse { file.lastModified() }
 
-    /** 用 [source] 换掉库：先关掉缓存的连接，删 WAL，拷过去再打开；快照时间那一条删掉。 */
+    /**
+     * 用 [source] 换掉库：先关掉缓存的连接，删 WAL，拷过去再打开；快照时间那一条删掉。
+     * 换之前记下发出过的最大撤销编号，换完写回新库（取两边较大的）：快照之后发给用户的编号不会再被发一次。
+     */
     private fun restoreDb(id: String, source: File) {
+        val high = BatchNumbers.high(db(id))
         closeDbs(id)
         val target = dbFile(id)
         (sidecars(target) + target).forEach(File::delete)
         source.copyTo(target)
-        db(id).exec("DELETE FROM _mika_meta WHERE key = ?", listOf(SNAPSHOT_AT))
+        val db = db(id)
+        db.tx {
+            db.exec("DELETE FROM _mika_meta WHERE key = ?", listOf(SNAPSHOT_AT))
+            BatchNumbers.record(db, maxOf(high, BatchNumbers.high(db)))
+        }
     }
 
     private fun closeDbs(id: String) {

@@ -361,9 +361,13 @@ class ActionEngine(
         }
     }
 
-    /** 新批次号是日志里最大的加一；清日志从不删当前批，所以批次号不会倒回去重用。新批次不可能已撤销过，残留的标记删掉。 */
+    /**
+     * 新批次号是「日志里最大的」和 _mika_meta 里 batch_high（发出过的最大号）两者较大的加一，并在同一事务里记回 batch_high。
+     * 日志会被清、库会被换回快照（设计稿 §11.4），只看日志会把告诉过用户的撤销编号再发一次。新批次不可能已撤销过，残留的标记删掉。
+     */
     private fun nextBatch(): Long {
-        val b = (db.query("SELECT coalesce(max(batch), 0) + 1 FROM _mika_log").rows.single().single() as Long)
+        val b = BatchNumbers.high(db) + 1
+        BatchNumbers.record(db, b)
         db.exec("DELETE FROM _mika_meta WHERE key = ?", listOf("undone:$b"))
         return b
     }
@@ -465,5 +469,21 @@ class ActionEngine(
             is Number -> JsonPrimitive(BigDecimal(v.toString()).movePointLeft(2).setScale(2, RoundingMode.HALF_UP).toDouble())
             else -> number(v)
         }
+    }
+}
+
+/** 撤销编号（批次号）的最高水位：存在 _mika_meta 的 batch_high，换回快照后也不让发出过的号再被发一次。 */
+internal object BatchNumbers {
+    private const val KEY = "batch_high"
+
+    /** 发出过的最大批次号：日志里最大的和 batch_high 两者较大的；都没有为 0。 */
+    fun high(db: SqlDb): Long = db.query(
+        "SELECT max(coalesce((SELECT max(batch) FROM _mika_log), 0), " +
+            "coalesce((SELECT CAST(value AS INTEGER) FROM _mika_meta WHERE key = ?), 0))",
+        listOf(KEY),
+    ).rows.single().single() as Long
+
+    fun record(db: SqlDb, batch: Long) {
+        db.exec("INSERT OR REPLACE INTO _mika_meta (key, value) VALUES (?, ?)", listOf(KEY, batch.toString()))
     }
 }

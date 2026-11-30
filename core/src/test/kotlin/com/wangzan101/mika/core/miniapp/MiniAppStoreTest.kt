@@ -229,6 +229,22 @@ class MiniAppStoreTest {
         assertEquals(2L, store.db(id).rows("SELECT count(*) FROM entries").single().single())
     }
 
+    @Test fun undoNumbersAreNotReusedAfterSnapshotRollback() {
+        val id = create().id
+        fun write(amount: Int) =
+            (store.engine(id, ZoneOffset.UTC).run("add", buildJsonObject { put("amount", amount) }, "user") as ActionResult.Wrote).batch
+        val before = (1..3).map { write(it) }
+        commit(id, ledgerWith { it.remove("note") })
+        val after = (4..6).map { write(it) } + (store.engine(id, ZoneOffset.UTC).undo(before.last(), "user") as ActionResult.Wrote).batch
+        assertEquals(RollbackResult.Done, store.rollback(id, 1, useSnapshot = true))
+        val issued = before + after
+        val next = write(7)
+        assertTrue("$next vs $issued", next > issued.max())
+        // 旧的撤销编号指的那些批次随快照一起没了，不会撤到新的一批上
+        val stale = store.engine(id, ZoneOffset.UTC).undo(after.first(), "user")
+        assertEquals("no_batch", (stale as ActionResult.Rejected).code)
+    }
+
     @Test fun rollbackWithoutSnapshotSaysSo() {
         val id = create().id
         commit(id, ledgerWith { it.remove("note") })

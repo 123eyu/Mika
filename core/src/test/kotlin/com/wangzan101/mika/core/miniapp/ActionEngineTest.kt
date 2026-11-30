@@ -249,6 +249,26 @@ class ActionEngineTest {
         assertEquals(0L, db.query("SELECT count(*) FROM _mika_meta WHERE key LIKE 'undone:%'").rows.single().single())
     }
 
+    @Test fun batchNumbersFollowTheHighWaterMark() = open().use { db ->
+        val e = db.engine()
+        val first = e.run("add", p("""{"amount": 1}"""), "user") as Wrote
+        assertEquals(1L, first.batch)
+        assertEquals("1", db.query("SELECT value FROM _mika_meta WHERE key = 'batch_high'").rows.single().single())
+        // 库被换回旧的（快照回退）后日志里的批次号变小了，但最高水位记得发出过的号
+        db.exec("INSERT OR REPLACE INTO _mika_meta (key, value) VALUES ('batch_high', '10')")
+        val next = e.run("add", p("""{"amount": 2}"""), "user") as Wrote
+        assertEquals(11L, next.batch)
+        val undo = e.undo(next.batch, "user") as Wrote
+        assertEquals(12L, undo.batch)
+        // 日志全被清掉之后照样往上走
+        now += 31L * 24 * 3600 * 1000
+        assertEquals(13L, (e.run("add", p("""{"amount": 3}"""), "user") as Wrote).batch)
+        assertEquals("13", db.query("SELECT value FROM _mika_meta WHERE key = 'batch_high'").rows.single().single())
+        // 被拒的写入不占号
+        e.run("add", p("""{"note": "没金额"}"""), "user")
+        assertEquals(14L, (e.run("add", p("""{"amount": 4}"""), "user") as Wrote).batch)
+    }
+
     @Test fun logKeepsAtMost5000EntriesInWholeBatches() = open().use { db ->
         val e = db.engine()
         val many = List(2_600) { "add" to p("""{"amount": 1}""") }
