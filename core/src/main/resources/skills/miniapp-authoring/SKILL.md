@@ -84,7 +84,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 - ai:ai 动作、通知的 ai 补取。
 - task:ask_mika 动作。
 - script:script 动作。
-- net:页面直接联网。不要声明:界面只用组件库,外面的数据交给数据来源。
+- net:页面自己发 https 请求。外面的数据优先写数据来源,由 Mika 去取;只有页面本身确实要调某个 https 接口时才声明。
 
 导入别人的小应用时,用户会逐项看到这些能力,用不到的别写。
 
@@ -108,7 +108,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 </html>
 ```
 
-- **页面不能联网**:除了包里自己的文件和组件库(https://lib.mika.local/1/ 下的 mika-ui.js、mika-ui.css),别的地址一律被拦,外部链接、CDN、网络图片、fetch 都用不了。要外面的数据就写数据来源,让 Mika 去取。
+- **页面默认不能联网**:只加载得到两个地址,包里自己的文件(https://app.mika.local/)和组件库(https://lib.mika.local/1/ 下的 mika-ui.js、mika-ui.css);别的地址的请求(fetch、CDN、网络图片和字体)一律被拦。页面里的链接点了会交给系统浏览器打开。外面的数据优先写数据来源,让 Mika 去取;页面本身确实要调某个 https 接口时才在 uses 里声明 net,声明后页面能发 https 请求,导入时用户会看到这一项。
 - 颜色、字体、圆角、深浅色跟随 Mika 的主题,不要自己写配色;要排版时少量 CSS 写在页面里,颜色用 var(--mika-fg)、var(--mika-accent) 这类变量。组件里的固定文字由 Mika 按用户的语言给;页面上自己写的标题、标签用用户的语言。
 - 组件的 query 是原始只读 SQL,看到的是库里存的值:**money 列是分**,要显示元就在 SQL 里写 amount / 100.0;time 是毫秒。用 action 取的声明动作给的已经是元。
 - 列表的 query 带上 _id 和 _source:删除和来源标记靠它们。
@@ -180,5 +180,5 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 - 金额:动作参数和声明动作的结果是元;原始 SQL(组件的 query、mika.query、`miniapp_query` 的 sql、脚本的 inputs)里是分。
 - 每个动作都要 title;写动作要 table;filters、orderBy、groupBy 里的列都要在表里(可以用 _id、_created、_updated、_source)。
 - ask_mika 的 goal、ai 的 prompt 里每个 {{名字}} 都要在 params 里。
-- 页面里不要写外部地址;不要自己写颜色。
+- 没声明 net 时页面里不要请求外部地址(fetch、CDN、网络图片);不要自己写颜色。
 - forMika 写清什么时候用哪个动作,别只重复 description。
