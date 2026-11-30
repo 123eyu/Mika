@@ -74,6 +74,7 @@ object Feeds {
      * 包名：用户绑定的 [FeedState.apps] 优先（清单里的 apps 是绑定项，导出时清空），没绑定时用清单写的 apps，两边都空就所有包都算。
      * 正文：match 按 Kotlin 正则找第一处匹配（不要求整段匹配），没匹配上就不算命中。
      * 参数：先放 fill（缺省值和固定值），再用正则命名组取到的值（都是字符串）盖上去；没参与匹配的组不盖。
+     * 只有 then 动作收的列才取，别的命名组只用来定位（如卡号尾号），不进参数。
      * [NoticeHit.complete]：then 动作的必填参数都在、且不是 null 或空白。
      */
     fun matchNotice(feeds: List<Pair<FeedDecl, FeedState>>, pkg: String, text: String, manifest: MiniAppManifest): List<NoticeHit> =
@@ -83,12 +84,15 @@ object Feeds {
             if (apps.isNotEmpty() && pkg !in apps) return@mapNotNull null
             // 清单检查已拒掉写坏的正则；万一漏进来也只当没命中
             val match = runCatching { Regex(on.match) }.getOrNull()?.find(text) ?: return@mapNotNull null
+            val action = manifest.actions[feed.then]
+            val accepted = action?.let { acceptedColumns(it, manifest) }.orEmpty().toSet()
             val params = LinkedHashMap<String, JsonElement>(feed.fill)
+            // 只收 then 动作收的列：`尾号(?<card>\d{4})` 这类帮着定位的组不是参数，交给动作会被当成未知参数整次拒掉。
             // 组名是从正则原文里扫出来的，字符类里的 `(?<x>` 这类扫错的名字取不到，跳过
-            groupNames(on.match).forEach { name ->
+            groupNames(on.match).filter { it in accepted }.forEach { name ->
                 runCatching { match.groups[name] }.getOrNull()?.let { params[name] = JsonPrimitive(it.value) }
             }
-            val required = manifest.actions[feed.then]?.let { requiredParams(it, manifest) }
+            val required = action?.let { requiredParams(it, manifest) }
             NoticeHit(feed, JsonObject(params), required != null && required.all { present(params[it]) })
         }
 

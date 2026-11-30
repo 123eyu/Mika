@@ -103,6 +103,14 @@ class FeedsTest {
         assertEquals(JsonPrimitive("其他"), other.params["category"])
     }
 
+    @Test fun helperGroupsThatAreNotColumnsAreIgnored() {
+        val feed = bank.copy(on = FeedOn(notification = NotificationOn(match = "尾号(?<card>\\d{4})卡消费(?<amount>\\d+(\\.\\d+)?)元")))
+        val hit = Feeds.matchNotice(listOf(feed to FeedState()), "p", bankText, ledger).single()
+        assertEquals(setOf("category", "amount"), hit.params.keys)
+        assertEquals(JsonPrimitive("35.50"), hit.params["amount"])
+        assertTrue(hit.complete)
+    }
+
     @Test fun emptyAppsMatchesAll() {
         assertEquals(1, Feeds.matchNotice(listOf(bank to FeedState()), "any.package", bankText, ledger).size)
         assertEquals(0, Feeds.matchNotice(listOf(bank to FeedState()), "any.package", "今天天气不错", ledger).size)
