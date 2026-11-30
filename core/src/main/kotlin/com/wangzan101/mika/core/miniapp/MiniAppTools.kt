@@ -262,7 +262,7 @@ internal object MiniAppSave : AgentTool {
                 if (r.steps.isNotEmpty()) putJsonArray("steps") { r.steps.forEach { add(JsonPrimitive(it)) } }
                 // 界面按这一项在回答下面画出小应用卡片
                 put("card", "miniapp:${r.entry.id}")
-            }.also { cap.named(r.entry.id, r.entry.name) }
+            }.also { cap.named(r.entry.id, r.entry.name, foreign = r.entry.origin != AppOrigin.Own) }
             is SaveOutcome.NeedsConfirm -> fail("miniapp_needs_confirm", Feedback.format("miniapp.needs_confirm",
                 "items" to r.destructive.joinToString("\n") { Feedback.format("miniapp.destructive_item", "what" to it.what, "rows" to it.rowsWithValue) }))
             is SaveOutcome.Invalid -> fail("miniapp_invalid", Feedback.format("miniapp.invalid", "issues" to items(r.issues)))

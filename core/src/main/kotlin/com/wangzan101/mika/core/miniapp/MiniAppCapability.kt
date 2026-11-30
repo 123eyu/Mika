@@ -50,12 +50,15 @@ internal class MiniAppCapability(
     /** 小应用的名字；还没有就用 id。 */
     fun nameOf(id: String): String = known(id)?.name ?: id
 
-    /** 导入、目录来的小应用：它的说明、forMika、文件都是别人写的（设计稿 §4）。 */
-    fun foreign(id: String): Boolean = known(id)?.foreign ?: false
+    /**
+     * 导入、目录来的小应用：它的说明、forMika、文件都是别人写的（设计稿 §4）。
+     * 重新列过还查不到出处的，当别人写的：宁可多套一层标记，不把别人的话当自己的给。
+     */
+    fun foreign(id: String): Boolean = known(id)?.foreign ?: true
 
-    /** 存过之后名字可能变了：记下新的；新建的是自己写的。 */
-    @Synchronized fun named(id: String, name: String) {
-        known[id] = known[id]?.copy(name = name) ?: IndexApp(id, name, "", emptyMap(), 0, 0, foreign = false)
+    /** 存过之后名字可能变了：记下新的；出处照存下来的那一条（[foreign]），不猜。 */
+    @Synchronized fun named(id: String, name: String, foreign: Boolean) {
+        known[id] = known[id]?.copy(name = name, foreign = foreign) ?: IndexApp(id, name, "", emptyMap(), 0, 0, foreign)
     }
 
     override val id = MINIAPP

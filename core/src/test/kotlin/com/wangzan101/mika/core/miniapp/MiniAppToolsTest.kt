@@ -320,6 +320,25 @@ class MiniAppToolsTest {
         assertEquals(id, port.boundTo("conv-9"))
     }
 
+    @Test fun savingAnImportedAppKeepsItUntrusted() = runTest {
+        // 绑在导入小应用上的对话：开局只看绑定、不列表，模型凭记得的版本直接存
+        val i = store.create(parseManifest(LEDGER_JSON).getOrThrow(), mapOf("ui/index.html" to LEDGER_HTML.toByteArray()),
+            AppOrigin.Imported, "conv-i").id
+        val d = dispatcher(spec(thread = "conv-i"))
+        assertEquals(listOf(MINIAPP), d.preload("改个标题", emptyList()))
+        val r = d.call("miniapp_save", """{"id":"$i","baseVersion":1,"files":[{"path":"ui/notes.txt","content":"x"}],"note":"加个文件"}""")
+        assertEquals(r.toString(), "true", r.s("ok"))
+        val tag = "<untrusted source=\"miniapp:$i\">"
+        assertTrue(d.call("miniapp_open", """{"id":"$i"}""").s("card").startsWith(tag))
+        assertEquals("$tag\n$LEDGER_HTML\n</untrusted>", d.call("miniapp_open", """{"id":"$i","file":"ui/index.html"}""").s("content"))
+
+        // 自己的小应用存过之后照旧不套
+        val own = ledger()
+        val o = d.call("miniapp_save", """{"id":"$own","baseVersion":1,"files":[{"path":"ui/notes.txt","content":"x"}],"note":"加个文件"}""")
+        assertEquals(o.toString(), "true", o.s("ok"))
+        assertEquals(LEDGER_HTML, d.call("miniapp_open", """{"id":"$own","file":"ui/index.html"}""").s("content"))
+    }
+
     @Test fun saveNeedsConfirmBeforeDroppingData() = runTest {
         val l = ledger()
         val d = dispatcher()
