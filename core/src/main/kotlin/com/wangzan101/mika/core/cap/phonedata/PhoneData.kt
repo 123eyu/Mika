@@ -6,6 +6,7 @@ import com.wangzan101.mika.core.capability.Capability
 import com.wangzan101.mika.core.capability.CapabilityKey
 import com.wangzan101.mika.core.capability.CapabilityStatus
 import com.wangzan101.mika.core.capability.PromptEnv
+import com.wangzan101.mika.core.workspace.DeviceFileImport
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.safety.gate.ConfirmationRequest
 import com.wangzan101.mika.core.safety.gate.IrrevAction
@@ -45,11 +46,21 @@ interface PhoneDataPort {
     suspend fun sendSms(to: String, text: String, sim: String?): JsonObject
 }
 
-internal class PhoneDataCapability(val port: PhoneDataPort) : Capability {
+/**
+ * 把 phone_data_read kind=media 找到的一项(id 或 content:// uri)复制进 [workspace] 的 /workspace/inbox/,
+ * 走与读媒体同一项权限;返回实际的工作区路径和字节数。
+ */
+fun interface MediaImporter {
+    suspend fun import(id: String, workspace: String): DeviceFileImport
+}
+
+/** [mediaTools]:装配层给的、要同时用到沙箱的工具(copy_media_to_workspace),有 [media] 时才给。 */
+internal class PhoneDataCapability(val port: PhoneDataPort, val media: MediaImporter? = null,
+    private val mediaTools: List<AgentTool> = emptyList()) : Capability {
     override val id = PHONE_DATA
     override val folds = true
     override fun status() = CapabilityStatus.Available
-    override fun tools(): List<AgentTool> = PhoneDataGroup.tools
+    override fun tools(): List<AgentTool> = PhoneDataGroup.tools + mediaTools
     override fun sections(env: PromptEnv): List<String> =
         if (env.isOpen(id) && tools().any { it.name in env.offered }) listOf(env.gate(Prompts.capability(PHONE_DATA))) else emptyList()
     override fun onTaskStart(ctx: ToolContext) { ctx[KEY] = this }
@@ -169,3 +180,4 @@ internal object SmsSend : PhoneDataTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["to"] as? JsonPrimitive)?.contentOrNull
 }
+

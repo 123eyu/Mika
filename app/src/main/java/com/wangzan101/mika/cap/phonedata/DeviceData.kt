@@ -76,6 +76,16 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         return okResult { put("count", items.size); put("files", JsonArray(items)) }
     }
 
+    /** copy_media_to_workspace:id(或 media 结果里的 content:// uri)对应的 uri 和显示名;找不到为 null。 */
+    fun mediaSource(id: String): Pair<android.net.Uri, String>? {
+        val uri = if (id.startsWith("content://")) android.net.Uri.parse(id)
+            else ContentUris.withAppendedId(MediaStore.Files.getContentUri("external"), id.toLongOrNull() ?: return null)
+        val name = resolver.query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        } ?: return null
+        return uri to name
+    }
+
     // ---- 设备状态 ----
 
     @SuppressLint("MissingPermission")
