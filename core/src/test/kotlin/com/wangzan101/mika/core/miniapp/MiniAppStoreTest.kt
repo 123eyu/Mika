@@ -97,6 +97,23 @@ class MiniAppStoreTest {
         assertNull(store.boundTo("conv-2"))
     }
 
+    /** 一个对话绑了几个小应用时，最近建的或最近绑上的那个算数。 */
+    @Test fun boundToPicksNewest() {
+        val first = create()
+        now += 1_000
+        val second = create()
+        assertEquals(second.id, store.boundTo("conv-1"))
+        // 改别的字段不算重新绑定
+        store.update(second.id) { it.copy(usedMs = now) }
+        assertEquals(second.id, store.boundTo("conv-1"))
+        // 先改绑到别的对话再绑回来：它成了最近绑上的
+        store.update(first.id) { it.copy(conversationId = "conv-2") }
+        store.update(first.id) { it.copy(conversationId = "conv-1") }
+        assertEquals(first.id, store.boundTo("conv-1"))
+        store.update(first.id) { it.copy(conversationId = null) }
+        assertEquals(second.id, store.boundTo("conv-1"))
+    }
+
     @Test fun commitKeepsDataAndBumpsVersion() {
         val id = create().id
         add(id, 35, "午饭")

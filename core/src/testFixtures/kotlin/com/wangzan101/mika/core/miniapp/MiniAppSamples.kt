@@ -82,7 +82,7 @@ object MiniAppSamples {
                         "filters": { "product": "product =", "from": "at >=" }, "orderBy": "at asc", "limit": 1000 },
     "lowest":         { "title": "最低价", "kind": "aggregate", "table": "prices",
                         "groupBy": ["product"], "min": ["price"], "max": ["at"] },
-    "check_now":      { "title": "现在去看", "kind": "ask_mika",
+    "check_now":      { "title": "现在去看", "kind": "ask_mika", "params": ["product", "name", "url"],
                         "goal": "打开 {{url}} 看「{{name}}」现在的价格，用 miniapp_run 记下（product 填 {{product}}）" }
   },
   "feeds": [

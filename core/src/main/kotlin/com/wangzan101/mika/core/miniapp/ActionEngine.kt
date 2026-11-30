@@ -12,7 +12,7 @@ import java.time.ZoneId
 
 /** 一次动作的结果。 */
 sealed interface ActionResult {
-    /** 写进去了：[batch] 是撤销编号，[rows] 是受影响的 _id；撤销时 [note] 说明跳过了什么。 */
+    /** 写进去了：[batch] 是撤销编号，[rows] 是受影响的 _id；[note] 是附带的说明：撤销时说明跳过了什么，脚本动作时是脚本给的 message。 */
     data class Wrote(val batch: Long, val op: String, val rows: List<Long>, val note: String? = null) : ActionResult
 
     /** 查询或汇总的结果；[total] 是不截断时的行数。 */

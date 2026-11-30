@@ -76,7 +76,7 @@ class ManifestCheckTest {
         val bad = ledger.copy(
             uses = emptySet(),
             actions = mapOf(
-                "x" to ActionDecl("X", ActionKind.ai, prompt = "总结 {{text}}"),
+                "x" to ActionDecl("X", ActionKind.ai, prompt = "总结 {{text}}", params = listOf("text")),
                 "y" to ActionDecl("Y", ActionKind.ask_mika, goal = "查一下价格"),
                 "z" to ActionDecl("Z", ActionKind.script, file = "scripts/z.py"),
             ),
@@ -169,6 +169,24 @@ class ManifestCheckTest {
                 "feeds.Fill.id: bad name",
                 "feeds.Fill.fill: no column \"color\"",
                 "feeds.Fill.ai: needs uses \"ai\"",
+            ),
+            ManifestCheck.issues(bad, files),
+        )
+    }
+
+    @Test fun templatePlaceholdersMustBeDeclaredParams() {
+        val bad = ledger.copy(
+            actions = ledger.actions + mapOf(
+                "ask" to ActionDecl("问", ActionKind.ask_mika, goal = "去看 {{url}} 里「{{ name }}」的价格", params = listOf("url")),
+                "sum_up" to ActionDecl("总结", ActionKind.ai, prompt = "总结 {{note}}，{{note}} 里的金额"),
+                "ok" to ActionDecl("归类", ActionKind.ai, prompt = "把 {{note}} 归类", params = listOf("note", "extra"), then = "add"),
+            ),
+            uses = setOf("ai", "task"),
+        )
+        assertEquals(
+            listOf(
+                "actions.ask.goal: placeholder {{name}} is not a declared param of ask",
+                "actions.sum_up.prompt: placeholder {{note}} is not a declared param of sum_up",
             ),
             ManifestCheck.issues(bad, files),
         )

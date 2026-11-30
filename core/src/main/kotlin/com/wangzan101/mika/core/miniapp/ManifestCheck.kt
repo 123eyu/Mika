@@ -75,6 +75,12 @@ object ManifestCheck {
         if (a.limit != null && a.limit !in 1..MAX_LIMIT) add("$at.limit: must be 1..$MAX_LIMIT")
         if (a.kind == ActionKind.ask_mika && a.goal.isNullOrBlank()) add("$at.goal: required for ask_mika")
         if (a.kind == ActionKind.ai && a.prompt.isNullOrBlank()) add("$at.prompt: required for ai")
+        // 模板只能引用这次调用的参数（设计稿 §7.1）：引用到的都得写进 params
+        listOfNotNull(a.goal?.takeIf { a.kind == ActionKind.ask_mika }?.let { "goal" to it }, a.prompt?.takeIf { a.kind == ActionKind.ai }?.let { "prompt" to it })
+            .forEach { (field, template) ->
+                templateParams(template).filter { it !in a.params.orEmpty() }
+                    .forEach { add("$at.$field: placeholder {{$it}} is not a declared param of $name") }
+            }
         a.then?.let { writeActionIssue(m, it) }?.let { add("$at.then: $it") }
         if (a.kind == ActionKind.script) when {
             a.file == null -> add("$at.file: required for script")

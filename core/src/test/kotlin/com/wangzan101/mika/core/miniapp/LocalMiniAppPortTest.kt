@@ -1,0 +1,335 @@
+package com.wangzan101.mika.core.miniapp
+
+import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_HTML
+import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_JSON
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.time.ZoneOffset
+import kotlin.random.Random
+
+/** 端口的本地实现：真的存储和库，只假宿主（派任务、轻量模型、沙箱）和试跑。 */
+class LocalMiniAppPortTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    private var now = 1_800_000_000_000L
+    private val store by lazy { MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { now }, Random(7)) }
+    private var probes = 0
+    private val saver by lazy { MiniAppSaver(store, { _, _ -> probes++; emptyList() }, ZoneOffset.UTC) }
+    private val host = FakeHost()
+    private val signals = mutableListOf<Pair<String, Set<String>>>()
+    private val port by lazy { LocalMiniAppPort(store, saver, host, ZoneOffset.UTC) { id, s -> signals += id to s } }
+
+    @After fun closeAll() = store.list().forEach { store.delete(it.id) }
+
+    /** 假宿主：记下每次调用，按设好的回复答。 */
+    private class FakeHost : MiniAppHost {
+        var paused = false
+        var scripts = true
+        var aiReply = ""
+        var scriptOut = ""
+        var scriptError: Exception? = null
+        val asked = mutableListOf<String>()
+        val prompts = mutableListOf<String>()
+        val scriptRuns = mutableListOf<Pair<File, String>>()
+
+        override fun paused() = paused
+        override fun scriptsAvailable() = scripts
+        override suspend fun askMika(appId: String, goal: String): String = "started".also { asked += goal }
+        override suspend fun ai(appId: String, prompt: String): String = aiReply.also { prompts += prompt }
+        override suspend fun script(appId: String, file: File, input: String): String {
+            scriptRuns += file to input
+            scriptError?.let { throw it }
+            return scriptOut
+        }
+    }
+
+    /** 账本加上改分类、脚本归类、AI 记账、AI 总结、派 Mika 去办这几个动作。 */
+    private val ledger = parseManifest(LEDGER_JSON).getOrThrow().let { m ->
+        m.copy(
+            uses = setOf("ai", "task", "script"),
+            actions = m.actions + mapOf(
+                "set_category" to ActionDecl("改分类", ActionKind.update, table = "entries", params = listOf("category")),
+                "categorize" to ActionDecl(
+                    "自动归类", ActionKind.script, file = "scripts/categorize.py",
+                    inputs = mapOf("rows" to "SELECT _id, note FROM entries WHERE category = '其他' ORDER BY _id"),
+                    writes = listOf("set_category"),
+                ),
+                "classify" to ActionDecl("AI 记账", ActionKind.ai, prompt = "把「{{text}}」记成一笔，只输出 JSON", params = listOf("text"), then = "add"),
+                "sum_up" to ActionDecl("AI 总结", ActionKind.ai, prompt = "总结：{{text}}", params = listOf("text")),
+                "look_up" to ActionDecl("去查", ActionKind.ask_mika, goal = "帮我查 {{what}} 的价格", params = listOf("what")),
+            ),
+        )
+    }
+    private val files = mapOf("ui/index.html" to LEDGER_HTML.toByteArray(), "scripts/categorize.py" to "print('{}')".toByteArray())
+
+    private fun create(origin: AppOrigin = AppOrigin.Own, conv: String? = "conv-1"): String = store.create(ledger, files, origin, conv).id
+
+    private fun obj(text: String) = Json.parseToJsonElement(text).jsonObject
+    private val none = JsonObject(emptyMap())
+
+    private fun add(id: String, amount: Int, note: String) =
+        store.engine(id, ZoneOffset.UTC).run("add", buildJsonObject { put("amount", amount); put("note", note) }, "user") as ActionResult.Wrote
+
+    private fun column(id: String, sql: String) = store.db(id).query(sql).rows.map { it.single() }
+    private fun sourceOf(id: String, batch: Long) = column(id, "SELECT DISTINCT source FROM _mika_log WHERE batch = $batch").single()
+
+    // ---- 脚本动作 ----
+
+    @Test fun scriptWritesGoThroughDeclaredActions() = runTest {
+        val id = create()
+        add(id, 30, "午饭")
+        host.scriptOut = "thinking…\n" + """{"writes":[{"action":"set_category","params":{"_id":1,"category":"吃饭"}}],"message":"1 归好了"}""" + "\n\n"
+        val r = port.run(id, "categorize", none, "user", allowAsk = true) as ActionResult.Wrote
+        assertEquals(listOf(1L), r.rows)
+        assertEquals("1 归好了", r.note)
+        assertEquals("script:categorize", sourceOf(id, r.batch))
+        assertEquals(listOf("吃饭"), column(id, "SELECT category FROM entries"))
+        // 输入：调用参数 + inputs 查询的结果；脚本是当前版本里的那份文件
+        val (file, input) = host.scriptRuns.single()
+        assertEquals(store.uiDir(id).resolve("scripts/categorize.py").canonicalFile, file.canonicalFile)
+        assertEquals(obj("""{"params":{},"inputs":{"rows":{"columns":["_id","note"],"rows":[[1,"午饭"]]}}}"""), obj(input))
+    }
+
+    @Test fun scriptUndeclaredWriteRejectsAll() = runTest {
+        val id = create()
+        add(id, 30, "午饭")
+        host.scriptOut = """{"writes":[{"action":"set_category","params":{"_id":1,"category":"吃饭"}},{"action":"add","params":{"amount":1}}]}"""
+        val r = port.run(id, "categorize", none, "user", allowAsk = true) as ActionResult.Rejected
+        assertEquals("script_undeclared_write", r.code)
+        assertTrue(r.message, "\"add\"" in r.message)
+        assertEquals(listOf("其他"), column(id, "SELECT category FROM entries"))
+        assertEquals(listOf(1L), column(id, "SELECT count(*) FROM entries"))
+    }
+
+    @Test fun scriptBadOutputOrFailureWritesNothing() = runTest {
+        val id = create()
+        add(id, 30, "午饭")
+        host.scriptOut = "{\"writes\":[{\"action\":\"set_category\",\"params\":{\"_id\":1,\"category\":\"吃饭\"}}]}\nTraceback: oops"
+        assertEquals("script_bad_output", (port.run(id, "categorize", none, "user", true) as ActionResult.Rejected).code)
+        host.scriptOut = """{"writes":[{"action":"set_category","params":"x"}]}"""
+        assertEquals("script_bad_output", (port.run(id, "categorize", none, "user", true) as ActionResult.Rejected).code)
+        // 一条写入不合规（枚举值不对）整批不写
+        host.scriptOut = """{"writes":[{"action":"set_category","params":{"_id":1,"category":"零食"}}]}"""
+        assertEquals("bad_params", (port.run(id, "categorize", none, "user", true) as ActionResult.Rejected).code)
+        host.scriptError = IllegalStateException("python3 exited 1")
+        val failed = port.run(id, "categorize", none, "user", true) as ActionResult.Rejected
+        assertEquals("script_failed", failed.code)
+        assertTrue(failed.message, "exited 1" in failed.message)
+        assertEquals(listOf("其他"), column(id, "SELECT category FROM entries"))
+    }
+
+    @Test fun scriptWithNoWritesReturnsItsMessage() = runTest {
+        val id = create()
+        host.scriptOut = """{"writes":[],"message":"nothing to do"}"""
+        assertEquals(textRows("nothing to do"), port.run(id, "categorize", none, "user", true))
+    }
+
+    @Test fun noSandboxIsRejected() = runTest {
+        val id = create()
+        host.scripts = false
+        assertEquals("no_sandbox", (port.run(id, "categorize", none, "user", true) as ActionResult.Rejected).code)
+        assertTrue(host.scriptRuns.isEmpty())
+    }
+
+    // ---- ai 动作 ----
+
+    @Test fun aiThenWritesParsedJson() = runTest {
+        val id = create()
+        host.aiReply = "好的，记成：\n```json\n{\"amount\": 12.5, \"category\": \"吃饭\", \"note\": \"午饭 {不是 JSON}\"}\n```"
+        val r = port.run(id, "classify", obj("""{"text":"午饭 12.5"}"""), "user", allowAsk = false) as ActionResult.Wrote
+        assertEquals(listOf("把「午饭 12.5」记成一笔，只输出 JSON"), host.prompts)
+        assertEquals("ai:classify", sourceOf(id, r.batch))
+        assertEquals(listOf(1250L), column(id, "SELECT amount FROM entries"))
+        assertEquals(listOf("午饭 {不是 JSON}"), column(id, "SELECT note FROM entries"))
+    }
+
+    @Test fun aiBadOutputIsRejected() = runTest {
+        val id = create()
+        host.aiReply = "我不知道 {amount: 3}"
+        assertEquals("ai_bad_output", (port.run(id, "classify", obj("""{"text":"x"}"""), "user", false) as ActionResult.Rejected).code)
+        host.aiReply = """{"amount": 3, "category": "零食"}"""
+        val bad = port.run(id, "classify", obj("""{"text":"x"}"""), "user", false) as ActionResult.Rejected
+        assertEquals("ai_bad_output", bad.code)
+        assertTrue(bad.message, "category" in bad.message)
+        assertEquals(listOf(0L), column(id, "SELECT count(*) FROM entries"))
+    }
+
+    @Test fun aiWithoutThenReturnsText() = runTest {
+        val id = create()
+        host.aiReply = "一共花了 30 元"
+        assertEquals(textRows("一共花了 30 元"), port.run(id, "sum_up", obj("""{"text":"午饭 30"}"""), "user", false))
+        assertEquals(listOf("总结：午饭 30"), host.prompts)
+    }
+
+    // ---- ask_mika ----
+
+    @Test fun askFromModelIsRejected() = runTest {
+        val id = create()
+        val params = obj("""{"what":"牛奶"}""")
+        assertEquals(
+            ActionResult.Rejected("ask_from_mika", "you are Mika; do the task yourself"),
+            port.run(id, "look_up", params, "mika:run-1", allowAsk = false),
+        )
+        assertTrue(host.asked.isEmpty())
+        assertEquals(textRows("started"), port.run(id, "look_up", params, "user", allowAsk = true))
+        assertEquals(listOf("帮我查 牛奶 的价格"), host.asked)
+    }
+
+    @Test fun templateParamsAreChecked() = runTest {
+        val id = create()
+        val missing = port.run(id, "look_up", none, "user", true) as ActionResult.Rejected
+        assertEquals("bad_params", missing.code)
+        assertTrue(missing.message, "what" in missing.message)
+        assertEquals("bad_params", (port.run(id, "look_up", obj("""{"what":"a","x":1}"""), "user", true) as ActionResult.Rejected).code)
+        assertEquals("bad_params", (port.run(id, "look_up", obj("""{"what":null}"""), "user", true) as ActionResult.Rejected).code)
+        // 值里的 {{…}} 不会再被替换
+        port.run(id, "look_up", obj("""{"what":"{{what}}"}"""), "user", true)
+        assertEquals(listOf("帮我查 {{what}} 的价格"), host.asked)
+    }
+
+    @Test fun pausedBlocksDeferredOnly() = runTest {
+        val id = create()
+        host.paused = true
+        assertTrue(port.run(id, "add", obj("""{"amount":5}"""), "user", true) is ActionResult.Wrote)
+        listOf("look_up" to obj("""{"what":"a"}"""), "classify" to obj("""{"text":"a"}"""), "categorize" to none).forEach { (action, params) ->
+            assertEquals(action, "paused", (port.run(id, action, params, "user", true) as ActionResult.Rejected).code)
+        }
+        assertTrue(host.asked.isEmpty() && host.prompts.isEmpty() && host.scriptRuns.isEmpty())
+    }
+
+    // ---- 查询 ----
+
+    @Test fun rawSqlIsCappedForModel() {
+        val id = create()
+        store.engine(id, ZoneOffset.UTC).runBatch(List(60) { "add" to obj("""{"amount":1}""") }, "user")
+        val forModel = port.query(id, null, "SELECT _id, amount FROM entries ORDER BY _id", none, forModel = true) as ActionResult.Rows
+        assertEquals(50, forModel.rows.size)
+        assertEquals(60, forModel.total)
+        // 原始 SQL 里 money 是分
+        assertEquals(listOf(JsonPrimitive(1L), JsonPrimitive(100L)), forModel.rows.first())
+        val forUi = port.query(id, null, "SELECT _id FROM entries", none, forModel = false) as ActionResult.Rows
+        assertEquals(60, forUi.rows.size)
+        // 声明的查询动作同样按上限截
+        val big = ledger.copy(actions = ledger.actions + ("all" to ActionDecl("全部", ActionKind.query, table = "entries", limit = 1000)))
+        store.commit(id, big, files, SchemaDiff.plan(store.manifest(id), big, emptyList(), store.db(id)), "加全部")
+        val action = port.query(id, "all", null, none, forModel = true) as ActionResult.Rows
+        assertEquals(50, action.rows.size)
+        assertEquals(60, action.total)
+    }
+
+    @Test fun rawSqlIsCheckedAndBound() {
+        val id = create()
+        add(id, 30, "午饭")
+        add(id, 8, "地铁")
+        val bound = port.query(id, null, "SELECT note FROM entries WHERE amount > ?", obj("""{"args":[1000]}"""), true) as ActionResult.Rows
+        assertEquals(listOf(listOf(JsonPrimitive("午饭"))), bound.rows)
+        fun code(sql: String, params: JsonObject = none) = (port.query(id, null, sql, params, true) as ActionResult.Rejected).code
+        assertEquals("multiple_statements", code("SELECT 1; DELETE FROM entries"))
+        assertEquals("forbidden_keyword", code("SELECT replace(note, 'a', 'b') FROM entries"))
+        assertEquals("not_select", code("DELETE FROM entries"))
+        assertEquals("internal_table", code("SELECT * FROM _mika_log"))
+        assertEquals("sql_error", code("SELECT nope FROM entries"))
+        assertEquals("bad_params", code("SELECT 1", obj("""{"x":1}""")))
+        assertEquals("bad_params", code("SELECT ?", obj("""{"args":[[1]]}""")))
+        assertEquals(listOf(2L), column(id, "SELECT count(*) FROM entries"))
+    }
+
+    @Test fun queryNeedsExactlyOneOfActionAndSql() {
+        val id = create()
+        assertEquals("bad_params", (port.query(id, null, null, none, true) as ActionResult.Rejected).code)
+        assertEquals("bad_params", (port.query(id, "summary", "SELECT 1", none, true) as ActionResult.Rejected).code)
+        assertEquals("not_query", (port.query(id, "add", null, obj("""{"amount":1}"""), true) as ActionResult.Rejected).code)
+        assertEquals(listOf(0L), column(id, "SELECT count(*) FROM entries"))
+        assertTrue(port.query(id, "summary", null, none, true) is ActionResult.Rows)
+    }
+
+    @Test fun rawSqlTimesOut() {
+        val id = create()
+        val r = port.query(id, null, "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT count(*) FROM c", none, true)
+        assertEquals("timeout", (r as ActionResult.Rejected).code)
+    }
+
+    @Test fun runAndQueryRefreshUsedMs() = runTest {
+        val id = create()
+        now += 60_000
+        port.query(id, "summary", null, none, true)
+        assertEquals(now, store.entry(id)!!.usedMs)
+        now += 60_000
+        port.run(id, "add", obj("""{"amount":5}"""), "user", true)
+        assertEquals(now, store.entry(id)!!.usedMs)
+    }
+
+    // ---- 其余 ----
+
+    @Test fun undoGoesThroughTheEngine() = runTest {
+        val id = create()
+        val w = port.run(id, "add", obj("""{"amount":5}"""), "user", true) as ActionResult.Wrote
+        assertEquals("undo", (port.undo(id, w.batch, "user") as ActionResult.Wrote).op)
+        assertEquals(listOf(0L), column(id, "SELECT count(*) FROM entries"))
+    }
+
+    @Test fun unknownAppIsRejectedOrNull() = runTest {
+        assertEquals("no_app", (port.run("nope-0000", "add", none, "user", true) as ActionResult.Rejected).code)
+        assertEquals("no_app", (port.query("nope-0000", "summary", null, none, true) as ActionResult.Rejected).code)
+        assertEquals("no_app", (port.undo("nope-0000", 1, "user") as ActionResult.Rejected).code)
+        assertNull(port.card("nope-0000"))
+        assertNull(port.file("nope-0000", "ui/index.html"))
+    }
+
+    @Test fun listGivesIndexRows() {
+        val own = create()
+        add(own, 5, "a")
+        now += 1_000
+        val imported = create(AppOrigin.Imported, conv = null)
+        val apps = port.list().associateBy { it.id }
+        assertEquals(IndexApp(own, "账本", ledger.forMika, mapOf("entries" to 1), now - 1_000, now - 1_000, foreign = false), apps[own])
+        assertEquals(true, apps.getValue(imported).foreign)
+        assertEquals(mapOf("entries" to 0), apps.getValue(imported).tables)
+    }
+
+    @Test fun cardAndFileReadTheCurrentVersion() {
+        val id = create()
+        repeat(3) { add(id, 5, "n$it") }
+        val card = port.card(id)!!
+        assertTrue(card, "entries 3 rows" in card)
+        assertTrue(card, "add(amount*, category, note, at)" in card)
+        assertTrue(card, "ui/index.html ${LEDGER_HTML.toByteArray().size} B: mika-form, mika-list" in card)
+        assertEquals(LEDGER_HTML, port.file(id, "ui/index.html"))
+        assertEquals(ledger, parseManifest(port.file(id, "app.json")!!).getOrThrow())
+        assertNull(port.file(id, "ui/missing.html"))
+        assertNull(port.file(id, "../index.json"))
+    }
+
+    @Test fun saveUsesTheGivenSaverAndBinds() = runTest {
+        val req = SaveRequest(
+            null, null, Json.parseToJsonElement(LEDGER_JSON).jsonObject, null, listOf(FileChange("ui/index.html", content = LEDGER_HTML)),
+            "first", confirmDestructive = false, conversationId = "conv-7",
+        )
+        val first = port.save(req) as SaveOutcome.Saved
+        assertEquals(1, probes)
+        assertEquals(first.entry.id, port.boundTo("conv-7"))
+        now += 1_000
+        val second = port.save(req) as SaveOutcome.Saved
+        assertEquals(second.entry.id, port.boundTo("conv-7"))
+    }
+
+    @Test fun signalsAreForwarded() {
+        port.signals("ledger-3f9a", setOf("raw_sql"))
+        assertEquals(listOf("ledger-3f9a" to setOf("raw_sql")), signals)
+    }
+
+    private fun textRows(text: String) = ActionResult.Rows(listOf("text"), listOf(listOf(JsonPrimitive(text))), 1)
+}

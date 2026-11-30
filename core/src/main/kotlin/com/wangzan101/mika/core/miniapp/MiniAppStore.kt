@@ -67,7 +67,8 @@ sealed interface RollbackResult {
 class MiniAppStore(
     val root: File,
     private val opener: SqlOpener,
-    private val clock: () -> Long,
+    /** 登记、版本、变化记录用的时钟；端口刷新「最近使用」也用它。 */
+    val clock: () -> Long,
     private val random: Random = Random.Default,
 ) {
     /** 某个小应用的数据变了（动作写入、撤销、存新版本、回退）；打开着的界面靠它刷新。 */
@@ -84,17 +85,21 @@ class MiniAppStore(
 
     fun entry(id: String): MiniAppEntry? = list().firstOrNull { it.id == id }
 
-    /** 改一条登记（用过的时间、数据来源开关、建议等）；不能改 id。 */
+    /**
+     * 改一条登记（用过的时间、数据来源开关、建议等）；不能改 id。
+     * 绑到了另一个对话时这条挪到登记末尾：登记的先后就是建立或绑定的先后，[boundTo] 靠它挑最近的。
+     */
     fun update(id: String, f: (MiniAppEntry) -> MiniAppEntry): Unit = synchronized(lock) {
         val all = loadIndex()
         val old = all.firstOrNull { it.id == id } ?: throw NoSuchElementException("no mini app $id")
         val new = f(old)
         require(new.id == id) { "update cannot change the id of $id" }
-        saveIndex(all.map { if (it.id == id) new else it })
+        val rebound = new.conversationId != null && new.conversationId != old.conversationId
+        saveIndex(if (rebound) all.filter { it.id != id } + new else all.map { if (it.id == id) new else it })
     }
 
-    /** 绑定了这个对话的小应用（迭代对话，设计稿 §11.2）。 */
-    fun boundTo(conversationId: String): String? = list().firstOrNull { it.conversationId == conversationId }?.id
+    /** 绑定了这个对话的小应用（迭代对话，设计稿 §11.2）；绑了几个时取最近建立或最近绑上的。 */
+    fun boundTo(conversationId: String): String? = list().lastOrNull { it.conversationId == conversationId }?.id
 
     /** 名字里的拉丁字母、数字连成小写短横线串（没有就用 app），再加 4 位随机十六进制；和已有的不重。 */
     fun newId(name: String): String = synchronized(lock) {

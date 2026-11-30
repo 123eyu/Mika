@@ -113,5 +113,18 @@ data class WebCheckOn(val condition: String, val everyMinutes: Int)
 @Serializable
 data class NotificationOn(val apps: List<String> = emptyList(), val match: String)
 
+/** ask_mika 的 goal、ai 的 prompt 里的 `{{参数名}}`（花括号里两侧可以有空格）。 */
+private val PLACEHOLDER = Regex("\\{\\{\\s*([^{}\\s]+)\\s*\\}\\}")
+
+/** 模板里引用到的参数名，按出现先后、去重。 */
+fun templateParams(template: String): List<String> = PLACEHOLDER.findAll(template).map { it.groupValues[1] }.distinct().toList()
+
+/**
+ * 按 [values] 填模板：每个 `{{参数名}}` 一次换成值（值里再出现的 `{{…}}` 不会再被换）；
+ * [values] 里没有的参数名原样留着，调用方先用 [templateParams] 查齐。
+ */
+fun fillTemplate(template: String, values: Map<String, String>): String =
+    PLACEHOLDER.replace(template) { m -> values[m.groupValues[1]] ?: m.value }
+
 /** 解析 app.json；只查 JSON 形状，内容是否合法另用 [ManifestCheck.issues]。 */
 fun parseManifest(text: String): Result<MiniAppManifest> = runCatching { MiniAppJson.decodeFromString(MiniAppManifest.serializer(), text) }
