@@ -41,6 +41,9 @@ dependencies {
     // 测试里的 TLS 1.3 与导出密钥:用和 Android 平台同源的 TLS 实现,只进测试类路径
     testImplementation(libs.conscrypt.openjdk.uber)
     testFixturesImplementation(libs.junit)
+    // 小应用的库在 JVM 上用 sqlite-jdbc 代替安卓的 SQLite;JdbcSqlDb 在 testFixtures 里,app 的测试也能用
+    testImplementation(libs.sqlite.jdbc)
+    testFixturesImplementation(libs.sqlite.jdbc)
 }
 
 // 运行时列不了资源目录:构建时扫 knowledge/apps、knowledge/sites、skills 的头部,校验后生成索引资源;校验不过构建失败

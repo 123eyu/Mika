@@ -14,6 +14,16 @@ class ManifestCheckTest {
 
     @Test fun ledgerSamplePasses() = assertEquals(emptyList<String>(), ManifestCheck.issues(ledger, files))
 
+    @Test fun allSamplesPass() = listOf(LEDGER_JSON, MiniAppSamples.PRICE_WATCH_JSON, MiniAppSamples.PARCEL_JSON).forEach { json ->
+        val m = parseManifest(json).getOrThrow()
+        assertEquals(m.name, emptyList<String>(), ManifestCheck.issues(m, files))
+    }
+
+    @Test fun parcelRegexTakesTheCode() {
+        val match = parseManifest(MiniAppSamples.PARCEL_JSON).getOrThrow().feeds.single().on.notification!!.match
+        assertEquals("8-2-1034", Regex(match).find("您的快递已到，取件码 8-2-1034")?.groups?.get("code")?.value)
+    }
+
     @Test fun ledgerSampleIsParsedAsWritten() {
         assertEquals(ColType.enum, entries.columns.getValue("category").type)
         assertEquals(JsonPrimitive("now"), entries.columns.getValue("at").default)
