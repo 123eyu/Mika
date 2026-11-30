@@ -22,7 +22,10 @@ data class FeedState(val enabled: Boolean = false, val apps: List<String> = empt
 @Serializable
 data class Suggestion(val id: String, val text: String, val goal: String, val signal: String, val atMs: Long)
 
-/** index.json 里的一条登记；[version] 是当前版本，[feeds] 按数据来源 id。 */
+/**
+ * index.json 里的一条登记；[version] 是当前版本，[feeds] 按数据来源 id。
+ * [suggestions] 是还没处理的改进建议；[drafted] 是每种信号最近一次起草建议的时间（建议被删了也还记着，管 7 天不重复）。
+ */
 @Serializable
 data class MiniAppEntry(
     val id: String,
@@ -36,6 +39,7 @@ data class MiniAppEntry(
     val feeds: Map<String, FeedState> = emptyMap(),
     val suggestions: List<Suggestion> = emptyList(),
     val shortcut: Boolean = false,
+    val drafted: Map<String, Long> = emptyMap(),
 )
 
 /** 版本列表里的一项，存在 `versions/<n>/note.json`。 */

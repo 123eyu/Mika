@@ -310,6 +310,22 @@ class MiniAppStoreTest {
         assertEquals(listOf("1"), appDir(id).resolve("versions").list()!!.toList())
     }
 
+    /** 加 drafted 之前写的 index.json 照样读得出；记下的 drafted 存得住。 */
+    @Test fun oldIndexWithoutDraftedLoads() {
+        val id = create().id
+        val index = tmp.root.resolve("miniapps/index.json")
+        assertFalse(index.readText(), "drafted" in index.readText())
+        index.writeText(
+            """{"apps":[{"id":"$id","name":"记账","version":1,"createdMs":1,"updatedMs":2,"usedMs":3,"origin":"Own",""" +
+                """"suggestions":[{"id":"s1","text":"加报销","goal":"加一个报销字段","signal":"raw_sql","atMs":5}]}]}""",
+        )
+        val e = store.entry(id)!!
+        assertEquals(emptyMap<String, Long>(), e.drafted)
+        assertEquals("加报销", e.suggestions.single().text)
+        store.update(id) { it.copy(drafted = mapOf("raw_sql" to 5L)) }
+        assertEquals(mapOf("raw_sql" to 5L), MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { now }).entry(id)!!.drafted)
+    }
+
     @Test fun updateAndDelete() {
         val id = create().id
         store.update(id) { it.copy(usedMs = 42, shortcut = true, suggestions = listOf(Suggestion("s1", "加报销", "加一个报销字段", "raw_sql", 5))) }
