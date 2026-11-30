@@ -778,5 +778,10 @@ Not saved: the new UI failed its test load:
 {{errors}}
 Fix the files and call miniapp_save again.
 
+## miniapp.feed_goal
+{{goal}}
+
+When you have the value, call miniapp_run on app {{id}} action {{then}} with its parameters. If you cannot get it, say why and do not write anything.
+
 ## miniapp.item
 - {{text}}

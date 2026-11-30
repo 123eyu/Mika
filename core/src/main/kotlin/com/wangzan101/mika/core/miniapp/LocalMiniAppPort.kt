@@ -266,36 +266,36 @@ class LocalMiniAppPort(
             is ByteArray -> JsonPrimitive(Base64.getEncoder().encodeToString(v))
             else -> JsonPrimitive(v.toString())
         }
-
-        /** 文字里第一个能解析成 JSON 对象的 `{…}`（模型常把 JSON 包在说明或代码块里）。 */
-        fun firstJsonObject(text: String): JsonObject? {
-            var start = text.indexOf('{')
-            while (start >= 0) {
-                val end = matchingBrace(text, start)
-                if (end > 0) {
-                    (runCatching { Json.parseToJsonElement(text.substring(start, end + 1)) }.getOrNull() as? JsonObject)?.let { return it }
-                }
-                start = text.indexOf('{', start + 1)
-            }
-            return null
-        }
-
-        /** 从 [start] 的 `{` 起找配对的 `}`（跳过 JSON 字符串里的括号）；没配上为 -1。 */
-        private fun matchingBrace(text: String, start: Int): Int {
-            var depth = 0
-            var inString = false
-            var i = start
-            while (i < text.length) {
-                val c = text[i]
-                when {
-                    inString && c == '\\' -> i++
-                    c == '"' -> inString = !inString
-                    !inString && c == '{' -> depth++
-                    !inString && c == '}' -> if (--depth == 0) return i
-                }
-                i++
-            }
-            return -1
-        }
     }
+}
+
+/** 文字里第一个能解析成 JSON 对象的 `{…}`（模型常把 JSON 包在说明或代码块里）。 */
+internal fun firstJsonObject(text: String): JsonObject? {
+    var start = text.indexOf('{')
+    while (start >= 0) {
+        val end = matchingBrace(text, start)
+        if (end > 0) {
+            (runCatching { Json.parseToJsonElement(text.substring(start, end + 1)) }.getOrNull() as? JsonObject)?.let { return it }
+        }
+        start = text.indexOf('{', start + 1)
+    }
+    return null
+}
+
+/** 从 [start] 的 `{` 起找配对的 `}`（跳过 JSON 字符串里的括号）；没配上为 -1。 */
+private fun matchingBrace(text: String, start: Int): Int {
+    var depth = 0
+    var inString = false
+    var i = start
+    while (i < text.length) {
+        val c = text[i]
+        when {
+            inString && c == '\\' -> i++
+            c == '"' -> inString = !inString
+            !inString && c == '{' -> depth++
+            !inString && c == '}' -> if (--depth == 0) return i
+        }
+        i++
+    }
+    return -1
 }
