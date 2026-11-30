@@ -110,23 +110,23 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 
 - **页面默认不能联网**:只加载得到两个地址,包里自己的文件(https://app.mika.local/)和组件库(https://lib.mika.local/1/ 下的 mika-ui.js、mika-ui.css);别的地址的请求(fetch、CDN、网络图片和字体)一律被拦。页面里的链接点了会交给系统浏览器打开。外面的数据优先写数据来源,让 Mika 去取;页面本身确实要调某个 https 接口时才在 uses 里声明 net,声明后页面能发 https 请求,导入时用户会看到这一项。
 - 颜色、字体、圆角、深浅色跟随 Mika 的主题,不要自己写配色;要排版时少量 CSS 写在页面里,颜色用 var(--mika-fg)、var(--mika-accent) 这类变量。组件里的固定文字由 Mika 按用户的语言给;页面上自己写的标题、标签用用户的语言。
-- 组件的 query 是原始只读 SQL,看到的是库里存的值:**money 列是分**,要显示元就在 SQL 里写 amount / 100.0;time 是毫秒。用 action 取的声明动作给的已经是元。
-- 列表的 query 带上 _id 和 _source:删除和来源标记靠它们。
+- 组件的 query 是原始只读 SQL,看到的是库里存的值:**money 列是分**,要显示元就在 SQL 里写 amount / 100.0;time 是毫秒。用 action 取的声明动作给的已经是元。**组件自己从不换算金额**:mika-list、mika-stat、mika-chart、mika-calendar 显示的就是查询给的数;mika-form 里填的金额是元,原样交给写动作。
+- 列表的 query 带上 _id 和 _source:删除和来源标记靠它们。来源标记的「撤销这条」要知道行在哪张表:按 action、delete 动作的表,都没有时按 SQL 最外层 FROM 的表。
 - 组件在数据变了以后自己刷新,不用写刷新代码。组件够用就不写脚本;实在要写,只用下面的 mika 接口,写短。
 
 ### 组件
 
 | 标签 | 属性 | 做什么 |
 |---|---|---|
-| <mika-list> | query="SQL" 或 action="查询动作";item="模板";delete="删除动作" | 列出行,item 里 {{列}} 换成这一行的值;每行带来源标记 |
-| <mika-form> | table="表";action="写动作";fields="列,列" | 按表结构生成输入项(金额和数字是数字框、enum 下拉、bool 开关、时间日期选择器、文字是文本框),提交后清空 |
-| <mika-stat> | query="SQL";label="文字";format="money、number 或 text" | 一个大数字,取查询第一行第一列;money 按元显示两位小数(SQL 里先除以 100.0) |
-| <mika-chart> | query="SQL";kind="line、bar 或 pie";x="列";y="列" | 折线、柱状、饼图 |
-| <mika-checklist> | table="表";done="bool 列";label="列";update="更新动作" | 打勾清单,勾选经 update 动作改 done 列 |
-| <mika-calendar> | query="SQL";date="列";label="列" | 按日期列显示的月历 |
+| <mika-list> | query="SQL" 或 action="查询动作";item="模板";delete="删除动作" | 列出行,item 里 {{列}} 换成这一行的值(time 列显示成本地时间),不写 item 时用 · 连起各列;点一行展开全部列;删除要点两下;每行带来源标记 |
+| <mika-form> | table="表";action="写动作";fields="列,列";labels="名字,名字"(可选,和 fields 一一对应,不写显示列名) | 按表结构生成输入项(金额和数字是数字框、enum 下拉、bool 开关、时间日期选择器、文字是文本框),没填的列用缺省值;按钮是动作的 title;提交后清空并提示 |
+| <mika-stat> | query="SQL";label="文字";format="money、number 或 text" | 一个大数字,取查询第一行第一列;money 显示两位小数,不再换算(SQL 里先除以 100.0) |
+| <mika-chart> | query="SQL";kind="line、bar 或 pie";x="列";y="列" | 折线、柱状、饼图;x 是 time 列时显示成日期;饼图最多 8 块,多的并成「其他」 |
+| <mika-checklist> | table="表";done="bool 列";label="列";update="更新动作" | 打勾清单,列出整张表,没做完的在前;勾选经 update 动作改 done 列(update 的 params 要有 done 列) |
+| <mika-calendar> | query="SQL";date="列";label="列" | 按日期列显示的月历,date 列可以是 date 或 time |
 | <mika-empty> | text="文字" | 一句空状态提示 |
-| <mika-ask> | action="ask_mika 动作";params='JSON 对象' | 「派 Mika 去办」按钮,没有参数写 params="{}" |
-| <mika-source-badge> | source="…";batch="…" | 行的来源标记(「Mika 记的」「自动记的」)和「撤销这条」;列表已自带 |
+| <mika-ask> | action="ask_mika 动作";params='JSON 对象' | 「派 Mika 去办」按钮,带 Mika 标记,文字是动作的 title;没有参数写 params="{}" |
+| <mika-source-badge> | source="…";batch="撤销编号",或 table="表" row="_id" | 行的来源标记(「Mika 记的」「自动记的」)和「撤销这条」(撤销插入这一行的那一批);source 是 user 时不显示;列表、清单已自带 |
 
 ### 桥:页面里的 mika
 
