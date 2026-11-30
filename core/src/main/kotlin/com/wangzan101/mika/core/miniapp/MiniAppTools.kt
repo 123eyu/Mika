@@ -33,9 +33,6 @@ internal object MiniAppGroup {
 
 /** 读一个包内文件时最多给这么多 token，超出截断并说明。 */
 private const val FILE_MAX_TOKENS = 8_000
-/** 给模型的查询结果：最多 50 行、约 2,000 token（设计稿 §7.2）。 */
-private const val QUERY_MAX_ROWS = 50
-private const val QUERY_MAX_TOKENS = 2_000
 /** 开局索引、列表里 forMika 截到这么多字（设计稿 §10.2）。 */
 private const val FOR_MIKA_CHARS = 60
 
@@ -293,67 +290,19 @@ private fun outOfScope(cap: MiniAppCapability, id: String): ToolExecution? =
         fail("miniapp_out_of_scope", Feedback.format("miniapp.out_of_scope", "scope" to scope, "id" to id))
     }
 
-/** 写入、查询的结果给模型的样子。 */
-private fun outcome(cap: MiniAppCapability, id: String, r: ActionResult): ToolExecution = when (r) {
-    is ActionResult.Wrote -> ok {
-        put("app", cap.nameOf(id))
-        put("batch", r.batch)
-        put("op", r.op)
-        putJsonArray("rows") { r.rows.forEach { add(JsonPrimitive(it)) } }
-        r.note?.let { put("note", it) }
-    }
-    is ActionResult.Rows -> rows(id, r, cap.nameOf(id))
-    is ActionResult.Rejected -> rejected(id, r)
-    is ActionResult.Deferred -> error("deferred action ${r.action} was not carried out")
-}
+/** 写入、查询的结果给模型的样子（和 MCP 同一个样子，见 [MiniAppResults]）。 */
+private fun outcome(cap: MiniAppCapability, id: String, r: ActionResult): ToolExecution =
+    ToolExecution(MiniAppResults.outcome(id, r, { cap.nameOf(id) }, untrusted(id)))
 
-/** 紧凑表格（[ReadOnlySql.render]），包进带出处的不可信标记。 */
-private fun rows(id: String, r: ActionResult.Rows, app: String? = null): ToolExecution {
-    val shown = ReadOnlySql.render(r, maxRows = QUERY_MAX_ROWS, maxTokens = QUERY_MAX_TOKENS)
-    return ok {
-        app?.let { put("app", it) }
-        put("rows", shown.shown)
-        put("total", shown.total)
-        put("truncated", shown.truncated)
-        put("table", Untrusted.wrap(shown.text, "miniapp:$id"))
-    }
-}
+/** 紧凑表格，包进带出处的不可信标记。 */
+private fun rows(id: String, r: ActionResult.Rows): ToolExecution = ToolExecution(MiniAppResults.rows(r, null, untrusted(id)))
 
-private fun noApp(id: String) = rejected(id, ActionResult.Rejected("no_app", id))
+private fun untrusted(id: String): (String) -> String = { Untrusted.wrap(it, "miniapp:$id") }
 
-/** 端口的拒绝：错误码原样，说明按码取 `miniapp.<码>`（[detail] 是端口的英文原话）。 */
-private fun rejected(id: String, r: ActionResult.Rejected): ToolExecution =
-    fail(r.code, Feedback.format(REJECTIONS[r.code] ?: "miniapp.rejected", "id" to id, "detail" to r.message))
+private fun noApp(id: String) = ToolExecution(MiniAppResults.noApp(id))
+
+private fun rejected(id: String, r: ActionResult.Rejected): ToolExecution = ToolExecution(MiniAppResults.rejected(id, r))
 
 private fun items(lines: List<String>): String = lines.joinToString("\n") { Feedback.format("miniapp.item", "text" to it) }
 
 private fun target(o: JsonObject): String? = (o["id"] as? JsonPrimitive)?.content
-
-/** 端口、引擎、只读 SQL 检查会给出的拒绝码 → 反馈键。 */
-private val REJECTIONS = mapOf(
-    "no_app" to "miniapp.no_app",
-    "no_action" to "miniapp.no_action",
-    "bad_params" to "miniapp.bad_params",
-    "not_write" to "miniapp.not_write",
-    "not_query" to "miniapp.not_query",
-    "no_row" to "miniapp.no_row",
-    "no_batch" to "miniapp.no_batch",
-    "already_undone" to "miniapp.already_undone",
-    "nothing_to_undo" to "miniapp.nothing_to_undo",
-    "bad_manifest" to "miniapp.bad_manifest",
-    "sql_error" to "miniapp.sql_error",
-    "timeout" to "miniapp.timeout",
-    "multiple_statements" to "miniapp.multiple_statements",
-    "not_select" to "miniapp.not_select",
-    "forbidden_keyword" to "miniapp.forbidden_keyword",
-    "internal_table" to "miniapp.internal_table",
-    "paused" to "miniapp.paused",
-    "ask_from_mika" to "miniapp.ask_from_mika",
-    "ask_failed" to "miniapp.ask_failed",
-    "ai_failed" to "miniapp.ai_failed",
-    "ai_bad_output" to "miniapp.ai_bad_output",
-    "no_sandbox" to "miniapp.no_sandbox",
-    "script_failed" to "miniapp.script_failed",
-    "script_bad_output" to "miniapp.script_bad_output",
-    "script_undeclared_write" to "miniapp.script_undeclared_write",
-)
