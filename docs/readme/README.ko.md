@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ e2777c5f68fd -->
+<!-- translated-from: README.md @ 15bd2a2f2744 -->
 
 <div align="center">
 
@@ -18,7 +18,7 @@
 
 <img src="../media/readme/hero.webp" width="100%" alt="Mika 소개 애니메이션: 먼저 Mika 아이콘과 &quot;휴대폰 속 AI 비서&quot;가 나오고, 이어서 &quot;근처 밀크티 가게 세 곳 비교해서 표로 만들어 줘&quot;라고 말하면, 내가 휴대폰을 계속 보는 동안 Mika가 백그라운드 화면에서 배달 앱을 열어 가게를 하나씩 비교하고 표를 돌려줍니다. 이어서 실제 화면 녹화 세 편: 웹에서 휴대폰 두 대를 비교해 표로 만들기, 샤오훙수에서 본 카페 세 곳을 다중뎬핑에 저장하기, 청구서로 차트 그리기. 마지막으로 할 수 있는 여덟 가지 일" />
 
-[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · 한국어 · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-Hant.md) · [日本語](README.ja.md) · 한국어 · [Español](README.es.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [فارسی](README.fa.md)
 
 <sub>이 한국어판은 영어판 README를 번역한 것입니다. 어색한 표현이나 원문과 다른 부분이 보이면 PR로 고쳐 주세요.</sub>
 
@@ -185,7 +185,7 @@ API 키 없이 ChatGPT(Plus / Pro), xAI / Grok, OpenRouter 계정으로 로그�
 
 **내 컴퓨터에서 돌리는 모델도 쓸 수 있나요?** 네. 제공업체로 "Custom"을 고르고 로컬 네트워크 주소를 입력하면 됩니다.
 
-**앱이 한국어를 지원하나요?** 네. 앱 화면은 한국어와 영어, 아랍어, 페르시아어, 중국어 간체, 중국어 번체, 일본어, 스페인어, 포르투갈어, 러시아어, 인도네시아어, 베트남어로 제공되며 시스템 언어를 따라갑니다(설정 › 언어에서도 바꿀 수 있습니다). 내장된 앱·사이트 지식은 중국어로 쓰여 있지만 문제 될 것은 없습니다. 모델이 잘 읽고, Mika에게는 한국어로 말하면 됩니다.
+**앱이 한국어를 지원하나요?** 네. 앱 화면은 한국어와 영어, 아랍어, 페르시아어, 중국어 간체, 중국어 번체, 일본어, 스페인어, 포르투갈어, 러시아어, 인도네시아어, 터키어, 베트남어로 제공되며 시스템 언어를 따라갑니다(설정 › 언어에서도 바꿀 수 있습니다). 내장된 앱·사이트 지식은 중국어로 쓰여 있지만 문제 될 것은 없습니다. 모델이 잘 읽고, Mika에게는 한국어로 말하면 됩니다.
 
 **업데이트는 어디서 받나요?** 이 저장소의 [Releases](https://github.com/wangzan101/Mika/releases)에서만 배포합니다. 앱의 Mika 정보 › 업데이트 확인에서도 바로 업데이트할 수 있습니다.
 
