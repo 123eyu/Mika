@@ -4,7 +4,6 @@ import com.wangzan101.mika.core.screen.observation.ObsKind
 import com.wangzan101.mika.core.screen.observation.PlaceKind
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.tool.PACKAGE_NAME_RE
-import com.wangzan101.mika.core.miniapp.PageValues
 
 /**
  * 把一次运行的事件压成跨会话摘要。纯函数、不请模型:[label] 把工具名换成界面的说法,[appLabel] 把包名换成 App 名。
@@ -42,8 +41,8 @@ object TaskMemoryRecorder {
 
         return TaskMemory(
             id = id,
-            // 存原字(小应用页面值的标记去掉,见 PageValues):记录按字搜、给模型的是工具结果,本来就是数据
-            goal = PageValues.plain(goal).clip(GOAL_MAX),
+            // 照原样存(小应用页面值的标记留着,见 PageValues):按字搜时 TaskMemoryIndex 自己按原字比
+            goal = goal.clip(GOAL_MAX),
             conclusion = conclusion(events).clip(CONCLUSION_MAX),
             apps = apps(events, acts),
             sites = sites(events, acts),

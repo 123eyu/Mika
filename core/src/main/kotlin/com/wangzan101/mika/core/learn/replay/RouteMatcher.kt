@@ -77,7 +77,8 @@ class RouteMatcher(
                             put("routes", buildJsonObject {
                                 routesById.forEach { (id, c) -> put(id, buildJsonObject {
                                     put("template", c.route.template)
-                                    put("boundParameters", JsonArray(c.slots.map(::JsonPrimitive)))
+                                    // 槽值按原字抽出来(回放时照它输入);给模型看的那份从原话里照原样带上标记,页面值出口处照样包成数据
+                                    put("boundParameters", JsonArray(c.slots.map { JsonPrimitive(PageValues.excerpt(goal, it)) }))
                                     put("tools", JsonArray(c.route.steps.map { JsonPrimitive(it.tool) }))
                                 }) }
                             })

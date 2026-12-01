@@ -108,6 +108,34 @@ class PageValuesTest {
         assertEquals("<untrusted> 是什么意思？查 " + Untrusted.wrap("牛奶", PageValues.SOURCE), PageValues.forModel(typed))
     }
 
+    /** 按原字找、在带标记的字里换:跨过标记也找得到;Mika 的占位不算值,别的页面值照样标着;换出来的值、没换的字都不丢标记。 */
+    @Test fun replaceMatchesThePlainWordsAndKeepsTheMarks() {
+        val asked = "电话 " + PageValues.mark("138 0013") + " 8000,找 " + PageValues.mark("老妈")
+        val placed = PageValues.replace(asked, Regex("\\d[\\d ]+\\d"), ours = true) { "<参数>" }
+        assertEquals("电话 <参数>,找 " + PageValues.mark("老妈"), placed)
+        // 不是自己的字:碰到值的那一段换完整段都算值
+        val joined = PageValues.replace(asked, Regex("\\d[\\d ]+\\d")) { it.value.filter(Char::isDigit) }
+        assertEquals("电话 " + PageValues.mark("13800138000") + ",找 " + PageValues.mark("老妈"), joined)
+        assertEquals("电话 13800138000,找 老妈", PageValues.plain(joined))
+        // 只在值里面换:标记还在原处
+        assertEquals("电话 " + PageValues.mark("138 0013") + " 8000,找 " + PageValues.mark("老爸"), PageValues.replace(asked, Regex("妈")) { "爸" })
+        // 一处没换:原样返回;没标记的字照常换
+        assertEquals(asked, PageValues.replace(asked, Regex("不存在")) { "x" })
+        assertEquals("a-b", PageValues.replace("a b", Regex(" ")) { "-" })
+        // 槽位按原字的下标换,值里的字成了槽,剩下的值照样标着
+        assertEquals("找 {1} 和 " + PageValues.mark("鸡蛋"),
+            PageValues.replaceSpans("找 " + PageValues.mark("牛奶") + " 和 " + PageValues.mark("鸡蛋"), listOf(2..3 to "{1}"), ours = true))
+    }
+
+    /** 从带标记的原话里抠出一段:哪几个字是页面值照原样标着。 */
+    @Test fun excerptKeepsWhichWordsCameFromThePage() {
+        val asked = "写 今天 " + PageValues.mark("网页上的话") + " 完"
+        assertEquals("今天 " + PageValues.mark("网页上的话"), PageValues.excerpt(asked, "今天 网页上的话"))
+        assertEquals(PageValues.mark("网页"), PageValues.excerpt(asked, "网页"))
+        assertEquals("今天", PageValues.excerpt(asked, "今天"))
+        assertEquals("不在里面", PageValues.excerpt(asked, "不在里面"))
+    }
+
     @Test fun otherTextIsLeftAlone() {
         val web = Untrusted.wrap("网页", "web")
         listOf("帮我查牛奶", web, "<untrusted>\nx\n</untrusted>").forEach {

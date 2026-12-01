@@ -39,7 +39,7 @@ object RouteRecorder {
         val acts = events.filterIsInstance<RunEvent.ActionTarget>().filter { it.effective && tools[it.tool]?.routable == true }
         if (acts.isEmpty() || acts.size > MAX_ROUTE_STEPS || acts.any { it.protected }) return null
         val results = events.filterIsInstance<RunEvent.ToolResult>()
-        // 按原字记、按原字比:小应用页面填进来的值带着一对看不见的标记(见 PageValues),模板里不能留,不然打字说的同一句对不上
+        // 按原字找槽、比对:小应用页面填进来的值带着一对看不见的标记(见 PageValues),不然打字说的同一句对不上
         val words = PageValues.plain(goal)
 
         // 槽值按第一次用到的先后编号
@@ -79,8 +79,8 @@ object RouteRecorder {
         // 槽在原话里的位置不能互相重叠(短的被长的吞掉就没法单独换)
         val ranges = slots.map { v -> words.indexOf(v).let { it until it + v.length } }
         if (ranges.indices.any { i -> ranges.indices.any { j -> i < j && ranges[i].first <= ranges[j].last && ranges[j].first <= ranges[i].last } }) return null
-        var template = words
-        ranges.withIndex().sortedByDescending { it.value.first }.forEach { (i, r) -> template = template.replaceRange(r, "{${i + 1}}") }
+        // 槽按原字的位置换成 {n};模板里没成槽的页面值照样标着(模板要交给选路线的模型),比对时都按原字
+        val template = PageValues.replaceSpans(goal, ranges.mapIndexed { i, r -> r to "{${i + 1}}" }, ours = true)
 
         fun anchors(a: Anchors, target: Selector?) = Anchors(a.packageName, a.texts.map(String::trim).filter { s ->
             RouteAnchors.stable(s) && s != target?.name?.trim() && slots.none { it.trim() in s }

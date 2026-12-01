@@ -192,4 +192,15 @@ class RouteRecorderTest {
         assertEquals("在备忘录里写{1}", r.template)
         assertEquals(listOf("明天下雨"), RouteSlots.extract(r, "在备忘录里写明天下雨"))
     }
+
+    /** 没成槽的页面值留在模板里照样标着(模板要交给选路线的模型);按原字比,打字说的同一句照样对得上、同一个模板照样算同一条。 */
+    @Test fun pageValueLeftInTheTemplateStaysMarked() {
+        val asked = PageValues.mark("网页标题") + "在备忘录里写" + PageValues.mark("今天天气不错")
+        val r = RouteRecorder.record(asked, run(goal = asked), 1, TOOLS)!!
+        assertEquals(PageValues.mark("网页标题") + "在备忘录里写{1}", r.template)
+        assertEquals(listOf("明天下雨"), RouteSlots.extract(r, "网页标题在备忘录里写明天下雨"))
+        assertTrue(sameTemplate(r, r.copy(template = "网页标题在备忘录里写{1}")))
+        assertEquals("网页标题在备忘录里写{1}", RouteShare.of(r, "t").route.template)
+        assertEquals(RouteFingerprint.of(r), RouteFingerprint.of(r.copy(template = "网页标题在备忘录里写{1}")))
+    }
 }

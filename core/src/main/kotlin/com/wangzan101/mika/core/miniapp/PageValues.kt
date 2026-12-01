@@ -84,6 +84,75 @@ object PageValues {
     /** 去掉标记、只留原字（复制、导出、搜索摘要这类拿出 App 的字用；不去也看不见）。 */
     fun plain(text: String): String = if (marked(text)) MARK.replace(text, "") else text
 
+    /**
+     * 原字（[plain]）里每个字是不是页面填进来的值：和 [forModel]、[ownWords] 同一个切法（落单的标记包到头或尾）。
+     * 下标和 [plain] 的一一对应。
+     */
+    private fun valueFlags(text: String): Pair<String, BooleanArray> {
+        val ps = pieces(text)
+        val words = ps.joinToString("") { it.text }
+        val flags = BooleanArray(words.length)
+        var at = 0
+        for (p in ps) {
+            if (p is Value) flags.fill(true, at, at + p.text.length)
+            at += p.text.length
+        }
+        return words to flags
+    }
+
+    /** 原字加上每个字是不是值，重新写成带标记的字：连着的值前后各一个标记（落单的标记这时补成一对，给模型时包法不变）。 */
+    private fun render(words: CharSequence, flags: BooleanArray): String = buildString(words.length + 8) {
+        var inside = false
+        for (i in words.indices) {
+            if (flags[i] != inside) { append(if (flags[i]) OPEN else CLOSE); inside = flags[i] }
+            append(words[i])
+        }
+        if (inside) append(CLOSE)
+    }
+
+    /**
+     * 按原字找、在带标记的字里换：比对、找数字、找具体值的代码只认原字（值前后的标记会把一串字切开），
+     * 换完的字还要交给模型时，页面值得照样标着。[spans] 是 [plain] 里的下标范围（互不重叠）。
+     * [ours] 为真：换进去的是 Mika 自己的字（占位符、槽位），不算页面值；为假：段里碰到页面值，换进去的整段都算值（宁可多包）。
+     * 一处都没换就原样返回；没有标记的字直接按原样换。
+     */
+    fun replaceSpans(text: String, spans: List<Pair<IntRange, String>>, ours: Boolean = false): String {
+        if (spans.isEmpty()) return text
+        val sorted = spans.filter { !it.first.isEmpty() }.sortedBy { it.first.first }
+        if (!marked(text)) {
+            var out = text
+            sorted.asReversed().forEach { (r, s) -> out = out.replaceRange(r, s) }
+            return out
+        }
+        val (words, flags) = valueFlags(text)
+        val outWords = StringBuilder()
+        val outFlags = ArrayList<Boolean>()
+        var at = 0
+        for ((r, s) in sorted) {
+            for (i in at until r.first) { outWords.append(words[i]); outFlags += flags[i] }
+            val value = !ours && (r.first..r.last).any { flags[it] }
+            outWords.append(s); repeat(s.length) { outFlags += value }
+            at = r.last + 1
+        }
+        for (i in at until words.length) { outWords.append(words[i]); outFlags += flags[i] }
+        return render(outWords, outFlags.toBooleanArray())
+    }
+
+    /** [regex] 在原字上找，换成 [transform] 给的字（换出来和原来一样的那处不动）；规矩见 [replaceSpans]。 */
+    fun replace(text: String, regex: Regex, ours: Boolean = false, transform: (MatchResult) -> String): String {
+        if (!marked(text)) return regex.replace(text, transform)
+        return replaceSpans(text, regex.findAll(plain(text)).mapNotNull { m -> transform(m).takeIf { it != m.value }?.let { m.range to it } }.toList(), ours)
+    }
+
+    /** 原字里 [part] 第一次出现的那一段，照原样带上标记（槽值从带标记的原话里抠出来、还要给模型看时用）；找不到原样返回。 */
+    fun excerpt(text: String, part: String): String {
+        if (!marked(text) || part.isEmpty()) return part
+        val (words, flags) = valueFlags(text)
+        val i = words.indexOf(part)
+        if (i < 0) return part
+        return render(part, flags.copyOfRange(i, i + part.length))
+    }
+
     /** 用户自己的话：去掉页面填进来的值，只留模板原文。没有标记的原样返回。 */
     fun ownWords(text: String): String =
         if (!marked(text)) text else pieces(text).filter { it !is Value }.joinToString("") { it.text }
