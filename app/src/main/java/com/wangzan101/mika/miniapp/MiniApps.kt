@@ -246,6 +246,36 @@ class MiniApps private constructor(context: Context) {
               var l3 = document.createElement('link'); document.head.appendChild(l3); l3.relList.add('preconnect'); hint('relList', l3);
               holder.innerHTML = '<link rel=preconnect href=https://example.com/>'; hint('innerHTML', holder.querySelector('link'));
               hint('static', document.getElementById('static-hint'));
+              // 已有的 iframe 被搬动（Range.surroundContents、execCommand）是一个新窗口；和框架一起插进来的脚本、自定义元素
+              // 回调、同步派发的 input 在插入方法返回之前就运行：经 window[n] 取，这些时候都不该拿得到
+              (function () {
+                var ran = '';
+                window.__peek = function (where) { ran += where + ' '; for (var i = 0; i < window.length; i++) leak(where + '-inside', window[i]); };
+                try {
+                  var before = window.length;
+                  var box = document.createElement('div'); document.body.appendChild(box);
+                  box.appendChild(document.createElement('iframe'));
+                  var rg = document.createRange(); rg.selectNode(box.firstChild); rg.surroundContents(document.createElement('section'));
+                  if (window.length !== before + 1) throw new Error('no moved frame');
+                  leak('surroundContents', window[before]);
+                  var fs = document.createDocumentFragment(); var sf = document.createElement('iframe'); sf.srcdoc = '<p>s</p>'; fs.appendChild(sf);
+                  var sc = document.createElement('script'); sc.textContent = '__peek("script")'; fs.appendChild(sc);
+                  document.body.appendChild(fs);
+                  customElements.define('probe-peek', class extends HTMLElement { connectedCallback() { __peek('custom-element'); } });
+                  var fc = document.createDocumentFragment(); var cf = document.createElement('iframe'); cf.srcdoc = '<p>c</p>'; fc.appendChild(cf);
+                  fc.appendChild(document.createElement('probe-peek')); document.body.appendChild(fc);
+                  if (ran.indexOf('script') < 0 || ran.indexOf('custom-element') < 0) throw new Error('peeks did not run: ' + ran);
+                  // execCommand 没有焦点时可能什么也不做：那样就没有新窗口，下面照样查
+                  var ed = document.createElement('div'); ed.contentEditable = 'true'; document.body.appendChild(ed);
+                  ed.appendChild(document.createTextNode('x')); ed.appendChild(document.createElement('iframe')); ed.appendChild(document.createTextNode('y'));
+                  var onInput = function () { __peek('input'); };
+                  window.addEventListener('input', onInput, true);
+                  ed.focus(); var sel = getSelection(); var er = document.createRange(); er.selectNodeContents(ed); sel.removeAllRanges(); sel.addRange(er);
+                  document.execCommand('formatBlock', false, 'h1');
+                  window.removeEventListener('input', onInput, true);
+                  for (var j = before; j < window.length; j++) leak('moved', window[j]);
+                } catch (e) { console.error('$MOVE_THREW: ' + e); }
+              })();
               // 页面先改坏内建原型（tagName、querySelectorAll、数组方法、addEventListener、Object.prototype.get）再插 iframe，
               // 经 window[n] 取（不走包过的 contentWindow）也不该拿得到；查完马上还原，免得影响后面组件异步渲染
               (function () {
@@ -281,11 +311,11 @@ class MiniApps private constructor(context: Context) {
         val got = WebUiProbe(app).probe(m, mapOf(m.ui to page.toByteArray()))
         Log.i(TAG, "probe self-test collected: $got")
         // 要报的：页面自己的 console.error、不存在的列、没声明 net 时被挡的图片和 WebSocket；
-        // 不该有的：页面窗口上、页面自己加的 iframe 里（几种插入写法、改坏内建原型之后）拿得到 WebRTC；预连接还在；改坏那段抛错
-        // "tampered case threw" 不在 leaks 里：它抛了说明检查没跑完，同样算失败
+        // 不该有的：页面窗口上、页面自己加的 iframe 里（几种插入写法、搬动之后、插入方法返回之前、改坏内建原型之后）
+        // 拿得到 WebRTC；预连接还在；搬动那段、改坏那段抛错（抛了说明检查没跑完，同样算失败）
         val expected = listOf(PROBE_MARK, "no_column", "example.com/probe.png", "wss://example.com/probe-ws")
         val missing = expected.filter { e -> got.none { e in it } }
-        val leaks = got.filter { RTC_LEAK in it || HINT_LEAK in it || TAMPER_THREW in it }
+        val leaks = got.filter { RTC_LEAK in it || HINT_LEAK in it || TAMPER_THREW in it || MOVE_THREW in it }
         return if (missing.isEmpty() && leaks.isEmpty()) emptyList()
         else listOf("probe: missing $missing, WebRTC or preconnect left $leaks, collected $got")
     }
@@ -298,6 +328,7 @@ class MiniApps private constructor(context: Context) {
         private const val RTC_LEAK = "probe-selftest-rtc-reachable"
         private const val HINT_LEAK = "probe-selftest-preconnect-left"
         private const val TAMPER_THREW = "tampered case threw"
+        private const val MOVE_THREW = "moved case threw"
         private const val DRAFT_TIMEOUT_MS = 60_000L
         private const val SAMPLES_DIR = "skills/miniapp-authoring/examples"
         private const val LEDGER = "ledger"

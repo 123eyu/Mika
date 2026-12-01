@@ -251,9 +251,15 @@ object MiniAppWebSetup {
     /**
      * 文档开始时装好的两道防线，CSP 管不到的出口（不论声明没声明 net）：
      * - WebRTC：向随便哪个 STUN/TURN 服务器发请求也能把数据带出去；声明了 net 也不给。拿掉后页面再赋值也改不回来。
-     *   页面自己加的 about:blank、srcdoc iframe 里文档开始脚本不跑：那里的窗口在插入方法返回之前就拿掉——插入之前先记下
-     *   要插的节点里（含文档片段、记下的影子根）的 iframe/frame，插完逐个拿掉；innerHTML 一类的写法、document.write 写完
-     *   在所在子树里找；contentWindow、contentDocument 的取值也先拿掉。框架换文档（srcdoc、跳转）后在 load 上再拿一次：
+     *   页面自己加的 about:blank、srcdoc iframe 里文档开始脚本不跑，那里的窗口要在页面代码再次拿到它之前拿掉：
+     *   插入、搬动的方法（appendChild、append、replaceWith、moveBefore、insertNode……）调用之前记下作为参数插进去的节点里
+     *   （含文档片段、记下的影子根）的 iframe/frame，原生调用返回后逐个拿掉（搬过去的是同一批元素对象）；
+     *   Range.surroundContents 搬的是 range 里已有的内容，返回后在 newParent 里找；execCommand（formatBlock、indent……
+     *   也会搬动已有的 iframe）做完在整篇文档里找；innerHTML 一类的写法、document.write 写完在所在子树里找；
+     *   contentWindow、contentDocument 的取值也先拿掉。页面代码也可能在原生调用里面、返回之前就跑起来，分别堵上：
+     *   和框架一起插入的脚本先换成占位注释，框架拿掉后再换回去才运行；自定义元素的生命周期回调在 define 时包一层，
+     *   先把顶层文档和所在文档里的框架都拿掉（包不上就不让 define）；input、focus、blur、focusin、focusout 这几个可能
+     *   同步派发的事件在窗口的捕获阶段最先做同样的事，load 也是。框架换文档（srcdoc、跳转）后在 load 上再拿一次：
      *   document 上捕获阶段的监听在文档开始时最先挂上，另外每个框架自己也挂一个（影子根里的框架 load 到不了 document）。
      *   最后有 MutationObserver 兜底。拿掉的窗口里同样装好这些，从 iframe 里借来的原始方法也绕不过去。
      *   找框架、挂监听、MutationObserver 的回调都只用文档开始时取好的原生方法（localName、querySelectorAll、
@@ -262,6 +268,8 @@ object MiniAppWebSetup {
      *   或往 Object.prototype 上加 get/set，都不影响（`window[n]`、`frames[n]` 取到的窗口也已拿掉）。
      *   没防住的：srcdoc 文档自己的脚本在 load 之前就运行，此时那个新窗口还没拿掉（WebView 的文档开始脚本是否进 srcdoc
      *   框架未在真机确认）；从 load 之前到 load 之间，父页面也可能取到那个新窗口；`javascript:` 地址的 iframe 未核对；
+     *   document.write 和框架写在一起的脚本在写的时候就运行；WebView 127 以前还有同步的变动事件（DOMNodeInserted 等）；
+     *   构造函数的 prototype 是 Proxy 的自定义元素，define 读到的回调可能和包过的不是同一个。
      *   页面在 Array.prototype 上定义下标 setter 只会让 relList.add 少加（偏保守），不会多放过。
      * - 预连接：`<link rel=preconnect|dns-prefetch|prerender>` 不归 CSP 管，WebView 照样去解析域名、建 TLS 连接（真机核对过），
      *   把数据编进域名就带出去了。一个 link 进文档之前、rel 被改之前把这几个词去掉：插入方法先过一遍要插的节点
@@ -288,7 +296,8 @@ object MiniAppWebSetup {
           function d(o, k) { return gopd(o, k); }
           var nodeTypeGet = d(Node.prototype, 'nodeType').get;
           var localNameGet = d(Element.prototype, 'localName').get;
-          var parentGet = d(Node.prototype, 'parentNode').get;
+          var parentGet = d(Node.prototype, 'parentNode').get, ownerDocGet = d(Node.prototype, 'ownerDocument').get;
+          var rawReplace = Node.prototype.replaceChild, createComment = Document.prototype.createComment;
           var addEL = EventTarget.prototype.addEventListener, targetGet = d(Event.prototype, 'target').get;
           var MO = MutationObserver, observe = MutationObserver.prototype.observe;
           var mrType = d(MutationRecord.prototype, 'type').get, mrTarget = d(MutationRecord.prototype, 'target').get;
@@ -310,7 +319,13 @@ object MiniAppWebSetup {
           var shadows = new WeakMap(); // 宿主 → 影子根（含 closed）
           var shadowCount = 0;
           var watched = new WeakSet();
+          var sweptFns = new WeakSet(); // 包过的自定义元素回调
           var SKIP = {};
+          var CE_CALLBACKS = ['connectedCallback', 'disconnectedCallback', 'adoptedCallback', 'attributeChangedCallback',
+                              'connectedMoveCallback', 'formAssociatedCallback', 'formResetCallback', 'formDisabledCallback',
+                              'formStateRestoreCallback'];
+          // 原生 DOM 调用里面可能同步派发、让页面代码在插入方法返回之前就跑起来的事件
+          var SYNC_EVENTS = ['input', 'focus', 'blur', 'focusin', 'focusout'];
 
           function loop(a, f) { for (var i = 0; i < a.length; i++) f(a[i]); }
           function hit(re, s) { return R(exec, re, [s]) !== null; }
@@ -411,7 +426,62 @@ object MiniAppWebSetup {
           function list() { return { __proto__: null, n: 0 }; }
           function guardAll(L) { for (var i = 0; i < L.n; i++) { guardFrame(L[i]); watchFrame(L[i]); } }
           function frames(node) { guardAll(collect(node, list())); }
-          /** 包一个方法：[pre] 先过一遍参数（可改；返回 SKIP 就不调原方法、回 false），[post] 调完再看（第四个参数是 [pre] 的返回值）。 */
+          /**
+           * 页面代码可能在原生调用里面就跑起来（自定义元素回调、同步派发的事件），此时刚插进或搬动的框架还没轮到插完再拿：
+           * 先把顶层文档和 [node] 所在文档里的框架都拿掉。
+           */
+          function sweep(node) {
+            frames(top);
+            try { var doc = type(node) === 9 ? node : R(ownerDocGet, node, []); if (doc && doc !== top) frames(doc); } catch (e) {}
+          }
+          /**
+           * 和框架一起插进来的脚本（含 SVG 的）在原生插入里面就会运行，那时框架还没拿掉：先换成占位注释，框架拿掉之后再换回去，
+           * 这时才运行。[from]..[to) 是真正被插进去的参数；参数本身是脚本时换掉参数，[added] 把返回值换回原来的脚本。
+           */
+          function holdScripts(a, from, to) {
+            var H = list();
+            for (var i = from; i < to && i < a.length; i++) {
+              var n = a[i], t = type(n);
+              if (t === 1 && R(localNameGet, n, []) === 'script') {
+                var c0 = R(createComment, R(ownerDocGet, n, []) || top, ['']);
+                a[i] = c0; H[H.n++] = n; H[H.n++] = c0;
+                continue;
+              }
+              if (t !== 1 && t !== 11) continue;
+              each(R(qsa[t], n, ['script']), function (s) {
+                var p = R(parentGet, s, []);
+                if (!p) return;
+                var c = R(createComment, R(ownerDocGet, s, []) || top, ['']);
+                R(rawReplace, p, [c, s]); H[H.n++] = s; H[H.n++] = c;
+              });
+            }
+            return H;
+          }
+          function releaseScripts(H) {
+            for (var i = 0; i < H.n; i += 2) {
+              try { var p = R(parentGet, H[i + 1], []); if (p) R(rawReplace, p, [H[i], H[i + 1]]); } catch (e) {}
+            }
+          }
+          /** 自定义元素的生命周期回调先 [sweep] 再跑；包不上（不可配置的自有属性）就不让 define。 */
+          function sweepFirst(f) {
+            var g = function () { sweep(this); return R(f, this, R(slice, arguments, [])); };
+            R(wsAdd, sweptFns, [g]);
+            return g;
+          }
+          function wrapCallbacks(self, a) {
+            var C = a[1];
+            if (typeof C !== 'function') return;
+            var proto = C.prototype;
+            if (!proto || (typeof proto !== 'object' && typeof proto !== 'function')) return;
+            for (var i = 0; i < CE_CALLBACKS.length; i++) {
+              var k = CE_CALLBACKS[i], f = proto[k];
+              if (typeof f !== 'function' || R(wsHas, sweptFns, [f])) continue;
+              var g = sweepFirst(f);
+              try { defProp(proto, k, { __proto__: null, value: g, writable: true, configurable: true, enumerable: false }); } catch (e) {}
+              if (proto[k] !== g) return SKIP;
+            }
+          }
+          /** 包一个方法：[pre] 先过一遍参数（可改；返回 SKIP 就不调原方法、回 false），[post] 调完再看（第四个参数是 [pre] 的返回值，返回非 undefined 时换掉返回值）。 */
           function wrap(proto, name, pre, post) {
             var orig = proto && proto[name];
             if (typeof orig !== 'function') return;
@@ -421,7 +491,7 @@ object MiniAppWebSetup {
                 var p = pre ? pre(this, a) : undefined;
                 if (p === SKIP) return false;
                 var r = R(orig, this, a);
-                if (post) post(this, a, r, p);
+                if (post) { var o = post(this, a, r, p); if (o !== undefined) r = o; }
                 return r;
               } });
             } catch (e) {}
@@ -439,37 +509,64 @@ object MiniAppWebSetup {
               } });
             } catch (e) {}
           }
-          /** 插入之前：过滤要插的节点，并记下其中的框架（文档片段插完就空了，插完再找就找不到）。 */
-          function stripArgs(self, a) {
-            var L = list();
-            for (var i = 0; i < a.length; i++) { strip(a[i]); collect(a[i], L); }
-            return L;
+          /**
+           * 插入之前：过滤 [from]..[to) 这几个要插的节点，并记下其中的框架（文档片段插完就空了，插完再找就找不到）；
+           * 有框架就先扣下一起插的脚本。参考节点、被换掉的旧节点不算。
+           */
+          function ins(from, to) {
+            return function (self, a) {
+              var L = list();
+              for (var i = from; i < to && i < a.length; i++) { strip(a[i]); collect(a[i], L); }
+              return { __proto__: null, L: L, H: L.n ? holdScripts(a, from, to) : null };
+            };
           }
-          function added(self, a, r, L) { if (L) guardAll(L); }
+          var ALL = 1e9;
+          /** 插完：逐个拿掉记下的框架，再放回扣下的脚本；参数本身是脚本时把返回值换回它。 */
+          function added(self, a, r, p) {
+            if (!p) return;
+            guardAll(p.L);
+            if (!p.H) return;
+            releaseScripts(p.H);
+            for (var i = 0; i < p.H.n; i += 2) if (r === p.H[i + 1]) return p.H[i];
+          }
           function around(self) { frames(self); try { frames(R(parentGet, self, [])); } catch (e) {} }
           function htmlAt(i) { return function (self, a) { if (a.length > i) a[i] = cleanHtml(a[i]); }; }
           function htmlAll(self, a) { for (var i = 0; i < a.length; i++) a[i] = cleanHtml(a[i]); }
           function hook(w) {
             try {
               var E = w.Element.prototype;
-              loop(['appendChild', 'insertBefore', 'replaceChild'], function (n) { wrap(w.Node.prototype, n, stripArgs, added); });
-              loop(['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren', 'moveBefore'], function (n) { wrap(E, n, stripArgs, added); });
-              wrap(E, 'insertAdjacentElement', stripArgs, added);
-              loop(['append', 'prepend', 'replaceChildren', 'moveBefore'], function (n) {
-                wrap(w.Document.prototype, n, stripArgs, added);
-                wrap(w.DocumentFragment.prototype, n, stripArgs, added);
+              // 参数就是被插、被搬的节点：插之前记下其中的框架，插完拿掉（同一批元素对象，搬过去后是新窗口）
+              loop(['appendChild', 'insertBefore', 'replaceChild'], function (n) { wrap(w.Node.prototype, n, ins(0, 1), added); });
+              loop(['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren'], function (n) { wrap(E, n, ins(0, ALL), added); });
+              wrap(E, 'moveBefore', ins(0, 1), added);
+              wrap(E, 'insertAdjacentElement', ins(1, 2), added);
+              loop(['append', 'prepend', 'replaceChildren'], function (n) {
+                wrap(w.Document.prototype, n, ins(0, ALL), added);
+                wrap(w.DocumentFragment.prototype, n, ins(0, ALL), added);
               });
+              wrap(w.Document.prototype, 'moveBefore', ins(0, 1), added);
+              wrap(w.DocumentFragment.prototype, 'moveBefore', ins(0, 1), added);
+              wrap(w.Range.prototype, 'insertNode', ins(0, 1), added);
+              // surroundContents 把 range 里已有的内容搬进 newParent（不是参数）：插完在 newParent 里找
+              wrap(w.Range.prototype, 'surroundContents', ins(0, 1), function (self, a, r, p) { added(self, a, r, p); frames(a[0]); });
+              // 写 HTML 字符串：写完在所在子树里找
               wrap(E, 'insertAdjacentHTML', htmlAt(1), around);
               wrap(E, 'setHTMLUnsafe', htmlAt(0), around);
-              if (w.ShadowRoot) wrap(w.ShadowRoot.prototype, 'setHTMLUnsafe', htmlAt(0), null);
-              wrap(w.Range.prototype, 'insertNode', stripArgs, added);
-              wrap(w.Range.prototype, 'surroundContents', stripArgs, added);
+              if (w.ShadowRoot) wrap(w.ShadowRoot.prototype, 'setHTMLUnsafe', htmlAt(0), function (self) { frames(self); });
               loop(['write', 'writeln'], function (n) { wrap(w.Document.prototype, n, htmlAll, function (doc) { frames(doc); }); });
-              wrap(w.Document.prototype, 'execCommand', function (self, a) { if (lower(a[0]) === 'inserthtml' && a.length > 2) a[2] = cleanHtml(a[2]); }, null);
+              // execCommand（formatBlock、indent、列表……）会把已有的 iframe 搬进新块：做完在整篇文档里找
+              wrap(w.Document.prototype, 'execCommand', function (self, a) { if (lower(a[0]) === 'inserthtml' && a.length > 2) a[2] = cleanHtml(a[2]); },
+                   function (self) { sweep(self); });
               loop(['innerHTML', 'outerHTML'], function (n) {
                 wrapSet(E, n, function (self, v) { return cleanHtml(v); }, function (self, parent) { frames(self); frames(parent); });
               });
-              if (w.ShadowRoot) wrapSet(w.ShadowRoot.prototype, 'innerHTML', function (self, v) { return cleanHtml(v); }, null);
+              if (w.ShadowRoot) wrapSet(w.ShadowRoot.prototype, 'innerHTML', function (self, v) { return cleanHtml(v); }, function (self) { frames(self); });
+              // 原生调用里面跑起来的页面代码：自定义元素回调先 sweep；同步事件在窗口的捕获阶段、文档开始时最先 sweep
+              if (w.CustomElementRegistry) wrap(w.CustomElementRegistry.prototype, 'define', wrapCallbacks, null);
+              var wd = w.document;
+              loop(SYNC_EVENTS, function (n) {
+                R(addEL, w, [n, function (e) { var t = null; try { t = R(targetGet, e, []); } catch (x) {} sweep(type(t) ? t : wd); }, true]);
+              });
               // 改属性的几条路
               wrap(E, 'setAttribute', function (self, a) { if (a.length > 1) { a[0] = '' + a[0]; a[1] = attrValueFor(self, a[0], a[1]); } }, null);
               wrap(E, 'setAttributeNS', function (self, a) { if (a.length > 2) { a[1] = '' + a[1]; a[2] = attrValueFor(self, a[1], a[2]); } }, null);
@@ -520,9 +617,10 @@ object MiniAppWebSetup {
                   var win = R(cw.get, this, []); if (win) guard(win); return R(cd.get, this, []);
                 } });
               });
-              // 框架换文档后的 load：捕获阶段、文档开始时最先挂上，页面在 document 上 stopImmediatePropagation 也拦不住它
-              R(addEL, w.document, ['load', function (e) {
-                try { var t = R(targetGet, e, []); if (named(t, 'iframe') || named(t, 'frame')) guardFrame(t); } catch (x) {}
+              // load：框架换文档后再拿一次；别的元素的 load（可能在原生调用里面同步派发）先 sweep。
+              // 捕获阶段、文档开始时最先挂上，页面在 document 上 stopImmediatePropagation 也拦不住它（load 不经过 window）
+              R(addEL, wd, ['load', function (e) {
+                try { var t = R(targetGet, e, []); if (named(t, 'iframe') || named(t, 'frame')) guardFrame(t); else sweep(t); } catch (x) {}
               }, true]);
               // 兜底：页面 HTML 里写死的 link、上面没包到的写法。过滤列表用那个窗口自己的 Array（此时页面还没碰过它）
               var mo = new MO(function (records) {
