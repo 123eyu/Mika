@@ -1,6 +1,7 @@
 package com.wangzan101.mika
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -58,6 +59,8 @@ object MikaQuit {
         runCatching { app.stopService(Intent(app, SandboxService::class.java)) }
         runCatching { app.stopService(Intent(app, ChatGptSignInService::class.java)) }
         (context as? Activity)?.finishAndRemoveTask()
+        // 小应用各占一格任务:留在最近任务里的话,进程结束后它顶到最前,系统会为它把 Mika 又拉起来
+        runCatching { closeAllTasks(app.getSystemService(ActivityManager::class.java).appTasks) { it.finishAndRemoveTask() } }
         runCatching { app.getSystemService(NotificationManager::class.java)?.cancelAll() }
         scheduleExit(app)
     }
@@ -91,4 +94,9 @@ object MikaQuit {
 
     /** 给停服务、写对话留一点时间;用户看上去是点了就退,不会有明显停顿。 */
     private const val EXIT_DELAY_MS = 800L
+}
+
+/** 退出时把 Mika 的每一格任务([tasks])都用 [close] 收掉;某一格收不掉(已经没了)也接着收后面的。 */
+internal fun <T> closeAllTasks(tasks: List<T>, close: (T) -> Unit) {
+    tasks.forEach { runCatching { close(it) } }
 }
