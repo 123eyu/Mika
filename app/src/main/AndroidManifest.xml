@@ -235,6 +235,17 @@
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Mika" />
 
+        <!-- 小应用:只从 App 内进(侧栏、卡片、桌面快捷方式都经 App 自己的 intent),不导出。每个小应用在最近任务里各占一格:
+             intent 按小应用 id 区分(setIdentifier),documentLaunchMode 让同一个小应用回到已有的那一格;转屏、深浅色不重建 -->
+        <activity
+            android:name=".miniapp.MiniAppActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.miniapp"
+            android:theme="@style/Theme.Mika"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- 用户自己打开的终端:只从 App 内进,不导出;转屏不重建,输入法调窗口高度 -->
         <activity
             android:name=".ui.terminal.TerminalActivity"
@@ -466,6 +477,17 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/report_files" />
+        </provider>
+
+        <!-- 小应用页面分享、打开文件:cache/miniapp-share/ 里的复制件,以只读地址交出去,不对外导出 -->
+        <provider
+            android:name=".miniapp.MiniAppFilesProvider"
+            android:authorities="${applicationId}.miniappfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/miniapp_files" />
         </provider>
 
         <!-- 走网络代理时 Mika 自己下的更新安装包:只读交给系统安装器,不对外导出,安装时临时授权 -->

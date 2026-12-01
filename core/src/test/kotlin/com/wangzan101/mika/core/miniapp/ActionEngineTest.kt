@@ -207,6 +207,22 @@ class ActionEngineTest {
         assertEquals(listOf<Any?>(3500L, "其他", null), db.row(1))
     }
 
+    @Test fun insertBatchFindsTheLatestBatchThatInsertedTheRow() = open().use { db ->
+        val e = db.engine()
+        e.runBatch(listOf("add" to p("""{"amount": 1}"""), "add" to p("""{"amount": 2}""")), "script:import")
+        e.run("add", p("""{"amount": 3}"""), "user")
+        e.run("edit", p("""{"_id": 2, "amount": 20}"""), "user")
+        assertEquals(1L, e.insertBatch("entries", 2))
+        assertEquals(2L, e.insertBatch("entries", 3))
+        // 改、删不算；删掉后撤销放回的那一批算最新的插入
+        e.run("remove", p("""{"_id": 1}"""), "user")
+        assertEquals(1L, e.insertBatch("entries", 1))
+        val back = e.undo(4, "user") as Wrote
+        assertEquals(back.batch, e.insertBatch("entries", 1))
+        assertEquals(null, e.insertBatch("entries", 99))
+        assertEquals(null, e.insertBatch("nope", 1))
+    }
+
     @Test fun runBatchIsOneBatch() = open().use { db ->
         val e = db.engine()
         val r = e.runBatch(listOf("add" to p("""{"amount": 1}"""), "add" to p("""{"amount": 2}""")), "script:import")

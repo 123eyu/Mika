@@ -1,7 +1,6 @@
 package com.wangzan101.mika.miniapp
 
 import android.content.Context
-import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.cap.sandbox.AndroidSandbox
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxState
@@ -36,10 +35,7 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
     override fun scriptsAvailable(): Boolean = SandboxState.get(app).status.value !is SandboxStatus.Unsupported
 
     override suspend fun askMika(appId: String, goal: String): String {
-        val store = MiniApps.get(app).store
-        val conversation = store.entry(appId)?.conversationId ?: (app as MikaApp).conversations.newConversation().also { id ->
-            store.update(appId) { it.copy(conversationId = id) }
-        }
+        val conversation = MiniApps.get(app).conversationFor(appId) ?: error("no mini app $appId")
         TaskService.start(app, goal, conversation)
         return "started"
     }

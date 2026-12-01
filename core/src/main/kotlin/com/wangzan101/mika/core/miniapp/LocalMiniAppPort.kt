@@ -75,6 +75,10 @@ class LocalMiniAppPort(
         touch(id)
         val r = store.engine(id, zone).run(action, params, source)
         if (r !is ActionResult.Deferred) return r
+        // 保存时清单检查已经要求声明；导入的、直接写进存储的也在这里再挡一次（设计稿 §8.3：按 uses 放行）
+        ManifestCheck.KIND_USES[r.decl.kind]?.takeIf { it !in store.manifest(id).uses }?.let { use ->
+            return ActionResult.Rejected("not_declared", "\"$action\" is ${r.decl.kind.name}; the manifest does not declare uses \"$use\"")
+        }
         if (host.paused()) return ActionResult.Rejected("paused", "Mika is paused: ask_mika, ai and script actions do not run")
         return try {
             when (r.decl.kind) {
@@ -93,6 +97,11 @@ class LocalMiniAppPort(
     override fun undo(id: String, batch: Long, source: String): ActionResult {
         if (store.entry(id) == null) return noApp(id)
         return store.engine(id, zone).undo(batch, source)
+    }
+
+    override fun batchOf(id: String, table: String, row: Long): Long? {
+        if (store.entry(id) == null) return null
+        return store.engine(id, zone).insertBatch(table, row)
     }
 
     override suspend fun save(req: SaveRequest): SaveOutcome = saver.save(req)
@@ -218,7 +227,12 @@ class LocalMiniAppPort(
         reject(code, e.message ?: e.toString())
     }
 
-    private fun touch(id: String) = store.update(id) { it.copy(usedMs = store.clock()) }
+    /** 刷新「最近使用」；界面每次取数都会调到，一分钟内只写一次登记。 */
+    private fun touch(id: String) {
+        val now = store.clock()
+        if (now - (store.entry(id)?.usedMs ?: 0L) < TOUCH_EVERY_MS) return
+        store.update(id) { it.copy(usedMs = now) }
+    }
 
     private fun noApp(id: String) = ActionResult.Rejected("no_app", "no mini app \"$id\"")
 
@@ -233,6 +247,7 @@ class LocalMiniAppPort(
         const val MODEL_ROWS = 50
         const val BRIDGE_ROWS = 1_000
         const val SQL_TIMEOUT_MS = 2_000L
+        const val TOUCH_EVERY_MS = 60_000L
         val OUTLINED = listOf(".html", ".htm", ".js", ".mjs")
 
         val SQL_MESSAGES = mapOf(

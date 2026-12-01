@@ -6,7 +6,10 @@
     ?wire=1      假的是原生的 MikaBridge（经 __mikaReply、__mikaChanged），组件库自己定义 window.mika；不带时直接给假的 window.mika
     ?host=zh     像宿主那样注入中文 mikaStrings 和主题变量；不带时看组件库的缺省值
     ?selftest=1  打开后自己提交表单、勾清单、撤销、删除，检查列表、数字、图都跟着刷新；结果写进 #selftest 和控制台
-  不随 APK 用到小应用里：小应用只引用 mika-ui.js、mika-ui.css。
+  不进 APK：app/build.gradle.kts 的 androidResources.ignoreAssetsPatterns 把它排除了（小应用只引用 mika-ui.js、mika-ui.css）。
+  无界面自检：在这个目录 python3 -m http.server 8000，再
+    chrome --headless=new --dump-dom 'http://localhost:8000/test.html?wire=1&host=zh&selftest=1' --virtual-time-budget=5000
+  （macOS 上 chrome 是 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"）输出里的 #selftest 写着 SELFTEST PASS 或失败项。
 -->
 <html lang="en">
 <head>

@@ -459,6 +459,11 @@ fun SettingsScreen(
                 android.util.Log.i("MiniApps", "self-test: ${if (fails.isEmpty()) "passed" else fails.joinToString(" | ")}")
                 fails
             },
+            onInstallMiniAppSamples = {
+                val miniApps = com.wangzan101.mika.miniapp.MiniApps.get(context)
+                val ledger = withContext(Dispatchers.IO) { miniApps.installSamples() }
+                context.startActivity(com.wangzan101.mika.miniapp.MiniAppActivity.intent(context, ledger))
+            },
             scrollState = pageScrolls.of(SettingsPage.Developer),
         )
         SettingsPage.DeviceDirectories -> DeviceDirectoriesScreen(

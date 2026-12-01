@@ -13,4 +13,34 @@
     <string name="tool_miniapp_run">Use mini app</string>
     <string name="tool_miniapp_undo">Undo mini app change</string>
     <string name="tool_miniapp_save">Save mini app</string>
+    <!-- Mini app screen. miniapp_ui_* go to the page as window.mikaStrings (keys in mika-ui.js FALLBACK). -->
+    <string name="miniapp_ui_submit">Submit</string>
+    <string name="miniapp_ui_saved">Saved</string>
+    <string name="miniapp_ui_delete">Delete</string>
+    <string name="miniapp_ui_confirm_delete">Delete?</string>
+    <string name="miniapp_ui_deleted">Deleted</string>
+    <string name="miniapp_ui_undo">Undo this</string>
+    <string name="miniapp_ui_undone">Undone</string>
+    <string name="miniapp_ui_empty">No data yet</string>
+    <string name="miniapp_ui_by_mika">Added by Mika</string>
+    <string name="miniapp_ui_auto">Added automatically</string>
+    <string name="miniapp_ui_imported">Imported</string>
+    <string name="miniapp_ui_asked">Sent to Mika</string>
+    <string name="miniapp_ui_load_failed">Couldn\'t load</string>
+    <string name="miniapp_ui_failed">Failed</string>
+    <string name="miniapp_ui_choose_file">Choose file</string>
+    <string name="miniapp_ui_other">Other</string>
+    <string name="miniapp_ui_prev_month">Previous month</string>
+    <string name="miniapp_ui_next_month">Next month</string>
+    <string name="miniapp_ask_mika">Ask Mika</string>
+    <string name="miniapp_edit">Edit</string>
+    <string name="miniapp_ask_about">"About %1$s: "</string>
+    <string name="miniapp_suggestion">Mika suggests: %1$s</string>
+    <string name="miniapp_suggestion_yes">OK</string>
+    <string name="miniapp_suggestion_no">No thanks</string>
+    <string name="miniapp_paused">Mika is paused. You can still view and record here; anything handed to Mika or AI waits until you resume.</string>
+    <string name="miniapp_unavailable">This mini app is no longer available</string>
+    <string name="dev_miniapp_samples">Install sample mini apps</string>
+    <string name="dev_miniapp_samples_sub">Add the ledger, price watch and parcel codes, then open the ledger</string>
+    <string name="dev_miniapp_samples_failed">Couldn\'t install: %1$s</string>
 </resources>

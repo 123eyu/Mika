@@ -20,7 +20,7 @@ object ManifestCheck {
     private val TABLE_KINDS = WRITE_KINDS + setOf(ActionKind.query, ActionKind.aggregate)
 
     /** 这些动作种类要先在 uses 里声明对应能力。 */
-    private val KIND_USES = mapOf(ActionKind.ai to "ai", ActionKind.ask_mika to "task", ActionKind.script to "script")
+    internal val KIND_USES = mapOf(ActionKind.ai to "ai", ActionKind.ask_mika to "task", ActionKind.script to "script")
     private const val MIN_EVERY_MINUTES = 15
     private const val MAX_LIMIT = 1000
 

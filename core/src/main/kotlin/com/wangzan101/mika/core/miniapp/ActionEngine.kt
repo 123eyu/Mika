@@ -98,6 +98,11 @@ class ActionEngine(
         return result
     }
 
+    /** 插入了 [table] 第 [row] 行的最新一批（撤销把删掉的行放回时记的也是插入）；变化记录里没有为 null。 */
+    fun insertBatch(table: String, row: Long): Long? = db.query(
+        "SELECT batch FROM _mika_log WHERE tbl = ? AND row = ? AND op = 'insert' ORDER BY batch DESC LIMIT 1", listOf(table, row),
+    ).rows.firstOrNull()?.single() as Long?
+
     /** 每张表的行数（名片、导出确认用）。 */
     fun counts(): Map<String, Int> = manifest.tables.keys.associateWith { t ->
         (db.query("SELECT count(*) FROM ${SchemaSql.quote(t)}").rows.single().single() as Long).toInt()

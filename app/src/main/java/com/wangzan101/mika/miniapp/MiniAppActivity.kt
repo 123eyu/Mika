@@ -1,0 +1,407 @@
+package com.wangzan101.mika.miniapp
+
+import android.app.ActivityManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.OpenableColumns
+import android.util.Log
+import android.view.ContextThemeWrapper
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.lifecycleScope
+import com.wangzan101.mika.BuildConfig
+import com.wangzan101.mika.R
+import com.wangzan101.mika.core.miniapp.MiniAppEntry
+import com.wangzan101.mika.core.miniapp.MiniAppManifest
+import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.Suggestion
+import com.wangzan101.mika.i18n.AppLanguage
+import com.wangzan101.mika.miniapp.ui.MiniAppMenuItem
+import com.wangzan101.mika.miniapp.ui.MiniAppScaffold
+import com.wangzan101.mika.settings.MikaPause
+import com.wangzan101.mika.task.TaskService
+import com.wangzan101.mika.ui.MainActivity
+import com.wangzan101.mika.ui.theme.MikaRadius
+import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.MikaType
+import com.wangzan101.mika.ui.theme.animationsOff
+import com.wangzan101.mika.ui.theme.appearanceDark
+import com.wangzan101.mika.ui.theme.systemBarsFor
+import com.wangzan101.mika.ui.viewer.FileViewer
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/**
+ * 一个小应用的界面（设计稿 §8）：外框是 [MiniAppScaffold]，里面一个 WebView 跑当前版本的页面，页面经 [MiniAppBridge] 用数据。
+ * 每个小应用在最近任务里各占一格（intent 按 id 区分）；总开关关着、小应用不在了就提示一句关掉。
+ * 存了新版本、深浅色或强调色变了、渲染进程没了都换一个新的 WebView；数据变了只通知页面重查。
+ */
+class MiniAppActivity : ComponentActivity() {
+    private val mini by lazy { MiniApps.get(this) }
+    private lateinit var appId: String
+
+    /** onResume 时加一：回到前台重读登记（建议可能在后台起草好了）。 */
+    private var resumes by mutableIntStateOf(0)
+
+    private var picking: CompletableDeferred<Uri?>? = null
+    private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        picking?.complete(uri)
+        picking = null
+    }
+
+    // 安卓 12 及以前套上 App 里选的语言;13 起系统自己套
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        val entry = intent.getStringExtra(EXTRA_APP)?.takeIf { mini.enabled() }?.let(mini.store::entry)
+        if (entry == null) {
+            gone()
+            return
+        }
+        appId = entry.id
+        setTaskDescription(ActivityManager.TaskDescription(entry.name))
+        // 「最近使用」：打开就算用过（页面里每次取数由端口按分钟节流地刷新）
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { mini.store.update(appId) { it.copy(usedMs = mini.store.clock()) } } }
+        setContent {
+            val dark = appearanceDark()
+            LaunchedEffect(dark) { systemBarsFor(dark) }
+            MikaTheme(dark = dark, reduceMotion = animationsOff(this)) {
+                Screen(entry, dark)
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumes++
+    }
+
+    override fun onDestroy() {
+        picking?.complete(null)
+        super.onDestroy()
+    }
+
+    private fun gone() {
+        Toast.makeText(this, R.string.miniapp_unavailable, Toast.LENGTH_SHORT).show()
+        finishAndRemoveTask()
+    }
+
+    @Composable
+    private fun Screen(first: MiniAppEntry, dark: Boolean) {
+        var entry by remember { mutableStateOf(first) }
+        val version = mini.changes.collectAsState().value[appId]
+        LaunchedEffect(version, resumes) {
+            val now = withContext(Dispatchers.IO) { mini.store.entry(appId) }
+            if (now == null || !mini.enabled()) gone() else entry = now
+        }
+        LaunchedEffect(entry.name) { setTaskDescription(ActivityManager.TaskDescription(entry.name)) }
+        val paused by MikaPause.get(this).state.collectAsState()
+        val look = look()
+        MiniAppScaffold(
+            title = entry.name,
+            paused = paused,
+            suggestion = entry.suggestions.firstOrNull(),
+            menu = menuItems(entry),
+            onBack = ::finish,
+            onAsk = { askMika(entry.name) },
+            onEdit = ::openIteration,
+            onAccept = ::acceptSuggestion,
+            onDismiss = { s -> dropSuggestion(s) { entry = it } },
+        ) {
+            Page(entry.version, dark, look)
+        }
+    }
+
+    /**
+     * 顶栏菜单。版本、数据来源、变化记录、删除（Task 23）、导出（Task 25）、放到桌面、钉到胶囊（Task 21）做好时各自加在这里；
+     * 现在一项都没有，⋯ 不显示。
+     */
+    @Suppress("UNUSED_PARAMETER")
+    private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = emptyList()
+
+    /** 当前主题给页面的颜色、圆角、字体（`--mika-*`）与组件里的固定文字（`window.mikaStrings`）。 */
+    @Composable
+    private fun look(): MiniAppWebSetup.Look {
+        val c = MikaTheme.colors
+        return remember(c.bg, c.ink, c.accent) {
+            MiniAppWebSetup.Look(
+                vars = mapOf(
+                    "--mika-bg" to css(c.bg),
+                    "--mika-fg" to css(c.ink),
+                    "--mika-accent" to css(c.accent),
+                    "--mika-radius" to "${MikaRadius.Chip.value.toInt()}px",
+                    "--mika-font" to "system-ui, sans-serif",
+                ),
+                strings = STRINGS.mapValues { getString(it.value) },
+            )
+        }
+    }
+
+    @Composable
+    private fun Page(version: Int, dark: Boolean, look: MiniAppWebSetup.Look) {
+        var generation by remember { mutableIntStateOf(0) }
+        val manifest = remember(version) { runCatching { mini.store.manifest(appId) }.onFailure { Log.w(TAG, "manifest of $appId", it) }.getOrNull() }
+        if (manifest == null) {
+            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text(getString(R.string.miniapp_ui_load_failed), style = MikaType.Body, color = MikaTheme.colors.ink2)
+            }
+            return
+        }
+        val bg = MikaTheme.colors.bg
+        key(version, look, generation) {
+            AndroidView(
+                factory = { newPage(manifest, dark, look, bg) { generation++ } },
+                modifier = Modifier.fillMaxSize(),
+                onRelease = { it.release() },
+            )
+        }
+    }
+
+    /**
+     * 新建一个页面的 WebView。用深色或浅色主题的 context 建：页面里 prefers-color-scheme 跟着 App 的外观设置，
+     * 而不是系统的（组件库的线、图表色按它分深浅）。
+     */
+    private fun newPage(manifest: MiniAppManifest, dark: Boolean, look: MiniAppWebSetup.Look, bg: Color, onGone: () -> Unit): PageView {
+        val theme = if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar
+        val web = PageView(ContextThemeWrapper(this, theme))
+        web.setBackgroundColor(bg.toArgb())
+        val bridge = MiniAppBridge(appId, mini.port, web.scope, post = web::post, ui = screen)
+        bridge.watch(mini.changes)
+        MiniAppWebSetup.install(web, appId, mini.store.uiDir(appId), manifest, bridge, probeMode = false, look = look, onRenderGone = onGone)
+        if (BuildConfig.DEBUG) web.webChromeClient = ConsoleToLog(appId)
+        web.loadUrl(MiniAppWebSetup.entryUrl(manifest))
+        return web
+    }
+
+    /** 小应用页面的 WebView：桥的协程跟着它走，拆掉时一起取消。 */
+    private class PageView(context: Context) : WebView(context) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        private var released = false
+
+        /** 把脚本交回主线程执行；已拆掉就不执行。 */
+        fun post(script: String) {
+            post { if (!released) evaluateJavascript(script, null) }
+        }
+
+        fun release() {
+            if (released) return
+            released = true
+            scope.cancel()
+            stopLoading()
+            destroy()
+        }
+    }
+
+    /** 调试包里把页面的控制台输出记进日志（真机核对用）；正式包不记，页面里可能有用户的数据。 */
+    private class ConsoleToLog(private val appId: String) : WebChromeClient() {
+        override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+            Log.i(TAG, "$appId console ${m.messageLevel()}: ${m.message()} (${m.sourceId()}:${m.lineNumber()})")
+            return true
+        }
+    }
+
+    // ---- 顶栏与建议条 ----
+
+    /** 「问 Mika」：主界面开一个新对话，输入框预填「关于<名字>：」。 */
+    private fun askMika(name: String) {
+        startActivity(
+            Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_DRAFT_TEXT, getString(R.string.miniapp_ask_about, name)),
+        )
+    }
+
+    /** 「改一改」：打开绑定的对话（没有就新开一个并绑上，§11.2）。 */
+    private fun openIteration() {
+        lifecycleScope.launch {
+            val conversation = withContext(Dispatchers.IO) { mini.conversationFor(appId) } ?: return@launch gone()
+            openConversation(conversation)
+        }
+    }
+
+    /** 建议的「好的」：在绑定的对话里把建议的目标当用户的话发出去，再打开那个对话；这条建议处理掉了。暂停时不发。 */
+    private fun acceptSuggestion(s: Suggestion) {
+        if (MikaPause.get(this).paused()) return
+        lifecycleScope.launch {
+            val conversation = withContext(Dispatchers.IO) {
+                mini.conversationFor(appId)?.also { removeSuggestion(s) }
+            } ?: return@launch gone()
+            TaskService.start(this@MiniAppActivity, s.goal, conversation)
+            openConversation(conversation)
+        }
+    }
+
+    /** 建议的「不用」：删掉这一条；起草时间（drafted）不动，同样的信号 7 天内不再起草。 */
+    private fun dropSuggestion(s: Suggestion, shown: (MiniAppEntry) -> Unit) {
+        lifecycleScope.launch {
+            val now = withContext(Dispatchers.IO) {
+                removeSuggestion(s)
+                mini.store.entry(appId)
+            } ?: return@launch gone()
+            shown(now)
+        }
+    }
+
+    private fun removeSuggestion(s: Suggestion) {
+        runCatching { mini.store.update(appId) { e -> e.copy(suggestions = e.suggestions.filterNot { it.id == s.id }) } }
+    }
+
+    private fun openConversation(id: String) {
+        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, id))
+    }
+
+    // ---- 页面要界面办的事 ----
+
+    private val screen = object : MiniAppBridge.Ui {
+        override suspend fun toast(text: String) = withContext(Dispatchers.Main) {
+            Toast.makeText(this@MiniAppActivity, text.take(MAX_TOAST), Toast.LENGTH_SHORT).show()
+        }
+
+        override suspend fun shareText(text: String) = withContext(Dispatchers.Main) {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            try {
+                startActivity(Intent.createChooser(send, null))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this@MiniAppActivity, R.string.viewer_no_share_app, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        override suspend fun shareFile(path: String) {
+            val file = dataFile(path)
+            val uri = withContext(Dispatchers.IO) { MiniAppFilesProvider.copy(this@MiniAppActivity, file) }
+            withContext(Dispatchers.Main) { FileViewer.share(this@MiniAppActivity, uri, file.name) }
+        }
+
+        override suspend fun openFile(path: String) {
+            val file = dataFile(path)
+            val uri = withContext(Dispatchers.IO) { MiniAppFilesProvider.copy(this@MiniAppActivity, file) }
+            withContext(Dispatchers.Main) { FileViewer.open(this@MiniAppActivity, uri, file.name) }
+        }
+
+        override suspend fun pickFile(accept: String?): String? {
+            val wait = withContext(Dispatchers.Main) {
+                picking?.complete(null)
+                CompletableDeferred<Uri?>().also {
+                    picking = it
+                    picker.launch(accept?.takeIf { a -> '/' in a } ?: "*/*")
+                }
+            }
+            val uri = wait.await() ?: return null
+            return withContext(Dispatchers.IO) { keepPicked(uri) }
+        }
+    }
+
+    private fun dataFile(path: String): File = mini.store.filesDir(appId).resolve(path)
+
+    /** 用户选的文件复制进 data/files/，名字是时间加原名（只留安全字符）；返回相对路径。太大的不收。 */
+    private fun keepPicked(uri: Uri): String {
+        val display = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }.orEmpty()
+        val safe = display.replace(UNSAFE, "_").trim('.', '_').takeLast(MAX_NAME).ifEmpty { "file" }
+        val rel = "${System.currentTimeMillis()}-$safe"
+        MiniAppStore.pathIssue(rel)?.let { error("bad file name: $it") }
+        val out = mini.store.filesDir(appId).apply { mkdirs() }.resolve(rel)
+        val input = contentResolver.openInputStream(uri) ?: error("cannot read the chosen file")
+        try {
+            input.use { src ->
+                out.outputStream().use { dst ->
+                    val buf = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = src.read(buf)
+                        if (n < 0) break
+                        total += n
+                        if (total > MAX_PICK_BYTES) error("the file is larger than ${MAX_PICK_BYTES / (1024 * 1024)} MB")
+                        dst.write(buf, 0, n)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            out.delete()
+            throw e
+        }
+        return rel
+    }
+
+    companion object {
+        private const val TAG = "MiniAppActivity"
+        const val EXTRA_APP = "app"
+        private const val MAX_TOAST = 200
+        private const val MAX_NAME = 80
+        private const val MAX_PICK_BYTES = 50L * 1024 * 1024
+        private val UNSAFE = Regex("[^A-Za-z0-9_.-]")
+
+        /** 组件库 FALLBACK 的键 → 字符串资源；页面里是 `window.mikaStrings`。 */
+        internal val STRINGS = mapOf(
+            "submit" to R.string.miniapp_ui_submit,
+            "saved" to R.string.miniapp_ui_saved,
+            "delete" to R.string.miniapp_ui_delete,
+            "confirmDelete" to R.string.miniapp_ui_confirm_delete,
+            "deleted" to R.string.miniapp_ui_deleted,
+            "undo" to R.string.miniapp_ui_undo,
+            "undone" to R.string.miniapp_ui_undone,
+            "empty" to R.string.miniapp_ui_empty,
+            "byMika" to R.string.miniapp_ui_by_mika,
+            "auto" to R.string.miniapp_ui_auto,
+            "imported" to R.string.miniapp_ui_imported,
+            "asked" to R.string.miniapp_ui_asked,
+            "loadFailed" to R.string.miniapp_ui_load_failed,
+            "failed" to R.string.miniapp_ui_failed,
+            "chooseFile" to R.string.miniapp_ui_choose_file,
+            "other" to R.string.miniapp_ui_other,
+            "prevMonth" to R.string.miniapp_ui_prev_month,
+            "nextMonth" to R.string.miniapp_ui_next_month,
+        )
+
+        /** 打开 [appId] 这个小应用；每个小应用一个最近任务格子。 */
+        fun intent(context: Context, appId: String): Intent =
+            Intent(context, MiniAppActivity::class.java).putExtra(EXTRA_APP, appId).setIdentifier("miniapp:$appId")
+
+        /** 颜色写成 CSS 能认的 `#rrggbb` 或 `rgba(…)`。 */
+        internal fun css(c: Color): String {
+            val argb = c.toArgb()
+            val r = (argb shr 16) and 0xff
+            val g = (argb shr 8) and 0xff
+            val b = argb and 0xff
+            val a = (argb ushr 24) and 0xff
+            return if (a == 0xff) "#%02x%02x%02x".format(r, g, b) else "rgba($r, $g, $b, ${"%.3f".format(java.util.Locale.ROOT, a / 255f)})"
+        }
+    }
+}

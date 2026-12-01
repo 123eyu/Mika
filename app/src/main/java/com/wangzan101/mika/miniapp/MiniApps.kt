@@ -2,13 +2,18 @@ package com.wangzan101.mika.miniapp
 
 import android.content.Context
 import android.util.Log
+import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.core.miniapp.ColType
 import com.wangzan101.mika.core.miniapp.ColumnDecl
+import com.wangzan101.mika.core.miniapp.FileChange
 import com.wangzan101.mika.core.miniapp.LocalMiniAppPort
 import com.wangzan101.mika.core.miniapp.MiniAppIndex
+import com.wangzan101.mika.core.miniapp.MiniAppJson
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.SaveOutcome
+import com.wangzan101.mika.core.miniapp.SaveRequest
 import com.wangzan101.mika.core.miniapp.SqlDbChecks
 import com.wangzan101.mika.core.miniapp.Suggestions
 import com.wangzan101.mika.core.miniapp.TableDecl
@@ -32,6 +37,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.time.ZoneId
 import java.util.UUID
@@ -65,6 +75,20 @@ class MiniApps private constructor(context: Context) {
 
     /** 总开关（设置里的「小应用」）。 */
     fun enabled(): Boolean = FeatureFlags.get(app).miniApps()
+
+    /**
+     * 小应用绑定的对话（设计稿 §11.2）：「派 Mika 去办」、「改一改」、建议的「好的」都进这一个；没绑过就新开一个并绑上。
+     * 判断和绑定在登记的同一把锁里，同时来的两次只绑一个。小应用不在了为 null。
+     */
+    fun conversationFor(appId: String): String? {
+        val fresh = (app as MikaApp).conversations.newConversation()
+        return try {
+            store.update(appId) { e -> if (e.conversationId != null) e else e.copy(conversationId = fresh) }
+            store.entry(appId)?.conversationId
+        } catch (_: NoSuchElementException) {
+            null
+        }
+    }
 
     /** 把每个小应用库的 WAL 写回主库（备份、导出前）；一个失败不挡别的。 */
     fun checkpointAll() {
@@ -137,8 +161,46 @@ class MiniApps private constructor(context: Context) {
     internal fun selfTest(): List<String> = SqlDbChecks.run(AndroidSqlOpener, File(app.cacheDir, SELF_TEST_DIR))
 
     /**
+     * 开发者菜单「装入样板小应用」：把技能里的三个例子（core 资源 `skills/miniapp-authoring/examples/`）经 [port] 存进来，
+     * 同名的已有就跳过；新建的账本放几行不同来源的数据（Mika 记的、自动记的、导入的），行上的来源标记和「撤销这条」才看得到。
+     * 返回账本的 id；存不进去抛出，消息是保存结果的原话。
+     */
+    internal suspend fun installSamples(): String {
+        val existing = store.list().associateBy { it.name }
+        var ledger: String? = null
+        SAMPLES.forEach { name ->
+            val path = "$SAMPLES_DIR/$name.json"
+            val text = MiniApps::class.java.classLoader?.getResourceAsStream(path)?.use { it.readBytes().toString(Charsets.UTF_8) }
+                ?: error("missing resource $path")
+            val example = Json.parseToJsonElement(text).jsonObject
+            val manifest = example.getValue("manifest").jsonObject
+            val appName = manifest.getValue("name").jsonPrimitive.content
+            val id = existing[appName]?.id ?: run {
+                val files = example.getValue("files").jsonArray.map { MiniAppJson.decodeFromJsonElement(FileChange.serializer(), it) }
+                val note = (example["note"] as? JsonPrimitive)?.content.orEmpty()
+                val req = SaveRequest(null, null, manifest, null, files, note, confirmDestructive = false, conversationId = null)
+                when (val r = port.save(req)) {
+                    is SaveOutcome.Saved -> r.entry.id.also { if (name == LEDGER) seedLedger(it) }
+                    else -> error("$name: $r")
+                }
+            }
+            if (name == LEDGER) ledger = id
+        }
+        return ledger ?: error("no ledger sample")
+    }
+
+    private fun seedLedger(id: String) {
+        val engine = store.engine(id, zone)
+        listOf(
+            "mika:ask" to """{"amount": 18.5, "category": "吃饭", "note": "午饭"}""",
+            "feed:bank" to """{"amount": 42, "category": "购物", "note": "银行扣款"}""",
+            "import" to """{"amount": 6, "category": "交通", "note": "地铁"}""",
+        ).forEach { (source, params) -> engine.run("add", Json.parseToJsonElement(params).jsonObject, source) }
+    }
+
+    /**
      * 试跑自检：一页带一条 console.error、一个引用了不存在的列的表单、没声明 net 却要联网的一张图和一个 WebSocket，
-     * 试跑都应当报出来；页面窗口上也不该拿得到 WebRTC（它自己加的 iframe 里还拿得到，见下）。
+     * 试跑都应当报出来；页面窗口上、页面自己加的 iframe 里都不该拿得到 WebRTC，插进文档的 link 不该还是预连接。
      * 不符时返回说明（含试跑实际收集到的），符合时为空。
      */
     internal suspend fun probeSelfTest(): List<String> {
@@ -149,28 +211,52 @@ class MiniApps private constructor(context: Context) {
         val page = """
             <!doctype html><html><head><meta charset="utf-8">
             <link rel="stylesheet" href="https://lib.mika.local/1/mika-ui.css">
-            <script src="https://lib.mika.local/1/mika-ui.js"></script></head>
+            <script src="https://lib.mika.local/1/mika-ui.js"></script>
+            <link rel="preconnect" href="https://example.com/" id="static-hint"></head>
             <body><mika-form table="entries" fields="nope"></mika-form>
             <mika-list query="SELECT note FROM entries"></mika-list>
             <img src="https://example.com/probe.png" alt="">
             <script>
               console.error('$PROBE_MARK');
               try { new WebSocket('wss://example.com/probe-ws'); } catch (e) { console.error('websocket threw: ' + e); }
-              if (window.RTCPeerConnection || window.webkitRTCPeerConnection) console.error('$RTC_LEAK window');
+              function leak(where, w) { try { if (w && (w.RTCPeerConnection || w.webkitRTCPeerConnection)) console.error('$RTC_LEAK ' + where); } catch (e) {} }
+              leak('window', window);
+              // 页面自己加的同源 iframe：各种插入写法、从 iframe 借来的原始方法
               var f = document.createElement('iframe');
               document.body.appendChild(f);
-              if (f.contentWindow && f.contentWindow.RTCPeerConnection) console.error('$RTC_LEAK iframe');
+              leak('appendChild', f.contentWindow);
+              var holder = document.createElement('div');
+              holder.innerHTML = '<iframe></iframe>';
+              document.body.appendChild(holder);
+              leak('innerHTML', window.frames[window.frames.length - 1]);
+              document.body.insertAdjacentHTML('beforeend', '<iframe></iframe>');
+              leak('insertAdjacentHTML', window.frames[window.frames.length - 1]);
+              var g = document.createElement('iframe');
+              try { f.contentWindow.Node.prototype.appendChild.call(document.body, g); } catch (e) {}
+              leak('borrowed', window.frames[window.frames.length - 1]);
+              var h = document.createElement('iframe');
+              // srcdoc 的文档换掉了插入时那个窗口：它自己的脚本里也不该拿得到
+              h.srcdoc = '<script>if (window.RTCPeerConnection || window.webkitRTCPeerConnection) console.error("$RTC_LEAK srcdoc-inner")<\/script>';
+              document.body.append(h);
+              leak('srcdoc', window.frames[window.frames.length - 1]);
+              // 预连接不归 CSP 管：几种写法插进文档的 link 都不该还带着 preconnect、dns-prefetch
+              function hint(where, el) { var r = el && el.getAttribute('rel'); if (r && /preconnect|dns-prefetch/i.test(r)) console.error('$HINT_LEAK ' + where); }
+              var l1 = document.createElement('link'); l1.rel = 'preconnect'; l1.href = 'https://example.com/'; document.head.appendChild(l1); hint('append', l1);
+              var l2 = document.createElement('link'); document.head.appendChild(l2); l2.setAttribute('rel', 'dns-prefetch'); hint('setAttribute', l2);
+              var l3 = document.createElement('link'); document.head.appendChild(l3); l3.relList.add('preconnect'); hint('relList', l3);
+              holder.innerHTML = '<link rel=preconnect href=https://example.com/>'; hint('innerHTML', holder.querySelector('link'));
+              hint('static', document.getElementById('static-hint'));
             </script></body></html>
         """.trimIndent()
         val got = WebUiProbe(app).probe(m, mapOf(m.ui to page.toByteArray()))
         Log.i(TAG, "probe self-test collected: $got")
-        // 要报的：页面自己的 console.error、不存在的列、没声明 net 时被挡的图片和 WebSocket；不该有的：页面窗口上拿得到 WebRTC。
-        // 页面自己加的 about:blank iframe 里仍拿得到（文档开始脚本不进那里，CSP 也不管 WebRTC），只记日志不算失败
+        // 要报的：页面自己的 console.error、不存在的列、没声明 net 时被挡的图片和 WebSocket；
+        // 不该有的：页面窗口上、页面自己加的 iframe 里（几种插入写法）拿得到 WebRTC
         val expected = listOf(PROBE_MARK, "no_column", "example.com/probe.png", "wss://example.com/probe-ws")
         val missing = expected.filter { e -> got.none { e in it } }
-        val leaks = got.filter { "$RTC_LEAK window" in it }
+        val leaks = got.filter { RTC_LEAK in it || HINT_LEAK in it }
         return if (missing.isEmpty() && leaks.isEmpty()) emptyList()
-        else listOf("probe: missing $missing, WebRTC reachable $leaks, collected $got")
+        else listOf("probe: missing $missing, WebRTC or preconnect left $leaks, collected $got")
     }
 
     companion object {
@@ -179,7 +265,11 @@ class MiniApps private constructor(context: Context) {
         private const val SELF_TEST_DIR = "miniapp-selftest"
         private const val PROBE_MARK = "probe-selftest-marker"
         private const val RTC_LEAK = "probe-selftest-rtc-reachable"
+        private const val HINT_LEAK = "probe-selftest-preconnect-left"
         private const val DRAFT_TIMEOUT_MS = 60_000L
+        private const val SAMPLES_DIR = "skills/miniapp-authoring/examples"
+        private const val LEDGER = "ledger"
+        private val SAMPLES = listOf(LEDGER, "price-watch", "parcel-codes")
 
         /** 起草时当起因记下的信号：参数被拒优先于用了只读 SQL。 */
         private val PRIMARY = listOf("rejected_params", "raw_sql")

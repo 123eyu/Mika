@@ -188,6 +188,24 @@ class LocalMiniAppPortTest {
         assertEquals(listOf("帮我查 牛奶 的价格"), host.asked)
     }
 
+    @Test fun deferredActionsNeedTheirUses() = runTest {
+        // 清单检查在保存时就挡住了；这里是运行时再挡一次（导入、旧版本、直接写进存储的都算）
+        val bare = ledger.copy(uses = emptySet())
+        val id = store.create(bare, files, AppOrigin.Own, "conv-1").id
+        listOf(
+            Triple("look_up", obj("""{"what":"a"}"""), "task"),
+            Triple("classify", obj("""{"text":"a"}"""), "ai"),
+            Triple("categorize", none, "script"),
+        ).forEach { (action, params, use) ->
+            val r = port.run(id, action, params, "user", allowAsk = true) as ActionResult.Rejected
+            assertEquals(action, "not_declared", r.code)
+            assertTrue(r.message, "\"$use\"" in r.message)
+        }
+        assertTrue(host.asked.isEmpty() && host.prompts.isEmpty() && host.scriptRuns.isEmpty())
+        // 普通写动作不受影响
+        assertTrue(port.run(id, "add", obj("""{"amount":5}"""), "user", true) is ActionResult.Wrote)
+    }
+
     @Test fun templateParamsAreChecked() = runTest {
         val id = create()
         val missing = port.run(id, "look_up", none, "user", true) as ActionResult.Rejected
@@ -270,6 +288,32 @@ class LocalMiniAppPortTest {
         now += 60_000
         port.run(id, "add", obj("""{"amount":5}"""), "user", true)
         assertEquals(now, store.entry(id)!!.usedMs)
+    }
+
+    @Test fun usedMsIsWrittenAtMostOncePerMinute() = runTest {
+        val id = create()
+        now += 60_000
+        port.query(id, "summary", null, none, false)
+        val first = now
+        assertEquals(first, store.entry(id)!!.usedMs)
+        val index = store.root.resolve("index.json")
+        val stamp = index.readText()
+        now += 59_999
+        port.query(id, "summary", null, none, false)
+        port.run(id, "add", obj("""{"amount":5}"""), "user", true)
+        assertEquals(first, store.entry(id)!!.usedMs)
+        assertEquals(stamp, index.readText())
+        now += 1
+        port.query(id, "summary", null, none, false)
+        assertEquals(now, store.entry(id)!!.usedMs)
+    }
+
+    @Test fun batchOfFindsTheInsertingBatch() = runTest {
+        val id = create()
+        val w = port.run(id, "add", obj("""{"amount":5}"""), "mika:r1", true) as ActionResult.Wrote
+        assertEquals(w.batch, port.batchOf(id, "entries", w.rows.single()))
+        assertNull(port.batchOf(id, "entries", 99))
+        assertNull(port.batchOf("nope-0000", "entries", 1))
     }
 
     // ---- 其余 ----

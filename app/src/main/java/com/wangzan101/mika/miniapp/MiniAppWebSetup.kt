@@ -1,8 +1,12 @@
 package com.wangzan101.mika.miniapp
 
 import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.util.Log
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -11,12 +15,10 @@ import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import com.wangzan101.mika.core.miniapp.MiniAppJson
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
 import java.io.ByteArrayInputStream
 import java.io.File
 
@@ -24,15 +26,14 @@ import java.io.File
  * 小应用页面的 WebView 设置（设计稿 §8.1、§8.3）：界面目录映射到 `https://app.mika.local/`，
  * 随 APK 带的组件库（assets `miniapp-lib/`）映射到 `https://lib.mika.local/`；别的地址只有清单声明了
  * `uses: net` 且是 https 才放行，否则回 403。拦截只看得到普通请求，WebSocket 看不到：小应用地址上回的每个文件都带
- * [contentSecurityPolicy]，没声明 net 时页面只能连自己和组件库。WebRTC 不归 CSP 管，没声明 net 时文档开始就拿掉它的构造器（[NO_RTC]）。
- * 不许文件地址、不开新窗口；离开 app.mika.local 的跳转一律拦下。
+ * [contentSecurityPolicy]，没声明 net 时页面只能连自己和组件库。WebRTC 不归 CSP 管，也不是 net 该放开的东西：
+ * 不论声明没声明 net，文档开始就拿掉它的构造器，页面自己加的 iframe 一插进文档也拿掉；同样不归 CSP 管的预连接
+ * （`<link rel=preconnect|dns-prefetch>`）进文档之前去掉（[GUARD]）。
+ * 不许文件地址、不开新窗口；离开 app.mika.local 的跳转拦下，真界面里交给系统浏览器（[handOffExternal]）。
  *
  * [install] 只设好 WebView，不加载；加载 [entryUrl]。试跑（`bridge == null`）时在页面脚本之前放一个假的 `window.mika`：
  * 查询给空表、写入回成功但不碰任何库、schema 是清单里的 tables 与 actions；页面调了清单里没有的动作记进
- * `window.__mikaProbeErrors`。
- *
- * 留给真界面（Task 20）的接缝：[bridge] 换成 `MiniAppBridge?`；[documentStartScripts] 里加主题变量与 `window.mikaStrings`；
- * 外部链接在 [handOffExternal] 交给系统浏览器（只有非试跑会走到那里，试跑永远只拦不开）。
+ * `window.__mikaProbeErrors`。真界面给 [Look]：页面脚本之前把主题变量放到 :root 上、放好 `window.mikaStrings`。
  */
 object MiniAppWebSetup {
     const val APP_HOST = "app.mika.local"
@@ -41,10 +42,22 @@ object MiniAppWebSetup {
     /** 小应用界面入口的地址。 */
     fun entryUrl(manifest: MiniAppManifest): String = "https://$APP_HOST/" + manifest.ui.trimStart('/')
 
-    /** 只有 [appId] 还没用到：真界面（Task 20）的桥按它认小应用。 */
-    @Suppress("UNUSED_PARAMETER")
+    /** 真界面给页面的外观与固定文字：[vars] 是 `--mika-*` 变量名到 CSS 值，[strings] 是组件库 FALLBACK 的那些键。 */
+    data class Look(val vars: Map<String, String>, val strings: Map<String, String>)
+
+    /** [appId] 只用来记日志：桥自己认小应用。[look] 只给真界面（试跑不放主题与文字）。 */
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
-    fun install(web: WebView, appId: String, uiDir: File, manifest: MiniAppManifest, bridge: Any?, probeMode: Boolean) {
+    fun install(
+        web: WebView,
+        appId: String,
+        uiDir: File,
+        manifest: MiniAppManifest,
+        bridge: MiniAppBridge?,
+        probeMode: Boolean,
+        look: Look? = null,
+        /** 页面的渲染进程没了（崩溃或被系统收回）：这个 WebView 不能再用，调用方拆掉换新的。 */
+        onRenderGone: () -> Unit = {},
+    ) {
         val context = web.context.applicationContext
         web.settings.apply {
             javaScriptEnabled = true
@@ -71,7 +84,7 @@ object MiniAppWebSetup {
             .build()
         val net = "net" in manifest.uses
         val csp = contentSecurityPolicy(net)
-        val scripts = documentStartScripts(manifest, net, fakeBridge = bridge == null)
+        val scripts = documentStartScripts(manifest, fakeBridge = bridge == null, look = look)
         if (bridge != null) web.addJavascriptInterface(bridge, BRIDGE_NAME)
         val documentStart = scripts.isNotEmpty() && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
         if (documentStart) scripts.forEach { WebViewCompat.addDocumentStartJavaScript(web, it, setOf("https://$APP_HOST")) }
@@ -89,8 +102,16 @@ object MiniAppWebSetup {
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (navigationAllowed(request.url)) return false
-                // 试跑只拦不开；真界面的外部链接交出去（现在也先拦下）
-                if (!probeMode) handOffExternal(view, request.url)
+                // 试跑只拦不开；真界面里用户点了的外部链接交给系统浏览器。脚本自己跳（没有用户手势）不交：
+                // 不然页面可以把数据编进地址、不经用户就开出浏览器去
+                if (!probeMode && request.hasGesture()) handOffExternal(view, request.url)
+                return true
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                // 不处理的话整个 App 跟着退出
+                Log.w(TAG, "render process of $appId gone (crashed=${detail.didCrash()})")
+                onRenderGone()
                 return true
             }
 
@@ -107,19 +128,28 @@ object MiniAppWebSetup {
     private fun navigationAllowed(url: Uri): Boolean = url.scheme == "https" && url.host == APP_HOST
 
     /**
-     * 真界面（非试跑）里点了外部链接。Task 20 在这里交给系统浏览器；现在什么都不做，链接只是被拦下。
-     * 试跑永远不会调到这里。
+     * 真界面（非试跑）里点了外部链接：只把 http、https 交给系统浏览器（用户自己看得到去哪），别的协议（intent:、
+     * javascript:、自定义 scheme）一律只拦不开。试跑永远不会调到这里。
      */
-    @Suppress("UNUSED_PARAMETER")
-    private fun handOffExternal(web: WebView, url: Uri) = Unit
+    private fun handOffExternal(web: WebView, url: Uri) {
+        if (url.scheme != "https" && url.scheme != "http") return
+        val view = Intent(Intent.ACTION_VIEW, url).addCategory(Intent.CATEGORY_BROWSABLE)
+        try {
+            web.context.startActivity(view)
+        } catch (_: ActivityNotFoundException) {
+            Log.w(TAG, "no browser for an external link")
+        }
+    }
 
     /**
      * 小应用页面的 CSP。没声明 net：脚本、样式、图片、连接（含 WebSocket）都只能是自己和组件库；
      * 声明了 net：图片、媒体、字体、连接再放开 https（CSP3 里 https: 也放行 wss:，ws:、http: 仍然不行）。
-     * 页面和组件都有内联脚本、样式，所以留 'unsafe-inline'；不许 eval、插件、框架、Worker、表单提交。
+     * 自己写成 `https://app.mika.local` 而不是 'self'：about:blank、srcdoc 的 iframe 的来源跟着父页面，写死不靠继承。
+     * 框架只许 app.mika.local 自己的页面（那里文档开始脚本照样跑）。
+     * 页面和组件都有内联脚本、样式，所以留 'unsafe-inline'；不许 eval、插件、Worker、表单提交。
      */
     internal fun contentSecurityPolicy(net: Boolean): String {
-        val own = "'self' https://$LIB_HOST"
+        val own = "https://$APP_HOST https://$LIB_HOST"
         val remote = if (net) " https:" else ""
         return listOf(
             "default-src $own",
@@ -130,8 +160,8 @@ object MiniAppWebSetup {
             "font-src $own data:$remote",
             "connect-src $own$remote",
             "worker-src 'none'",
-            "frame-src 'none'",
-            "child-src 'none'",
+            "frame-src https://$APP_HOST",
+            "child-src https://$APP_HOST",
             "object-src 'none'",
             "base-uri 'none'",
             "form-action 'none'",
@@ -139,20 +169,41 @@ object MiniAppWebSetup {
     }
 
     private fun withCsp(r: WebResourceResponse, csp: String) = r.apply {
-        responseHeaders = responseHeaders.orEmpty() + (CSP_HEADER to csp)
+        responseHeaders = responseHeaders.orEmpty() + (CSP_HEADER to csp) + (DNS_PREFETCH_HEADER to "off")
     }
 
-    /** 页面脚本之前要跑的：没声明 net 时拿掉 WebRTC，试跑时再加假的 `window.mika`。 */
-    private fun documentStartScripts(manifest: MiniAppManifest, net: Boolean, fakeBridge: Boolean): List<String> =
-        listOfNotNull(NO_RTC.takeUnless { net }, fakeMika(manifest).takeIf { fakeBridge })
+    /** 页面脚本之前要跑的：拿掉 WebRTC 与预连接；真界面放主题与文字，试跑放假的 `window.mika`。 */
+    private fun documentStartScripts(manifest: MiniAppManifest, fakeBridge: Boolean, look: Look?): List<String> =
+        listOfNotNull(GUARD, look?.let(::lookScript), fakeMika(manifest).takeIf { fakeBridge })
+
+    /**
+     * 主题变量放到 :root 的行内样式上（页面样式表里 :root 上的同名变量盖不过它；页面要改得写在 body 上），
+     * `window.mikaStrings` 冻住。文档开始时 documentElement 可能还没有：有了再放。
+     */
+    internal fun lookScript(look: Look): String {
+        val vars = JsonObject(look.vars.mapValues { JsonPrimitive(it.value) })
+        val strings = JsonObject(look.strings.mapValues { JsonPrimitive(it.value) })
+        return """
+            (function () {
+              var VARS = $vars;
+              try { Object.defineProperty(window, 'mikaStrings', { value: Object.freeze($strings), writable: false, configurable: false }); } catch (e) {}
+              function apply() {
+                var el = document.documentElement;
+                if (!el) return false;
+                Object.keys(VARS).forEach(function (k) { el.style.setProperty(k, VARS[k]); });
+                return true;
+              }
+              if (!apply()) {
+                var mo = new MutationObserver(function () { if (apply()) mo.disconnect(); });
+                mo.observe(document, { childList: true });
+              }
+            })();
+        """.trimIndent()
+    }
 
     /** 假的 `window.mika`：和组件库的桥同一套接口，全部返回 Promise，不碰任何库。 */
     internal fun fakeMika(manifest: MiniAppManifest): String {
-        val full = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), manifest).jsonObject
-        val schema = buildJsonObject {
-            put("tables", full["tables"] ?: JsonObject(emptyMap()))
-            put("actions", full["actions"] ?: JsonObject(emptyMap()))
-        }
+        val schema = MiniAppBridge.schema(manifest)
         val kinds = buildJsonObject { manifest.actions.forEach { (name, a) -> put(name, JsonPrimitive(a.kind.name)) } }
         return """
             (function () {
@@ -195,19 +246,259 @@ object MiniAppWebSetup {
     private fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
     private const val CSP_HEADER = "Content-Security-Policy"
+    private const val DNS_PREFETCH_HEADER = "X-DNS-Prefetch-Control"
 
     /**
-     * WebRTC 不归 CSP 管：向随便哪个 STUN/TURN 服务器发请求也能把数据带出去。拿掉后页面再赋值也改不回来。
-     * 尽力而为：页面自己加的 about:blank iframe 里文档开始脚本不跑，那里仍拿得到（真机自检里看得到）。
+     * 文档开始时装好的两道防线，CSP 管不到的出口（不论声明没声明 net）：
+     * - WebRTC：向随便哪个 STUN/TURN 服务器发请求也能把数据带出去；声明了 net 也不给。拿掉后页面再赋值也改不回来。
+     *   页面自己加的 about:blank、srcdoc iframe 里文档开始脚本不跑：那里的窗口在插入的那一刻拿掉（包住各种插入方法、
+     *   innerHTML 一类的写法、document.write，以及 contentWindow、contentDocument 的取值），最后有 MutationObserver 兜底。
+     *   拿掉的窗口里同样装好这些，从 iframe 里借来的原始方法也绕不过去。
+     * - 预连接：`<link rel=preconnect|dns-prefetch|prerender>` 不归 CSP 管，WebView 照样去解析域名、建 TLS 连接（真机核对过），
+     *   把数据编进域名就带出去了。一个 link 进文档之前、rel 被改之前把这几个词去掉：插入方法先过一遍要插的节点
+     *   （含模板内容、记下的影子根、iframe 的 srcdoc），写 HTML 字符串的地方先在惰性的 template 里解析、去掉再交出去，
+     *   setAttribute、rel、relList、Attr、attributes 这几条改属性的路也先过滤。页面 HTML 里写死的 link 由 MutationObserver
+     *   在页面下一段脚本之前去掉：写死的那一次连接仍会发生，但它的地址是固定的，带不出数据。
+     * 用到的原生方法在文档开始时取好，页面改内建原型（Array、RegExp、WeakMap 的方法）影响不到过滤本身。
+     * 尽力而为：只有 MutationObserver 兜得住的写法（异步）在兜底之前的同一段脚本里仍可能拿到。
      */
-    private val NO_RTC = """
+    private val GUARD = """
         (function () {
-          ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCSessionDescription', 'RTCIceCandidate'].forEach(function (k) {
-            try { Object.defineProperty(window, k, { value: undefined, writable: false, configurable: false }); } catch (e) {}
-          });
+          var KEYS = ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCSessionDescription', 'RTCIceCandidate',
+                      'RTCRtpSender', 'RTCRtpReceiver', 'RTCRtpTransceiver', 'RTCDtlsTransport', 'RTCIceTransport', 'RTCSctpTransport'];
+          var HINT = /(^|\s)(preconnect|dns-prefetch|prerender)(?![^\s])/i;
+          var LINK_TAG = /<link/i, SRCDOC = /srcdoc/i;
+          var R = Reflect.apply;
+          var exec = RegExp.prototype.exec;
+          var toLower = String.prototype.toLowerCase;
+          var wmHas = WeakMap.prototype.has, wmGet = WeakMap.prototype.get, wmSet = WeakMap.prototype.set;
+          var wsHas = WeakSet.prototype.has, wsAdd = WeakSet.prototype.add;
+          function d(o, k) { return Object.getOwnPropertyDescriptor(o, k); }
+          var nodeTypeGet = d(Node.prototype, 'nodeType').get;
+          var localNameGet = d(Element.prototype, 'localName').get;
+          var getAttr = Element.prototype.getAttribute, setAttr = Element.prototype.setAttribute;
+          var qsa = { 1: Element.prototype.querySelectorAll, 9: Document.prototype.querySelectorAll, 11: DocumentFragment.prototype.querySelectorAll };
+          var nlLen = d(NodeList.prototype, 'length').get, nlItem = NodeList.prototype.item;
+          var ownerGet = d(Attr.prototype, 'ownerElement').get, attrNameGet = d(Attr.prototype, 'name').get;
+          var attrValue = d(Attr.prototype, 'value');
+          var createEl = Document.prototype.createElement;
+          var tplContent = d(HTMLTemplateElement.prototype, 'content').get;
+          var inner = d(Element.prototype, 'innerHTML');
+          var top = document;
+          var lists = new WeakMap();   // 链接的 relList → 链接
+          var maps = new WeakMap();    // 元素的 attributes → 元素
+          var shadows = new WeakMap(); // 宿主 → 影子根（含 closed）
+          var shadowCount = 0;
+          var getters = [];
+          var watched = new WeakSet();
+          var SKIP = {};
+
+          function hit(re, s) { return R(exec, re, [s]) !== null; }
+          function type(n) { try { return R(nodeTypeGet, n, []); } catch (e) { return 0; } }
+          function named(n, name) { return type(n) === 1 && R(localNameGet, n, []) === name; }
+          function lower(v) { return R(toLower, '' + v, []); }
+          function each(list, f) { var n = R(nlLen, list, []); for (var i = 0; i < n; i++) f(R(nlItem, list, [i])); }
+          function cleanRel(v) { v = '' + v; return hit(HINT, v) ? '' : v; }
+          function fixLink(el) { var v = R(getAttr, el, ['rel']); if (v !== null && hit(HINT, v)) R(setAttr, el, ['rel', '']); }
+          function fixFrame(f) {
+            var v = R(getAttr, f, ['srcdoc']);
+            if (v === null) return;
+            var c = cleanHtml(v);
+            if (c !== v) R(setAttr, f, ['srcdoc', c]);
+          }
+          function strip(node) {
+            var t = type(node);
+            if (t !== 1 && t !== 9 && t !== 11) return;
+            try {
+              if (t === 1) {
+                var own = R(localNameGet, node, []);
+                if (own === 'link') fixLink(node);
+                else if (own === 'iframe') fixFrame(node);
+                else if (own === 'template') strip(R(tplContent, node, []));
+              }
+              var q = qsa[t];
+              each(R(q, node, ['link']), fixLink);
+              each(R(q, node, ['iframe[srcdoc]']), fixFrame);
+              each(R(q, node, ['template']), function (el) { strip(R(tplContent, el, [])); });
+              if (shadowCount) {
+                if (t === 1 && R(wmHas, shadows, [node])) strip(R(wmGet, shadows, [node]));
+                each(R(q, node, ['*']), function (el) { if (R(wmHas, shadows, [el])) strip(R(wmGet, shadows, [el])); });
+              }
+            } catch (e) {}
+          }
+          function cleanHtml(v) {
+            var s = '' + v;
+            // 标签名、属性名都不能写成字符实体：没有字面的 <link 和 srcdoc 就不会解析出预连接
+            if (!hit(LINK_TAG, s) && !hit(SRCDOC, s)) return s;
+            var t = R(createEl, top, ['template']);
+            R(inner.set, t, [s]);
+            strip(R(tplContent, t, []));
+            return R(inner.get, t, []);
+          }
+          // 改属性：rel 去掉预连接，iframe 的 srcdoc 先过滤
+          function attrValueFor(el, name, value) {
+            var n = lower(name);
+            if (n === 'rel' && named(el, 'link')) return cleanRel(value);
+            if (n === 'srcdoc' && named(el, 'iframe')) return cleanHtml(value);
+            return value;
+          }
+          function fixAttrNode(el, attr) {
+            try {
+              if (type(attr) !== 2 || !el) return;
+              var v = R(attrValue.get, attr, []);
+              var c = attrValueFor(el, R(attrNameGet, attr, []), v);
+              if (c !== v) R(attrValue.set, attr, [c]);
+            } catch (e) {}
+          }
+
+          function guard(w) {
+            try { if (w.__mikaNoRtc) return; } catch (e) { return; }
+            try { Object.defineProperty(w, '__mikaNoRtc', { value: true }); } catch (e) {}
+            KEYS.forEach(function (k) {
+              try { Object.defineProperty(w, k, { value: undefined, writable: false, configurable: false }); } catch (e) {}
+            });
+            hook(w);
+          }
+          function rawWindow(f) {
+            for (var i = 0; i < getters.length; i++) {
+              try { return getters[i].call(f); } catch (e) {}
+            }
+            return f.contentWindow;
+          }
+          function frames(node) {
+            try {
+              if (!node || typeof node !== 'object') return;
+              var list = [];
+              if (node.tagName === 'IFRAME' || node.tagName === 'FRAME') list.push(node);
+              if (node.querySelectorAll) list = list.concat([].slice.call(node.querySelectorAll('iframe,frame')));
+              list.forEach(function (f) {
+                try { var w = rawWindow(f); if (w) guard(w); } catch (e) {}
+                // 框架换了文档（srcdoc、跳转）是一个新窗口：加载完再拿一次
+                if (!R(wsHas, watched, [f])) {
+                  R(wsAdd, watched, [f]);
+                  f.addEventListener('load', function () { try { var w2 = rawWindow(f); if (w2) guard(w2); } catch (e) {} });
+                }
+              });
+            } catch (e) {}
+          }
+          /** 包一个方法：[pre] 先过一遍参数（可改；返回 SKIP 就不调原方法、回 false），[post] 调完再看。 */
+          function wrap(proto, name, pre, post) {
+            var orig = proto && proto[name];
+            if (typeof orig !== 'function') return;
+            try {
+              Object.defineProperty(proto, name, { configurable: false, writable: false, value: function () {
+                var a = [];
+                for (var i = 0; i < arguments.length; i++) a[i] = arguments[i];
+                if (pre && pre(this, a) === SKIP) return false;
+                var r = R(orig, this, a);
+                if (post) post(this, a, r);
+                return r;
+              } });
+            } catch (e) {}
+          }
+          /** 包一个属性的 setter（[pre] 返回要真正写进去的值），[post] 写完再看。 */
+          function wrapSet(proto, name, pre, post) {
+            var p = proto && d(proto, name);
+            if (!p || !p.set) return;
+            try {
+              Object.defineProperty(proto, name, { configurable: false, enumerable: p.enumerable, get: p.get, set: function (v) {
+                var parent = post ? this.parentNode : null;
+                R(p.set, this, [pre ? pre(this, v) : v]);
+                if (post) post(this, parent);
+              } });
+            } catch (e) {}
+          }
+          function stripArgs(self, a) { for (var i = 0; i < a.length; i++) strip(a[i]); }
+          function added(self, a) { for (var i = 0; i < a.length; i++) frames(a[i]); }
+          function around(self) { frames(self); try { frames(self.parentNode); } catch (e) {} }
+          function htmlAt(i) { return function (self, a) { if (a.length > i) a[i] = cleanHtml(a[i]); }; }
+          function htmlAll(self, a) { for (var i = 0; i < a.length; i++) a[i] = cleanHtml(a[i]); }
+          function hook(w) {
+            try {
+              var E = w.Element.prototype;
+              ['appendChild', 'insertBefore', 'replaceChild'].forEach(function (n) { wrap(w.Node.prototype, n, stripArgs, added); });
+              ['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren', 'moveBefore'].forEach(function (n) { wrap(E, n, stripArgs, added); });
+              wrap(E, 'insertAdjacentElement', stripArgs, added);
+              ['append', 'prepend', 'replaceChildren', 'moveBefore'].forEach(function (n) {
+                wrap(w.Document.prototype, n, stripArgs, added);
+                wrap(w.DocumentFragment.prototype, n, stripArgs, added);
+              });
+              wrap(E, 'insertAdjacentHTML', htmlAt(1), around);
+              wrap(E, 'setHTMLUnsafe', htmlAt(0), around);
+              if (w.ShadowRoot) wrap(w.ShadowRoot.prototype, 'setHTMLUnsafe', htmlAt(0), null);
+              wrap(w.Range.prototype, 'insertNode', stripArgs, added);
+              wrap(w.Range.prototype, 'surroundContents', stripArgs, added);
+              ['write', 'writeln'].forEach(function (n) { wrap(w.Document.prototype, n, htmlAll, function (doc) { frames(doc.documentElement); }); });
+              wrap(w.Document.prototype, 'execCommand', function (self, a) { if (lower(a[0]) === 'inserthtml' && a.length > 2) a[2] = cleanHtml(a[2]); }, null);
+              ['innerHTML', 'outerHTML'].forEach(function (n) {
+                wrapSet(E, n, function (self, v) { return cleanHtml(v); }, function (self, parent) { frames(self); frames(parent); });
+              });
+              if (w.ShadowRoot) wrapSet(w.ShadowRoot.prototype, 'innerHTML', function (self, v) { return cleanHtml(v); }, null);
+              // 改属性的几条路
+              wrap(E, 'setAttribute', function (self, a) { if (a.length > 1) { a[0] = '' + a[0]; a[1] = attrValueFor(self, a[0], a[1]); } }, null);
+              wrap(E, 'setAttributeNS', function (self, a) { if (a.length > 2) { a[1] = '' + a[1]; a[2] = attrValueFor(self, a[1], a[2]); } }, null);
+              ['setAttributeNode', 'setAttributeNodeNS'].forEach(function (n) { wrap(E, n, function (self, a) { fixAttrNode(self, a[0]); }, null); });
+              ['setNamedItem', 'setNamedItemNS'].forEach(function (n) {
+                wrap(w.NamedNodeMap.prototype, n, function (self, a) { if (R(wmHas, maps, [self])) fixAttrNode(R(wmGet, maps, [self]), a[0]); }, null);
+              });
+              var attrs = d(E, 'attributes');
+              if (attrs && attrs.get) Object.defineProperty(E, 'attributes', { configurable: false, enumerable: attrs.enumerable, get: function () {
+                var m = R(attrs.get, this, []); R(wmSet, maps, [m, this]); return m;
+              } });
+              var onAttr = function (self, v) {
+                if (type(self) !== 2) return v;
+                var el = R(ownerGet, self, []);
+                return el ? attrValueFor(el, R(attrNameGet, self, []), v) : v;
+              };
+              wrapSet(w.Attr.prototype, 'value', onAttr, null);
+              wrapSet(w.Node.prototype, 'nodeValue', onAttr, null);
+              wrapSet(w.Node.prototype, 'textContent', onAttr, null);
+              wrapSet(w.HTMLLinkElement.prototype, 'rel', function (self, v) { return cleanRel(v); }, null);
+              wrapSet(w.HTMLIFrameElement.prototype, 'srcdoc', function (self, v) { return cleanHtml(v); }, null);
+              var rl = d(w.HTMLLinkElement.prototype, 'relList');
+              if (rl && rl.get) Object.defineProperty(w.HTMLLinkElement.prototype, 'relList', { configurable: false, enumerable: rl.enumerable, get: function () {
+                var l = R(rl.get, this, []); R(wmSet, lists, [l, this]); return l;
+              }, set: rl.set });
+              var TL = w.DOMTokenList.prototype;
+              function mine(l) { return R(wmHas, lists, [l]); }
+              wrap(TL, 'add', function (self, a) {
+                if (!mine(self)) return;
+                var keep = [];
+                for (var i = 0; i < a.length; i++) if (!hit(HINT, '' + a[i])) keep[keep.length] = '' + a[i];
+                a.length = 0;
+                for (var j = 0; j < keep.length; j++) a[j] = keep[j];
+              }, null);
+              wrap(TL, 'toggle', function (self, a) { if (mine(self) && hit(HINT, '' + a[0])) return SKIP; }, null);
+              wrap(TL, 'replace', function (self, a) { if (mine(self) && hit(HINT, '' + a[1])) return SKIP; }, null);
+              wrapSet(TL, 'value', function (self, v) { return mine(self) ? cleanRel(v) : v; }, null);
+              wrap(E, 'attachShadow', null, function (self, a, root) { if (root) { R(wmSet, shadows, [self, root]); shadowCount++; } });
+              [w.HTMLIFrameElement, w.HTMLFrameElement].forEach(function (C) {
+                if (!C) return;
+                var cw = d(C.prototype, 'contentWindow');
+                var cd = d(C.prototype, 'contentDocument');
+                if (!cw || !cw.get) return;
+                getters.push(cw.get);
+                Object.defineProperty(C.prototype, 'contentWindow', { configurable: false, enumerable: cw.enumerable, get: function () {
+                  var win = cw.get.call(this); if (win) guard(win); return win;
+                } });
+                if (cd && cd.get) Object.defineProperty(C.prototype, 'contentDocument', { configurable: false, enumerable: cd.enumerable, get: function () {
+                  var win = cw.get.call(this); if (win) guard(win); return cd.get.call(this);
+                } });
+              });
+              // 兜底：页面 HTML 里写死的 link、上面没包到的写法
+              new w.MutationObserver(function (records) {
+                records.forEach(function (r) {
+                  if (r.type === 'attributes') { strip(r.target); return; }
+                  [].forEach.call(r.addedNodes, function (n) { strip(n); frames(n); });
+                });
+              }).observe(w.document, { childList: true, subtree: true, attributes: true, attributeFilter: ['rel', 'srcdoc'] });
+            } catch (e) {}
+          }
+          guard(window);
         })();
     """.trimIndent()
 
+    private const val TAG = "MiniAppWeb"
     private const val BRIDGE_NAME = "MikaBridge"
     private const val LIB_ASSETS = "miniapp-lib"
 }

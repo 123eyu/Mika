@@ -46,6 +46,7 @@ class PromptSurfaceTest {
         override suspend fun run(id: String, action: String, params: kotlinx.serialization.json.JsonObject, source: String, allowAsk: Boolean) =
             com.wangzan101.mika.core.miniapp.ActionResult.Rejected("no_app", id)
         override fun undo(id: String, batch: Long, source: String) = com.wangzan101.mika.core.miniapp.ActionResult.Rejected("no_app", id)
+        override fun batchOf(id: String, table: String, row: Long): Long? = null
         override suspend fun save(req: com.wangzan101.mika.core.miniapp.SaveRequest) = com.wangzan101.mika.core.miniapp.SaveOutcome.Invalid(listOf("not here"))
         override fun boundTo(conversationId: String): String? = null
         override fun signals(id: String, signals: Set<String>) {}

@@ -284,6 +284,9 @@ class MiniAppStore(
     /** 按当前版本清单执行动作的引擎；每次写入或撤销后数据版本号加一。回退或存新版本后要重新取。 */
     fun engine(id: String, zone: ZoneId): ActionEngine = ActionEngine(db(id), manifest(id), clock, zone) { bump(id) }
 
+    /** file 列存的文件所在目录 `data/files/`（不随版本走；列里存的是相对它的路径）。 */
+    fun filesDir(id: String): File = dataDir(id).resolve("files")
+
     /** 内存里的数据版本号：动作写入、存新版本、回退后加一。 */
     fun dataVersion(id: String): Long = dataVersions[id] ?: 0L
 

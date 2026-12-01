@@ -66,6 +66,12 @@ interface MiniAppPort {
     /** 按撤销编号撤销一批。 */
     fun undo(id: String, batch: Long, source: String): ActionResult
 
+    /**
+     * 插入了 [table] 里第 [row] 行的那一批（变化记录里最新的一次插入，撤销放回的也算）；
+     * 界面上按行「撤销这条」靠它找撤销编号。变化记录里没有（超过 30 天被清掉、行是迁移带来的）或没有这个小应用为 null。
+     */
+    fun batchOf(id: String, table: String, row: Long): Long?
+
     /** 新建或存新版本（设计稿 §11）。 */
     suspend fun save(req: SaveRequest): SaveOutcome
 
