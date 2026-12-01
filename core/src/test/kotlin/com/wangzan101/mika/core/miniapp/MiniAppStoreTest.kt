@@ -97,7 +97,6 @@ class MiniAppStoreTest {
         assertNull(store.boundTo("conv-2"))
     }
 
-    /** 一个对话绑了几个小应用时，最近建的或最近绑上的那个算数。 */
     // 两个小应用不同名:导入、从目录装、模型新建、改名,无论哪条路撞上了已有的名字都加上「 (2)」「 (3)」;
     // 清单里的名字跟着改,模型和用户看到的是同一个名字(真机验收 E8:导入的副本和原来的同名,模型分不清、查了原来那个)
     @Test fun namesStayDistinctOnEveryPath() {
@@ -116,6 +115,7 @@ class MiniAppStoreTest {
         assertEquals("账本", commit(c.id, ledger).name)
     }
 
+    /** 一个对话绑了几个小应用时，最近建的或最近绑上的那个算数。 */
     @Test fun boundToPicksNewest() {
         val first = create()
         now += 1_000

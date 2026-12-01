@@ -165,9 +165,12 @@ class MiniAppStore(
 
     // ---- 新建与存新版本 ----
 
-    /** 新建：写第 1 版（[note] 是这一版的变更说明）、建库、登记。任何一步失败都把这个小应用的目录删掉再抛出。 */
+    /**
+     * 新建：写第 1 版（[note] 是这一版的变更说明）、建库、登记。任何一步失败都把这个小应用的目录删掉再抛出。
+     * 名字撞上已有的小应用时存成 [requested] 加「 (2)」这样的名字，以返回的登记为准。
+     */
     fun create(
-        m: MiniAppManifest,
+        requested: MiniAppManifest,
         files: Map<String, ByteArray>,
         origin: AppOrigin,
         conversationId: String?,
@@ -175,7 +178,7 @@ class MiniAppStore(
     ): MiniAppEntry {
         checkFiles(files)
         val entry = synchronized(lock) {
-            val m = distinctName(m, null)
+            val m = distinctName(requested, null)
             val id = newId(m.name)
             val now = clock()
             val dir = root.resolve(id)
@@ -197,10 +200,11 @@ class MiniAppStore(
      * 存新版本（设计稿 §11.3 第 3、5 步）：有迁移时先快照 → [SchemaDiff.apply]（自带事务，也会把 schema_version 加 1）
      * → 写 `versions/<最大号+1>/` → 改 current 与登记；保留最近 20 个版本、3 份快照。
      * 任一步失败：库、文件、current、登记都回到调用前，再抛出。
+     * 改的名字撞上别的小应用时存成 [requested] 加「 (2)」这样的名字，以返回的登记为准。
      */
     fun commit(
         id: String,
-        m: MiniAppManifest,
+        requested: MiniAppManifest,
         files: Map<String, ByteArray>,
         plan: SchemaPlan,
         note: String,
@@ -208,7 +212,7 @@ class MiniAppStore(
     ): MiniAppEntry {
         checkFiles(files)
         val entry = synchronized(lock) {
-            val m = distinctName(m, id)
+            val m = distinctName(requested, id)
             val index = loadIndex()
             val old = index.firstOrNull { it.id == id } ?: throw NoSuchElementException("no mini app $id")
             val oldVersion = currentVersion(id)
