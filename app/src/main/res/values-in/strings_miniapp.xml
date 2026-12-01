@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">Memeriksa…</string>
     <string name="dev_miniapp_selftest_passed">Semua lolos</string>
     <string name="dev_miniapp_selftest_failed">%1$d gagal: %2$s</string>
+    <string name="tool_miniapp_open">Buka aplikasi mini</string>
+    <string name="tool_miniapp_query">Kueri aplikasi mini</string>
+    <string name="tool_miniapp_run">Gunakan aplikasi mini</string>
+    <string name="tool_miniapp_undo">Urungkan perubahan aplikasi mini</string>
+    <string name="tool_miniapp_save">Simpan aplikasi mini</string>
 </resources>

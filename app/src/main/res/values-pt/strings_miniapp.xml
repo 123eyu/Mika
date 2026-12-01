@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">Verificando…</string>
     <string name="dev_miniapp_selftest_passed">Tudo certo</string>
     <string name="dev_miniapp_selftest_failed">%1$d falharam: %2$s</string>
+    <string name="tool_miniapp_open">Abrir miniapp</string>
+    <string name="tool_miniapp_query">Consultar miniapp</string>
+    <string name="tool_miniapp_run">Usar miniapp</string>
+    <string name="tool_miniapp_undo">Desfazer alteração no miniapp</string>
+    <string name="tool_miniapp_save">Salvar miniapp</string>
 </resources>

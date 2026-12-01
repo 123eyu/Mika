@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">در حال بررسی…</string>
     <string name="dev_miniapp_selftest_passed">همه بررسی‌ها موفق بود</string>
     <string name="dev_miniapp_selftest_failed">%1$d مورد ناموفق: %2$s</string>
+    <string name="tool_miniapp_open">باز کردن مینی‌اپ</string>
+    <string name="tool_miniapp_query">جست‌وجو در مینی‌اپ</string>
+    <string name="tool_miniapp_run">استفاده از مینی‌اپ</string>
+    <string name="tool_miniapp_undo">واگرد تغییر مینی‌اپ</string>
+    <string name="tool_miniapp_save">ذخیره مینی‌اپ</string>
 </resources>

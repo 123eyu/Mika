@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">Проверка…</string>
     <string name="dev_miniapp_selftest_passed">Все проверки пройдены</string>
     <string name="dev_miniapp_selftest_failed">Не пройдено: %1$d — %2$s</string>
+    <string name="tool_miniapp_open">Открыть мини-приложение</string>
+    <string name="tool_miniapp_query">Запрос к мини-приложению</string>
+    <string name="tool_miniapp_run">Использовать мини-приложение</string>
+    <string name="tool_miniapp_undo">Отменить изменение в мини-приложении</string>
+    <string name="tool_miniapp_save">Сохранить мини-приложение</string>
 </resources>

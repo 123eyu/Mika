@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">확인 중…</string>
     <string name="dev_miniapp_selftest_passed">모두 통과</string>
     <string name="dev_miniapp_selftest_failed">%1$d개 실패: %2$s</string>
+    <string name="tool_miniapp_open">미니 앱 열기</string>
+    <string name="tool_miniapp_query">미니 앱 조회</string>
+    <string name="tool_miniapp_run">미니 앱 사용</string>
+    <string name="tool_miniapp_undo">미니 앱 변경 취소</string>
+    <string name="tool_miniapp_save">미니 앱 저장</string>
 </resources>

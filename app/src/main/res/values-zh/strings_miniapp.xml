@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">检查中…</string>
     <string name="dev_miniapp_selftest_passed">全部通过</string>
     <string name="dev_miniapp_selftest_failed">%1$d 项没过：%2$s</string>
+    <string name="tool_miniapp_open">打开小应用</string>
+    <string name="tool_miniapp_query">查小应用</string>
+    <string name="tool_miniapp_run">用小应用</string>
+    <string name="tool_miniapp_undo">撤销小应用里的改动</string>
+    <string name="tool_miniapp_save">保存小应用</string>
 </resources>

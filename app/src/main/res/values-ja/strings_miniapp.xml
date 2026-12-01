@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">確認中…</string>
     <string name="dev_miniapp_selftest_passed">すべて合格</string>
     <string name="dev_miniapp_selftest_failed">%1$d 件が不合格：%2$s</string>
+    <string name="tool_miniapp_open">ミニアプリを開く</string>
+    <string name="tool_miniapp_query">ミニアプリを検索</string>
+    <string name="tool_miniapp_run">ミニアプリを使う</string>
+    <string name="tool_miniapp_undo">ミニアプリの変更を取り消す</string>
+    <string name="tool_miniapp_save">ミニアプリを保存</string>
 </resources>

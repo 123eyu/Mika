@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">Đang kiểm tra…</string>
     <string name="dev_miniapp_selftest_passed">Tất cả đều đạt</string>
     <string name="dev_miniapp_selftest_failed">%1$d mục không đạt: %2$s</string>
+    <string name="tool_miniapp_open">Mở ứng dụng mini</string>
+    <string name="tool_miniapp_query">Truy vấn ứng dụng mini</string>
+    <string name="tool_miniapp_run">Dùng ứng dụng mini</string>
+    <string name="tool_miniapp_undo">Hoàn tác thay đổi trong ứng dụng mini</string>
+    <string name="tool_miniapp_save">Lưu ứng dụng mini</string>
 </resources>

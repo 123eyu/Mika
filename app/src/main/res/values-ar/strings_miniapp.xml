@@ -7,4 +7,9 @@
     <string name="dev_miniapp_selftest_running">جارٍ الفحص…</string>
     <string name="dev_miniapp_selftest_passed">نجحت كل الفحوص</string>
     <string name="dev_miniapp_selftest_failed">فشل %1$d: %2$s</string>
+    <string name="tool_miniapp_open">فتح تطبيق مصغّر</string>
+    <string name="tool_miniapp_query">الاستعلام في تطبيق مصغّر</string>
+    <string name="tool_miniapp_run">استخدام تطبيق مصغّر</string>
+    <string name="tool_miniapp_undo">التراجع عن تغيير في تطبيق مصغّر</string>
+    <string name="tool_miniapp_save">حفظ تطبيق مصغّر</string>
 </resources>
