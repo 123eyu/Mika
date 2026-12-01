@@ -3,6 +3,7 @@ package com.wangzan101.mika.core.miniapp
 import com.wangzan101.mika.core.model.TokenEstimate
 import com.wangzan101.mika.core.prompt.Feedback
 import com.wangzan101.mika.core.screen.observation.Untrusted
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 开局上下文里的小应用索引（设计稿 §10.2）：每个小应用一行 `id · 名字 · forMika（截 60 字）· 表 行数, 表 行数`，
@@ -100,5 +101,25 @@ object MiniAppIndex {
     private fun clip(s: String): String {
         if (s.codePointCount(0, s.length) <= FOR_MIKA_CHARS) return s
         return s.substring(0, s.offsetByCodePoints(0, FOR_MIKA_CHARS)) + "…"
+    }
+}
+
+/**
+ * 前台每次调模型前要的小应用清单（[MiniAppIndex.desk]）从这里取：登记每次都读，新建、改名、删掉、换版本下一次就看得到；
+ * 每个小应用的 forMika 按「id + 当前版本」记住——存好的版本目录不再改，同一版不用每次重读清单。
+ * 读不出的不记，下次再读；登记里没有了的一并忘掉。
+ */
+class DeskApps(private val store: MiniAppStore) {
+    private val forMika = ConcurrentHashMap<Pair<String, Int>, String>()
+
+    fun list(): List<IndexApp> {
+        val entries = store.list()
+        forMika.keys.retainAll(entries.mapTo(HashSet()) { it.id to it.version })
+        return entries.map { e ->
+            val key = e.id to e.version
+            val note = forMika[key]
+                ?: runCatching { store.manifest(e.id, e.version).forMika }.getOrNull()?.also { forMika[key] = it }
+            IndexApp(e.id, e.name, note.orEmpty(), emptyMap(), e.usedMs, e.updatedMs, foreign = e.origin != AppOrigin.Own)
+        }
     }
 }

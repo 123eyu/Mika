@@ -7,6 +7,7 @@ import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.ColType
 import com.wangzan101.mika.core.miniapp.ColumnDecl
+import com.wangzan101.mika.core.miniapp.DeskApps
 import com.wangzan101.mika.core.miniapp.FileChange
 import com.wangzan101.mika.core.miniapp.LocalMiniAppPort
 import com.wangzan101.mika.core.miniapp.MiniAppEntry
@@ -197,18 +198,15 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
-     * 给前台的小应用清单（[MiniAppIndex.desk]）：名字和 forMika，按用户这句话 [said] 排。前台每句回复前都要，
-     * 所以只读登记和清单、不开库数行数；一个清单读不出照样列名字。关着、没有小应用为 null。读盘，后台调。
+     * 给前台的小应用清单（[MiniAppIndex.desk]）：名字和 forMika，按用户这句话 [said] 排。前台每次调模型前都要，
+     * 所以只读登记、不开库数行数，清单按版本记住不重读（[DeskApps]）；一个清单读不出照样列名字。关着、没有小应用为 null。读盘，后台调。
      */
     fun deskIndex(said: String): String? {
         if (!enabled()) return null
-        val apps = store.list().map { e ->
-            val forMika = runCatching { store.manifest(e.id).forMika }.getOrDefault("")
-            com.wangzan101.mika.core.miniapp.IndexApp(e.id, e.name, forMika, emptyMap(), e.usedMs, e.updatedMs,
-                foreign = e.origin != AppOrigin.Own)
-        }
-        return MiniAppIndex.desk(apps, said, store.clock())
+        return MiniAppIndex.desk(deskApps.list(), said, store.clock())
     }
+
+    private val deskApps by lazy { DeskApps(store) }
 
     /**
      * 改进信号（设计稿 §11.5）：交出回答之后在后台起草一条建议。暂停着、总开关关着都不做；失败只记日志。

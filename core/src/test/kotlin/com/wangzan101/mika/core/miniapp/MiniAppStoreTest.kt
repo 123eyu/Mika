@@ -115,6 +115,32 @@ class MiniAppStoreTest {
         assertEquals("账本", commit(c.id, ledger).name)
     }
 
+    /**
+     * 前台每次调模型前都要小应用清单（复审 E3）：登记每次读，新建、改名、换版本、删掉马上反映；
+     * forMika 同一版只读一次清单（读过之后把盘上的清单弄坏，照样给记住的）；读不出的不记，修好了下次就读到。
+     */
+    @Test fun deskAppsReadsEachVersionsManifestOnce() {
+        val desk = DeskApps(store)
+        val a = create()
+        assertEquals(listOf(ledger.forMika), desk.list().map { it.forMika })
+        val appJson = tmp.root.resolve("miniapps/${a.id}/versions/1/app.json")
+        val good = appJson.readText()
+        appJson.writeText("{坏了")
+        assertEquals(listOf(ledger.forMika), desk.list().map { it.forMika })
+        // 新的 DeskApps 没记过：读不出只少 forMika，名字照列；修好了下次读到
+        val fresh = DeskApps(store)
+        assertEquals(listOf(a.name to ""), fresh.list().map { it.name to it.forMika })
+        appJson.writeText(good)
+        assertEquals(listOf(ledger.forMika), fresh.list().map { it.forMika })
+        // 换了版本、改了名：下一次就是新的
+        commit(a.id, ledger.copy(name = "家用账本", forMika = "记家里的开销"))
+        assertEquals(listOf("家用账本" to "记家里的开销"), desk.list().map { it.name to it.forMika })
+        val b = store.create(ledger.copy(name = "取件码"), ui, AppOrigin.Imported, null)
+        assertEquals(setOf(a.id to false, b.id to true), desk.list().map { it.id to it.foreign }.toSet())
+        store.delete(a.id)
+        assertEquals(listOf(b.id), desk.list().map { it.id })
+    }
+
     /** 一个对话绑了几个小应用时，最近建的或最近绑上的那个算数。 */
     @Test fun boundToPicksNewest() {
         val first = create()
