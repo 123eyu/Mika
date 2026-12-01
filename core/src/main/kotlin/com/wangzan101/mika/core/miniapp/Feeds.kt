@@ -118,6 +118,18 @@ object Feeds {
     /** 轻量模型回复里第一个 JSON 对象（可能包在说明或代码块里）；没有为 null。 */
     fun parseExtract(reply: String): JsonObject? = firstJsonObject(reply)
 
+    /**
+     * 用轻量模型抽到的 [extracted] 补 [hit] 缺的参数，重算 [NoticeHit.complete]：只补还没有（或是 null、空白）的，
+     * 正则取到的和 fill 不被盖；只收 then 动作收的列，模型多给的键丢掉（交给动作会被当成未知参数整次拒掉）。
+     */
+    fun fillExtracted(hit: NoticeHit, extracted: JsonObject, manifest: MiniAppManifest): NoticeHit {
+        val action = manifest.actions[hit.feed.then] ?: return hit
+        val accepted = acceptedColumns(action, manifest).toSet()
+        val params = LinkedHashMap<String, JsonElement>(hit.params)
+        extracted.forEach { (k, v) -> if (k in accepted && !present(params[k]) && present(v)) params[k] = v }
+        return hit.copy(params = JsonObject(params), complete = requiredParams(action, manifest).all { present(params[it]) })
+    }
+
     /** 正则里的命名组 `(?<名字>`；Java 的组名只能是字母开头的字母数字。前面是反斜杠的 `\(` 是字面括号，不算。 */
     private fun groupNames(pattern: String): List<String> = GROUP_NAME.findAll(pattern).map { it.groupValues[1] }.distinct().toList()
 

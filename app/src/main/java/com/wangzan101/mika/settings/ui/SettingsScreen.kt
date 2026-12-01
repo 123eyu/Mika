@@ -342,7 +342,11 @@ fun SettingsScreen(
             splashSkip = splashSkip,
             onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
             miniApps = miniApps,
-            onMiniApps = { flags.setMiniApps(it); miniApps = it },
+            onMiniApps = {
+                flags.setMiniApps(it); miniApps = it
+                // 通知数据来源跟着总开关:开着要监听连着,关了不要
+                scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(context) }
+            },
             autoArchiveDays = autoArchiveDays,
             onOpenAutoArchive = { editingAutoArchive = true },
             onOpenMemory = onOpenMemory,

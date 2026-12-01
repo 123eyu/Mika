@@ -400,7 +400,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             target = { providers.proactiveTarget() }, model = { call -> providers.proactiveTargeted(call) },
             tokensToday = { usage.proactiveTokensToday() }, callsToday = { usage.proactiveCallsToday() },
             usageVersion = { usage.version }, busy = taskState.busy,
-        )) { phone.shellManager.commandRunner }
+        ),
+            // 小应用的通知数据来源开着时监听要一直连着(主动能力关着、锁屏时也是)
+            keepBound = { com.wangzan101.mika.miniapp.NoticeFeedListener.keepBound(this) },
+        ) { phone.shellManager.commandRunner }
     }
 
     /** 首页推荐任务。文件还不存在时,由界面用当前语言的内置示例初始化一次。 */
@@ -763,6 +766,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 用户已绑定并打开微信渠道时恢复监听；完全退出期间由各运行入口统一拒绝补起
         wechat.ensureRunning()
         if (flags.proactive()) proactive.start(paused = quit)
+        // 小应用的通知数据来源开着时启用监听、请系统绑上(不看主动能力);退出期间不绑,重新打开时再对一遍
+        if (!quit) scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
         if (!quit) scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
@@ -840,6 +845,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         mcp.ensureRunning()
         wechat.ensureRunning()
         if (FeatureFlags.get(this).proactive()) proactive.start(paused = false)
+        scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         scope.launch(Dispatchers.IO) {
             runCatching {
                 TriggerRuntime.syncTimeZone(this@MikaApp)

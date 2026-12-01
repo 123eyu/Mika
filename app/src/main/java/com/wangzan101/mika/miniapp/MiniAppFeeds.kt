@@ -11,22 +11,26 @@ import java.util.UUID
 
 /**
  * 开关小应用的数据来源（设计稿 §9.1）。定时、网页条件的开启 = 排一条普通计划（[Feeds.trigger]），计划编号记进 [FeedState]；
- * 关掉、删掉小应用时撤掉对应计划。通知类只改 [FeedState]，分发在通知那边（见 Task 24），这里不排任何东西。
+ * 关掉、删掉小应用时撤掉对应计划。通知类只改 [FeedState]，分发在通知那边（[NoticeFeedDispatcher]），这里不排任何东西；
+ * 每次开关之后经 [NoticeFeedListener.sync] 对齐通知监听（有开着的通知类时启用组件、请系统绑上）。
  * 一次开关是先后几步（排计划、改登记、撤旧计划），整个对象串行。
  */
 object MiniAppFeeds {
     /** 开启 [appId] 的数据来源 [feedId]；[apps] 是通知类绑定的应用包名（别的种类照存，不用）。 */
     @Synchronized fun enable(context: Context, appId: String, feedId: String, apps: List<String>): Result<Unit> =
-        switch(context).enable(appId, feedId, apps)
+        try { switch(context).enable(appId, feedId, apps) } finally { NoticeFeedListener.sync(context) }
 
     /** 关掉一条数据来源：撤掉它的计划，绑定的应用留着，下次开还在。 */
-    @Synchronized fun disable(context: Context, appId: String, feedId: String) = switch(context).disable(appId, feedId)
+    @Synchronized fun disable(context: Context, appId: String, feedId: String) =
+        try { switch(context).disable(appId, feedId) } finally { NoticeFeedListener.sync(context) }
 
     /** 删除小应用时（Task 23）：撤掉它全部的计划，包括登记里已经找不到的。 */
-    @Synchronized fun removeAll(context: Context, appId: String) = switch(context).removeAll(appId)
+    @Synchronized fun removeAll(context: Context, appId: String) =
+        try { switch(context).removeAll(appId) } finally { NoticeFeedListener.sync(context) }
 
     /** 回退到别的版本后（Task 23）：开着的数据来源按当前版本重排，当前版本没有的关掉；返回没能重开的数据来源 id。 */
-    @Synchronized fun resync(context: Context, appId: String): List<String> = switch(context).resync(appId)
+    @Synchronized fun resync(context: Context, appId: String): List<String> =
+        try { switch(context).resync(appId) } finally { NoticeFeedListener.sync(context) }
 
     private fun switch(context: Context): FeedSwitch {
         val app = context.applicationContext

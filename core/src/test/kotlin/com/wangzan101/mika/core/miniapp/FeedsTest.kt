@@ -166,6 +166,28 @@ class FeedsTest {
         assertTrue(prompt, prompt.contains("- category (enum: 吃饭 | 交通 | 购物 | 其他)"))
     }
 
+    @Test fun extractedValuesFillOnlyMissingParams() {
+        // 正则取到了 code，没取到 place；模型给的 code 不盖正则的，place 补上，表里没有的键丢掉
+        val feed = parcel.feeds.single()
+        val hit = Feeds.matchNotice(listOf(feed to FeedState()), "p", "取件码 8-2-1034", parcel).single()
+        val extracted = buildJsonObject { put("code", "9-9-9999"); put("place", "东门驿站"); put("evil", "x") }
+        val filled = Feeds.fillExtracted(hit, extracted, parcel)
+        assertEquals(JsonPrimitive("8-2-1034"), filled.params["code"])
+        assertEquals(JsonPrimitive("东门驿站"), filled.params["place"])
+        assertNull(filled.params["evil"])
+        assertTrue(filled.complete)
+    }
+
+    @Test fun extractedValuesCanCompleteAHit() {
+        val feed = bank.copy(on = FeedOn(notification = NotificationOn(match = "消费")), ai = true)
+        val hit = Feeds.matchNotice(listOf(feed to FeedState()), "p", "您有一笔消费", ledger).single()
+        assertFalse(hit.complete)
+        assertTrue(Feeds.fillExtracted(hit, buildJsonObject { put("amount", 12) }, ledger).complete)
+        // 模型给的空白、null 不算取到
+        assertFalse(Feeds.fillExtracted(hit, buildJsonObject { put("amount", " ") }, ledger).complete)
+        assertFalse(Feeds.fillExtracted(hit, buildJsonObject { put("note", "x") }, ledger).complete)
+    }
+
     @Test fun parseExtractTakesTheFirstJsonObject() {
         assertEquals(buildJsonObject { put("code", "8-2-1034") }, Feeds.parseExtract("好的：\n```json\n{\"code\": \"8-2-1034\"}\n```"))
         assertEquals(buildJsonObject { put("a", "}") }, Feeds.parseExtract("{oops {\"a\": \"}\"}"))

@@ -34,6 +34,7 @@ import com.wangzan101.mika.core.miniapp.FeedState
 import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.miniapp.MiniAppFeeds
 import com.wangzan101.mika.miniapp.MiniApps
+import com.wangzan101.mika.proactive.ListenerComponent
 import com.wangzan101.mika.proactive.NoticeListenerService
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.ui.components.ButtonKind
@@ -215,7 +216,12 @@ private fun listenerAccess(context: Context): Boolean = runCatching {
         .isNotificationListenerAccessGranted(ComponentName(context, NoticeListenerService::class.java))
 }.getOrDefault(false)
 
+/**
+ * 去系统的通知使用权页。先启用监听组件：它默认是停用的，主动能力没开过时那一页里没有 Mika。启用只是一次组件状态的改动，
+ * 不读盘，在点按钮的线程上做。
+ */
 private fun openListenerSettings(context: Context) {
+    ListenerComponent.enable(context)
     runCatching {
         context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

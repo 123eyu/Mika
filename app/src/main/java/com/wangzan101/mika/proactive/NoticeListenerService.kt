@@ -5,8 +5,9 @@ import android.service.notification.StatusBarNotification
 import com.wangzan101.mika.MikaApp
 
 /**
- * 主动能力的通知监听。组件默认是停用的,功能打开时才由 [ProactiveRuntime] 启用(系统「通知使用权」列表里才有 Mika)。
- * 这里只把系统回调转给 [ProactiveRuntime],连上之前什么都不做。
+ * 主动能力和小应用通知数据来源共用的通知监听。组件默认是停用的,主动能力打开、或开了通知类数据来源时才启用
+ * (见 [ListenerComponent];系统「通知使用权」列表里才有 Mika)。
+ * 这里只把系统回调转给 [ProactiveRuntime];新到的通知先交一份给小应用的数据来源分发(不看主动能力开没开)。
  */
 class NoticeListenerService : NotificationListenerService() {
     private val runtime get() = (application as MikaApp).proactive
@@ -21,6 +22,8 @@ class NoticeListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
+        // 小应用的数据来源:只入队、在后台办,出什么错都吞掉,不耽误、不挡下面主动能力那一份
+        if (sbn != null) runCatching { com.wangzan101.mika.miniapp.NoticeFeedDispatcher.post(this, sbn) }
         sbn?.let(runtime::onPosted)
     }
 
