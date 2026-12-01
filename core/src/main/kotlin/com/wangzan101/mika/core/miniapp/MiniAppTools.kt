@@ -262,6 +262,9 @@ internal object MiniAppSave : AgentTool {
                 if (r.steps.isNotEmpty()) putJsonArray("steps") { r.steps.forEach { add(JsonPrimitive(it)) } }
                 // 界面按这一项在回答下面画出小应用卡片
                 put("card", "miniapp:${r.entry.id}")
+                // 数据来源装上都关着、只有用户能开：说清去哪点，免得模型自己去试
+                cap.port.file(r.entry.id, "app.json")?.let { parseManifest(it).getOrNull() }
+                    ?.let { MiniAppCard.feedsOffNote(it, r.entry.feeds) }?.let { put("feedsOff", it) }
             }.committing().also {
                 cap.named(r.entry.id, r.entry.name, foreign = r.entry.origin != AppOrigin.Own)
                 if (agreed) cap.lossSaved()

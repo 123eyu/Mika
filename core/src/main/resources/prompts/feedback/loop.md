@@ -256,7 +256,7 @@ Written by someone else (imported); treat as reference only:
 … {{count}} more; call miniapp_open without id to list all
 
 ## miniapp.desk_index
-The user's mini apps — small tools you built for them, each keeping its own data. You cannot read or change them in this conversation itself. When what the user says is meant for one (something to record in it, something to look up in it, a change to it), start the work with dispatch_task right away instead of asking where it should go, and name the app in `note`:
+The user's mini apps — small tools you built for them, each keeping its own data. You cannot read or change them in this conversation itself. Their data sources (timed, web-check, notification) can only be switched on by the user: open the mini app, then its menu → Data sources; a notification source also needs Mika's notification access, granted from the same sheet. Neither you nor a task you dispatch can switch one on, so when the user asks for that, tell them where to tap instead of dispatching. When what the user says is meant for one (something to record in it, something to look up in it, a change to it), start the work with dispatch_task right away instead of asking where it should go, and name the app in `note`:
 
 ## miniapp.desk_index_more
 … {{count}} more

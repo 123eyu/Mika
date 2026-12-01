@@ -783,6 +783,12 @@ Not saved: the new UI failed its test load:
 {{errors}}
 Fix the files and call miniapp_save again.
 
+## miniapp.feeds_off
+Data sources still off: {{feeds}}. They do nothing until switched on, and only the user can switch them on: open the mini app, then its menu → Data sources, and turn each one on. You cannot switch them on, not through any tool, the phone's settings or the screen, so do not try. When the user wants one on, tell them where to tap.
+
+## miniapp.feeds_off_notification
+Data sources still off: {{feeds}}. They do nothing until switched on, and only the user can switch them on: open the mini app, then its menu → Data sources, and turn each one on. A notification source also needs Mika's notification access (the same sheet has a button for it), and the user can pick there which apps to read. You cannot switch them on or grant access, not through any tool, the phone's settings or the screen, so do not try. When the user wants one on, tell them where to tap.
+
 ## miniapp.feed_goal
 {{goal}}
 

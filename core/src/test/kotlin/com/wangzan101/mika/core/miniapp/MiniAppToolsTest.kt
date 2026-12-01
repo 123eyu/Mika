@@ -362,6 +362,9 @@ class MiniAppToolsTest {
         assertEquals("1", r.s("version"))
         assertEquals("true", r.s("created"))
         assertEquals(id, port.boundTo("conv-9"))
+        // 数据来源装上都关着：结果里说清只有用户能开、去哪开（通知类还要通知使用权），免得模型自己去试
+        val feedsOff = r.s("feedsOff")
+        assertTrue(feedsOff, "bank" in feedsOff && "menu → Data sources" in feedsOff && "notification access" in feedsOff)
     }
 
     @Test fun savingAnImportedAppKeepsItUntrusted() = runTest {

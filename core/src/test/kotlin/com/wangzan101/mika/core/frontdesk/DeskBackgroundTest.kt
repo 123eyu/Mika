@@ -36,6 +36,12 @@ class DeskBackgroundTest {
         assertTrue(text, text.endsWith("${DeskBackground.miniAppsHeading()}\n账本 · 记花销时用"))
     }
 
+    // 数据来源只有用户能在小应用页里打开(真机 27e:前台派子任务去开,子任务折腾十步后叫用户去系统设置):小应用那一段要写明、并说去哪点
+    @Test fun miniAppsSectionSaysOnlyTheUserSwitchesDataSourcesOnAndWhere() {
+        val heading = DeskBackground.miniAppsHeading()
+        assertTrue(heading, "only be switched on by the user" in heading && "menu → Data sources" in heading && "notification access" in heading)
+    }
+
     @Test fun noMiniAppsNoSection() = runBlocking {
         val none = deskBackground({ emptyList() }, { null }) { null }
         assertNull(none.render("你好"))

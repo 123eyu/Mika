@@ -2,6 +2,7 @@ package com.wangzan101.mika.core.miniapp
 
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_JSON
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.PRICE_WATCH_JSON
+import com.wangzan101.mika.core.prompt.Feedback
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,6 +39,19 @@ class MiniAppCardTest {
         assertTrue(card, "ui/index.html 512 B: mika-form, mika-list" in card)
         assertTrue(card, "uses: ai" in card)
         assertFalse(card, "origin" in card)
+    }
+
+    // 还关着的数据来源：名片写明只有用户能开、去哪开；通知类还要通知使用权。都开着就不写
+    @Test fun feedsStillOffSayOnlyTheUserCanSwitchThemOnAndWhere() {
+        val offNote = Feedback.format("miniapp.feeds_off_notification", "feeds" to "bank (银行扣款通知自动记账)")
+        val off = MiniAppCard.render(entry("ledger-3f9a", "账本"), ledger, mapOf("entries" to 0), emptyMap(), emptyMap(), ZoneOffset.UTC)
+        assertTrue(off, offNote in off)
+        assertFalse(ledgerCard(), "Data sources still off" in ledgerCard())
+
+        val price = parseManifest(PRICE_WATCH_JSON).getOrThrow()
+        val timed = MiniAppCard.render(entry("price-8c21", "价格盯梢"), price, emptyMap(), emptyMap(), emptyMap(), ZoneOffset.UTC)
+        assertTrue(timed, Feedback.format("miniapp.feeds_off", "feeds" to "daily (每天看两次现价)") in timed)
+        assertEquals(null, MiniAppCard.feedsOffNote(ledger.copy(feeds = emptyList()), emptyMap()))
     }
 
     @Test fun deferredActionsShowTheirParams() {

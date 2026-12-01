@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.miniapp
 
+import com.wangzan101.mika.core.prompt.Feedback
 import kotlinx.serialization.json.JsonPrimitive
 import java.time.Instant
 import java.time.ZoneId
@@ -45,6 +46,7 @@ object MiniAppCard {
                 val state = if (entry.feeds[f.id]?.enabled == true) "on" else "off"
                 appendLine("- ${f.id} $kind → ${f.then} · $state · ${f.title}")
             }
+            feedsOffNote(m, entry.feeds)?.let(::appendLine)
         }
         if (files.isNotEmpty()) {
             appendLine("files:")
@@ -54,6 +56,17 @@ object MiniAppCard {
             }
         }
     }.trimEnd()
+
+    /**
+     * 还关着的数据来源要谁、在哪打开（`miniapp.feeds_off`，有通知类时 `miniapp.feeds_off_notification`）：只有用户能在小应用页的「数据来源」里打开，Mika 开不了；
+     * 通知类还要通知使用权。都开着（或没有数据来源）为 null。名片、存好的结果都带这一句，模型被要求打开时就告诉用户去哪点，不去试。
+     */
+    fun feedsOffNote(m: MiniAppManifest, states: Map<String, FeedState>): String? {
+        val off = m.feeds.filter { states[it.id]?.enabled != true }
+        if (off.isEmpty()) return null
+        val key = if (off.any { it.on.notification != null }) "miniapp.feeds_off_notification" else "miniapp.feeds_off"
+        return Feedback.format(key, "feeds" to off.joinToString(", ") { "${it.id} (${it.title})" })
+    }
 
     /** 界面文件的大纲：出现的 `mika-*` 组件名（去重、按先后），再接 `function 名字` 和 `const 名字 = (` 的名字。 */
     fun outline(html: String): List<String> {
