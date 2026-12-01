@@ -98,9 +98,10 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
     // 计划的结果由任务服务在后台写回,列表不会自己知道:有计划的结果还没定下来(「执行中」「结果待确认」)时隔一会儿重读,
     // 定下来(比如小应用关着时一开始就失败、判完结局送达)就换成结果,不用退出再进
     LaunchedEffect(Unit) {
+        val runs = PlanRunsInFlight()
         while (true) {
             delay(PLAN_POLL_MS)
-            if (planRunsInFlight(snapshot)) refresh()
+            if (runs.check(snapshot, System.currentTimeMillis())) refresh()
         }
     }
     fun act(block: () -> Unit = {}): Boolean =
@@ -383,15 +384,32 @@ internal fun failedReason(w: TriggerWindow): String? =
     w.reason?.takeIf { w.state == TriggerWindowState.Failed }?.trim()?.replace(Regex("\\s*\\n\\s*"), " ")?.ifBlank { null }
 
 /**
- * 有计划的最近一次（和列表的「上次」同一次）还没有定下来：领到了、交出去了、动作已发出，或「结果待确认」——
- * 任务服务在结果存下后先停了，判完结局才改成送达或失败。只有送达、跳过、失败不会再变（和 `TriggerStore.mark` 一样）。
+ * 计划页要不要接着重读：有计划的最近一次（和列表的「上次」同一次）还没有定下来——领到了、交出去了、动作已发出，或「结果待确认」。
+ * 只有送达、跳过、失败不会再变（和 `TriggerStore.mark` 一样）。
+ * 「结果待确认」有两种：任务服务在结果存下后先停了，判完结局几秒内就改成送达或失败，要接着重读；
+ * 派发前进程重启、派发出错记的那种永远定不下来。分不出是哪种，就从页面头一次看到它待确认算起，最多再重读 [pendingMaxMs]，过了当它定下了。
  */
-internal fun planRunsInFlight(snapshot: TriggerSnapshot): Boolean =
-    snapshot.windows.groupBy { it.triggerId }.values.any { ws ->
-        ws.maxByOrNull { it.dueAtMs }?.state.let { it != null && it !in SETTLED }
+internal class PlanRunsInFlight(private val pendingMaxMs: Long = PENDING_POLL_MAX_MS) {
+    private val pendingSince = mutableMapOf<String, Long>()
+
+    fun check(snapshot: TriggerSnapshot, nowMs: Long): Boolean {
+        val latest = snapshot.windows.groupBy { it.triggerId }.values.mapNotNull { ws -> ws.maxByOrNull { it.dueAtMs } }
+        val pending = latest.filter { it.state == TriggerWindowState.Unknown }.map { it.key }.toSet()
+        pendingSince.keys.retainAll(pending)
+        return latest.any { w ->
+            when (w.state) {
+                in SETTLED -> false
+                TriggerWindowState.Unknown -> nowMs - pendingSince.getOrPut(w.key) { nowMs } < pendingMaxMs
+                else -> true
+            }
+        }
     }
+}
 
 private val SETTLED = setOf(TriggerWindowState.Delivered, TriggerWindowState.Skipped, TriggerWindowState.Failed)
+
+/** 「结果待确认」最多跟着重读这么久：判结局（可能要再问一次模型）一般远用不了这么久。 */
+private const val PENDING_POLL_MAX_MS = 3 * 60_000L
 
 /** 有计划在跑时重读的间隔。 */
 private const val PLAN_POLL_MS = 2_000L
