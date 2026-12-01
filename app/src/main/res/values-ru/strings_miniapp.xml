@@ -41,4 +41,20 @@
     <string name="dev_miniapp_samples">Установить примеры мини-приложений</string>
     <string name="dev_miniapp_samples_sub">Добавить учёт расходов, отслеживание цен и коды посылок и открыть учёт расходов</string>
     <string name="dev_miniapp_samples_failed">Не удалось установить: %1$s</string>
+    <string name="miniapp_closed">Мини-приложения отключены</string>
+    <string name="miniapp_drawer_all">Все</string>
+    <string name="miniapp_new">Создать</string>
+    <string name="miniapp_list_empty">Мини-приложений пока нет. Расскажите Mika, что вам нужно, и он его сделает.</string>
+    <string name="miniapp_new_draft">"Сделай мне мини-приложение: "</string>
+    <string name="miniapp_add_to_home">Добавить на главный экран</string>
+    <string name="miniapp_shortcut_failed">Главный экран не поддерживает добавление ярлыков</string>
+    <string name="miniapp_pin_capsule">Закрепить в капсуле</string>
+    <string name="miniapp_capsule_pick">Какую ячейку капсулы заменить?</string>
+    <string name="miniapp_capsule_pinned">Закреплено в капсуле</string>
+    <string name="miniapp_capsule_already">Уже закреплено в капсуле</string>
+    <string name="miniapp_capsule_deleted">Удалённое мини-приложение</string>
+    <string name="miniapp_chat_wrote">Записано в «%1$s»</string>
+    <string name="miniapp_chat_undo">Отменить</string>
+    <string name="miniapp_chat_undo_failed">Не удалось отменить</string>
+    <string name="miniapp_chat_open">Открыть «%1$s»</string>
 </resources>

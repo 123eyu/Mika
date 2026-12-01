@@ -893,6 +893,20 @@ class ConversationStoreTest {
         assertEquals(videos, ConversationStore(dir).turns("a").single().videos)
     }
 
+    @Test fun miniAppMarksSurviveReopen() {
+        val dir = tmp.newFolder("miniapp")
+        val store = ConversationStore(dir)
+        val marks = listOf(
+            com.wangzan101.mika.core.miniapp.MiniAppMark("ledger-3f9a", "记账"),
+            com.wangzan101.mika.core.miniapp.MiniAppMark("ledger-3f9a", "记账", batch = 7L),
+        )
+        store.append("a", Turn("记一笔午饭 18", "记好了", "succeeded", miniapps = marks))
+        assertEquals(marks, ConversationStore(dir).turns("a").single().miniapps)
+        // 旧记录没有这一项:读出来是空的
+        store.append("b", Turn("你好", "你好", "succeeded"))
+        assertEquals(emptyList<com.wangzan101.mika.core.miniapp.MiniAppMark>(), ConversationStore(dir).turns("b").single().miniapps)
+    }
+
     @Test fun deskChildUsageForwardsToActiveParentAndStopsAfterParentDelete() = runBlocking {
         val dir = tmp.newFolder("desk-usage")
         val store = ConversationStore(dir)

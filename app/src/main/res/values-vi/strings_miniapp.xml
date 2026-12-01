@@ -41,4 +41,20 @@
     <string name="dev_miniapp_samples">Cài các ứng dụng mini mẫu</string>
     <string name="dev_miniapp_samples_sub">Thêm sổ chi tiêu, theo dõi giá và mã nhận hàng, rồi mở sổ chi tiêu</string>
     <string name="dev_miniapp_samples_failed">Không cài được: %1$s</string>
+    <string name="miniapp_closed">Ứng dụng mini đã tắt</string>
+    <string name="miniapp_drawer_all">Tất cả</string>
+    <string name="miniapp_new">Tạo mới</string>
+    <string name="miniapp_list_empty">Chưa có ứng dụng mini nào. Hãy nói với Mika bạn cần gì, Mika sẽ làm cho bạn.</string>
+    <string name="miniapp_new_draft">"Làm cho tôi một ứng dụng mini: "</string>
+    <string name="miniapp_add_to_home">Thêm vào màn hình chính</string>
+    <string name="miniapp_shortcut_failed">Màn hình chính không hỗ trợ thêm lối tắt</string>
+    <string name="miniapp_pin_capsule">Ghim vào viên nang</string>
+    <string name="miniapp_capsule_pick">Thay ô nào trong viên nang?</string>
+    <string name="miniapp_capsule_pinned">Đã ghim vào viên nang</string>
+    <string name="miniapp_capsule_already">Đã được ghim vào viên nang</string>
+    <string name="miniapp_capsule_deleted">Ứng dụng mini đã xóa</string>
+    <string name="miniapp_chat_wrote">Đã ghi vào %1$s</string>
+    <string name="miniapp_chat_undo">Hoàn tác</string>
+    <string name="miniapp_chat_undo_failed">Không thể hoàn tác</string>
+    <string name="miniapp_chat_open">Mở %1$s</string>
 </resources>

@@ -604,6 +604,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             sharedFiles = taskState.sharedFiles,
             generatedAudios = taskState.audios,
             generatedVideos = taskState.videos,
+            generatedMiniApps = taskState.miniapps,
             playAudio = { id, path -> playWorkspaceAudio(id, path) },
             generatedPhotos = taskState.photos,
             playVideo = { id, path -> playWorkspaceVideo(id, path) },

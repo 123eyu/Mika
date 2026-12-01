@@ -186,6 +186,7 @@ internal object ChatReduce {
             audios = t.audios,
             photos = t.photos,
             videos = t.videos,
+            miniapps = t.miniapps,
             keptPage = t.keptPage, keptPageClosed = t.keptPageClosed, atMs = t.atMs,
             steers = t.steers.mapIndexed { i, text ->
                 SteerNote("turn-$i", text, SteerState.Joined, t.interruptedReplies.getOrNull(i)?.takeIf(String::isNotEmpty),

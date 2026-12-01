@@ -797,6 +797,7 @@ class ConversationStore(
                 audios = objects(o, "audios").mapNotNull(::audioOf),
                 photos = objects(o, "photos").mapNotNull(::photoOf),
                 videos = objects(o, "videos").mapNotNull(::videoOf),
+                miniapps = objects(o, "miniapps").mapNotNull(::miniAppOf),
                 verified = field("verified")?.toBooleanStrictOrNull(),
                 remoteTaskId = field("remoteTaskId"),
                 outcomeSystemType = field("outcomeSystemType"),
@@ -827,6 +828,11 @@ class ConversationStore(
     private fun photoOf(o: JsonObject): GeneratedPhoto? {
         val path = str(o, "path") ?: return null
         return GeneratedPhoto(path, str(o, "width")?.toIntOrNull() ?: 0, str(o, "height")?.toIntOrNull() ?: 0, str(o, "prompt"), str(o, "atMs")?.toLongOrNull())
+    }
+
+    private fun miniAppOf(o: JsonObject): com.wangzan101.mika.core.miniapp.MiniAppMark? {
+        val id = str(o, "id") ?: return null
+        return com.wangzan101.mika.core.miniapp.MiniAppMark(id, str(o, "name") ?: id, str(o, "batch")?.toLongOrNull())
     }
 
     private fun videoOf(o: JsonObject): com.wangzan101.mika.core.agent.GeneratedVideo? {
@@ -938,6 +944,9 @@ class ConversationStore(
                         put("width", v.width); put("height", v.height)
                         v.prompt?.let { t -> put("prompt", t) }; v.atMs?.let { t -> put("atMs", t) }
                     }
+                }))
+                if (it.miniapps.isNotEmpty()) put("miniapps", JsonArray(it.miniapps.map { m ->
+                    buildJsonObject { put("id", m.id); put("name", m.name); m.batch?.let { b -> put("batch", b) } }
                 }))
                 if (it.skillNotes.isNotEmpty()) put("skillNotes", JsonArray(it.skillNotes.map { n ->
                     buildJsonObject { put("text", n.text); n.draftId?.let { d -> put("draftId", d) }; n.suspended?.let { x -> put("suspended", x) } }

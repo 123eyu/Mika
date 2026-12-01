@@ -41,4 +41,20 @@
     <string name="dev_miniapp_samples">サンプルのミニアプリを入れる</string>
     <string name="dev_miniapp_samples_sub">家計簿・価格ウォッチ・受け取りコードを追加して家計簿を開きます</string>
     <string name="dev_miniapp_samples_failed">インストールできませんでした：%1$s</string>
+    <string name="miniapp_closed">ミニアプリはオフになっています</string>
+    <string name="miniapp_drawer_all">すべて</string>
+    <string name="miniapp_new">新規作成</string>
+    <string name="miniapp_list_empty">ミニアプリはまだありません。ほしいものを Mika に伝えると作ってくれます。</string>
+    <string name="miniapp_new_draft">ミニアプリを作って：</string>
+    <string name="miniapp_add_to_home">ホーム画面に追加</string>
+    <string name="miniapp_shortcut_failed">ホーム画面がショートカットの追加に対応していません</string>
+    <string name="miniapp_pin_capsule">カプセルに固定</string>
+    <string name="miniapp_capsule_pick">カプセルのどの枠と入れ替えますか？</string>
+    <string name="miniapp_capsule_pinned">カプセルに固定しました</string>
+    <string name="miniapp_capsule_already">すでにカプセルに固定されています</string>
+    <string name="miniapp_capsule_deleted">削除されたミニアプリ</string>
+    <string name="miniapp_chat_wrote">%1$s に記録しました</string>
+    <string name="miniapp_chat_undo">取り消す</string>
+    <string name="miniapp_chat_undo_failed">取り消せませんでした</string>
+    <string name="miniapp_chat_open">%1$s を開く</string>
 </resources>

@@ -33,6 +33,33 @@ class CapsuleLauncherTest {
         assertEquals(mine, CapsuleLauncher.parse(CapsuleLauncher.format(mine)))
     }
 
+    @Test fun miniAppSlotRoundTrips() {
+        // 小应用那格和常用任务一样带编号:`MiniApp:<编号>`
+        val mine = listOf(LaunchSlot(LaunchEntry.MiniApp, "ledger-3f9a"), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Saved, "t1"), LaunchSlot(LaunchEntry.Type))
+        assertEquals("MiniApp:ledger-3f9a,Talk,Saved:t1,Type", CapsuleLauncher.format(mine))
+        assertEquals(mine, CapsuleLauncher.parse(CapsuleLauncher.format(mine)))
+        assertEquals("MiniApp:ledger-3f9a", CapsuleLauncher.key(LaunchSlot(LaunchEntry.MiniApp, "ledger-3f9a")))
+        // 没带编号认不出;旧的写法照旧读
+        assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("AskScreen,Talk,Type,MiniApp:"))
+        assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("AskScreen,Talk,Type,MiniApp"))
+        assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("AskScreen,Talk,Type,Ledger:x"))
+        val old = listOf(LaunchSlot(LaunchEntry.NewChat), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Saved, "t1"), LaunchSlot(LaunchEntry.OpenMika))
+        assertEquals(old, CapsuleLauncher.parse("NewChat,Talk,Saved:t1,OpenMika"))
+    }
+
+    @Test fun miniAppSlotShowsItsName() {
+        val mine = listOf(LaunchSlot(LaunchEntry.MiniApp, "ledger-3f9a"), LaunchSlot(LaunchEntry.Talk), LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.Favorites))
+        // 名字读到了:用小应用的名字
+        val named = CapsuleLauncher.items(idle, null, mine, emptyList(), canTalk = true, miniApps = mapOf("ledger-3f9a" to "记账"))
+        assertEquals(ArcItem.Slot(LaunchSlot(LaunchEntry.MiniApp, "ledger-3f9a"), "记账"), named[0])
+        // 还没读到(null):格子照留,用「小应用」兜底,不当成删了
+        val unknown = CapsuleLauncher.items(idle, null, mine, emptyList(), canTalk = true)
+        assertEquals(ArcItem.Slot(LaunchSlot(LaunchEntry.MiniApp, "ledger-3f9a"), "小应用"), unknown[0])
+        // 读到了但没有这个小应用(删了):和删掉的常用任务一样换成还不在四格里的默认入口
+        val gone = CapsuleLauncher.resolve(mine, emptyList(), canTalk = true, miniApps = emptyMap())
+        assertEquals(LaunchSlot(LaunchEntry.AskScreen), gone[0])
+    }
+
     @Test fun brokenStringFallsBackToDefault() {
         // 不是四个、有重复、认不出:整份回默认,不拼半份
         assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("AskScreen,Talk"))

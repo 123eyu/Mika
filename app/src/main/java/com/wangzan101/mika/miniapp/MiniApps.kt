@@ -10,6 +10,8 @@ import com.wangzan101.mika.core.miniapp.LocalMiniAppPort
 import com.wangzan101.mika.core.miniapp.MiniAppIndex
 import com.wangzan101.mika.core.miniapp.MiniAppJson
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
+import com.wangzan101.mika.core.miniapp.MiniAppMark
+import com.wangzan101.mika.core.miniapp.MiniAppPort
 import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
 import com.wangzan101.mika.core.miniapp.SaveOutcome
@@ -75,6 +77,13 @@ class MiniApps private constructor(context: Context) {
 
     /** 总开关（设置里的「小应用」）。 */
     fun enabled(): Boolean = FeatureFlags.get(app).miniApps()
+
+    /**
+     * 一次任务用的端口（见 [MiniAppTaskPort]）：和 [port] 一样，存好、写进去之后回调 [onMark]，对话页据此画卡片。
+     * 接模型工具时（RunToolStage）用这个，传 `run::addMiniApp`。
+     */
+    fun taskPort(onMark: (MiniAppMark) -> Unit): MiniAppPort =
+        MiniAppTaskPort(port, { id -> runCatching { store.entry(id)?.name }.getOrNull() }, onMark)
 
     /**
      * 小应用绑定的对话（设计稿 §11.2）：「派 Mika 去办」、「改一改」、建议的「好的」都进这一个；没绑过就新开一个并绑上。

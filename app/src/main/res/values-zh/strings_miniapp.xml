@@ -41,4 +41,20 @@
     <string name="dev_miniapp_samples">装入样板小应用</string>
     <string name="dev_miniapp_samples_sub">装入账本、价格盯梢、取件码三个样板，然后打开账本</string>
     <string name="dev_miniapp_samples_failed">没装上：%1$s</string>
+    <string name="miniapp_closed">小应用已关闭</string>
+    <string name="miniapp_drawer_all">全部</string>
+    <string name="miniapp_new">新建</string>
+    <string name="miniapp_list_empty">还没有小应用。跟 Mika 说你想要什么，它会帮你做一个。</string>
+    <string name="miniapp_new_draft">帮我做一个小应用：</string>
+    <string name="miniapp_add_to_home">放到桌面</string>
+    <string name="miniapp_shortcut_failed">桌面不支持添加快捷方式</string>
+    <string name="miniapp_pin_capsule">钉到胶囊</string>
+    <string name="miniapp_capsule_pick">换掉胶囊里的哪一格？</string>
+    <string name="miniapp_capsule_pinned">已钉到胶囊</string>
+    <string name="miniapp_capsule_already">已经钉在胶囊上了</string>
+    <string name="miniapp_capsule_deleted">已删除的小应用</string>
+    <string name="miniapp_chat_wrote">已记进%1$s</string>
+    <string name="miniapp_chat_undo">撤销</string>
+    <string name="miniapp_chat_undo_failed">没能撤销</string>
+    <string name="miniapp_chat_open">打开%1$s</string>
 </resources>

@@ -98,6 +98,8 @@ fun ChatWithDrawer(
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
     onScreens: () -> Unit = {},
+    /** 侧栏小应用一行的「全部」(没有小应用时是「小应用」那行):进列表页。总开关关着时那一行不显示。 */
+    onMiniApps: () -> Unit = {},
     onSettings: () -> Unit,
     onAbout: () -> Unit = {},
     /** 有新版本:侧栏「关于 Mika」带小红点。 */
@@ -439,6 +441,14 @@ fun ChatWithDrawer(
                     onBrowser = { leave(onBrowser) },
                     onTeach = { leave(onTeach) },
                     onCalls = { leave(onCalls) },
+                    miniApps = {
+                        val context = androidx.compose.ui.platform.LocalContext.current
+                        com.wangzan101.mika.miniapp.ui.MiniAppRow(
+                            open,
+                            onAll = { leave(onMiniApps) },
+                            onOpen = { id -> leave { com.wangzan101.mika.miniapp.MiniAppActivity.open(context, id) } },
+                        )
+                    },
                     query = query,
                     onQueryChange = { query = it },
                     search = searchView,

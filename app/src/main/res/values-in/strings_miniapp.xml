@@ -41,4 +41,20 @@
     <string name="dev_miniapp_samples">Pasang aplikasi mini contoh</string>
     <string name="dev_miniapp_samples_sub">Tambahkan buku pengeluaran, pemantau harga, dan kode paket, lalu buka buku pengeluaran</string>
     <string name="dev_miniapp_samples_failed">Gagal memasang: %1$s</string>
+    <string name="miniapp_closed">Aplikasi mini dinonaktifkan</string>
+    <string name="miniapp_drawer_all">Semua</string>
+    <string name="miniapp_new">Baru</string>
+    <string name="miniapp_list_empty">Belum ada aplikasi mini. Beri tahu Mika apa yang kamu perlukan, dan Mika akan membuatkannya.</string>
+    <string name="miniapp_new_draft">"Buatkan aplikasi mini: "</string>
+    <string name="miniapp_add_to_home">Tambahkan ke layar utama</string>
+    <string name="miniapp_shortcut_failed">Layar utama tidak mendukung penambahan pintasan</string>
+    <string name="miniapp_pin_capsule">Sematkan ke kapsul</string>
+    <string name="miniapp_capsule_pick">Ganti slot kapsul yang mana?</string>
+    <string name="miniapp_capsule_pinned">Disematkan ke kapsul</string>
+    <string name="miniapp_capsule_already">Sudah disematkan ke kapsul</string>
+    <string name="miniapp_capsule_deleted">Aplikasi mini yang dihapus</string>
+    <string name="miniapp_chat_wrote">Dicatat di %1$s</string>
+    <string name="miniapp_chat_undo">Urungkan</string>
+    <string name="miniapp_chat_undo_failed">Tidak dapat diurungkan</string>
+    <string name="miniapp_chat_open">Buka %1$s</string>
 </resources>

@@ -41,4 +41,20 @@
     <string name="dev_miniapp_samples">Instalar miniaplicaciones de ejemplo</string>
     <string name="dev_miniapp_samples_sub">Añade el registro de gastos, el vigilante de precios y los códigos de paquetes, y abre el registro de gastos</string>
     <string name="dev_miniapp_samples_failed">No se pudo instalar: %1$s</string>
+    <string name="miniapp_closed">Las miniaplicaciones están desactivadas</string>
+    <string name="miniapp_drawer_all">Todas</string>
+    <string name="miniapp_new">Nueva</string>
+    <string name="miniapp_list_empty">Aún no hay miniaplicaciones. Dile a Mika qué necesitas y te creará una.</string>
+    <string name="miniapp_new_draft">"Hazme una miniaplicación: "</string>
+    <string name="miniapp_add_to_home">Añadir a la pantalla de inicio</string>
+    <string name="miniapp_shortcut_failed">Tu pantalla de inicio no admite añadir accesos directos</string>
+    <string name="miniapp_pin_capsule">Fijar en la cápsula</string>
+    <string name="miniapp_capsule_pick">¿Qué espacio de la cápsula reemplazar?</string>
+    <string name="miniapp_capsule_pinned">Fijada en la cápsula</string>
+    <string name="miniapp_capsule_already">Ya está fijada en la cápsula</string>
+    <string name="miniapp_capsule_deleted">Miniaplicación eliminada</string>
+    <string name="miniapp_chat_wrote">Anotado en %1$s</string>
+    <string name="miniapp_chat_undo">Deshacer</string>
+    <string name="miniapp_chat_undo_failed">No se pudo deshacer</string>
+    <string name="miniapp_chat_open">Abrir %1$s</string>
 </resources>

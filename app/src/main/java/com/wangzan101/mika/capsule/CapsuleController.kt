@@ -134,6 +134,8 @@ class CapsuleController(
      */
     internal var pinned: CardView.Chat? = null
     /** 卡片里此刻是常用任务的小列表(扇形里点了「常用任务」,见 [SavedCard]);和 [quitConfirm] 一样替掉卡片内容。 */
+    /** 钉在四格里的小应用(编号 → 名字),后台读([refreshMiniApps]);还没读到为 null,那格照留、用「小应用」兜底。 */
+    internal var miniAppNames: Map<String, String>? = null
     internal var savedList by mutableStateOf(false)
     /** 卡片里此刻在填一条常用任务的空(见 [FillCard]),填好发进 [pinned];和 [savedList] 一样替掉卡片内容、一起清掉。 */
     internal var savedFill by mutableStateOf<SavedFill?>(null)
@@ -271,7 +273,9 @@ class CapsuleController(
         // 「长按胶囊直接说话」开关变了:长按马上按新的来(见 [applyDrag])
         scope.launch { flags.capsuleHoldToTalkChanges().collect { applyDrag() } }
         // 设置里换了、排了固定四格:扇形开着时按新的四格重拼(正在收起时不动,让它缩完)
-        scope.launch { flags.capsuleSlotsChanges().collect { if (arcOpen && !arcClosing) layoutArc() } }
+        scope.launch { flags.capsuleSlotsChanges().collect { refreshMiniApps(); if (arcOpen && !arcClosing) layoutArc() } }
+        // 小应用存了新版本(可能改了名)、回退了:钉着的那格跟着换名字
+        scope.launch { com.wangzan101.mika.miniapp.MiniApps.get(context).changes.collect { refreshMiniApps() } }
         // 说话面板出来时铺满整屏(压暗背后),收起时显式收掉(见 [syncPanelWindow])
         scope.launch { snapshotFlow { talk.active to talkCancellable() }.collect { syncPanelWindow() } }
         // 排队条:卡片按自己的对话显示还有几件

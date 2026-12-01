@@ -38,7 +38,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.wangzan101.mika.BuildConfig
+import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.capsule.CapsuleLauncher
+import com.wangzan101.mika.capsule.LaunchEntry
+import com.wangzan101.mika.capsule.LaunchSlot
+import com.wangzan101.mika.capsule.launchIcon
+import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.core.miniapp.MiniAppEntry
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppStore
@@ -46,9 +52,13 @@ import com.wangzan101.mika.core.miniapp.Suggestion
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.miniapp.ui.MiniAppMenuItem
 import com.wangzan101.mika.miniapp.ui.MiniAppScaffold
+import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MikaPause
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.MainActivity
+import com.wangzan101.mika.ui.components.ActionSheet
+import com.wangzan101.mika.ui.components.SheetAction
+import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaRadius
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -119,8 +129,9 @@ class MiniAppActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** 打不开了:总开关关着时说「小应用已关闭」(桌面快捷方式、胶囊那格还在),否则说这个小应用已经不在了。 */
     private fun gone() {
-        Toast.makeText(this, R.string.miniapp_unavailable, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, if (mini.enabled()) R.string.miniapp_unavailable else R.string.miniapp_closed, Toast.LENGTH_SHORT).show()
         finishAndRemoveTask()
     }
 
@@ -148,14 +159,82 @@ class MiniAppActivity : ComponentActivity() {
         ) {
             Page(entry.version, dark, look)
         }
+        capsulePick?.let { pick ->
+            ActionSheet(getString(R.string.miniapp_capsule_pick), pick.actions, onDismiss = { capsulePick = null })
+        }
     }
 
     /**
-     * 顶栏菜单。版本、数据来源、变化记录、删除（Task 23）、导出（Task 25）、放到桌面、钉到胶囊（Task 21）做好时各自加在这里；
-     * 现在一项都没有，⋯ 不显示。
+     * 顶栏菜单。版本、数据来源、变化记录、删除（Task 23）、导出（Task 25）做好时各自加在这里；
+     * 现在有放到桌面、钉到胶囊（Task 21）。
      */
-    @Suppress("UNUSED_PARAMETER")
-    private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = emptyList()
+    private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = listOf(
+        MiniAppMenuItem(getString(R.string.miniapp_add_to_home), MikaIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
+        MiniAppMenuItem(getString(R.string.miniapp_pin_capsule), MikaIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
+    )
+
+    // ---- 放到桌面、钉到胶囊 ----
+
+    /** 「放到桌面」:后台读图标,请桌面加快捷方式;桌面接了请求就记下放过(删小应用时按它停用)。桌面不支持时提示一句。 */
+    private fun addToHome(entry: MiniAppEntry) {
+        lifecycleScope.launch {
+            val icon = withContext(Dispatchers.IO) { MiniAppShortcuts.icon(mini.store, entry.id) }
+            if (!MiniAppShortcuts.pin(this@MiniAppActivity, entry, icon)) {
+                Toast.makeText(this@MiniAppActivity, R.string.miniapp_shortcut_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            withContext(Dispatchers.IO) { runCatching { mini.store.update(entry.id) { it.copy(shortcut = true) } } }
+        }
+    }
+
+    /** 「钉到胶囊」选哪一格换掉:四格各一项(名字、图标和设置 › 点开胶囊后的入口里一样)。 */
+    private class CapsulePick(val actions: List<SheetAction>)
+
+    private var capsulePick by mutableStateOf<CapsulePick?>(null)
+
+    /**
+     * 「钉到胶囊」:已经在四格里就说一句;否则列出四格让用户挑一格换成这个小应用,和设置里换一格同一条路
+     * ([CapsuleLauncher.replace] 后存进 [FeatureFlags.setCapsuleSlots]),胶囊那边跟着变。格子的名字在后台读。
+     */
+    private fun pinToCapsule(entry: MiniAppEntry) {
+        val flags = FeatureFlags.get(this)
+        val mine = LaunchSlot(LaunchEntry.MiniApp, entry.id)
+        val slots = flags.capsuleSlots()
+        if (mine in slots) {
+            Toast.makeText(this, R.string.miniapp_capsule_already, Toast.LENGTH_SHORT).show()
+            return
+        }
+        lifecycleScope.launch {
+            val labels = withContext(Dispatchers.IO) { slotLabels(slots) }
+            capsulePick = CapsulePick(slots.mapIndexed { index, slot ->
+                SheetAction(labels[index], launchIcon(slot.entry)) {
+                    val now = flags.capsuleSlots()
+                    // 挑的时候四格可能在设置里改过:按此刻的四格换;已经钉上了就不重复
+                    if (mine !in now) flags.setCapsuleSlots(CapsuleLauncher.replace(now, index, mine))
+                    Toast.makeText(this@MiniAppActivity, R.string.miniapp_capsule_pinned, Toast.LENGTH_SHORT).show()
+                }
+            })
+        }
+    }
+
+    /** 四格各自的名字:常用任务用标题、小应用用名字(都读盘,后台调);找不到时用入口的通用名字。 */
+    private fun slotLabels(slots: List<LaunchSlot>): List<String> {
+        val app = applicationContext as? MikaApp
+        val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
+        else app?.recommendedTasks?.run {
+            ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(applicationContext) })
+            tasks.value
+        }.orEmpty()
+        val names = if (slots.none { it.entry == LaunchEntry.MiniApp }) emptyMap()
+        else runCatching { mini.store.list().associate { it.id to it.name } }.getOrDefault(emptyMap())
+        return slots.map { slot ->
+            when (slot.entry) {
+                LaunchEntry.Saved -> saved.firstOrNull { it.id == slot.taskId }?.title
+                LaunchEntry.MiniApp -> names[slot.taskId]
+                else -> null
+            } ?: CapsuleLauncher.label(slot.entry)
+        }
+    }
 
     /** 当前主题给页面的颜色、圆角、字体（`--mika-*`）与组件里的固定文字（`window.mikaStrings`）。 */
     @Composable
@@ -393,6 +472,21 @@ class MiniAppActivity : ComponentActivity() {
         /** 打开 [appId] 这个小应用；每个小应用一个最近任务格子。 */
         fun intent(context: Context, appId: String): Intent =
             Intent(context, MiniAppActivity::class.java).putExtra(EXTRA_APP, appId).setIdentifier("miniapp:$appId")
+
+        /**
+         * 从入口（侧栏、列表页、对话卡片、胶囊）打开 [appId]：总开关关着时只提示「小应用已关闭」，不开界面；
+         * 不是从界面里打开（胶囊在服务里）时另起任务。小应用不在了由界面自己提示并关掉。
+         */
+        fun open(context: Context, appId: String) {
+            if (!MiniApps.get(context).enabled()) {
+                // 胶囊在服务里:按 App 语言取字
+                Toast.makeText(context, com.wangzan101.mika.i18n.tr(R.string.miniapp_closed), Toast.LENGTH_SHORT).show()
+                return
+            }
+            val intent = intent(context, appId)
+            if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "open $appId", it) }
+        }
 
         /** 颜色写成 CSS 能认的 `#rrggbb` 或 `rgba(…)`。 */
         internal fun css(c: Color): String {
