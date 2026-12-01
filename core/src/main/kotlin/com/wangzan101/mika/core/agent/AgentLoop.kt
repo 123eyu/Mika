@@ -485,7 +485,7 @@ class AgentLoop(
         private var languageNudged = false
         // 工具调用漏成文字的回复刚退回过一次(见 [LeakedToolCall]);正常调了工具就重新算
         private var leakNudged = false
-        // 上一次结果自己说明改动成了的调用(不动屏幕的写:存小应用、记一笔、写文件;写记忆)之后还没有调用失败过。
+        // 上一次结果自己说明改动成了的调用(工具在结果上声明 committed,见 [ToolExecution.committed]:存小应用、记一笔或撤销一批、写记忆、改定时任务和 Mika 自己的设置)之后还没有调用失败过。
         // 这时调 end_not_done 多半是拿它当「收尾」:「任务已完成，无需结束失败。」,任务却记成没办成。先提醒一次,再调才算数
         private var changeWentThrough = false
         private var endQuestioned = false
