@@ -26,7 +26,7 @@ import java.util.UUID
 /**
  * 试跑新版界面（设计稿 §11.3 第 4 步）：主线程上建一个不加进窗口的 WebView（按 360×640 dp 排版），
  * 把这次的文件写进 `cacheDir/miniapp-probe/<随机>/`，用假的 `window.mika` 加载入口（不碰任何小应用的库），
- * 看 [WAIT_MS] 毫秒。收集：控制台的 ERROR（含未捕获的脚本错误）、小应用自己两个地址上 4xx/5xx 的请求、
+ * 看 [WAIT_MS] 毫秒。收集：控制台的 ERROR（含未捕获的脚本错误、被 CSP 挡下的联网和 WebSocket）、小应用自己两个地址上 4xx/5xx 的请求、
  * 假桥记下的失败（调了清单里没有的动作），以及组件画出来的错误框（`.mk-error`：表、列不存在等）。
  * 结束后 destroy WebView、删临时目录。返回的每条是给模型看的英文原话，空列表即没问题。
  */
@@ -81,7 +81,9 @@ class WebUiProbe(context: Context) : UiProbe {
             web.webChromeClient = object : WebChromeClient() {
                 override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                     if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
-                        errors += "console error: ${m.message()} (${short(m.sourceId())}:${m.lineNumber()})"
+                        // 被 CSP 挡下的联网（含 WebSocket）也在这里报出来；没声明 net 时告诉模型为什么
+                        val hint = if (CSP_MARK in m.message() && "net" !in manifest.uses) NET_HINT else ""
+                        errors += "console error: ${m.message()} (${short(m.sourceId())}:${m.lineNumber()})$hint"
                     }
                     return true
                 }
@@ -118,6 +120,8 @@ class WebUiProbe(context: Context) : UiProbe {
         const val PROBE_ID = "probe"
         const val PROBE_DIR = "miniapp-probe"
         const val FAVICON = "/favicon.ico"
+        const val CSP_MARK = "Content Security Policy"
+        const val NET_HINT = " (the page cannot use the network unless the manifest declares uses: net)"
         const val WAIT_MS = 3_000L
         const val COLLECT_WAIT_MS = 1_000L
         const val WIDTH_DP = 360

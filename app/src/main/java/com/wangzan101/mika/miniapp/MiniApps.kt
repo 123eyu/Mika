@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.miniapp.MiniAppIndex
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.SqlDbChecks
 import com.wangzan101.mika.core.miniapp.Suggestions
 import com.wangzan101.mika.core.miniapp.TableDecl
 import com.wangzan101.mika.core.model.Author
@@ -132,11 +133,12 @@ class MiniApps private constructor(context: Context) {
         }
     }
 
-    /** 真机上对 [AndroidSqlOpener] 跑一遍库契约（开发者菜单「小应用库自检」）；返回失败项。 */
-    internal fun selfTest(): List<String> = AndroidSqlSelfTest.run(File(app.cacheDir, SELF_TEST_DIR))
+    /** 真机上对 [AndroidSqlOpener] 跑一遍库契约 [SqlDbChecks]（开发者菜单「小应用库自检」）；返回失败项。 */
+    internal fun selfTest(): List<String> = SqlDbChecks.run(AndroidSqlOpener, File(app.cacheDir, SELF_TEST_DIR))
 
     /**
-     * 试跑自检：一页带一条 console.error、一个引用了不存在的列的表单、一张没声明 net 却要联网的图，试跑应当正好报这三条。
+     * 试跑自检：一页带一条 console.error、一个引用了不存在的列的表单、没声明 net 却要联网的一张图和一个 WebSocket，
+     * 试跑都应当报出来；页面窗口上也不该拿得到 WebRTC（它自己加的 iframe 里还拿得到，见下）。
      * 不符时返回说明（含试跑实际收集到的），符合时为空。
      */
     internal suspend fun probeSelfTest(): List<String> {
@@ -151,12 +153,24 @@ class MiniApps private constructor(context: Context) {
             <body><mika-form table="entries" fields="nope"></mika-form>
             <mika-list query="SELECT note FROM entries"></mika-list>
             <img src="https://example.com/probe.png" alt="">
-            <script>console.error('$PROBE_MARK');</script></body></html>
+            <script>
+              console.error('$PROBE_MARK');
+              try { new WebSocket('wss://example.com/probe-ws'); } catch (e) { console.error('websocket threw: ' + e); }
+              if (window.RTCPeerConnection || window.webkitRTCPeerConnection) console.error('$RTC_LEAK window');
+              var f = document.createElement('iframe');
+              document.body.appendChild(f);
+              if (f.contentWindow && f.contentWindow.RTCPeerConnection) console.error('$RTC_LEAK iframe');
+            </script></body></html>
         """.trimIndent()
         val got = WebUiProbe(app).probe(m, mapOf(m.ui to page.toByteArray()))
         Log.i(TAG, "probe self-test collected: $got")
-        val ok = got.size == 3 && got.any { PROBE_MARK in it } && got.any { "no_column" in it } && got.any { "blocked request" in it }
-        return if (ok) emptyList() else listOf("probe: expected the console error, no_column and the blocked request, got $got")
+        // 要报的：页面自己的 console.error、不存在的列、没声明 net 时被挡的图片和 WebSocket；不该有的：页面窗口上拿得到 WebRTC。
+        // 页面自己加的 about:blank iframe 里仍拿得到（文档开始脚本不进那里，CSP 也不管 WebRTC），只记日志不算失败
+        val expected = listOf(PROBE_MARK, "no_column", "example.com/probe.png", "wss://example.com/probe-ws")
+        val missing = expected.filter { e -> got.none { e in it } }
+        val leaks = got.filter { "$RTC_LEAK window" in it }
+        return if (missing.isEmpty() && leaks.isEmpty()) emptyList()
+        else listOf("probe: missing $missing, WebRTC reachable $leaks, collected $got")
     }
 
     companion object {
@@ -164,6 +178,7 @@ class MiniApps private constructor(context: Context) {
         private const val ROOT = "miniapps"
         private const val SELF_TEST_DIR = "miniapp-selftest"
         private const val PROBE_MARK = "probe-selftest-marker"
+        private const val RTC_LEAK = "probe-selftest-rtc-reachable"
         private const val DRAFT_TIMEOUT_MS = 60_000L
 
         /** 起草时当起因记下的信号：参数被拒优先于用了只读 SQL。 */
