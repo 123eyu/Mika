@@ -348,7 +348,11 @@ private fun windowLabel(w: TriggerWindow): String = when (w.state) {
         PauseFlag.REASON -> tr(R.string.plans_skipped_paused)
         else -> tr(R.string.plans_unchanged)
     }
-    TriggerWindowState.Failed -> tr(R.string.step_failed)
+    TriggerWindowState.Failed -> failedReason(w)?.let { tr(R.string.plans_failed_reason, it) } ?: tr(R.string.step_failed)
     TriggerWindowState.Unknown -> tr(R.string.plans_result_pending)
     TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> tr(R.string.plans_running_now)
 }
+
+/** 没成功的那一次记下的原因（设计稿 §17：计划页显示失败原因），压成一行；没记、只有空白或不是失败时为 null，照旧只写「没成功」。 */
+internal fun failedReason(w: TriggerWindow): String? =
+    w.reason?.takeIf { w.state == TriggerWindowState.Failed }?.trim()?.replace(Regex("\\s*\\n\\s*"), " ")?.ifBlank { null }
