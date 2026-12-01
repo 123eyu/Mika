@@ -8,7 +8,7 @@ import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
 /**
- * 一次模型调用还在动的迹象:每发一个 HTTP 请求、收到回复、流里每来一行,[HttpSupport] 都记一下。
+ * 一次模型调用还在动的迹象:每发一个 HTTP 请求、收到回复、正文(不分流的和流式的)每来一块字节,[HttpSupport] 都记一下。
  * 放在调用的协程上下文里(重试、换密钥、组里转移都在同一个协程里,一起算);只读计数,不改调用怎么跑。
  */
 internal class ModelProgress : AbstractCoroutineContextElement(Key) {
