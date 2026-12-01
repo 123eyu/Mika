@@ -95,8 +95,8 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
         onPauseOrDispose {}
     }
     fun refresh() { snapshot = TriggerRuntime.snapshot(context) }
-    // 计划的结果由任务服务在后台写回,列表不会自己知道:有计划正在跑(写着「执行中」)时隔一会儿重读,
-    // 跑完(比如小应用关着时一开始就失败)就换成结果,不用退出再进
+    // 计划的结果由任务服务在后台写回,列表不会自己知道:有计划的结果还没定下来(「执行中」「结果待确认」)时隔一会儿重读,
+    // 定下来(比如小应用关着时一开始就失败、判完结局送达)就换成结果,不用退出再进
     LaunchedEffect(Unit) {
         while (true) {
             delay(PLAN_POLL_MS)
@@ -382,13 +382,16 @@ private fun windowLabel(w: TriggerWindow): String = when (w.state) {
 internal fun failedReason(w: TriggerWindow): String? =
     w.reason?.takeIf { w.state == TriggerWindowState.Failed }?.trim()?.replace(Regex("\\s*\\n\\s*"), " ")?.ifBlank { null }
 
-/** 有计划的最近一次（和列表的「上次」同一次）还在跑：领到了、交出去了或动作已发出、还没有结果。 */
+/**
+ * 有计划的最近一次（和列表的「上次」同一次）还没有定下来：领到了、交出去了、动作已发出，或「结果待确认」——
+ * 任务服务在结果存下后先停了，判完结局才改成送达或失败。只有送达、跳过、失败不会再变（和 `TriggerStore.mark` 一样）。
+ */
 internal fun planRunsInFlight(snapshot: TriggerSnapshot): Boolean =
     snapshot.windows.groupBy { it.triggerId }.values.any { ws ->
-        ws.maxByOrNull { it.dueAtMs }?.state in IN_FLIGHT
+        ws.maxByOrNull { it.dueAtMs }?.state.let { it != null && it !in SETTLED }
     }
 
-private val IN_FLIGHT = setOf(TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched)
+private val SETTLED = setOf(TriggerWindowState.Delivered, TriggerWindowState.Skipped, TriggerWindowState.Failed)
 
 /** 有计划在跑时重读的间隔。 */
 private const val PLAN_POLL_MS = 2_000L
