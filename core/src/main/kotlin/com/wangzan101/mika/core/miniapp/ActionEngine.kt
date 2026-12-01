@@ -273,7 +273,10 @@ class ActionEngine(
         return ActionResult.Rows(outputs.map { it.first }, r.rows.map { row -> row.mapIndexed { i, v -> outputs[i].third(v) } }, r.total)
     }
 
-    /** 按给了的参数拼 WHERE：参数名是 filters 的键，值按对应列的类型换算；JSON null 当没给。 */
+    /**
+     * 按给了的参数拼 WHERE：参数名是 filters 的键，值按对应列的类型换算；JSON null 当没给。
+     * 时间列的界（< <= > >=）只给日期时含那一整天：下界从那天 0 点起，上界到那天结束。
+     */
     private fun filters(decl: ActionDecl, t: TableDecl, params: JsonObject): Pair<String, List<Any?>> {
         params.keys.firstOrNull { it !in decl.filters }?.let { reject("bad_params", "unknown parameter \"$it\"") }
         val now = clock()
@@ -284,8 +287,14 @@ class ActionEngine(
             val parts = expr.trim().split(WS)
             val op = parts.getOrNull(1)?.takeIf { parts.size == 2 && it in FILTER_OPS } ?: reject("bad_manifest", "filter \"$param\": bad expression \"$expr\"")
             val cd = known(t, parts[0])
+            // 时间列的界只给了日期：说的是含那一整天。上界放到那天结束，不然「到 12-31」漏掉 31 号；下界从那天 0 点起（> 也含 0 点）
+            val day = Values.dayOnly(v)?.takeIf { cd.type == ColType.time && op in RANGE_OPS }
             args += if (op == "like") {
                 (v as? JsonPrimitive)?.content ?: reject("bad_params", "$param: expected a string")
+            } else if (day != null) {
+                val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+                val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+                when (op) { "<" -> end; "<=" -> end - 1; ">" -> start - 1; else -> start }
             } else {
                 Values.toDb(param, cd, v, now, zone).getOrElse { reject("bad_params", it.message ?: "$param: bad value") }
             }
@@ -459,6 +468,7 @@ class ActionEngine(
             "_source" to ColumnDecl(ColType.text),
         )
         val FILTER_OPS = setOf("=", "!=", "<", "<=", ">", ">=", "like")
+        private val RANGE_OPS = setOf("<", "<=", ">", ">=")
         val OP_SIGNS = mapOf("insert" to "+", "update" to "~", "delete" to "-")
         val WS = Regex("\\s+")
         const val DEFAULT_LIMIT = 200

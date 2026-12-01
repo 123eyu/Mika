@@ -134,6 +134,30 @@ class ActionEngineTest {
         assertEquals(listOf(JsonPrimitive(2L), JsonPrimitive(47.5), JsonPrimitive(23.75), JsonPrimitive(12.5), JsonPrimitive(2000L)), r.rows.single())
     }
 
+    /**
+     * 只给日期的时间界（真机验收 E9）：上界（< <=）包含那一整天，下界（>= >）从那天 0 点起；
+     * 于是「from 12-01 to 12-31」就是整个十二月，不管 filters 写的是 < 还是 <=。
+     */
+    @Test fun aDateAloneAsATimeBoundCoversThatWholeDay() = open().use { db ->
+        val day = 86_400_000L
+        val dec1 = java.time.LocalDate.of(2026, 12, 1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val m = ledger.copy(actions = ledger.actions + mapOf(
+            "upto" to ActionDecl(title = "到", kind = ActionKind.query, table = "entries", filters = mapOf("to" to "at <="), orderBy = "at"),
+            "after" to ActionDecl(title = "后", kind = ActionKind.query, table = "entries", filters = mapOf("from" to "at >"), orderBy = "at"),
+        ))
+        val e = db.engine(m)
+        // 11-30 23:00、12-01 00:00、12-31 23:59、01-01 00:00
+        listOf(dec1 - 3_600_000, dec1, dec1 + 31 * day - 60_000, dec1 + 31 * day).forEach { e.run("add", p("""{"amount": 1, "at": $it}"""), "user") }
+        fun ids(action: String, params: String) = (e.run(action, p(params), "user") as Rows).let { r ->
+            r.rows.map { (it[r.columns.indexOf("_id")] as JsonPrimitive).content.toLong() }
+        }
+        assertEquals(listOf(2L, 3L), ids("list", """{"from": "2026-12-01", "to": "2026-12-31"}"""))
+        assertEquals(listOf(1L, 2L), ids("upto", """{"to": "2026-12-01"}"""))
+        assertEquals(listOf(2L, 3L, 4L), ids("after", """{"from": "2026-12-01"}"""))
+        // 带时刻的照字面比
+        assertEquals(listOf(2L), ids("list", """{"from": "2026-12-01T00:00", "to": "2026-12-01T00:01"}"""))
+    }
+
     @Test fun queryFiltersByParams() = open().use { db ->
         val e = db.engine()
         listOf(1000, 2000, 3000).forEach { e.run("add", p("""{"amount": 1, "at": $it}"""), "user") }

@@ -63,6 +63,24 @@ class ValuesTest {
         assertTrue(failure(to(ColType.time, JsonPrimitive("明天"), "at")).startsWith("at: "))
     }
 
+    /** 两种模型都给时间参数传过只有日期的值（真机验收 E9）：日期当那天 0 点；日期和时间中间用空格也收。 */
+    @Test fun timeAcceptsADateAloneAsThatMidnight() {
+        val midnight = LocalDateTime.of(2026, 12, 1, 0, 0).atZone(zone).toInstant().toEpochMilli()
+        assertEquals(midnight, to(ColType.time, JsonPrimitive("2026-12-01")).getOrThrow())
+        assertEquals(now, to(ColType.time, JsonPrimitive("2026-11-30 12:00")).getOrThrow())
+        assertTrue(to(ColType.time, JsonPrimitive("2026-02-30")).isFailure)
+    }
+
+    /** 反过来日期列给了带时刻的值：取那个时刻在本地是哪天。 */
+    @Test fun dateAcceptsATimeAsItsLocalDay() {
+        assertEquals("2026-11-30", to(ColType.date, JsonPrimitive("2026-11-30T23:30")).getOrThrow())
+        assertEquals("2026-11-30", to(ColType.date, JsonPrimitive("2026-11-30 08:00")).getOrThrow())
+        // 带时区的按 zone 换算：UTC 16:30 已经是北京时间第二天
+        assertEquals("2026-12-01", to(ColType.date, JsonPrimitive("2026-11-30T16:30:00Z")).getOrThrow())
+        // 库里存着的日期还得是规范写法
+        assertTrue(Values.fromStored("day", col(ColType.date), "2026-11-30T08:00").isFailure)
+    }
+
     @Test fun dateAcceptsToday() {
         assertEquals("2026-11-30", to(ColType.date, JsonPrimitive("today")).getOrThrow())
         assertEquals("2026-01-05", to(ColType.date, JsonPrimitive("2026-01-05")).getOrThrow())

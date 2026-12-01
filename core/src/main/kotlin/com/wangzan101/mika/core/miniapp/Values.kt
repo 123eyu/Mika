@@ -97,7 +97,7 @@ object Values {
         ColType.text -> "expected a string"
         ColType.number, ColType.money -> "expected a number"
         ColType.bool -> "expected true, false, 0 or 1"
-        ColType.time -> "expected milliseconds, \"now\" or a local time like 2026-11-30T12:00"
+        ColType.time -> "expected milliseconds, \"now\", a local time like 2026-11-30T12:00 or a date like 2026-11-30"
         ColType.date -> "expected a date like 2026-11-30 or \"today\""
         ColType.enum -> "expected one of ${col.values.joinToString(", ")}"
         ColType.ref -> "expected an integer row id"
@@ -122,21 +122,43 @@ object Values {
         }
     }
 
+    /**
+     * 只有日期（2026-12-01）的值：给时间列时它说的是那一整天。调用方据此把上界放到那天结束（[ActionEngine] 的过滤）；
+     * 不是字符串或带了时刻时为 null。
+     */
+    fun dayOnly(v: JsonElement): LocalDate? =
+        (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+    /**
+     * 时刻：毫秒、"now"、ISO 本地时间（按 [zone]）或带时区的时间；日期和时刻中间写空格也收，只给日期时是那天 0 点。
+     * 时间参数、日期参数都经这里，模型和界面常见的几种写法一处收齐。
+     */
     private fun time(s: String, nowMs: Long, zone: ZoneId): Long? {
         if (s == "now") return nowMs
         decimal(s)?.let { return roundToLong(it) }
+        instant(s, zone)?.let { return it }
+        return runCatching { LocalDate.parse(s).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()
+    }
+
+    /** ISO 写法的时刻（本地按 [zone]，或带时区）；「2026-11-30 12:00」这样中间是空格的也认。不是时刻为 null。 */
+    private fun instant(s: String, zone: ZoneId): Long? {
+        val iso = SPACED.matchEntire(s)?.let { "${it.groupValues[1]}T${it.groupValues[2]}" } ?: s
         return try {
-            LocalDateTime.parse(s).atZone(zone).toInstant().toEpochMilli()
+            LocalDateTime.parse(iso).atZone(zone).toInstant().toEpochMilli()
         } catch (_: DateTimeParseException) {
             // 带时区的写法（2026-11-30T04:00:00Z、+08:00）也收
-            runCatching { OffsetDateTime.parse(s).toInstant().toEpochMilli() }.getOrNull()
+            runCatching { OffsetDateTime.parse(iso).toInstant().toEpochMilli() }.getOrNull()
         }
     }
 
+    /** 日期：yyyy-MM-dd、"today"，或一个时刻（取它在 [zone] 里是哪天）。 */
     private fun date(s: String, nowMs: Long, zone: ZoneId): String? {
         if (s == "today") return Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().toString()
-        return runCatching { LocalDate.parse(s).toString() }.getOrNull()
+        runCatching { LocalDate.parse(s).toString() }.getOrNull()?.let { return it }
+        return instant(s, zone)?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toString() }
     }
+
+    private val SPACED = Regex("""(\d{4}-\d{2}-\d{2}) +(\d{1,2}:\d{2}.*)""")
 
     /** 只收 data/files/ 下的相对路径：不能以 / 开头，不能有 .. 段或空段。 */
     private fun isRelativePath(s: String): Boolean =
