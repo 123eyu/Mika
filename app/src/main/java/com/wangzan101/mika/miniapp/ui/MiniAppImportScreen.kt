@@ -1,6 +1,7 @@
 package com.wangzan101.mika.miniapp.ui
 
 import android.text.format.Formatter
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,6 +19,9 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.ActionKind
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.DataCheck
+import com.wangzan101.mika.core.miniapp.DataProblem
+import com.wangzan101.mika.core.miniapp.PackageException
+import com.wangzan101.mika.core.miniapp.PackageProblem
 import com.wangzan101.mika.core.miniapp.SaveOutcome
 import com.wangzan101.mika.miniapp.MiniAppTransfer
 import com.wangzan101.mika.ui.components.EmptyNote
@@ -55,6 +59,8 @@ internal fun MiniAppImportScreen(
         } catch (e: Exception) {
             Result.failure(e)
         }
+        // 界面只说原因的大类，英文细节留在日志里
+        value?.exceptionOrNull()?.let { Log.w(TAG, "package not readable", it) }
     }
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
@@ -63,10 +69,7 @@ internal fun MiniAppImportScreen(
         val result = state
         when {
             result == null -> EmptyNote(stringResource(R.string.loading))
-            result.isFailure -> EmptyNote(
-                stringResource(R.string.miniapp_import_unreadable, result.exceptionOrNull()?.message.orEmpty()),
-                Modifier.testTag("miniapp-import-unreadable"),
-            )
+            result.isFailure -> EmptyNote(unreadable(result.exceptionOrNull()), Modifier.testTag("miniapp-import-unreadable"))
             else -> {
                 val p = result.getOrThrow()
                 Details(p, origin)
@@ -88,7 +91,7 @@ internal fun MiniAppImportScreen(
                             when (val o = r.outcome) {
                                 is SaveOutcome.Saved -> {
                                     val name = o.entry.name
-                                    val text = r.dataError?.let { context.getString(R.string.miniapp_import_done_data_failed, name, it) }
+                                    val text = r.dataError?.let { context.getString(R.string.miniapp_import_done_data_failed, name, context.getString(dataReason(it))) }
                                         ?: context.getString(R.string.miniapp_import_done, name)
                                     Toast.makeText(context, text, Toast.LENGTH_LONG).show()
                                     onAdded(o.entry.id)
@@ -170,8 +173,37 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
         val data = when (val d = p.data) {
             null -> stringResource(R.string.miniapp_import_data_none)
             is DataCheck.Usable -> stringResource(R.string.miniapp_import_data_rows, d.total)
-            is DataCheck.Unusable -> stringResource(R.string.miniapp_import_data_unusable, d.reason)
+            is DataCheck.Unusable -> stringResource(R.string.miniapp_import_data_unusable, stringResource(dataReason(d.problem)))
         }
         ListRow(null, data, titleColor = if (p.data is DataCheck.Unusable) c.bad else Color.Unspecified)
     }
+}
+
+private const val TAG = "MiniAppImport"
+
+/** 包读不了时给人看的一句话：按原因的大类说，读文件本身出错（不是包的问题）时说读不了。 */
+@Composable
+private fun unreadable(e: Throwable?): String {
+    val p = (e as? PackageException)?.problem
+    if (p == PackageProblem.Empty) return stringResource(R.string.miniapp_import_nothing)
+    val why = when (p) {
+        PackageProblem.TooLarge -> R.string.miniapp_import_why_too_large
+        PackageProblem.NewerFormat -> R.string.miniapp_import_why_newer
+        PackageProblem.NotAllowed -> R.string.miniapp_import_why_not_allowed
+        PackageProblem.Invalid, PackageProblem.Empty -> R.string.miniapp_import_why_invalid
+        null -> R.string.miniapp_import_why_read_failed
+    }
+    return stringResource(R.string.miniapp_import_unreadable, stringResource(why))
+}
+
+/** 数据用不了的原因在当地语言里的说法。 */
+private fun dataReason(p: DataProblem): Int = when (p) {
+    DataProblem.Unreadable -> R.string.miniapp_import_data_why_unreadable
+    DataProblem.Damaged -> R.string.miniapp_import_data_why_damaged
+    DataProblem.MissingTable -> R.string.miniapp_import_data_why_missing_table
+    DataProblem.NotPlainTable -> R.string.miniapp_import_data_why_not_plain_table
+    DataProblem.ColumnMismatch -> R.string.miniapp_import_data_why_columns
+    DataProblem.WrongValue -> R.string.miniapp_import_data_why_values
+    DataProblem.RepeatedId -> R.string.miniapp_import_data_why_repeated_id
+    DataProblem.CopyFailed -> R.string.miniapp_import_data_why_copy_failed
 }

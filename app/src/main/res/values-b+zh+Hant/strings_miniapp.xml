@@ -154,4 +154,18 @@
     <string name="miniapp_market_get">取得</string>
     <string name="miniapp_market_download_failed">沒能下載，或者和目錄裡登記的對不上。</string>
     <string name="miniapp_market_note">下載的小應用先在新增頁給你看，點「新增」才會加上。</string>
+    <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
+    <string name="miniapp_import_why_invalid">不是有效的小應用包</string>
+    <string name="miniapp_import_why_too_large">超過了 5 MB</string>
+    <string name="miniapp_import_why_newer">是用較新版本的 Mika 做的，更新 Mika 後才能新增</string>
+    <string name="miniapp_import_why_not_allowed">不能從這裡開啟</string>
+    <string name="miniapp_import_why_read_failed">讀不了這個檔案</string>
+    <string name="miniapp_import_data_why_unreadable">不是能讀的資料庫</string>
+    <string name="miniapp_import_data_why_damaged">資料庫壞了</string>
+    <string name="miniapp_import_data_why_missing_table">缺了一張表</string>
+    <string name="miniapp_import_data_why_not_plain_table">有一張表不是一般的表</string>
+    <string name="miniapp_import_data_why_columns">欄位和這個小應用對不上</string>
+    <string name="miniapp_import_data_why_values">有些值和這個小應用對不上</string>
+    <string name="miniapp_import_data_why_repeated_id">有幾列的編號重複</string>
+    <string name="miniapp_import_data_why_copy_failed">複製時出錯了</string>
 </resources>

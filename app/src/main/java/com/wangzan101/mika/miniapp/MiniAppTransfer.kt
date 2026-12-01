@@ -7,12 +7,15 @@ import android.util.Log
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.DataCheck
+import com.wangzan101.mika.core.miniapp.DataProblem
 import com.wangzan101.mika.core.miniapp.ImportedData
+import com.wangzan101.mika.core.miniapp.ImportedDataException
 import com.wangzan101.mika.core.miniapp.ManifestCheck
 import com.wangzan101.mika.core.miniapp.MiniAppPackage
 import com.wangzan101.mika.core.miniapp.PackageContent
 import com.wangzan101.mika.core.miniapp.PackageException
 import com.wangzan101.mika.core.miniapp.PackageMeta
+import com.wangzan101.mika.core.miniapp.PackageProblem
 import com.wangzan101.mika.core.miniapp.SaveOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -125,7 +128,7 @@ object MiniAppTransfer {
     /** 读 [uri] 的原始字节（导入页还要知道大小）。 */
     suspend fun readBytes(context: Context, uri: Uri): Result<ByteArray> = withContext(Dispatchers.IO) {
         runCatching {
-            if (!acceptsUri(uri.scheme, uri.authority, context.packageName)) throw PackageException("this file cannot be opened from here")
+            if (!acceptsUri(uri.scheme, uri.authority, context.packageName)) throw PackageException("uri ${uri.scheme}://${uri.authority} is not accepted", PackageProblem.NotAllowed)
             val input = context.contentResolver.openInputStream(uri) ?: throw IOException("cannot read the file")
             input.use(::readLimited)
         }
@@ -140,7 +143,7 @@ object MiniAppTransfer {
             val n = input.read(buf)
             if (n < 0) break
             total += n
-            if (total > limit) throw PackageException("package is larger than 5 MB")
+            if (total > limit) throw PackageException("package is larger than 5 MB", PackageProblem.TooLarge)
             out.write(buf, 0, n)
         }
         return out.toByteArray()
@@ -180,6 +183,8 @@ object MiniAppTransfer {
             val m = MiniAppPackage.stripBindings(c.manifest)
             val issues = ManifestCheck.issues(m, c.files.keys)
             val data = c.data?.let { d -> withDataFile(context, d) { ImportedData.check(it, m, AndroidSqlOpener) } }
+            // 界面只说原因的大类，英文细节留在日志里
+            (data as? DataCheck.Unusable)?.let { Log.w(TAG, "data not usable (${it.problem}): ${it.detail}") }
             Preview(c.copy(manifest = m), bytes.size.toLong(), issues, data)
         }
     }
@@ -188,9 +193,9 @@ object MiniAppTransfer {
 
     /**
      * 装好的结果：[outcome] 是保存器的结果；成了且包里带数据时，[dataRows] 是拷进去的行数，
-     * [dataError] 是数据没能用的原因（这时小应用照样装好，只是空的）。
+     * [dataError] 是数据没能用的原因（这时小应用照样装好，只是空的；英文细节只进日志）。
      */
-    data class InstallResult(val outcome: SaveOutcome, val dataRows: Int? = null, val dataError: String? = null)
+    data class InstallResult(val outcome: SaveOutcome, val dataRows: Int? = null, val dataError: DataProblem? = null)
 
     /**
      * 装 [content]：清绑定 → 走保存器（清单检查、文件在不在、试跑）建一个来源为 [origin] 的新小应用 →
@@ -209,7 +214,7 @@ object MiniAppTransfer {
             InstallResult(outcome, dataRows = rows)
         } catch (e: Exception) {
             Log.w(TAG, "data of ${saved.entry.id} not imported", e)
-            InstallResult(outcome, dataError = e.message ?: e.javaClass.simpleName)
+            InstallResult(outcome, dataError = (e as? ImportedDataException)?.problem ?: DataProblem.CopyFailed)
         }
     }
 

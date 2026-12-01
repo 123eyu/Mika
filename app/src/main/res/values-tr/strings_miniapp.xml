@@ -154,4 +154,18 @@
     <string name="miniapp_market_get">Al</string>
     <string name="miniapp_market_download_failed">İndirilemedi ya da dizindeki kayıtla eşleşmiyor.</string>
     <string name="miniapp_market_note">İndirilen mini uygulama önce ekleme sayfasında açılır. Ekle’ye dokunana kadar hiçbir şey eklenmez.</string>
+    <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
+    <string name="miniapp_import_why_invalid">geçerli bir mini uygulama paketi değil</string>
+    <string name="miniapp_import_why_too_large">5 MB\'tan büyük</string>
+    <string name="miniapp_import_why_newer">Mika\'nın daha yeni bir sürümüyle yapılmış; eklemek için Mika\'yı güncelleyin</string>
+    <string name="miniapp_import_why_not_allowed">buradan açılamıyor</string>
+    <string name="miniapp_import_why_read_failed">dosya okunamadı</string>
+    <string name="miniapp_import_data_why_unreadable">okunabilir bir veritabanı değil</string>
+    <string name="miniapp_import_data_why_damaged">veritabanı bozuk</string>
+    <string name="miniapp_import_data_why_missing_table">bir tablo eksik</string>
+    <string name="miniapp_import_data_why_not_plain_table">tablolardan biri normal bir tablo değil</string>
+    <string name="miniapp_import_data_why_columns">sütunlar bu mini uygulamayla uyuşmuyor</string>
+    <string name="miniapp_import_data_why_values">bazı değerler bu mini uygulamaya uymuyor</string>
+    <string name="miniapp_import_data_why_repeated_id">bazı satırların numarası aynı</string>
+    <string name="miniapp_import_data_why_copy_failed">kopyalanırken hata oluştu</string>
 </resources>

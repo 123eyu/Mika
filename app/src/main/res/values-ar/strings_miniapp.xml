@@ -154,4 +154,18 @@
     <string name="miniapp_market_get">الحصول</string>
     <string name="miniapp_market_download_failed">تعذّر التنزيل، أو أنه لا يطابق الدليل.</string>
     <string name="miniapp_market_note">يُفتح التطبيق المصغّر الذي تنزّله أولًا في صفحة الإضافة، ولا يُضاف شيء حتى تنقر «إضافة».</string>
+    <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
+    <string name="miniapp_import_why_invalid">ليس حزمة تطبيق مصغّر صالحة</string>
+    <string name="miniapp_import_why_too_large">حجمه أكبر من 5 ميغابايت</string>
+    <string name="miniapp_import_why_newer">صُنع بإصدار أحدث من Mika؛ حدّث Mika لإضافته</string>
+    <string name="miniapp_import_why_not_allowed">لا يمكن فتحه من هنا</string>
+    <string name="miniapp_import_why_read_failed">تعذّرت قراءة الملف</string>
+    <string name="miniapp_import_data_why_unreadable">ليست قاعدة بيانات قابلة للقراءة</string>
+    <string name="miniapp_import_data_why_damaged">قاعدة البيانات تالفة</string>
+    <string name="miniapp_import_data_why_missing_table">أحد الجداول مفقود</string>
+    <string name="miniapp_import_data_why_not_plain_table">أحد الجداول ليس جدولًا عاديًا</string>
+    <string name="miniapp_import_data_why_columns">الأعمدة لا تطابق هذا التطبيق المصغّر</string>
+    <string name="miniapp_import_data_why_values">بعض القيم لا تناسب هذا التطبيق المصغّر</string>
+    <string name="miniapp_import_data_why_repeated_id">بعض الصفوف لها الرقم نفسه</string>
+    <string name="miniapp_import_data_why_copy_failed">حدث خطأ أثناء النسخ</string>
 </resources>

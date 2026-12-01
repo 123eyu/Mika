@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.PackageException
+import com.wangzan101.mika.core.miniapp.PackageProblem
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.miniapp.ui.MiniAppImportScreen
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -47,7 +48,7 @@ class MiniAppImportActivity : ComponentActivity() {
         val load: suspend () -> Result<ByteArray> = when {
             handed != null -> { -> Result.success(handed.bytes) }
             uri != null -> { -> MiniAppTransfer.readBytes(this, uri) }
-            else -> { -> Result.failure(PackageException(getString(R.string.miniapp_import_nothing))) }
+            else -> { -> Result.failure(PackageException("nothing to import", PackageProblem.Empty)) }
         }
         setContent {
             val dark = appearanceDark()

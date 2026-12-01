@@ -48,11 +48,14 @@ class MiniAppPackageTest {
 
     private fun valid(vararg extra: Pair<String, ByteArray>) = zip("app.json" to appJson, "meta.json" to metaJson, *extra)
 
-    private fun assertRejected(bytes: ByteArray, messagePart: String) {
+    /** 读不了，原因的大类是 [problem]（界面按它说），英文细节（只进日志）里提到 [messagePart]。 */
+    private fun assertRejected(bytes: ByteArray, messagePart: String, problem: PackageProblem = PackageProblem.Invalid) {
         val r = MiniAppPackage.read(bytes)
         assertTrue("expected failure, got $r", r.isFailure)
-        val msg = r.exceptionOrNull()!!.message.orEmpty()
+        val e = r.exceptionOrNull() as PackageException
+        val msg = e.message.orEmpty()
         assertTrue("message \"$msg\" should mention \"$messagePart\"", messagePart in msg)
+        assertEquals(msg, problem, e.problem)
     }
 
     /** 把 zip 字节里所有的 [from] 换成等长的 [to]（本地头和中央目录里的名字一起换）。 */
@@ -174,10 +177,10 @@ class MiniAppPackageTest {
         // 6 MB 的全零文件压缩后只有几 KB，靠实际解压的字节数拦下
         val bomb = valid("ui/zeros.bin" to ByteArray(6 * 1024 * 1024))
         assertTrue(bomb.size < 100 * 1024)
-        assertRejected(bomb, "5 MB")
+        assertRejected(bomb, "5 MB", PackageProblem.TooLarge)
         // 分成几个文件加起来超也一样
         val parts = (1..3).map { "ui/part$it.bin" to ByteArray(2 * 1024 * 1024) }.toTypedArray()
-        assertRejected(valid(*parts), "5 MB")
+        assertRejected(valid(*parts), "5 MB", PackageProblem.TooLarge)
         // 刚好不超可以
         assertTrue(MiniAppPackage.read(valid("ui/ok.bin" to ByteArray(4 * 1024 * 1024))).isSuccess)
     }
@@ -208,7 +211,7 @@ class MiniAppPackageTest {
         assertRejected(zip("app.json" to "{not json".toByteArray(), "meta.json" to metaJson), "app.json")
         assertRejected(zip("app.json" to appJson, "meta.json" to "{}".toByteArray()), "meta.json")
         val future = """{"format":2,"mikaVersion":"9","lib":3,"note":"","withData":false,"extra":1}""".toByteArray()
-        assertRejected(zip("app.json" to appJson, "meta.json" to future), "newer")
+        assertRejected(zip("app.json" to appJson, "meta.json" to future), "newer", PackageProblem.NewerFormat)
         // withData 和 data.db 要对得上
         assertRejected(valid("data.db" to byteArrayOf(1)), "data.db")
         val withData = MiniAppJson.encodeToString(PackageMeta.serializer(), meta.copy(withData = true)).toByteArray()

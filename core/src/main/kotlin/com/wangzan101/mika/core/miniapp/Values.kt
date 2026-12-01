@@ -11,6 +11,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 
 /**
@@ -61,6 +62,28 @@ object Values {
         v is Number -> JsonPrimitive(v)
         v is ByteArray -> JsonPrimitive("<${v.size} bytes>")
         else -> JsonPrimitive(v.toString())
+    }
+
+    /**
+     * 别人库里已经存着的值（导入的 data.db）按写入时的同一套 [toDb] 再过一遍：先按存法还原成动作参数会给的样子，
+     * 再转成要存的值。存储类型不对、枚举不在选项里、bool 不是 0/1、日期或 JSON 写坏了、文件路径越界都失败；
+     * 日期还得已经是规范写法（库里的 "today" 不是日期）。消息和 [toDb] 一样以列名 [name] 开头。
+     */
+    fun fromStored(name: String, col: ColumnDecl, v: Any?): Result<Any?> {
+        if (v == null) return Result.success(null)
+        val input: JsonElement? = when (col.type) {
+            ColType.text, ColType.date, ColType.enum, ColType.file -> (v as? String)?.let(::JsonPrimitive)
+            ColType.json -> (v as? String)?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
+            // 存的是分，还原成元的十进制原文，免得经过 Double 丢精度
+            ColType.money -> (v as? Long)?.let { JsonPrimitive(BigDecimal.valueOf(it, 2).toPlainString()) }
+            ColType.number -> (v as? Number)?.let(::JsonPrimitive)
+            ColType.bool, ColType.time, ColType.ref -> (v as? Long)?.let(::JsonPrimitive)
+        }
+        val fail = { Result.failure<Any?>(IllegalArgumentException("$name: ${expected(col)}")) }
+        if (input == null) return fail()
+        // 时刻和日期都已是存法，用不到"现在"和时区；固定成 0 和 UTC，结果不随设备变
+        val out = toDb(name, col, input, 0L, ZoneOffset.UTC)
+        return if (col.type == ColType.date && out.getOrNull() != v) fail() else out
     }
 
     /**

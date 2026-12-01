@@ -47,7 +47,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /**
  * 主界面里的小应用页：列表页（[MiniAppsScreen]）加上「导入」（选一个 .mikaapp 文件）和「目录」（[MiniAppMarketScreen]），
@@ -174,9 +173,8 @@ private fun <T> load(fetch: () -> T): Load<T> = produceState(Load<T>()) {
         Load(value = withContext(Dispatchers.IO) { fetch() })
     } catch (e: CancellationException) {
         throw e
-    } catch (e: IOException) {
-        Load(error = e)
-    } catch (e: IllegalArgumentException) {
+    } catch (e: Exception) {
+        // 别人的仓库给什么都有可能（OkHttp、解码抛的各种异常），一律当没读到，不能让它冲出 produceState 闪退
         Load(error = e)
     }
 }.value

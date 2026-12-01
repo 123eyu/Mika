@@ -157,4 +157,18 @@
     <string name="miniapp_market_get">Get</string>
     <string name="miniapp_market_download_failed">Couldn\'t download it, or it doesn\'t match the directory.</string>
     <string name="miniapp_market_note">A downloaded mini app opens on the add page first. Nothing is added until you tap Add.</string>
+    <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
+    <string name="miniapp_import_why_invalid">it isn\'t a valid mini app package</string>
+    <string name="miniapp_import_why_too_large">it\'s larger than 5 MB</string>
+    <string name="miniapp_import_why_newer">it was made with a newer version of Mika; update Mika to add it</string>
+    <string name="miniapp_import_why_not_allowed">it can\'t be opened from here</string>
+    <string name="miniapp_import_why_read_failed">the file couldn\'t be read</string>
+    <string name="miniapp_import_data_why_unreadable">it isn\'t a readable database</string>
+    <string name="miniapp_import_data_why_damaged">the database is damaged</string>
+    <string name="miniapp_import_data_why_missing_table">a table is missing</string>
+    <string name="miniapp_import_data_why_not_plain_table">a table isn\'t a plain table</string>
+    <string name="miniapp_import_data_why_columns">its columns don\'t match this mini app</string>
+    <string name="miniapp_import_data_why_values">some values don\'t fit this mini app</string>
+    <string name="miniapp_import_data_why_repeated_id">some rows share the same number</string>
+    <string name="miniapp_import_data_why_copy_failed">copying it failed</string>
 </resources>

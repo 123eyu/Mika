@@ -21,8 +21,26 @@ data class PackageMeta(val format: Int = 1, val mikaVersion: String, val lib: In
 /** 一个包的全部内容；[files] 是 ui/、scripts/ 下的文件和 icon.png（相对路径 → 字节），[data] 是 data.db。 */
 data class PackageContent(val manifest: MiniAppManifest, val files: Map<String, ByteArray>, val meta: PackageMeta, val data: ByteArray?)
 
-/** 读包失败；消息是给人看的英文。 */
-class PackageException(message: String) : Exception(message)
+/** 包为什么收不了：界面按它给出当地语言的说法。 */
+enum class PackageProblem {
+    /** 不是合格的包（zip 坏了、条目不对、清单或 meta 读不了等）。 */
+    Invalid,
+
+    /** 包本身或解开后超过 5 MB。 */
+    TooLarge,
+
+    /** 包的格式比这一版 Mika 认得的新。 */
+    NewerFormat,
+
+    /** 这个地址不让从这里打开（应用层用）。 */
+    NotAllowed,
+
+    /** 没拿到包（应用层用）。 */
+    Empty,
+}
+
+/** 读包失败；[problem] 给界面，消息是只进日志的英文细节。 */
+class PackageException(message: String, val problem: PackageProblem = PackageProblem.Invalid) : Exception(message)
 
 /**
  * 分享用的 .mikaapp 包（设计稿 §12）：一个 zip，里面 app.json、meta.json、ui/…、scripts/…、icon.png，带数据时还有 data.db。
@@ -117,7 +135,7 @@ object MiniAppPackage {
     ).rows.map { it.single() as String }
 
     private fun readChecked(bytes: ByteArray): PackageContent {
-        if (bytes.size > MAX_BYTES) fail("package is larger than 5 MB")
+        if (bytes.size > MAX_BYTES) fail("package is larger than 5 MB", PackageProblem.TooLarge)
         val entries = LinkedHashMap<String, ByteArray>()
         val dirs = HashSet<String>()
         var total = 0L
@@ -159,7 +177,9 @@ object MiniAppPackage {
             .getOrElse { fail("meta.json is not a JSON object") }
         val format = obj["format"]?.let { e -> runCatching { e.jsonPrimitive.int }.getOrElse { fail("meta.json format is not a number") } } ?: FORMAT
         if (format < 1) fail("meta.json format $format is not valid")
-        if (format > FORMAT) fail("package format $format is newer than this version of Mika supports ($FORMAT); update Mika to import it")
+        if (format > FORMAT) {
+            fail("package format $format is newer than this version of Mika supports ($FORMAT); update Mika to import it", PackageProblem.NewerFormat)
+        }
         return runCatching { META_CODEC.decodeFromJsonElement(PackageMeta.serializer(), obj) }
             .getOrElse { fail("meta.json is invalid: ${it.message}") }
     }
@@ -175,7 +195,7 @@ object MiniAppPackage {
             val n = input.read(buf)
             if (n < 0) break
             read += n
-            if (read > budget) fail("package unpacks to more than 5 MB")
+            if (read > budget) fail("package unpacks to more than 5 MB", PackageProblem.TooLarge)
             out.write(buf, 0, n)
         }
         return out.toByteArray()
@@ -202,5 +222,5 @@ object MiniAppPackage {
         return if (DIRS.any { path.startsWith(it) }) null else "only ui/ and scripts/ directories are allowed"
     }
 
-    private fun fail(message: String): Nothing = throw PackageException(message)
+    private fun fail(message: String, problem: PackageProblem = PackageProblem.Invalid): Nothing = throw PackageException(message, problem)
 }

@@ -36,11 +36,12 @@ class ImportedDataTest {
         JdbcOpener.open(f, false).use { db -> sql.forEach { db.exec(it) } }
     }
 
-    private fun unusable(file: File, part: String) {
-        val r = ImportedData.check(file, ledger, JdbcOpener)
+    /** 不能用，原因是 [problem]，英文细节（只进日志）里提到 [part]。 */
+    private fun unusable(file: File, problem: DataProblem, part: String, m: MiniAppManifest = ledger) {
+        val r = ImportedData.check(file, m, JdbcOpener)
         assertTrue("expected unusable, got $r", r is DataCheck.Unusable)
-        val reason = (r as DataCheck.Unusable).reason
-        assertTrue("reason \"$reason\" should mention \"$part\"", part in reason)
+        assertEquals(problem, (r as DataCheck.Unusable).problem)
+        assertTrue("detail \"${r.detail}\" should mention \"$part\"", part in r.detail)
     }
 
     private val entriesTable = SchemaSql.createTable("entries", ledger.tables.getValue("entries"))
@@ -53,23 +54,25 @@ class ImportedDataTest {
 
     @Test fun notADatabaseIsUnusable() {
         val f = tmp.root.resolve("junk.db").also { it.writeBytes("this is not sqlite at all".repeat(200).toByteArray()) }
-        unusable(f, "SQLite")
+        unusable(f, DataProblem.Unreadable, "SQLite")
     }
 
-    @Test fun missingTableIsUnusable() = unusable(handMade("CREATE TABLE other (x TEXT)"), "entries")
+    @Test fun missingTableIsUnusable() = unusable(handMade("CREATE TABLE other (x TEXT)"), DataProblem.MissingTable, "entries")
 
-    @Test fun viewInPlaceOfTableIsUnusable() =
-        unusable(handMade("CREATE VIEW entries AS WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT x FROM c"), "plain table")
+    @Test fun viewInPlaceOfTableIsUnusable() = unusable(
+        handMade("CREATE VIEW entries AS WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM c) SELECT x FROM c"),
+        DataProblem.NotPlainTable, "plain table",
+    )
 
     @Test fun missingOrRetypedColumnIsUnusable() {
-        unusable(handMade(entriesTable.replace(", \"note\" TEXT", "")), "entries.note")
-        unusable(handMade(entriesTable.replace("\"amount\" INTEGER", "\"amount\" TEXT")), "entries.amount")
-        unusable(handMade(entriesTable.replace("_source TEXT, ", "")), "entries._source")
+        unusable(handMade(entriesTable.replace(", \"note\" TEXT", "")), DataProblem.ColumnMismatch, "entries.note")
+        unusable(handMade(entriesTable.replace("\"amount\" INTEGER", "\"amount\" TEXT")), DataProblem.ColumnMismatch, "entries.amount")
+        unusable(handMade(entriesTable.replace("_source TEXT, ", "")), DataProblem.ColumnMismatch, "entries._source")
     }
 
     @Test fun valuesOfTheWrongKindAreUnusable() {
-        unusable(handMade(entriesTable, "INSERT INTO entries (_id, amount) VALUES (1, 'lots')"), "wrong type")
-        unusable(handMade(entriesTable, "INSERT INTO entries (_id, note) VALUES (1, x'00ff')"), "wrong type")
+        unusable(handMade(entriesTable, "INSERT INTO entries (_id, amount) VALUES (1, 'lots')"), DataProblem.WrongValue, "wrong type")
+        unusable(handMade(entriesTable, "INSERT INTO entries (_id, note) VALUES (1, x'00ff')"), DataProblem.WrongValue, "wrong type")
     }
 
     @Test fun copyKeepsRowsAndIdsAndMarksThemImported() {
@@ -110,10 +113,95 @@ class ImportedDataTest {
         val target = tmp.root.resolve("new.db")
         JdbcOpener.open(target, false).use { db ->
             SchemaSql.init(db, ledger)
-            assertThrows(IllegalArgumentException::class.java) {
+            val e = assertThrows(ImportedDataException::class.java) {
                 ImportedData.copy(handMade("CREATE TABLE other (x TEXT)"), db, ledger, JdbcOpener)
             }
+            assertEquals(DataProblem.MissingTable, e.problem)
             assertEquals(0L, db.query("SELECT count(*) FROM entries").rows.single().single())
+        }
+    }
+
+    // ---- 值按写入时的同一套转换再过一遍 ----
+
+    /** 每种列各一列的清单（这里只用到 tables）。 */
+    private val kinds = ledger.copy(
+        tables = mapOf(
+            "t" to TableDecl(
+                linkedMapOf(
+                    "e" to ColumnDecl(ColType.enum, values = listOf("a", "b")),
+                    "b" to ColumnDecl(ColType.bool),
+                    "d" to ColumnDecl(ColType.date),
+                    "j" to ColumnDecl(ColType.json),
+                    "f" to ColumnDecl(ColType.file),
+                    "m" to ColumnDecl(ColType.money),
+                    "n" to ColumnDecl(ColType.number),
+                    "tm" to ColumnDecl(ColType.time),
+                    "r" to ColumnDecl(ColType.ref, ref = "t"),
+                    "x" to ColumnDecl(ColType.text),
+                ),
+            ),
+        ),
+    )
+    private val kindsTable = SchemaSql.createTable("t", kinds.tables.getValue("t"))
+
+    private fun badValue(insert: String, part: String) = unusable(handMade(kindsTable, insert), DataProblem.WrongValue, part, kinds)
+
+    @Test fun enumOutsideItsOptionsIsUnusable() = badValue("INSERT INTO t (_id, e) VALUES (1, 'c')", "e:")
+
+    @Test fun boolOtherThanZeroOrOneIsUnusable() = badValue("INSERT INTO t (_id, b) VALUES (1, 7)", "b:")
+
+    @Test fun malformedDateIsUnusable() {
+        badValue("INSERT INTO t (_id, d) VALUES (1, '2026-13-01')", "d:")
+        badValue("INSERT INTO t (_id, d) VALUES (1, '2026-1-1')", "d:")
+        // 写入时 "today" 会换成当天的日期，但库里存着的 "today" 不是日期
+        badValue("INSERT INTO t (_id, d) VALUES (1, 'today')", "d:")
+    }
+
+    @Test fun malformedJsonIsUnusable() = badValue("INSERT INTO t (_id, j) VALUES (1, '{\"a\": ')", "j:")
+
+    @Test fun filePathOutsideDataFilesIsUnusable() {
+        badValue("INSERT INTO t (_id, f) VALUES (1, '../x')", "f:")
+        badValue("INSERT INTO t (_id, f) VALUES (1, '/etc/passwd')", "f:")
+        badValue("INSERT INTO t (_id, f) VALUES (1, 'a//b')", "f:")
+    }
+
+    @Test fun idOutsideTheSafeRangeIsUnusable() {
+        badValue("INSERT INTO t (_id) VALUES (9223372036854775807)", "_id")
+        badValue("INSERT INTO t (_id) VALUES (${ImportedData.MAX_ID + 1})", "_id")
+        badValue("INSERT INTO t (_id) VALUES (0)", "_id")
+        badValue("INSERT INTO t (_id) VALUES (-5)", "_id")
+    }
+
+    @Test fun copyRefusesABadValueAndLeavesTheTargetEmpty() {
+        val source = handMade(kindsTable, "INSERT INTO t (_id, e) VALUES (1, 'a')", "INSERT INTO t (_id, b) VALUES (2, 7)")
+        JdbcOpener.open(tmp.root.resolve("new.db"), false).use { db ->
+            db.exec(kindsTable)
+            val e = assertThrows(ImportedDataException::class.java) { ImportedData.copy(source, db, kinds, JdbcOpener) }
+            assertEquals(DataProblem.WrongValue, e.problem)
+            assertEquals(0L, db.query("SELECT count(*) FROM t").rows.single().single())
+        }
+    }
+
+    @Test fun goodValuesOfEveryKindCopyAsWritesWouldStoreThem() {
+        val source = handMade(
+            kindsTable,
+            // 金额超过 2^53 分也要一分不差；json 存成紧凑写法；小数列里的整数照收
+            "INSERT INTO t (_id, e, b, d, j, f, m, n, tm, r, x) VALUES " +
+                "(3, 'b', 1, '2026-11-30', '{\"a\": [1, 2]}', 'photos/x.jpg', 9007199254740993, 2, 1800000000000, 3, 'hi')",
+            "INSERT INTO t (_id) VALUES (${ImportedData.MAX_ID})",
+        )
+        JdbcOpener.open(tmp.root.resolve("new.db"), false).use { db ->
+            db.exec(kindsTable)
+            assertEquals(2, ImportedData.copy(source, db, kinds, JdbcOpener))
+            val rows = db.query("SELECT _id, e, b, d, j, f, m, n, tm, r, x, _source FROM t ORDER BY _id").rows
+            assertEquals(
+                listOf<Any?>(3L, "b", 1L, "2026-11-30", "{\"a\":[1,2]}", "photos/x.jpg", 9007199254740993L, 2.0, 1800000000000L, 3L, "hi", "import"),
+                rows[0],
+            )
+            assertEquals(listOf<Any?>(ImportedData.MAX_ID) + List(10) { null } + "import", rows[1])
+            // 顶着上限拷进来，之后新记的行还能接着排
+            db.exec("INSERT INTO t (x) VALUES ('next')")
+            assertEquals(ImportedData.MAX_ID + 1, db.query("SELECT max(_id) FROM t").rows.single().single())
         }
     }
 }

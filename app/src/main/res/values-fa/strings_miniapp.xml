@@ -154,4 +154,18 @@
     <string name="miniapp_market_get">دریافت</string>
     <string name="miniapp_market_download_failed">دانلود نشد، یا با فهرست جور نیست.</string>
     <string name="miniapp_market_note">مینی‌اپ دانلودشده اول در صفحه افزودن باز می‌شود. تا روی «افزودن» نزنید چیزی افزوده نمی‌شود.</string>
+    <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
+    <string name="miniapp_import_why_invalid">بستهٔ معتبر مینی‌اپ نیست</string>
+    <string name="miniapp_import_why_too_large">بزرگ‌تر از ۵ مگابایت است</string>
+    <string name="miniapp_import_why_newer">با نسخهٔ جدیدتر Mika ساخته شده؛ برای افزودنش Mika را به‌روز کنید</string>
+    <string name="miniapp_import_why_not_allowed">از اینجا باز نمی‌شود</string>
+    <string name="miniapp_import_why_read_failed">فایل خوانده نشد</string>
+    <string name="miniapp_import_data_why_unreadable">پایگاه دادهٔ خواندنی نیست</string>
+    <string name="miniapp_import_data_why_damaged">پایگاه داده خراب است</string>
+    <string name="miniapp_import_data_why_missing_table">یک جدول کم است</string>
+    <string name="miniapp_import_data_why_not_plain_table">یکی از جدول‌ها جدول معمولی نیست</string>
+    <string name="miniapp_import_data_why_columns">ستون‌ها با این مینی‌اپ جور نیست</string>
+    <string name="miniapp_import_data_why_values">بعضی مقدارها با این مینی‌اپ جور نیست</string>
+    <string name="miniapp_import_data_why_repeated_id">چند ردیف شمارهٔ یکسان دارند</string>
+    <string name="miniapp_import_data_why_copy_failed">هنگام کپی خطا رخ داد</string>
 </resources>

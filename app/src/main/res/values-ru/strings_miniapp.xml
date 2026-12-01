@@ -154,4 +154,18 @@
     <string name="miniapp_market_get">Получить</string>
     <string name="miniapp_market_download_failed">Не удалось скачать, или файл не совпадает с каталогом.</string>
     <string name="miniapp_market_note">Скачанное мини-приложение сначала открывается на странице добавления. Ничего не добавится, пока вы не нажмёте «Добавить».</string>
+    <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
+    <string name="miniapp_import_why_invalid">это не пакет мини-приложения</string>
+    <string name="miniapp_import_why_too_large">он больше 5 МБ</string>
+    <string name="miniapp_import_why_newer">он создан в более новой версии Mika; обновите Mika, чтобы добавить его</string>
+    <string name="miniapp_import_why_not_allowed">его нельзя открыть отсюда</string>
+    <string name="miniapp_import_why_read_failed">не удалось прочитать файл</string>
+    <string name="miniapp_import_data_why_unreadable">это не читаемая база данных</string>
+    <string name="miniapp_import_data_why_damaged">база данных повреждена</string>
+    <string name="miniapp_import_data_why_missing_table">не хватает таблицы</string>
+    <string name="miniapp_import_data_why_not_plain_table">одна из таблиц — не обычная таблица</string>
+    <string name="miniapp_import_data_why_columns">столбцы не подходят этому мини-приложению</string>
+    <string name="miniapp_import_data_why_values">некоторые значения не подходят этому мини-приложению</string>
+    <string name="miniapp_import_data_why_repeated_id">у некоторых строк одинаковый номер</string>
+    <string name="miniapp_import_data_why_copy_failed">при копировании произошла ошибка</string>
 </resources>
