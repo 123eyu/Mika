@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.learn.skills
 
 import com.wangzan101.mika.core.learn.memory.NumberText
+import com.wangzan101.mika.core.miniapp.PageValues
 
 /**
  * 沉淀技能时去掉这一次的具体值:目标与回答里引号内的内容、2 位以上的数字串、金额;
@@ -19,7 +20,8 @@ object SkillRedactor {
     /** 草稿头部的这些行是标识,不扫数字(运行编号、包名);只在头部内豁免。 */
     private val KEEP_LINES = Regex("^(?:name|apps|packages|domains|learned_from|source):")
 
-    fun norm(s: String): String = NumberText.collapse(s)
+    /** 先按原字(去掉小应用页面值的标记,见 [PageValues]),引号里的值、模型抄去的那份才认得是同一个。 */
+    fun norm(s: String): String = NumberText.collapse(PageValues.plain(s))
 
     fun literals(goal: String, criteria: List<String>): Set<String> {
         val out = LinkedHashSet<String>()

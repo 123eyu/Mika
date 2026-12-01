@@ -57,7 +57,8 @@ object MiniAppIndex {
         return text(kept, ordered.size - kept.size)
     }
 
-    private fun order(task: String, nowMs: Long): Comparator<IndexApp> {
+    private fun order(said: String, nowMs: Long): Comparator<IndexApp> {
+        val task = PageValues.plain(said)
         fun rank(a: IndexApp) = when {
             a.name.isNotBlank() && task.contains(a.name.trim(), ignoreCase = true) -> 0
             a.usedMs > 0 && nowMs - a.usedMs <= RECENT_MS -> 1
