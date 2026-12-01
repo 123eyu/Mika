@@ -117,6 +117,19 @@ class MiniAppStore(
             .first { it !in taken && !root.resolve(it).exists() }
     }
 
+    /**
+     * 名字和别的小应用（[self] 自己不算）撞了就加上「 (2)」「 (3)」……，不撞原样返回；比较时不看两头空白和大小写。
+     * 新建、导入、从目录装、改名都经这里：用户和模型靠名字认小应用，同名的两个分不清，会查错、写错那一个。
+     */
+    private fun distinctName(m: MiniAppManifest, self: String?): MiniAppManifest {
+        fun key(n: String) = n.trim().lowercase()
+        val taken = loadIndex().filter { it.id != self }.map { key(it.name) }.toSet()
+        if (key(m.name) !in taken) return m
+        val base = m.name.trim()
+        val name = generateSequence(2) { it + 1 }.map { "$base ($it)" }.first { key(it) !in taken }
+        return m.copy(name = name)
+    }
+
     // ---- 版本内容 ----
 
     /** 第 [version] 版（不给就是当前版本）的清单。 */
@@ -162,6 +175,7 @@ class MiniAppStore(
     ): MiniAppEntry {
         checkFiles(files)
         val entry = synchronized(lock) {
+            val m = distinctName(m, null)
             val id = newId(m.name)
             val now = clock()
             val dir = root.resolve(id)
@@ -194,6 +208,7 @@ class MiniAppStore(
     ): MiniAppEntry {
         checkFiles(files)
         val entry = synchronized(lock) {
+            val m = distinctName(m, id)
             val index = loadIndex()
             val old = index.firstOrNull { it.id == id } ?: throw NoSuchElementException("no mini app $id")
             val oldVersion = currentVersion(id)

@@ -98,6 +98,24 @@ class MiniAppStoreTest {
     }
 
     /** 一个对话绑了几个小应用时，最近建的或最近绑上的那个算数。 */
+    // 两个小应用不同名:导入、从目录装、模型新建、改名,无论哪条路撞上了已有的名字都加上「 (2)」「 (3)」;
+    // 清单里的名字跟着改,模型和用户看到的是同一个名字(真机验收 E8:导入的副本和原来的同名,模型分不清、查了原来那个)
+    @Test fun namesStayDistinctOnEveryPath() {
+        val a = create()
+        val b = store.create(ledger, ui, AppOrigin.Imported, null)
+        val c = store.create(ledger.copy(name = " 账本 "), ui, AppOrigin.Own, null)
+        assertEquals(listOf("账本", "账本 (2)", "账本 (3)"), listOf(a, b, c).map { it.name })
+        assertEquals("账本 (2)", store.manifest(b.id).name)
+        // 改名撞上别的:同样加号(自己现在的名字不算撞);不撞的照旧
+        val d = store.create(ledger.copy(name = "记账"), ui, AppOrigin.Own, null)
+        assertEquals("记账 (2)", commit(c.id, ledger.copy(name = "记账")).name.also { assertEquals(it, store.manifest(c.id).name) })
+        store.delete(d.id)
+        assertEquals("账本 (2)", commit(b.id, ledger.copy(name = "账本 (2)")).name)
+        assertEquals("记账", commit(a.id, ledger.copy(name = "记账")).name)
+        // 原来的名字空出来了就能用
+        assertEquals("账本", commit(c.id, ledger).name)
+    }
+
     @Test fun boundToPicksNewest() {
         val first = create()
         now += 1_000
