@@ -10,10 +10,13 @@ import com.wangzan101.mika.core.screen.vision.LocScreen
 import com.wangzan101.mika.core.tool.ActionPass
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -119,6 +122,32 @@ class AuthoringExamplesTest {
             }
         }
         assertEquals(3, store.list().size)
+    }
+
+    /**
+     * 价格盯梢的商品列表按组件库的填法（空值填空串）拼出来每一行都读得通：还没看过价格、没填目标价的商品，
+     * 不能露出「现价  元」「想等到  元」这种空档（模拟器验收时看到过）。
+     */
+    @Test fun priceWatchListReadsWellBeforeAnyPrice() = runTest {
+        val saver = MiniAppSaver(store, { _, _ -> emptyList() }, ZoneOffset.UTC)
+        val port = LocalMiniAppPort(store, saver, NoHost, ZoneOffset.UTC) { _, _ -> }
+        val d = toolDispatcher(LocScreen(), runSpec = RunSpec(RunId("r1"), "做小应用", "conv-1", provenance = RunProvenance(RunOrigin.Ui)), miniapps = port)
+        val id = d.execute(Part.ToolCall("c", "miniapp_save", resource("examples/price-watch.json")), ActionPass()).content
+            .getValue("id").jsonPrimitive.content
+        port.run(id, "add_product", buildJsonObject { put("name", "水壶") }, "user", allowAsk = false)
+        port.run(id, "add_product", buildJsonObject { put("name", "耳机"); put("target", 199) }, "user", allowAsk = false)
+        port.run(id, "add_product", buildJsonObject { put("name", "台灯"); put("target", 59.9) }, "user", allowAsk = false)
+        port.run(id, "record_price", buildJsonObject { put("product", 2); put("price", 249.5) }, "user", allowAsk = false)
+        val list = Regex("<mika-list[^>]*>").find(files(example("price-watch")).getValue("ui/index.html"))!!.value
+        val item = unescape(Regex("item=\"([^\"]*)\"").find(list)!!.groupValues[1])
+        val rows = port.query(id, null, unescape(Regex("query=\"([^\"]*)\"").find(list)!!.groupValues[1]), JsonObject(emptyMap()), forModel = false)
+            as ActionResult.Rows
+        val texts = rows.rows.map { row ->
+            item.replace(Regex("""\{\{(\w+)\}\}""")) { m ->
+                row[rows.columns.indexOf(m.groupValues[1])].let { if (it is JsonNull) "" else it.jsonPrimitive.content }
+            }
+        }
+        assertEquals(listOf("水壶 · 还没看过价格", "耳机 · 现价 249.50 元 · 想等到 199.00 元", "台灯 · 还没看过价格 · 想等到 59.90 元"), texts)
     }
 
     private fun unescape(attr: String) =
