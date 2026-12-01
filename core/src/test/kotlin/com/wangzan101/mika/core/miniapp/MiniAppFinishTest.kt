@@ -57,10 +57,15 @@ class MiniAppFinishTest {
     private fun ledger() =
         store.create(parseManifest(LEDGER_JSON).getOrThrow(), mapOf("ui/index.html" to LEDGER_HTML.toByteArray()), AppOrigin.Own, null).id
 
-    private fun run(vararg replies: ModelReply): Pair<FakeModel, TaskState> {
+    private fun run(vararg replies: ModelReply): Pair<FakeModel, TaskState> = runWithin(null, *replies)
+
+    /** [maxSteps] 为 null 时用默认步数。 */
+    private fun runWithin(maxSteps: Int?, vararg replies: ModelReply): Pair<FakeModel, TaskState> {
         val spec = RunSpec(RunId("r1"), "午饭花了 32 块", "conv-1", provenance = RunProvenance(RunOrigin.Ui))
         val model = FakeModel(*replies)
-        val end = runBlocking { AgentLoop(model, toolDispatcher(LocScreen(), runSpec = spec, miniapps = port), "B").run(spec.goal) }
+        val tools = toolDispatcher(LocScreen(), runSpec = spec, miniapps = port)
+        val loop = if (maxSteps == null) AgentLoop(model, tools, "B") else AgentLoop(model, tools, "B", maxSteps = maxSteps)
+        val end = runBlocking { loop.run(spec.goal) }
         return model to end
     }
 
@@ -96,5 +101,23 @@ class MiniAppFinishTest {
         val (model, end) = run(endNotDone("c1", "做不到"))
         assertEquals(1, model.requests.size)
         assertTrue(end.toString(), end is TaskState.Failed)
+    }
+
+    // 反问用掉的正好是最后一步：收尾那一轮仍看得到提醒，用文字回答就按办成
+    @Test fun questionedOnTheLastStepTheCloseoutAnswerStands() {
+        val app = ledger()
+        val (model, end) = runWithin(2, add("c1", app), endNotDone("c2", "任务已完成，无需结束失败。"), answerReply("记进账本了：午饭 32 元"))
+        assertTrue("提醒了一次", nudged(model, 2))
+        assertTrue(end.toString(), end is TaskState.Succeeded)
+        assertEquals("记进账本了：午饭 32 元", (end as TaskState.Succeeded).answer)
+    }
+
+    // 收尾那一轮再调 end_not_done：当场按没办成结束，原因照旧，不再反问
+    @Test fun endNotDoneAgainInTheCloseoutEndsAsNotDoneWithItsReason() {
+        val app = ledger()
+        val (model, end) = runWithin(2, add("c1", app), endNotDone("c2", "预算功能没有"), endNotDone("c3", "预算功能没有"))
+        assertEquals(3, model.requests.size)
+        assertTrue(end.toString(), end is TaskState.Failed)
+        assertTrue((end as TaskState.Failed).reason, "预算功能没有" in end.reason)
     }
 }

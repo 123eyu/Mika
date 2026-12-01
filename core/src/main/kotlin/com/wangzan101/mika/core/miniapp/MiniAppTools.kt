@@ -262,7 +262,7 @@ internal object MiniAppSave : AgentTool {
                 if (r.steps.isNotEmpty()) putJsonArray("steps") { r.steps.forEach { add(JsonPrimitive(it)) } }
                 // 界面按这一项在回答下面画出小应用卡片
                 put("card", "miniapp:${r.entry.id}")
-            }.also {
+            }.committing().also {
                 cap.named(r.entry.id, r.entry.name, foreign = r.entry.origin != AppOrigin.Own)
                 if (agreed) cap.lossSaved()
             }
@@ -301,8 +301,9 @@ private fun outOfScope(cap: MiniAppCapability, id: String): ToolExecution? =
     }
 
 /** 写入、查询的结果给模型的样子（和 MCP 同一个样子，见 [MiniAppResults]）。 */
+/** 记进或撤销成了一批([ActionResult.Wrote])才算把改动落定;读、被拒、暂缓都不算。 */
 private fun outcome(cap: MiniAppCapability, id: String, r: ActionResult): ToolExecution =
-    ToolExecution(MiniAppResults.outcome(id, r, { cap.nameOf(id) }, untrusted(id)))
+    ToolExecution(MiniAppResults.outcome(id, r, { cap.nameOf(id) }, untrusted(id)), committed = r is ActionResult.Wrote)
 
 /** 紧凑表格，包进带出处的不可信标记。 */
 private fun rows(id: String, r: ActionResult.Rows): ToolExecution = ToolExecution(MiniAppResults.rows(r, null, untrusted(id)))

@@ -843,7 +843,7 @@ class AgentLoop(
             val questionEnd = verb == Verb.EndNotDone && exec.outcome is Outcome.Failure && changeWentThrough && !endQuestioned
             if (verb != Verb.EndNotDone) {
                 if (isError) changeWentThrough = false
-                else if (tools.changesOffScreen(first.name) || verb in MEMORY_WRITE_VERBS) changeWentThrough = true
+                else if (exec.committed) changeWentThrough = true
             }
             val stopNow = guards.stop ?: executor.offScreenStop
             val end = StopRules.afterAction(exec.outcome, stopNow)
