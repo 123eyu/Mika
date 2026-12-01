@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">Script</string>
     <string name="miniapp_log_by_import">Nhập</string>
     <string name="miniapp_log_undo_partial">Hoàn tác một phần: các trường sửa sau vẫn giữ</string>
+    <string name="miniapp_log_undo_removed_edits">Đã hoàn tác. Những thay đổi sau đó cũng bị xóa theo</string>
     <string name="miniapp_log_undo_already">Mục này đã được hoàn tác</string>
     <string name="miniapp_log_undo_nothing">Không còn gì để hoàn tác: tất cả đã bị sửa sau đó</string>
     <!-- Export, import and the mini app directory. -->

@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">نص برمجي</string>
     <string name="miniapp_log_by_import">استيراد</string>
     <string name="miniapp_log_undo_partial">تم التراجع جزئيًا: بقيت الحقول التي تغيّرت لاحقًا</string>
+    <string name="miniapp_log_undo_removed_edits">تم التراجع. حُذفت معه التعديلات التي أُجريت لاحقًا</string>
     <string name="miniapp_log_undo_already">تم التراجع عن هذا من قبل</string>
     <string name="miniapp_log_undo_nothing">لا شيء للتراجع عنه: تغيّر كل شيء لاحقًا</string>
     <!-- Export, import and the mini app directory. -->

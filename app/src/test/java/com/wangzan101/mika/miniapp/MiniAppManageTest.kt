@@ -25,6 +25,9 @@ class MiniAppManageTest {
         assertEquals(UndoOutcome.Done, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L))))
         // 跳过了之后又改过的字段：不能只说「已撤销」
         assertEquals(UndoOutcome.Partial, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L), "skipped later edits: amount")))
+        // 撤销插入时那一行后来改过：行删了、改动跟着没了，不说成「之后又改过的没动」；和真跳过的混在一起时仍是一部分
+        assertEquals(UndoOutcome.EditsRemoved, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L), "removed later edits: note")))
+        assertEquals(UndoOutcome.Partial, undoOutcome(ActionResult.Wrote(5, "undo", listOf(1L, 2L), "skipped later edits: entries#2.amount; removed later edits: entries#1.note")))
         assertEquals(UndoOutcome.AlreadyUndone, undoOutcome(ActionResult.Rejected("already_undone", "x")))
         assertEquals(UndoOutcome.NothingLeft, undoOutcome(ActionResult.Rejected("nothing_to_undo", "x")))
         assertEquals(UndoOutcome.Failed, undoOutcome(ActionResult.Rejected("no_batch", "x")))

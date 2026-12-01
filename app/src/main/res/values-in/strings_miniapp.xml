@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">Skrip</string>
     <string name="miniapp_log_by_import">Impor</string>
     <string name="miniapp_log_undo_partial">Dibatalkan sebagian: kolom yang diubah kemudian tetap</string>
+    <string name="miniapp_log_undo_removed_edits">Dibatalkan. Perubahan yang dibuat setelahnya juga ikut terhapus</string>
     <string name="miniapp_log_undo_already">Ini sudah dibatalkan</string>
     <string name="miniapp_log_undo_nothing">Tidak ada yang bisa dibatalkan: semuanya sudah diubah kemudian</string>
     <!-- Export, import and the mini app directory. -->

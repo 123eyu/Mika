@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">Script</string>
     <string name="miniapp_log_by_import">Importación</string>
     <string name="miniapp_log_undo_partial">Deshecho en parte: se mantuvieron los campos cambiados después</string>
+    <string name="miniapp_log_undo_removed_edits">Deshecho. Los cambios hechos después también se eliminaron</string>
     <string name="miniapp_log_undo_already">Esto ya se había deshecho</string>
     <string name="miniapp_log_undo_nothing">Nada que deshacer: todo cambió después</string>
     <!-- Export, import and the mini app directory. -->

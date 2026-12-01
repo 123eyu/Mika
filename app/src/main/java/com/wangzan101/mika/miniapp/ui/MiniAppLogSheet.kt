@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.ActionResult
+import com.wangzan101.mika.core.miniapp.UNDO_REMOVED_EDITS
 import com.wangzan101.mika.core.miniapp.LogLine
 import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.ui.components.ButtonKind
@@ -30,18 +31,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
-/** 撤销的结果：撤掉了、撤了一部分（跳过了之后又改过的）、之前已经撤过、没东西可撤、没能撤。 */
+/** 撤销的结果：撤掉了、撤掉了但后来改过的跟着没了、撤了一部分（跳过了之后又改过的）、之前已经撤过、没东西可撤、没能撤。 */
 enum class UndoOutcome(@StringRes val message: Int) {
     Done(R.string.miniapp_ui_undone),
+    EditsRemoved(R.string.miniapp_log_undo_removed_edits),
     Partial(R.string.miniapp_log_undo_partial),
     AlreadyUndone(R.string.miniapp_log_undo_already),
     NothingLeft(R.string.miniapp_log_undo_nothing),
     Failed(R.string.miniapp_chat_undo_failed),
 }
 
-/** 照实说撤销的结果：引擎在 note 里写了跳过什么时就是只撤了一部分，不说成「已撤销」。 */
+/**
+ * 照实说撤销的结果：引擎在 note 里写了跳过什么时就是只撤了一部分，不说成「已撤销」；
+ * note 里只有「撤销插入时那一行后来改过」（[UNDO_REMOVED_EDITS]）时是撤掉了、但改动跟着没了。
+ */
 internal fun undoOutcome(r: ActionResult?): UndoOutcome = when {
-    r is ActionResult.Wrote -> if (r.note.isNullOrBlank()) UndoOutcome.Done else UndoOutcome.Partial
+    r is ActionResult.Wrote -> when {
+        r.note.isNullOrBlank() -> UndoOutcome.Done
+        r.note.orEmpty().split("; ").all { it.startsWith("$UNDO_REMOVED_EDITS:") } -> UndoOutcome.EditsRemoved
+        else -> UndoOutcome.Partial
+    }
     r is ActionResult.Rejected && r.code == "already_undone" -> UndoOutcome.AlreadyUndone
     r is ActionResult.Rejected && r.code == "nothing_to_undo" -> UndoOutcome.NothingLeft
     else -> UndoOutcome.Failed

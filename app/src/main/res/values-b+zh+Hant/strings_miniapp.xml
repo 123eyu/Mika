@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">腳本</string>
     <string name="miniapp_log_by_import">匯入</string>
     <string name="miniapp_log_undo_partial">撤銷了一部分：之後又改過的沒動</string>
+    <string name="miniapp_log_undo_removed_edits">已撤銷：之後又改過的內容也一起刪了</string>
     <string name="miniapp_log_undo_already">這一批已經撤銷過</string>
     <string name="miniapp_log_undo_nothing">沒有可撤銷的：之後都又改過了</string>
     <!-- Export, import and the mini app directory. -->

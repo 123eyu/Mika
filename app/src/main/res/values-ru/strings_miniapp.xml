@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">Скрипт</string>
     <string name="miniapp_log_by_import">Импорт</string>
     <string name="miniapp_log_undo_partial">Отменено частично: поля, изменённые позже, остались</string>
+    <string name="miniapp_log_undo_removed_edits">Отменено. Изменения, сделанные позже, тоже удалены</string>
     <string name="miniapp_log_undo_already">Это уже отменено</string>
     <string name="miniapp_log_undo_nothing">Отменять нечего: всё изменено позже</string>
     <!-- Export, import and the mini app directory. -->

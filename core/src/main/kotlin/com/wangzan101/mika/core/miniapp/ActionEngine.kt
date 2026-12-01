@@ -324,6 +324,10 @@ class ActionEngine(
         when (e.op) {
             "insert" -> {
                 if (current == null) return null.also { skips.goneRows += rowName }
+                // 插入后又被改过（设计稿 §7.3）：行照样删掉，改过的字段在结果里说明跟着没了；内部列（_updated 等）不算
+                e.new.orEmpty().forEach { (field, written) ->
+                    if (field !in INTERNAL_COLUMNS && field in physical && current[field] != written) skips.removedEdits += skips.field(rowName, field)
+                }
                 db.exec("DELETE FROM $q WHERE _id = ?", listOf(e.row))
                 log.add(null, e.table, e.row, "delete", current, null)
             }
@@ -364,6 +368,9 @@ class ActionEngine(
     /** 撤销时跳过的东西，按类分开记，最后拼成一句 note。 */
     private class Skips(private val multiRow: Boolean) {
         val laterEdits = mutableListOf<String>()
+
+        /** 撤销插入时这一行之后又被改过：行删了，这些改动也跟着没了。 */
+        val removedEdits = mutableListOf<String>()
         val columns = mutableListOf<String>()
         val tables = mutableListOf<String>()
         val goneRows = mutableListOf<String>()
@@ -374,6 +381,7 @@ class ActionEngine(
 
         fun note(): String? = listOf(
             "skipped later edits" to laterEdits,
+            UNDO_REMOVED_EDITS to removedEdits,
             "skipped removed columns" to columns,
             "skipped removed tables" to tables,
             "skipped rows no longer there" to goneRows,
@@ -527,3 +535,6 @@ internal object BatchNumbers {
         db.exec("INSERT OR REPLACE INTO _mika_meta (key, value) VALUES (?, ?)", listOf(KEY, batch.toString()))
     }
 }
+
+/** 撤销的 note 里这一类的开头：撤销插入时那一行后来改过，行删了、改动跟着没了（不是「只撤了一部分」）。 */
+const val UNDO_REMOVED_EDITS = "removed later edits"

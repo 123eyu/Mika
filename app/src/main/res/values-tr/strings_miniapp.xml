@@ -104,6 +104,7 @@
     <string name="miniapp_log_by_script">Betik</string>
     <string name="miniapp_log_by_import">İçe aktarma</string>
     <string name="miniapp_log_undo_partial">Kısmen geri alındı: sonradan değişen alanlar korundu</string>
+    <string name="miniapp_log_undo_removed_edits">Geri alındı. Sonradan yapılan değişiklikler de silindi</string>
     <string name="miniapp_log_undo_already">Bu zaten geri alınmış</string>
     <string name="miniapp_log_undo_nothing">Geri alınacak bir şey yok: hepsi sonradan değişmiş</string>
     <!-- Export, import and the mini app directory. -->

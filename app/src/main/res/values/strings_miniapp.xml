@@ -107,6 +107,7 @@
     <string name="miniapp_log_by_script">Script</string>
     <string name="miniapp_log_by_import">Import</string>
     <string name="miniapp_log_undo_partial">Partly undone: fields changed later were kept</string>
+    <string name="miniapp_log_undo_removed_edits">Undone. Changes made to it later were removed too</string>
     <string name="miniapp_log_undo_already">This was already undone</string>
     <string name="miniapp_log_undo_nothing">Nothing left to undo: it was all changed later</string>
     <!-- Export, import and the mini app directory. -->

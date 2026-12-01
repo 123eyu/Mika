@@ -233,6 +233,22 @@ class ActionEngineTest {
         assertEquals(listOf<Any?>("update", """{"note":"晚饭"}""", """{"note":"午饭"}"""), log)
     }
 
+    /** 设计稿 §7.3：插入的行后来又被改过，撤销插入照样删掉这一行，但要在结果里说明改过的字段跟着没了。 */
+    @Test fun undoInsertOfLaterEditedRowStillDeletesAndSaysSo() = open().use { db ->
+        val e = db.engine()
+        e.run("add", p("""{"amount": 35, "note": "午饭"}"""), "mika:r1")
+        now += 1_000
+        e.run("edit", p("""{"_id": 1, "note": "晚饭"}"""), "user")
+
+        val r = e.undo(1, "user") as Wrote
+        assertEquals(listOf(1L), r.rows)
+        assertEquals(0L, db.count("entries"))
+        assertEquals("removed later edits: note", r.note)
+        // 没被改过的插入照旧不带说明
+        e.run("add", p("""{"amount": 1}"""), "user")
+        assertEquals(null, (e.undo(4, "user") as Wrote).note)
+    }
+
     @Test fun undoTwiceIsRejected() = open().use { db ->
         val e = db.engine()
         e.run("add", p("""{"amount": 35}"""), "user")
