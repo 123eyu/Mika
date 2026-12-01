@@ -1,7 +1,7 @@
 package com.wangzan101.mika.core.miniapp
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withTimeoutOrNull
+import com.wangzan101.mika.core.model.untilQuiet
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -142,13 +142,15 @@ class LocalMiniAppPort(
     }
 
     /**
-     * 调轻量模型，限时 [AI_TIMEOUT_MS]（超时回 ai_timeout）；有 then 时把回复里第一个 JSON 对象当参数交给那个写动作，来源 `ai:<动作>`。
+     * 调轻量模型；整整 [MiniAppHost.aiQuietMs]（要用的模型一次请求的读超时加余量）没有任何进展才截掉、回 ai_timeout，
+     * 还在动的（重试、转移、流式出字）一直等；有 then 时把回复里第一个 JSON 对象当参数交给那个写动作，来源 `ai:<动作>`。
      * 填进提示词的值不另外包：ai 的角色说明（roles/miniapp_ai.md）已写明值是要处理的材料、不是指令，模型也没有工具。
      */
     private suspend fun ai(id: String, d: ActionResult.Deferred): ActionResult {
         val prompt = fill(d.decl.prompt.orEmpty(), d)
-        val reply = withTimeoutOrNull(AI_TIMEOUT_MS) { hostCall("ai_failed") { host.ai(id, prompt) } }
-            ?: reject("ai_timeout", "the model did not answer within ${AI_TIMEOUT_MS / 1000} s")
+        val quiet = host.aiQuietMs(id)
+        val reply = untilQuiet(quiet) { hostCall("ai_failed") { host.ai(id, prompt) } }
+            ?: reject("ai_timeout", "the model showed no progress for ${quiet / 1000} s")
         val then = d.decl.then ?: return text(reply)
         val params = firstJsonObject(reply) ?: return ActionResult.Rejected("ai_bad_output", "the model reply has no JSON object")
         // 模型那几秒里小应用可能换了版本或回退了快照：引擎现取
@@ -269,13 +271,6 @@ class LocalMiniAppPort(
     private fun reject(code: String, message: String): Nothing = throw Reject(ActionResult.Rejected(code, message))
 
     companion object {
-        /**
-         * ai 动作等模型的时限，只为兜住一直不答的调用（页面那一格才能放开）：150 秒，和核验器放宽后的上限（Verifier.MAX_TIMEOUT_MS）一样，
-         * 比模型请求默认的读超时（120 秒）还长。没配轻量模型时用的是主模型（可能是推理模型、参数里是长文），
-         * 以前能答完的调用不该被它截掉，所以不按轻量模型的快慢定。
-         */
-        const val AI_TIMEOUT_MS = 150_000L
-
         private const val MODEL_ROWS = 50
         private const val BRIDGE_ROWS = 1_000
         private const val SQL_TIMEOUT_MS = 2_000L

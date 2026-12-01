@@ -32,6 +32,18 @@ interface MiniAppHost {
     /** 调一次轻量模型（没配用主模型）；返回模型原文。 */
     suspend fun ai(appId: String, prompt: String): String
 
+    /**
+     * [ai] 可以多久没有任何进展（发请求、收到回复、流里来数据）：这次要用的模型一次请求的读超时（用户可为慢速本地推理调大）
+     * 加 [AI_QUIET_MARGIN_MS]。端口只截一直没动静的调用；在动的（重试、换密钥、组里转移、流式出字）不截，所以以前能答完的照样答完。
+     * 默认按模型请求默认的读超时（120 秒）算。
+     */
+    fun aiQuietMs(appId: String): Long = DEFAULT_AI_QUIET_MS
+
+    companion object {
+        const val AI_QUIET_MARGIN_MS = 30_000L
+        const val DEFAULT_AI_QUIET_MS = 120_000L + AI_QUIET_MARGIN_MS
+    }
+
     /** 在这个小应用的沙箱工作区里跑 [file]，[input] 是输入 JSON；返回标准输出全文，失败抛异常。 */
     suspend fun script(appId: String, file: File, input: String): String
 }

@@ -102,6 +102,22 @@ fun ProviderStore.modelFor(
         effortOverride = effort, useRoleEffort = false)
 }
 
+/**
+ * [modelFor] 这个用途建出来的模型,一次请求最多等多久(毫秒):配置单独设了读超时的按它(慢速本地推理可调大,#295),
+ * 没设的是全局默认;选了模型组时取启用成员里最长的(转移到哪个成员都等得起)。解析和 [modelFor] 一样,建不出模型时为 null。
+ */
+fun ProviderStore.readTimeoutMsFor(role: ModelRole): Long? {
+    val choices = effectiveRoles()
+    val configs = choices.resolveGroup(role)?.let(::group)?.let { g ->
+        if (!groupUsable(g, role)) return null
+        g.members.filter { it.enabled }.mapNotNull { m -> _configs.value.firstOrNull { it.id == m.configId }?.takeIf { provider(it.providerId) != null } }
+    } ?: listOfNotNull(configFor(role, choices))
+    return configs.maxOfOrNull { cfg ->
+        val seconds = provider(cfg.providerId)?.contextSettings?.get(cfg.model)?.readTimeoutSeconds?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
+        (seconds ?: DEFAULT_MODEL_READ_TIMEOUT_SECONDS) * 1_000L
+    }
+}
+
 /** 按组的成员顺序建出每个成员;成员的上下文设置、思考档位、请求头都按各自的配置来。 */
 internal fun ProviderStore.groupModelFor(
     role: ModelRole,

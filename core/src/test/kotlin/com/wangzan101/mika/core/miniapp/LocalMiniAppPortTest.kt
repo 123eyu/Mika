@@ -48,6 +48,10 @@ class LocalMiniAppPortTest {
         var aiGate: CompletableDeferred<Unit>? = null
         /** ai 答之前先想这么久（毫秒，虚拟时间）。 */
         var aiThinkMs = 0L
+        /** 大于 0 时想的过程中每隔这么久有一次进展（像重试、转移、流式出字）。 */
+        var aiProgressEveryMs = 0L
+        /** 不为 null 时是这次要用的模型等得起的时长（读超时加余量）。 */
+        var quietMs: Long? = null
         var scriptOut = ""
         var scriptError: Exception? = null
         val asked = mutableListOf<String>()
@@ -59,10 +63,17 @@ class LocalMiniAppPortTest {
         override suspend fun askMika(appId: String, goal: String): String = "started".also { asked += goal }
         override suspend fun ai(appId: String, prompt: String): String {
             prompts += prompt
-            if (aiThinkMs > 0) kotlinx.coroutines.delay(aiThinkMs)
+            if (aiProgressEveryMs > 0) {
+                var left = aiThinkMs
+                while (left > 0) {
+                    kotlinx.coroutines.delay(minOf(aiProgressEveryMs, left)); left -= aiProgressEveryMs
+                    kotlinx.coroutines.currentCoroutineContext()[com.wangzan101.mika.core.model.ModelProgress]?.tick()
+                }
+            } else if (aiThinkMs > 0) kotlinx.coroutines.delay(aiThinkMs)
             aiGate?.await()
             return aiReply
         }
+        override fun aiQuietMs(appId: String) = quietMs ?: super.aiQuietMs(appId)
         override suspend fun script(appId: String, file: File, input: String): String {
             scriptRuns += file to input
             scriptError?.let { throw it }
@@ -283,7 +294,30 @@ class LocalMiniAppPortTest {
         assertEquals(textRows("好"), port.run(id, "sum_up", text, "user", true, page))
     }
 
-    /** ai 有时限（和核验器放宽后的上限一样 150 秒）：模型一直不答回 ai_timeout，页面的这一格随之放开。所有调用方都一样。 */
+    /** 还在动的调用（重试、换密钥、组里转移、流式出字）一直等：想 10 分钟、每 100 秒有一次进展，照样答完。 */
+    @Test fun aiThatKeepsMovingIsNotCut() = runTest {
+        val id = create()
+        host.aiThinkMs = 600_000L
+        host.aiProgressEveryMs = 100_000L
+        host.aiReply = "好"
+        assertEquals(textRows("好"), port.run(id, "sum_up", obj("""{"text":"午饭 30"}"""), "user", true, Touches()))
+    }
+
+    /** 用户把要用的模型的读超时调大了（慢速本地推理）：一次请求等多久就等多久，不按默认截。 */
+    @Test fun aiWaitsAsLongAsTheModelsReadTimeout() = runTest {
+        val id = create()
+        host.quietMs = 600_000L + MiniAppHost.AI_QUIET_MARGIN_MS
+        host.aiThinkMs = 590_000L
+        host.aiReply = "好"
+        assertEquals(textRows("好"), port.run(id, "sum_up", obj("""{"text":"午饭 30"}"""), "user", true, Touches()))
+        host.aiGate = CompletableDeferred()
+        host.aiThinkMs = 0L
+        val started = currentTime
+        assertEquals("ai_timeout", (port.run(id, "sum_up", obj("""{"text":"午饭 30"}"""), "user", true, Touches()) as ActionResult.Rejected).code)
+        assertEquals(host.quietMs, currentTime - started)
+    }
+
+    /** ai 一直没有任何进展（默认按 120 秒读超时加余量）回 ai_timeout，页面的这一格随之放开。所有调用方都一样。 */
     @Test fun aiThatNeverAnswersTimesOut() = runTest {
         val id = create()
         val text = obj("""{"text":"午饭 30"}""")
@@ -291,7 +325,7 @@ class LocalMiniAppPortTest {
         val started = currentTime
         val r = port.run(id, "sum_up", text, "mika:run-1", false) as ActionResult.Rejected
         assertEquals("ai_timeout", r.code)
-        assertEquals(LocalMiniAppPort.AI_TIMEOUT_MS, currentTime - started)
+        assertEquals(MiniAppHost.DEFAULT_AI_QUIET_MS, currentTime - started)
         assertEquals("ai_timeout", (port.run(id, "sum_up", text, "user", true, Touches()) as ActionResult.Rejected).code)
         host.aiGate = null
         host.aiReply = "好"

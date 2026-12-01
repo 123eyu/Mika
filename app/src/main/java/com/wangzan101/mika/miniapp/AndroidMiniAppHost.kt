@@ -18,6 +18,7 @@ import com.wangzan101.mika.core.workspace.SandboxPaths
 import com.wangzan101.mika.settings.MikaPause
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.modelFor
+import com.wangzan101.mika.settings.readTimeoutMsFor
 import com.wangzan101.mika.task.TaskService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,6 +48,14 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
             emptyList(),
         )
         return reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
+    }
+
+    /** 和 [model] 同一个解析(轻量模型,没配用主模型):它一次请求的读超时加余量。 */
+    override fun aiQuietMs(appId: String): Long {
+        val providers = ProviderStore.get(app)
+        val read = if (providers.modelFor(ModelRole.Light) != null) providers.readTimeoutMsFor(ModelRole.Light)
+            else providers.readTimeoutMsFor(ModelRole.Main)
+        return (read ?: return MiniAppHost.DEFAULT_AI_QUIET_MS) + MiniAppHost.AI_QUIET_MARGIN_MS
     }
 
     /**

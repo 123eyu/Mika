@@ -538,6 +538,19 @@ class ProviderStoreTest {
         assertEquals(600, setups.last().readTimeoutSeconds)
     }
 
+    /** 小应用 ai 的静默上限按实际用的模型来：没配读超时是默认的 120 秒，配了就是配的那个；没模型就没有。 */
+    @Test fun readTimeoutForARoleFollowsTheModelItResolvesTo() {
+        val s = store()
+        assertNull(s.readTimeoutMsFor(ModelRole.Main))
+        val first = connected(s)
+        s.use(ModelRole.Main, first.id, "m1", none)
+        assertEquals(120_000L, s.readTimeoutMsFor(ModelRole.Main))
+        assertTrue(s.setModelContext(s.configFor(ModelRole.Main)!!.id, ModelContextSettings(readTimeoutSeconds = 600)))
+        assertEquals(600_000L, s.readTimeoutMsFor(ModelRole.Main))
+        // 轻量没单独配时跟着主模型
+        assertEquals(600_000L, s.readTimeoutMsFor(ModelRole.Light))
+    }
+
     @Test fun configuredReadTimeoutAppliesToTheRealHttpClient() = runTest {
         MockWebServer().use { server ->
             server.start()

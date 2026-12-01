@@ -53,14 +53,16 @@ internal object HttpSupport {
         return response
     }
 
-    private suspend fun countAttempt(req: Request) {
+    /** 记一次请求(推理请求计进 [ModelHttpAttempts]);有人在等进展([ModelProgress])时交回它,收到回复、流里来数据也记。 */
+    private suspend fun countAttempt(req: Request): ModelProgress? {
         if (req.tag(InferenceRequest::class.java) != null) {
             currentCoroutineContext()[ModelHttpAttempts]?.start()
         }
+        return currentCoroutineContext()[ModelProgress]?.also { it.tick() }
     }
 
     private suspend fun executeRaw(http: OkHttpClient, req: Request, attempt: TraceCall.Attempt?): RawResponse {
-        countAttempt(req)
+        val progress = countAttempt(req)
         return suspendCancellableCoroutine { cont ->
             val call = http.newCall(req)
             cont.invokeOnCancellation { call.cancel() }
@@ -70,6 +72,7 @@ internal object HttpSupport {
                 }
 
                 override fun onResponse(call: Call, response: Response) {
+                    progress?.tick()
                     response.use {
                         attempt?.httpStatus(it.code)
                         try {
@@ -96,7 +99,7 @@ internal object HttpSupport {
         observe(req) { attempt -> streamRaw(http, req, attempt, onEvent) }.also(::requireProxyAccepted)
 
     private suspend fun streamRaw(http: OkHttpClient, req: Request, attempt: TraceCall.Attempt?, onEvent: (String) -> Boolean): RawResponse {
-        countAttempt(req)
+        val progress = countAttempt(req)
         return suspendCancellableCoroutine { cont ->
             val call = http.newCall(req)
             cont.invokeOnCancellation { call.cancel() }
@@ -106,6 +109,7 @@ internal object HttpSupport {
                 }
 
                 override fun onResponse(call: Call, response: Response) {
+                    progress?.tick()
                     response.use {
                         attempt?.httpStatus(it.code)
                         try {
@@ -132,6 +136,7 @@ internal object HttpSupport {
                             }
                             while (cont.isActive) {
                                 val line = source.readUtf8Line() ?: break
+                                progress?.tick()
                                 if (SseFramer.isData(line)) stall.onData() else stall.stalled()?.let { throw it }
                                 if (dispatch(framer.feed(line))) break
                             }
