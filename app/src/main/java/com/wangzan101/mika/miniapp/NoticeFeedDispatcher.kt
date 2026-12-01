@@ -285,13 +285,20 @@ class NoticeFeedDispatcher(
             )
         }
 
-        private fun feedApps(app: Context): List<Triple<String, MiniAppManifest, MiniAppEntry>> {
+        private fun feedApps(app: Context): List<Triple<String, MiniAppManifest, MiniAppEntry>> =
+            feedApps({ NoticeFeedListener.keepBound(app) }, { MiniApps.get(app).store.list() }, { MiniApps.get(app).store.manifest(it) })
+
+        /**
+         * 通知分发要看的小应用：[on]（总开关开着、没退出、有开着的通知类数据来源）不成立就给空，也不读登记；
+         * 否则列出有开着的数据来源的小应用和清单。
+         */
+        internal fun feedApps(on: () -> Boolean, entries: () -> List<MiniAppEntry>,
+            manifest: (String) -> MiniAppManifest): List<Triple<String, MiniAppManifest, MiniAppEntry>> {
             // 先看记在内存里的「有没有开着的通知类数据来源」（含总开关）：没有就不为每条通知读一遍登记
-            if (!NoticeFeedListener.keepBound(app)) return emptyList()
-            val store = MiniApps.get(app).store
-            return store.list().filter { e -> e.feeds.values.any { it.enabled } }.mapNotNull { e ->
+            if (!on()) return emptyList()
+            return entries().filter { e -> e.feeds.values.any { it.enabled } }.mapNotNull { e ->
                 // 一个小应用的清单读不出来不挡别的
-                runCatching { Triple(e.id, store.manifest(e.id), e) }.getOrNull()
+                runCatching { Triple(e.id, manifest(e.id), e) }.getOrNull()
             }
         }
 

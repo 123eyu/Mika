@@ -297,6 +297,56 @@ class NoticeFeedDispatcherTest {
         assertTrue(NoticeFeedListener.anyNoticeFeedOn(store))
     }
 
+    @Test fun noticeTextIsTitleThenTheLongestBody() {
+        // 标题 + 换行 + 正文；有长文用长文
+        assertEquals("菜鸟驿站\n您的快递已到，取件码 8-2-1034",
+            NoticeFeedDispatcher.noticeText("菜鸟驿站", "您的快递已到，取件码 8-2-1034", "您的快递已到"))
+        assertEquals("菜鸟驿站\n您的快递已到", NoticeFeedDispatcher.noticeText("菜鸟驿站", null, "您的快递已到"))
+        // 长文空白时退回正文；两头空白去掉
+        assertEquals("菜鸟驿站\n您的快递已到", NoticeFeedDispatcher.noticeText(" 菜鸟驿站 ", "  ", " 您的快递已到 "))
+        // 只有其中一样
+        assertEquals("取件码 8-2-1034", NoticeFeedDispatcher.noticeText(null, null, "取件码 8-2-1034"))
+        assertEquals("菜鸟驿站", NoticeFeedDispatcher.noticeText("菜鸟驿站", null, "   "))
+        // 什么都没有、全是空白为 null（不办这条）
+        assertEquals(null, NoticeFeedDispatcher.noticeText(null, null, null))
+        assertEquals(null, NoticeFeedDispatcher.noticeText(" ", "", "\n"))
+    }
+
+    @Test fun manifestAppsApplyUntilTheUserBindsOthers() = runTest {
+        // 清单写了只看菜鸟：用户没绑定时照清单，别的包的通知不算
+        val cainiao = "com.cainiao.wireless"
+        val feed = parcel.feeds.single()
+        val m = parcel.copy(feeds = listOf(feed.copy(on = FeedOn(notification = feed.on.notification!!.copy(apps = listOf(cainiao))))))
+        val declared = parcelApp(m = m)
+        // 用户绑定了 shell：清单写的不再算，绑定的算
+        val bound = parcelApp(FeedState(enabled = true, apps = listOf(SHELL)), m = m)
+        val d = dispatcher()
+        d.onPosted(SHELL, "k1", "取件码 8-2-1034")
+        advanceUntilIdle()
+        assertTrue(parcels(declared).isEmpty())
+        assertEquals(listOf("8-2-1034"), parcels(bound).map { it.first })
+        d.onPosted(cainiao, "k2", "取件码 5-1-2200")
+        advanceUntilIdle()
+        assertEquals(listOf("5-1-2200"), parcels(declared).map { it.first })
+        assertEquals(listOf("8-2-1034"), parcels(bound).map { it.first })
+    }
+
+    @Test fun feedAppsAreEmptyWhileMiniAppsAreOff() {
+        val on = parcelApp()
+        parcelApp(FeedState(enabled = false))
+        var listed = 0
+        val entries = { listed++; store.list() }
+        // 总开关关着（或退出、没有开着的通知类数据来源）：给空，也不去读登记
+        assertEquals(emptyList<Any>(), NoticeFeedDispatcher.feedApps({ false }, entries, store::manifest))
+        assertEquals(0, listed)
+        // 开着：只列有开着的数据来源的小应用
+        assertEquals(listOf(on), NoticeFeedDispatcher.feedApps({ true }, entries, store::manifest).map { it.first })
+        // 一个小应用的清单读不出来不挡别的
+        val other = parcelApp()
+        val apps = NoticeFeedDispatcher.feedApps({ true }, entries) { id -> if (id == on) error("bad manifest") else store.manifest(id) }
+        assertEquals(listOf(other), apps.map { it.first })
+    }
+
     private companion object {
         /** `adb shell cmd notification post` 发出的通知的包名。 */
         const val SHELL = "com.android.shell"
