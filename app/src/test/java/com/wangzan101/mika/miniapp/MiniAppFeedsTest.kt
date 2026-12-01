@@ -212,4 +212,15 @@ class MiniAppFeedsTest {
         // 读不到开关当开着：不因为这一步把计划跑挂
         assertFalse(MiniApps.feedRunBlocked("ledger-3f9a") { error("prefs gone") })
     }
+
+    @Test fun taskGetsMiniAppToolsOnlyWhenOnAndNotAConditionCheck() {
+        // 条件检查只读、只看条件，不装小应用工具，也不去读开关
+        var asked = 0
+        assertFalse(MiniApps.toolsWanted(conditionCheck = true) { asked++; true })
+        assertEquals(0, asked)
+        // 其余任务（含子任务、定时）跟着总开关
+        assertTrue(MiniApps.toolsWanted(conditionCheck = false) { asked++; true })
+        assertFalse(MiniApps.toolsWanted(conditionCheck = false) { asked++; false })
+        assertEquals(2, asked)
+    }
 }

@@ -417,6 +417,12 @@ class MiniApps private constructor(context: Context) {
         fun feedRunBlocked(scope: String?, enabled: () -> Boolean): Boolean =
             scope != null && !runCatching(enabled).getOrDefault(true)
 
+        /**
+         * 这次任务装不装小应用工具（设计稿 §10.1）：条件检查不装、也不去读开关；其余（含子任务、定时）跟着总开关。
+         * 读开关出错由调用处当「没有」处理，不挡任务。
+         */
+        fun toolsWanted(conditionCheck: Boolean, enabled: () -> Boolean): Boolean = !conditionCheck && enabled()
+
         @Volatile private var instance: MiniApps? = null
 
         fun get(context: Context): MiniApps = instance ?: synchronized(this) {

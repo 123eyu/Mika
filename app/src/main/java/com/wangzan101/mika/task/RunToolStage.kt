@@ -91,8 +91,9 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val sandboxBudgetMs = FeatureFlags.get(service).sandboxBudgetMinutes() * 60_000L
     // 小应用(设计稿 §10.1):总开关开着、不是条件检查就装上;存好、写进去之后对话里画卡片(run::addMiniApp)。
     // 子任务也拿这一份:它的 RunSpec 只读,只剩 miniapp_open、miniapp_query,范围跟着父任务。取不到就当没有,不挡任务
-    val miniApps = if (conditionCheck) null else runCatching {
-        com.wangzan101.mika.miniapp.MiniApps.get(service).takeIf { it.enabled() }?.taskPort(this::addMiniApp)
+    val miniApps = runCatching {
+        val apps = com.wangzan101.mika.miniapp.MiniApps
+        if (apps.toolsWanted(conditionCheck) { apps.get(service).enabled() }) apps.get(service).taskPort(this::addMiniApp) else null
     }.onFailure { android.util.Log.w(TaskRun.TAG, "mini apps unavailable for this task", it) }.getOrNull()
     val childRunner = if (provenance.origin == RunOrigin.Ui && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
