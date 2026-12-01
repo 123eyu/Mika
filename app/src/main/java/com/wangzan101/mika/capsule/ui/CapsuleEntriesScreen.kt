@@ -155,10 +155,24 @@ private fun savedTask(slot: LaunchSlot, saved: List<RecommendedTask>): Recommend
  */
 @Composable
 private fun slotLabel(slot: LaunchSlot, task: RecommendedTask?, miniApps: Map<String, String>? = null): String = when (slot.entry) {
-    LaunchEntry.MiniApp -> when {
-        miniApps == null -> CapsuleLauncher.label(slot.entry)
-        else -> miniApps[slot.taskId] ?: stringResource(R.string.miniapp_capsule_deleted)
+    LaunchEntry.MiniApp -> when (val name = miniAppSlotName(slot.taskId, miniApps)) {
+        MiniAppSlotName.Loading -> CapsuleLauncher.label(slot.entry)
+        is MiniAppSlotName.Named -> name.name
+        MiniAppSlotName.Deleted -> stringResource(R.string.miniapp_capsule_deleted)
     }
     LaunchEntry.Saved -> task?.title ?: stringResource(R.string.capsule_entries_deleted)
     else -> CapsuleLauncher.label(slot.entry)
+}
+
+/** 钉着小应用的那格叫什么：登记还没读到、读到了它的名字、读到了却没有它（已删除）。 */
+internal sealed interface MiniAppSlotName {
+    data object Loading : MiniAppSlotName
+    data class Named(val name: String) : MiniAppSlotName
+    data object Deleted : MiniAppSlotName
+}
+
+/** [miniApps] 是登记里的 id → 名字，还没读到时为 null。 */
+internal fun miniAppSlotName(appId: String?, miniApps: Map<String, String>?): MiniAppSlotName = when {
+    miniApps == null -> MiniAppSlotName.Loading
+    else -> miniApps[appId]?.let(MiniAppSlotName::Named) ?: MiniAppSlotName.Deleted
 }
