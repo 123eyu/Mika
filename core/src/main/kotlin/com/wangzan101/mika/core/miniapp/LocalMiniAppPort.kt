@@ -269,8 +269,12 @@ class LocalMiniAppPort(
     private fun reject(code: String, message: String): Nothing = throw Reject(ActionResult.Rejected(code, message))
 
     companion object {
-        /** ai 动作等模型的时限：和脚本动作（设计稿 §7.5）、核验器（Verifier.TIMEOUT_MS）一样 60 秒；没配轻量模型时用的是主模型。 */
-        const val AI_TIMEOUT_MS = 60_000L
+        /**
+         * ai 动作等模型的时限，只为兜住一直不答的调用（页面那一格才能放开）：150 秒，和核验器放宽后的上限（Verifier.MAX_TIMEOUT_MS）一样，
+         * 比模型请求默认的读超时（120 秒）还长。没配轻量模型时用的是主模型（可能是推理模型、参数里是长文），
+         * 以前能答完的调用不该被它截掉，所以不按轻量模型的快慢定。
+         */
+        const val AI_TIMEOUT_MS = 150_000L
 
         private const val MODEL_ROWS = 50
         private const val BRIDGE_ROWS = 1_000
