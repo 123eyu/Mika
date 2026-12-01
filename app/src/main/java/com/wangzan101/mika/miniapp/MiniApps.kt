@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.miniapp.ColType
 import com.wangzan101.mika.core.miniapp.ColumnDecl
 import com.wangzan101.mika.core.miniapp.FileChange
 import com.wangzan101.mika.core.miniapp.LocalMiniAppPort
+import com.wangzan101.mika.core.miniapp.MiniAppEntry
 import com.wangzan101.mika.core.miniapp.MiniAppIndex
 import com.wangzan101.mika.core.miniapp.MiniAppJson
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
@@ -92,7 +93,16 @@ class MiniApps private constructor(context: Context) {
      * 接模型工具时（RunToolStage）用这个，传 `run::addMiniApp`。
      */
     fun taskPort(onMark: (MiniAppMark) -> Unit): MiniAppPort =
-        MiniAppTaskPort(port, { id -> runCatching { store.entry(id)?.name }.getOrNull() }, onMark)
+        MiniAppTaskPort(port, { id -> runCatching { store.entry(id)?.name }.getOrNull() }, onMark, bound = ::boundTo)
+
+    /**
+     * 对话 [conversationId] 绑定的小应用（设计稿 §11.2），前台对话和它派活开的子对话算同一个对话（见 [boundInDesk]）。
+     * 开局索引后面接名片、开局预先展开 miniapp 组都按它。读盘，后台调。
+     */
+    fun boundTo(conversationId: String): String? {
+        val conversations = (app as MikaApp).conversations
+        return boundInDesk(store.list(), conversationId, conversations::deskParent)
+    }
 
     /**
      * 小应用绑定的对话（设计稿 §11.2）：「派 Mika 去办」、「改一改」、建议的「好的」都进这一个；没绑过就新开一个并绑上。
@@ -173,7 +183,7 @@ class MiniApps private constructor(context: Context) {
         if (!enabled()) return null
         val now = store.clock()
         if (scope != null) return MiniAppIndex.render(port.list().filter { it.id == scope }, task, now)
-        val bound = port.boundTo(conversationId)
+        val bound = boundTo(conversationId)
         val lines = MiniAppIndex.render(port.list(), task, now, bound = bound) ?: return null
         val card = bound?.let(port::card) ?: return lines
         return "$lines\n\n$card"
@@ -439,6 +449,18 @@ class MiniApps private constructor(context: Context) {
             val unpinError = runCatching(unpin).exceptionOrNull()
             deleteStore()
             return unpinError
+        }
+
+        /**
+         * [conversationId] 绑定的小应用：先认绑在它自己身上的；没有时认绑在同一个前台对话上的（前台对话自己、它派活开的子对话，
+         * [parentOf] 给出子对话所属的前台对话），取登记里最后的（最近建立或绑定的）。
+         * 前台对话里建的小应用绑在建它的那个子对话上；「改一改」打开的是它所属的前台对话，用户在那里说的话由前台再开一个新的子对话去办，
+         * 那个新的子对话也是这个小应用的迭代对话。登记不改，绑定照旧记在原来那个对话上（数据来源的 Run 照旧写在那里）。
+         */
+        internal fun boundInDesk(entries: List<MiniAppEntry>, conversationId: String, parentOf: (String) -> String?): String? {
+            entries.lastOrNull { it.conversationId == conversationId }?.let { return it.id }
+            val desk = parentOf(conversationId) ?: conversationId
+            return entries.lastOrNull { e -> e.conversationId?.let { (parentOf(it) ?: it) == desk } == true }?.id
         }
 
         @Volatile private var instance: MiniApps? = null
