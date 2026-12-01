@@ -82,6 +82,19 @@ class MiniAppFeedsTest {
         assertEquals(FeedState(enabled = true, apps = listOf("com.example.courier")), store.entry(app)!!.feeds["notice"])
     }
 
+    /** 回退到别的版本后：开着的数据来源按那一版重新排计划，那一版没有的关掉（绑定的应用留着）。 */
+    @Test fun resyncReplansEnabledFeedsAndTurnsOffMissingOnes() {
+        val app = priceWatch()
+        switch.enable(app, "daily", emptyList())
+        store.update(app) { it.copy(feeds = it.feeds + ("gone" to FeedState(enabled = true, apps = listOf("com.x"), triggerId = "t-old"))) }
+        assertEquals(emptyList<String>(), switch.resync(app))
+        assertEquals(listOf("feed-1", "t-old"), removed)
+        val feeds = store.entry(app)!!.feeds
+        assertEquals(FeedState(enabled = true, triggerId = "feed-2"), feeds["daily"])
+        assertEquals(FeedState(enabled = false, apps = listOf("com.x")), feeds["gone"])
+        assertEquals(listOf("feed-2"), scheduled.map { it.id }.filter { it !in removed })
+    }
+
     @Test fun enablingAgainReplacesTheOldPlan() {
         val app = priceWatch()
         switch.enable(app, "daily", emptyList())

@@ -133,6 +133,20 @@ object CapsuleLauncher {
         }
     }
 
+    /**
+     * 删了小应用 [appId] 时存下的四格:钉着它的那格换成 [resolve] 对删了的格子会换成的入口(还不在四格里的默认入口,再用其他入口);
+     * 别的格子不动,没钉着时原样返回。
+     */
+    fun unpin(slots: List<LaunchSlot>, appId: String, canTalk: Boolean): List<LaunchSlot> {
+        val mine = LaunchSlot(LaunchEntry.MiniApp, appId)
+        if (mine !in slots) return slots
+        val taken = slots.filter { it != mine }.toMutableSet()
+        return slots.map { slot ->
+            if (slot != mine) slot
+            else (DEFAULT + EXTRA).firstOrNull { it !in taken && (canTalk || it.entry != LaunchEntry.Talk) }?.also { taken += it } ?: slot
+        }
+    }
+
     /** 状态入口旁的字:看进度、看结果(带办好了 / 没办成 / 停了)、看后台网页、看提醒几条。拿不到任务名(空白)时不带那一段。 */
     fun statusLabel(item: ArcItem.Status): String {
         val title = item.title?.takeIf { it.isNotBlank() }

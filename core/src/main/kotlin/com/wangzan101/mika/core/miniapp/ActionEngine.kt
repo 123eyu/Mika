@@ -26,6 +26,12 @@ sealed interface ActionResult {
 }
 
 /**
+ * 变化记录的一行（[ActionEngine.recent]）：第 [batch] 批里 [action]（撤销是 `undo:<批次>`）对 [table] 做的 [op]，
+ * [source] 是写入来源，[summary] 形如 `entries +1`。
+ */
+data class LogLine(val batch: Long, val atMs: Long, val source: String, val action: String, val op: String, val table: String, val summary: String)
+
+/**
  * 执行一个小应用清单里声明的动作（设计稿 §7.1、§7.3）。写入是唯一入口：参数按列校验，
  * 内部列 _created、_updated、_source 由这里填；每次写入是一批，和 _mika_log 里的变化记录在同一个事务里。
  * 撤销按批进行，只恢复「之后没再被改过」的字段。每次提交了写入或撤销后调 [onWrite]（数据版本号加一用）。
@@ -102,6 +108,24 @@ class ActionEngine(
     fun insertBatch(table: String, row: Long): Long? = db.query(
         "SELECT batch FROM _mika_log WHERE tbl = ? AND row = ? AND op = 'insert' ORDER BY batch DESC LIMIT 1", listOf(table, row),
     ).rows.firstOrNull()?.single() as Long?
+
+    /**
+     * 变化记录里最近的 [limit] 行（管理页「变化记录」用），新的在前。一批里同一个动作对同一张表的同一种操作合成一行，
+     * [LogLine.summary] 写成「表 +行数」（插入）、「表 ~行数」（改）、「表 -行数」（删）。
+     */
+    fun recent(limit: Int): List<LogLine> = db.query(
+        "SELECT batch, max(at), min(source), coalesce(action, ''), op, tbl, count(DISTINCT row) FROM _mika_log " +
+            "GROUP BY batch, action, tbl, op ORDER BY batch DESC, min(seq) LIMIT ?",
+        listOf(limit.coerceAtLeast(0)),
+    ).rows.map { r ->
+        val op = r[4] as String
+        val table = r[5] as String
+        LogLine(r[0] as Long, r[1] as Long, r[2] as String, r[3] as String, op, table, "$table ${OP_SIGNS[op] ?: "?"}${r[6]}")
+    }
+
+    /** 已经撤销过的批次（变化记录里还在的）；管理页据此不再给「撤销」。 */
+    fun undone(): Set<Long> = db.query("SELECT substr(key, 8) FROM _mika_meta WHERE key LIKE 'undone:%'")
+        .rows.mapNotNull { (it.single() as String).toLongOrNull() }.toSet()
 
     /** 每张表的行数（名片、导出确认用）。 */
     fun counts(): Map<String, Int> = manifest.tables.keys.associateWith { t ->
@@ -435,6 +459,7 @@ class ActionEngine(
             "_source" to ColumnDecl(ColType.text),
         )
         val FILTER_OPS = setOf("=", "!=", "<", "<=", ">", ">=", "like")
+        val OP_SIGNS = mapOf("insert" to "+", "update" to "~", "delete" to "-")
         val WS = Regex("\\s+")
         const val DEFAULT_LIMIT = 200
         const val LOG_KEEP_MS = 30L * 24 * 3600 * 1000

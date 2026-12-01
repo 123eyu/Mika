@@ -3,6 +3,7 @@ package com.wangzan101.mika.miniapp
 import android.content.Context
 import android.util.Log
 import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.capsule.CapsuleLauncher
 import com.wangzan101.mika.core.miniapp.ColType
 import com.wangzan101.mika.core.miniapp.ColumnDecl
 import com.wangzan101.mika.core.miniapp.FileChange
@@ -30,6 +31,7 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MikaPause
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.modelFor
+import com.wangzan101.mika.voice.SpeechChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,6 +100,24 @@ class MiniApps private constructor(context: Context) {
         } catch (_: NoSuchElementException) {
             null
         }
+    }
+
+    /**
+     * 删掉小应用（管理页的「删除」，用户确认过）：撤掉它全部的计划 → 停用桌面快捷方式 → 从胶囊四格里拿下来 → 删存储。
+     * 撤计划失败就整个不删（抛出）：不然计划还会以「不在了」的小应用一次次跑；快捷方式、胶囊那格失败只记日志，
+     * 它们点开时本来就按「不在了」兜底。读写盘，后台调。
+     */
+    fun delete(id: String) {
+        MiniAppFeeds.removeAll(app, id)
+        MiniAppShortcuts.remove(app, id)
+        runCatching {
+            val flags = FeatureFlags.get(app)
+            val canTalk = (app as? MikaApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
+            val slots = flags.capsuleSlots()
+            val next = CapsuleLauncher.unpin(slots, id, canTalk)
+            if (next != slots) flags.setCapsuleSlots(next)
+        }.onFailure { Log.w(TAG, "unpin $id from the capsule", it) }
+        store.delete(id)
     }
 
     /** 把每个小应用库的 WAL 写回主库（备份、导出前）；一个失败不挡别的。 */

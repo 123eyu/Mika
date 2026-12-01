@@ -25,6 +25,9 @@ object MiniAppFeeds {
     /** 删除小应用时（Task 23）：撤掉它全部的计划，包括登记里已经找不到的。 */
     @Synchronized fun removeAll(context: Context, appId: String) = switch(context).removeAll(appId)
 
+    /** 回退到别的版本后（Task 23）：开着的数据来源按当前版本重排，当前版本没有的关掉；返回没能重开的数据来源 id。 */
+    @Synchronized fun resync(context: Context, appId: String): List<String> = switch(context).resync(appId)
+
     private fun switch(context: Context): FeedSwitch {
         val app = context.applicationContext
         val mini = MiniApps.get(app)
@@ -93,6 +96,20 @@ internal class FeedSwitch(
         ids.forEach(unschedule)
         if (entry != null) updateIfPresent(appId) { e ->
             e.copy(feeds = e.feeds.mapValues { (_, s) -> s.copy(enabled = false, triggerId = null) })
+        }
+    }
+
+    /**
+     * 当前版本和计划对齐（设计稿 §11.4「数据来源回到那一版」）：计划里写死了那一版的目标和时间，换了版本要重排。
+     * 开着的先关再按当前清单开（种类变了也不留旧计划）；当前清单里没有的只关掉，绑定的应用留着。返回没能重开的 id。
+     */
+    fun resync(appId: String): List<String> {
+        val entry = store.entry(appId) ?: return emptyList()
+        val declared = store.manifest(appId).feeds.map { it.id }.toSet()
+        return entry.feeds.filterValues { it.enabled }.mapNotNull { (feedId, state) ->
+            disable(appId, feedId)
+            if (feedId !in declared) return@mapNotNull null
+            feedId.takeIf { enable(appId, feedId, state.apps).isFailure }
         }
     }
 

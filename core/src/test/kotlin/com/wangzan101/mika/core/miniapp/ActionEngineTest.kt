@@ -363,4 +363,37 @@ class ActionEngineTest {
         assertEquals(JsonPrimitive(1000L), new["at"])
         assertEquals(JsonPrimitive(1L), new["_id"])
     }
+
+    @Test fun recentLogSummaries() = open().use { db ->
+        val e = db.engine()
+        listOf("user", "mika:r1", "feed:bank").forEachIndexed { i, source ->
+            now += 1_000
+            e.run("add", p("""{"amount": ${i + 1}}"""), source)
+        }
+        val lines = e.recent(10)
+        assertEquals(
+            listOf(
+                LogLine(3, now, "feed:bank", "add", "insert", "entries", "entries +1"),
+                LogLine(2, now - 1_000, "mika:r1", "add", "insert", "entries", "entries +1"),
+                LogLine(1, now - 2_000, "user", "add", "insert", "entries", "entries +1"),
+            ),
+            lines,
+        )
+        assertEquals(lines.take(2), e.recent(2))
+    }
+
+    /** 改、删、撤销各自一行：改记 ~、删记 -，撤销的动作名是 undo:<批次>，已撤销的批次列在 [ActionEngine.undone] 里。 */
+    @Test fun recentLogShowsEditsDeletesAndUndos() = open().use { db ->
+        val e = db.engine()
+        e.run("add", p("""{"amount": 1}"""), "user")
+        e.run("add", p("""{"amount": 2}"""), "user")
+        e.run("edit", p("""{"_id": 1, "amount": 3}"""), "mika:r1")
+        e.run("remove", p("""{"_id": 2}"""), "mika:r1")
+        e.undo(4, "user")
+        assertEquals(
+            listOf("undo:4 insert entries +1", "remove delete entries -1", "edit update entries ~1", "add insert entries +1"),
+            e.recent(4).map { "${it.action} ${it.op} ${it.summary}" },
+        )
+        assertEquals(setOf(4L), e.undone())
+    }
 }

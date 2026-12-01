@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
@@ -50,13 +52,17 @@ import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppStore
 import com.wangzan101.mika.core.miniapp.Suggestion
 import com.wangzan101.mika.i18n.AppLanguage
+import com.wangzan101.mika.miniapp.ui.MiniAppFeedsSheet
+import com.wangzan101.mika.miniapp.ui.MiniAppLogSheet
 import com.wangzan101.mika.miniapp.ui.MiniAppMenuItem
 import com.wangzan101.mika.miniapp.ui.MiniAppScaffold
+import com.wangzan101.mika.miniapp.ui.MiniAppVersionsSheet
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MikaPause
 import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.ui.MainActivity
 import com.wangzan101.mika.ui.components.ActionSheet
+import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.SheetAction
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaRadius
@@ -162,16 +168,69 @@ class MiniAppActivity : ComponentActivity() {
         capsulePick?.let { pick ->
             ActionSheet(getString(R.string.miniapp_capsule_pick), pick.actions, onDismiss = { capsulePick = null })
         }
+        when (manage) {
+            Manage.Feeds -> MiniAppFeedsSheet(appId) { manage = null }
+            Manage.Versions -> MiniAppVersionsSheet(appId) { manage = null }
+            Manage.Log -> MiniAppLogSheet(appId) { manage = null }
+            Manage.Delete -> DeleteDialog(entry.name)
+            null -> Unit
+        }
     }
 
+    /** 菜单里打开的管理页（Task 23）；同一时间一个。 */
+    private enum class Manage { Feeds, Versions, Log, Delete }
+
+    private var manage by mutableStateOf<Manage?>(null)
+
     /**
-     * 顶栏菜单。版本、数据来源、变化记录、删除（Task 23）、导出（Task 25）做好时各自加在这里；
-     * 现在有放到桌面、钉到胶囊（Task 21）。
+     * 顶栏菜单：数据来源、版本、变化记录（Task 23），放到桌面、钉到胶囊（Task 21），删除（Task 23）放最后；
+     * 导出（Task 25）做好时加在这里。
      */
     private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = listOf(
+        MiniAppMenuItem(getString(R.string.miniapp_menu_feeds), MikaIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_versions), MikaIcons.Archive, "miniapp-menu-versions") { manage = Manage.Versions },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_log), MikaIcons.Lines, "miniapp-menu-log") { manage = Manage.Log },
         MiniAppMenuItem(getString(R.string.miniapp_add_to_home), MikaIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
         MiniAppMenuItem(getString(R.string.miniapp_pin_capsule), MikaIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_delete), MikaIcons.Trash, "miniapp-menu-delete", destructive = true) { manage = Manage.Delete },
     )
+
+    // ---- 删除 ----
+
+    /** 删除前问一句（不能恢复）；删的时候按钮点不了。 */
+    @Composable
+    private fun DeleteDialog(name: String) {
+        var deleting by remember { mutableStateOf(false) }
+        MikaDialog(
+            onDismissRequest = { if (!deleting) manage = null },
+            modifier = Modifier.testTag("miniapp-delete"),
+            title = { Text(getString(R.string.miniapp_delete_title, name)) },
+            text = { Text(getString(R.string.miniapp_delete_body)) },
+            confirmButton = {
+                TextButton(
+                    { if (!deleting) { deleting = true; delete(name) } },
+                    Modifier.testTag("miniapp-delete-yes"), enabled = !deleting,
+                ) { Text(getString(R.string.miniapp_menu_delete), color = MikaTheme.colors.bad) }
+            },
+            dismissButton = { TextButton({ manage = null }, enabled = !deleting) { Text(getString(R.string.cancel)) } },
+        )
+    }
+
+    /** 用户确认后在后台删（[MiniApps.delete]：计划、桌面快捷方式、胶囊那格、存储），删完关掉这一页和它的最近任务格子。 */
+    private fun delete(name: String) {
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { mini.delete(appId) }.onFailure { Log.w(TAG, "delete $appId", it) }.isSuccess
+            }
+            manage = null
+            if (!ok) {
+                Toast.makeText(this@MiniAppActivity, R.string.miniapp_delete_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            Toast.makeText(this@MiniAppActivity, getString(R.string.miniapp_deleted, name), Toast.LENGTH_SHORT).show()
+            finishAndRemoveTask()
+        }
+    }
 
     // ---- 放到桌面、钉到胶囊 ----
 

@@ -1,9 +1,12 @@
 package com.wangzan101.mika.miniapp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +40,7 @@ import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.theme.MikaIcons
+import com.wangzan101.mika.ui.theme.MikaShapes
 import com.wangzan101.mika.ui.theme.MikaSize
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -41,8 +48,15 @@ import com.wangzan101.mika.ui.theme.MikaType
 /**
  * 小应用页菜单里的一项。版本、数据来源、变化记录、导出、放到桌面、钉到胶囊、删除（设计稿 §8.1）
  * 由后面的任务各自加进 [com.wangzan101.mika.miniapp.MiniAppActivity] 的菜单列表；一项都没有时不显示 ⋯。
+ * [destructive] 为真时（删除）文字和图标用出错红。
  */
-data class MiniAppMenuItem(val label: String, val icon: ImageVector, val tag: String, val onClick: () -> Unit)
+data class MiniAppMenuItem(
+    val label: String,
+    val icon: ImageVector,
+    val tag: String,
+    val destructive: Boolean = false,
+    val onClick: () -> Unit,
+)
 
 /**
  * 小应用页的外框（设计稿 §8.1、§11.5、§13）：顶栏是名字、「问 Mika」「改一改」和菜单；暂停时一行提示；
@@ -107,13 +121,35 @@ private fun MoreMenu(items: List<MiniAppMenuItem>) {
         BarIconButton(MikaIcons.More, stringResource(R.string.more), { open = true })
         DropdownMenu(open, { open = false }) {
             items.forEach { item ->
+                val tint = if (item.destructive) MikaTheme.colors.bad else MikaTheme.colors.ink
                 DropdownMenuItem(
-                    text = { Text(item.label, style = MikaType.Body, color = MikaTheme.colors.ink) },
+                    text = { Text(item.label, style = MikaType.Body, color = tint) },
                     onClick = { open = false; item.onClick() },
-                    leadingIcon = { Icon(item.icon, null, Modifier.size(MikaSize.Icon), tint = MikaTheme.colors.ink) },
+                    leadingIcon = { Icon(item.icon, null, Modifier.size(MikaSize.Icon), tint = tint) },
                     modifier = Modifier.testTag(item.tag),
                 )
             }
+        }
+    }
+}
+
+/**
+ * 管理页（数据来源、版本、变化记录）共用的底部面板：顶上一行标题，下面的内容在面板里上下滑，标题不动。
+ * [tag] 是面板内容的测试标签。
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun MiniAppSheet(title: String, tag: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val c = MikaTheme.colors
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = c.surface,
+        shape = MikaShapes.SheetTop,
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag(tag)) {
+            Text(title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Title, color = c.ink)
+            Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
         }
     }
 }
