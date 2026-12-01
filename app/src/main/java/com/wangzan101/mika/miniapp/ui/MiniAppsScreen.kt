@@ -47,8 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * 列表页顶上的一个动作。现在只有「新建」;「从文件导入」「从目录添加」(Task 25)做好时由调用方加进
- * [MiniAppsScreen] 的 extraActions,不在这里放点了没反应的按钮。
+ * 列表页顶上的一个动作。这里只放「新建」;「导入」「目录」由 [MiniAppsPage] 加进 [MiniAppsScreen] 的 extraActions。
  */
 class MiniAppsAction(val label: String, val icon: ImageVector, val tag: String, val onClick: () -> Unit)
 

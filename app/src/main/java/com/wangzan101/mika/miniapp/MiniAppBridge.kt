@@ -49,7 +49,11 @@ class MiniAppBridge(
         suspend fun toast(text: String)
         suspend fun shareText(text: String)
         suspend fun shareFile(path: String)
-        suspend fun openFile(path: String)
+        /** 打开 data/files/ 下的文件；[asText] 为真时只当纯文字给人看（网页、SVG 这类会跑东西的内容）。 */
+        suspend fun openFile(path: String, asText: Boolean)
+
+        /** 文件开头最多 [ACTIVE_SNIFF] 个字节，用来认出没有扩展名的网页、SVG。 */
+        suspend fun head(path: String): ByteArray
 
         /** 让用户选一个文件，存进 data/files/ 后返回相对路径；取消了为 null。 */
         suspend fun pickFile(accept: String?): String?
@@ -137,7 +141,10 @@ class MiniAppBridge(
                 else -> bad("share needs {\"text\"} or {\"path\"}")
             }
         }
-        "openFile" -> JsonNull.also { ui().openFile(filePath(args.string("path") ?: bad("openFile needs {\"path\"}"))) }
+        "openFile" -> JsonNull.also {
+            val p = filePath(args.string("path") ?: bad("openFile needs {\"path\"}"))
+            ui().openFile(p, asText = activeContent(p, ui().head(p)))
+        }
         "pickFile" -> ui().pickFile(args.string("accept"))?.let(::JsonPrimitive) ?: JsonNull
         else -> throw BridgeError("unknown_method", "no method \"$method\"")
     }
@@ -177,6 +184,26 @@ class MiniAppBridge(
 
     companion object {
         private const val SOURCE = "user"
+
+        /** 认内容时看文件开头多少字节。 */
+        const val ACTIVE_SNIFF = 512
+
+        /** 浏览器、查看器会当网页或脚本跑的扩展名。 */
+        private val ACTIVE_EXT = setOf("html", "htm", "xhtml", "xht", "shtml", "svg", "svgz", "xml", "xsl", "xslt", "mht", "mhtml", "hta")
+
+        /**
+         * data/files/ 里的文件是不是会跑东西的内容：按扩展名，或开头（去掉 BOM、空白、NUL）是 `<`。
+         * 导入的数据能带进别人放的网页、SVG（设计稿 §12.2），交给别的 App 用网页方式打开就能跑脚本、联网，
+         * 所以这类文件一律只当文字给人看。
+         */
+        internal fun activeContent(path: String, head: ByteArray): Boolean {
+            val name = path.substringAfterLast('/')
+            if (name.contains('.') && name.substringAfterLast('.').lowercase() in ACTIVE_EXT) return true
+            val text = String(head.copyOf(minOf(head.size, ACTIVE_SNIFF)), Charsets.ISO_8859_1)
+            val start = text.indexOfFirst { it != '\u0000' && !it.isWhitespace() && it !in "\u00EF\u00BB\u00BF\u00FE\u00FF" }
+            return start >= 0 && text[start] == '<'
+        }
+
         internal const val CHANGED = "window.__mikaChanged && window.__mikaChanged()"
 
         /** `mika.schema()` 给的：app.json 里的 tables 与 actions，同一个样子（省掉默认值）。试跑的假桥也用它。 */

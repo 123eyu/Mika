@@ -290,6 +290,17 @@ class MiniAppStore(
     /** 内存里的数据版本号：动作写入、存新版本、回退后加一。 */
     fun dataVersion(id: String): Long = dataVersions[id] ?: 0L
 
+    /**
+     * 导入包里带的数据（设计稿 §12.2 第 3 步）：按当前清单把 [source] 里的行拷进这个小应用的库（[ImportedData.copy]：
+     * 先查过，只拷清单声明的列，来源一律 import），拷完数据版本号加一。库文件本身不换，所以不用关连接；
+     * [source] 是调用方的临时副本，这里会打开它。返回拷进去的行数；数据不能用时抛 [IllegalArgumentException]，库不变。
+     */
+    fun importData(id: String, source: File): Int {
+        val n = synchronized(lock) { ImportedData.copy(source, db(id), manifest(id), opener) }
+        bump(id)
+        return n
+    }
+
     /** 删掉这个小应用：关连接、删目录、去登记。 */
     fun delete(id: String): Unit = synchronized(lock) {
         closeDbs(id)

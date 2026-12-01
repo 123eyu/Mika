@@ -896,7 +896,8 @@ private fun MikaRoot(
         Route.MiniApps -> {
             val draft = androidx.compose.ui.res.stringResource(R.string.miniapp_new_draft)
             // 「新建」:开一个新对话,输入框预填「帮我做一个小应用：」,和别处预填文字走同一条路
-            com.wangzan101.mika.miniapp.ui.MiniAppsScreen(onBack = back, onNew = {
+            // 列表页加上「导入」「目录」（Task 25）
+            com.wangzan101.mika.miniapp.ui.MiniAppsPage(onBack = back, onNew = {
                 if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
             })
         }

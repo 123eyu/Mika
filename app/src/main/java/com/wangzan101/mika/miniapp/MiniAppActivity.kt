@@ -173,23 +173,33 @@ class MiniAppActivity : ComponentActivity() {
             Manage.Versions -> MiniAppVersionsSheet(appId) { manage = null }
             Manage.Log -> MiniAppLogSheet(appId) { manage = null }
             Manage.Delete -> DeleteDialog(entry.name)
+            Manage.Export -> ActionSheet(
+                getString(R.string.miniapp_menu_export),
+                listOf(
+                    // 不带数据在前，是默认
+                    SheetAction(getString(R.string.miniapp_export_plain), MikaIcons.Share) { export(withData = false) },
+                    SheetAction(getString(R.string.miniapp_export_with_data), MikaIcons.Archive) { askExportData() },
+                ),
+                onDismiss = { if (manage == Manage.Export) manage = null },
+            )
             null -> Unit
         }
+        exportRows?.let { ExportDataDialog(it) }
     }
 
     /** 菜单里打开的管理页（Task 23）；同一时间一个。 */
-    private enum class Manage { Feeds, Versions, Log, Delete }
+    private enum class Manage { Feeds, Versions, Log, Delete, Export }
 
     private var manage by mutableStateOf<Manage?>(null)
 
     /**
-     * 顶栏菜单：数据来源、版本、变化记录（Task 23），放到桌面、钉到胶囊（Task 21），删除（Task 23）放最后；
-     * 导出（Task 25）做好时加在这里。
+     * 顶栏菜单：数据来源、版本、变化记录（Task 23），导出（Task 25），放到桌面、钉到胶囊（Task 21），删除（Task 23）放最后。
      */
     private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = listOf(
         MiniAppMenuItem(getString(R.string.miniapp_menu_feeds), MikaIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
         MiniAppMenuItem(getString(R.string.miniapp_menu_versions), MikaIcons.Archive, "miniapp-menu-versions") { manage = Manage.Versions },
         MiniAppMenuItem(getString(R.string.miniapp_menu_log), MikaIcons.Lines, "miniapp-menu-log") { manage = Manage.Log },
+        MiniAppMenuItem(getString(R.string.miniapp_menu_export), MikaIcons.Share, "miniapp-menu-export") { manage = Manage.Export },
         MiniAppMenuItem(getString(R.string.miniapp_add_to_home), MikaIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
         MiniAppMenuItem(getString(R.string.miniapp_pin_capsule), MikaIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
         MiniAppMenuItem(getString(R.string.miniapp_menu_delete), MikaIcons.Trash, "miniapp-menu-delete", destructive = true) { manage = Manage.Delete },
@@ -229,6 +239,59 @@ class MiniAppActivity : ComponentActivity() {
             }
             Toast.makeText(this@MiniAppActivity, getString(R.string.miniapp_deleted, name), Toast.LENGTH_SHORT).show()
             finishAndRemoveTask()
+        }
+    }
+
+    // ---- 导出 ----
+
+    /** 带数据导出的确认框里说的总行数；null 时不显示。 */
+    private var exportRows by mutableStateOf<Int?>(null)
+
+    private var exporting = false
+
+    /** 带数据导出前先在后台数一数有多少条，再问一句（数据和里面的链接都会给出去）。 */
+    private fun askExportData() {
+        manage = null
+        lifecycleScope.launch {
+            val rows = withContext(Dispatchers.IO) {
+                runCatching { MiniAppTransfer.dataRows(this@MiniAppActivity, appId) }.onFailure { Log.w(TAG, "count rows of $appId", it) }.getOrNull()
+            }
+            if (rows == null) Toast.makeText(this@MiniAppActivity, R.string.miniapp_export_failed, Toast.LENGTH_SHORT).show()
+            else exportRows = rows
+        }
+    }
+
+    @Composable
+    private fun ExportDataDialog(rows: Int) {
+        MikaDialog(
+            onDismissRequest = { exportRows = null },
+            modifier = Modifier.testTag("miniapp-export-data"),
+            title = { Text(getString(R.string.miniapp_export_data_title)) },
+            text = { Text(getString(R.string.miniapp_export_data_body, rows)) },
+            confirmButton = {
+                TextButton({ exportRows = null; export(withData = true) }, Modifier.testTag("miniapp-export-data-yes")) {
+                    Text(getString(R.string.miniapp_export_data_confirm))
+                }
+            },
+            dismissButton = { TextButton({ exportRows = null }) { Text(getString(R.string.cancel)) } },
+        )
+    }
+
+    /** 在后台打包（[MiniAppTransfer.export]），成了交给系统的分享面板；超出上限说清楚。 */
+    private fun export(withData: Boolean) {
+        manage = null
+        if (exporting) return
+        exporting = true
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { MiniAppTransfer.export(this@MiniAppActivity, appId, withData) } }
+            exporting = false
+            result.onSuccess { uri ->
+                FileViewer.share(this@MiniAppActivity, uri, uri.lastPathSegment.orEmpty())
+            }.onFailure { e ->
+                Log.w(TAG, "export $appId", e)
+                val text = if (e is MiniAppTransfer.TooLarge) R.string.miniapp_export_too_large else R.string.miniapp_export_failed
+                Toast.makeText(this@MiniAppActivity, text, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -446,10 +509,27 @@ class MiniAppActivity : ComponentActivity() {
             withContext(Dispatchers.Main) { FileViewer.share(this@MiniAppActivity, uri, file.name) }
         }
 
-        override suspend fun openFile(path: String) {
+        override suspend fun openFile(path: String, asText: Boolean) {
             val file = dataFile(path)
-            val uri = withContext(Dispatchers.IO) { MiniAppFilesProvider.copy(this@MiniAppActivity, file) }
-            withContext(Dispatchers.Main) { FileViewer.open(this@MiniAppActivity, uri, file.name) }
+            // 网页、SVG 这类会跑东西的内容改叫 .txt，查看器只当文字显示，不交给网页视图或别的 App
+            val name = if (asText) "${file.name}.txt" else file.name
+            val uri = withContext(Dispatchers.IO) { MiniAppFilesProvider.copy(this@MiniAppActivity, file, name) }
+            withContext(Dispatchers.Main) { FileViewer.open(this@MiniAppActivity, uri, name) }
+        }
+
+        override suspend fun head(path: String): ByteArray = withContext(Dispatchers.IO) {
+            val file = dataFile(path)
+            if (!file.isFile) return@withContext ByteArray(0)
+            file.inputStream().use { input ->
+                val buf = ByteArray(MiniAppBridge.ACTIVE_SNIFF)
+                var n = 0
+                while (n < buf.size) {
+                    val r = input.read(buf, n, buf.size - n)
+                    if (r < 0) break
+                    n += r
+                }
+                buf.copyOf(n)
+            }
         }
 
         override suspend fun pickFile(accept: String?): String? {

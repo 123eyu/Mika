@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.capsule.CapsuleLauncher
+import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.ColType
 import com.wangzan101.mika.core.miniapp.ColumnDecl
 import com.wangzan101.mika.core.miniapp.FileChange
@@ -107,6 +108,10 @@ class MiniApps private constructor(context: Context) {
     /** 版本面板的「用这一版」：和保存排队（见 [MiniAppSaver.rollback]），回退成了数据来源跟着重排。读写盘，后台调。 */
     suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult =
         saver.rollback(id, version, useSnapshot)
+
+    /** 导入、目录下载来的小应用（[MiniAppTransfer.install]）：和保存排队，过同样的清单检查和试跑。读写盘，后台调。 */
+    suspend fun install(m: MiniAppManifest, files: Map<String, ByteArray>, origin: AppOrigin, note: String): SaveOutcome =
+        saver.install(m, files, origin, note)
 
     /** 开着的数据来源按当前版本重排、当前版本没有的关掉；失败只记日志。 */
     private fun resyncFeeds(id: String) {

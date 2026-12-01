@@ -675,6 +675,8 @@ internal fun SettingsContent(
                 ListRow(MikaIcons.Apps, label, stringResource(R.string.miniapp_flag_sub)) {
                     MikaSwitch(miniApps, change, Modifier.semantics { contentDescription = label })
                 }
+                // 小应用目录的仓库（设计稿 §12.3），默认空；开关开着才有
+                if (miniApps) com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
             }
             if (personalStart) {
                 ListRow(MikaIcons.Message, stringResource(R.string.drawer_personal), onClick = onOpenPersonal) { RowChevron() }

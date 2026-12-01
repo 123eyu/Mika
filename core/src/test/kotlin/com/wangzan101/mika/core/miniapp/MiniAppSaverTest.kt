@@ -299,4 +299,38 @@ class MiniAppSaverTest {
         assertEquals(1, store.entry(e.id)!!.version)
         assertEquals(listOf("${e.id}@2", "${e.id}@3", "${e.id}@1"), changed)
     }
+
+    // ---- 导入（设计稿 §12.2）----
+
+    private val ledgerManifest = parseManifest(LEDGER_JSON).getOrThrow()
+
+    @Test fun installKeepsBinaryFilesAndOrigin() = runTest {
+        val icon = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte(), 0, -1, 0x1a)
+        val files = mapOf("ui/index.html" to LEDGER_HTML.toByteArray(), "icon.png" to icon, "ui/logo.png" to icon)
+        val out = saver.install(ledgerManifest, files, AppOrigin.Imported, "from a friend") as SaveOutcome.Saved
+        assertTrue(out.created)
+        assertEquals(AppOrigin.Imported, out.entry.origin)
+        assertEquals(null, out.entry.conversationId)
+        // 二进制文件按字节原样存下（FileChange 只收文字，走它会把图标弄坏）
+        assertArrayEquals(icon, store.read(out.entry.id, "icon.png"))
+        assertArrayEquals(icon, store.read(out.entry.id, "ui/logo.png"))
+        assertEquals("from a friend", store.versions(out.entry.id).single().note)
+        // 和新建一样先试跑
+        assertEquals(files.keys, probed.single().second.keys)
+    }
+
+    @Test fun installRunsTheSameChecksAsSave() = runTest {
+        // 清单检查：缺界面入口
+        assertEquals(
+            SaveOutcome.Invalid(listOf("ui: missing ui/index.html")),
+            saver.install(ledgerManifest, mapOf("ui/other.html" to "x".toByteArray()), AppOrigin.Imported, ""),
+        )
+        // 路径检查
+        val bad = saver.install(ledgerManifest, mapOf("ui/index.html" to "x".toByteArray(), "../evil.js" to "x".toByteArray()), AppOrigin.Imported, "")
+        assertEquals(SaveOutcome.Invalid(listOf("files: bad path \"../evil.js\": must not contain ..")), bad)
+        // 试跑出错不建
+        errors = listOf("boom")
+        assertEquals(SaveOutcome.ProbeFailed(listOf("boom")), saver.install(ledgerManifest, mapOf("ui/index.html" to "x".toByteArray()), AppOrigin.Directory, ""))
+        assertTrue(store.list().isEmpty())
+    }
 }

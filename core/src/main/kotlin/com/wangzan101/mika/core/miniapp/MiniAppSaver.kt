@@ -70,6 +70,17 @@ class MiniAppSaver(
         if (req.id == null) create(req) else edit(req.id, req)
     }
 
+    /**
+     * 装一个导入的包（设计稿 §12.2 第 3 步）：和新建走同一条路——路径检查、[ManifestCheck]（含文件在不在）、试跑、
+     * [MiniAppStore.create]；不绑对话。文件按字节收（[FileChange] 只装得下文字，图标这类二进制文件走它会坏掉）。
+     * 清单的绑定项由调用方先清掉。
+     */
+    suspend fun install(m: MiniAppManifest, files: Map<String, ByteArray>, origin: AppOrigin, note: String): SaveOutcome = mutex.withLock {
+        files.keys.firstNotNullOfOrNull { p -> MiniAppStore.pathIssue(p)?.let { "files: bad path \"$p\": $it" } }
+            ?.let { return invalid(it) }
+        createChecked(m, files, origin, conversationId = null, note = note)
+    }
+
     /** 回到第 [version] 版（[MiniAppStore.rollback]），和保存排队：正在存的那次存完才回退。 */
     suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult = mutex.withLock {
         store.rollback(id, version, useSnapshot).also { if (it == RollbackResult.Done) versionChanged(id) }
@@ -93,9 +104,20 @@ class MiniAppSaver(
             ?.let { return invalid("files.${it.path}: only content is allowed when creating a mini app") }
         val m = decode(json).getOrElse { return invalid(it) }
         val files = PackagePatch.files(emptyMap(), req.files).getOrElse { return invalid(it) }
+        return createChecked(m, files, req.origin, req.conversationId, req.note)
+    }
+
+    /** 新建和导入共用：清单检查 → 试跑 → 建。 */
+    private suspend fun createChecked(
+        m: MiniAppManifest,
+        files: Map<String, ByteArray>,
+        origin: AppOrigin,
+        conversationId: String?,
+        note: String,
+    ): SaveOutcome {
         ManifestCheck.issues(m, files.keys).ifNotEmpty { return SaveOutcome.Invalid(it) }
         probe.probe(m, files).ifNotEmpty { return SaveOutcome.ProbeFailed(it) }
-        val entry = store.create(m, files, req.origin, req.conversationId, req.note)
+        val entry = store.create(m, files, origin, conversationId, note)
         return SaveOutcome.Saved(entry, created = true, steps = emptyList())
     }
 

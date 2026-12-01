@@ -180,7 +180,8 @@ class MiniAppBridgeTest {
             override suspend fun toast(text: String) { seen += "toast:$text" }
             override suspend fun shareText(text: String) { seen += "share:$text" }
             override suspend fun shareFile(path: String) { seen += "shareFile:$path" }
-            override suspend fun openFile(path: String) { seen += "open:$path" }
+            override suspend fun openFile(path: String, asText: Boolean) { seen += "open:$path" + if (asText) " as text" else "" }
+            override suspend fun head(path: String): ByteArray = ByteArray(0)
             override suspend fun pickFile(accept: String?): String? = "receipt.jpg".also { seen += "pick:$accept" }
         }
         val b = bridge(id, ui)
@@ -192,6 +193,34 @@ class MiniAppBridgeTest {
         assertEquals("bad_args", call(b, "openFile", """{"path":"../app.db"}""").errorCode())
         assertEquals("bad_args", call(b, "share", """{"path":"/etc/hosts"}""").errorCode())
         assertEquals(listOf("toast:已记下", "share:本月 12 元", "shareFile:a/b.png", "open:a/b.png", "pick:image/*"), ui.seen)
+    }
+
+    @Test fun openFileShowsActiveContentAsText() = runTest {
+        val id = create()
+        // 导入的数据里能带进 data/files 的网页、SVG：打开时一律当文字看，不跑脚本、不联网
+        val heads = mapOf(
+            "page.html" to "<p>hi</p>", "pic.svg" to "<svg/>", "feed.xml" to "x", "a.HTM" to "", "b.xhtml" to "",
+            "noext" to "\uFEFF  <!doctype html><script>fetch('//x')</script>", "data.bin" to "<svg onload=alert(1)>",
+            "photo.png" to "\u0089PNG", "notes.txt" to "plain", "report.pdf" to "%PDF-1.7",
+        )
+        val ui = object : MiniAppBridge.Ui {
+            val seen = mutableListOf<String>()
+            override suspend fun toast(text: String) = Unit
+            override suspend fun shareText(text: String) = Unit
+            override suspend fun shareFile(path: String) = Unit
+            override suspend fun openFile(path: String, asText: Boolean) { seen += "$path:$asText" }
+            override suspend fun head(path: String): ByteArray = heads.getValue(path).toByteArray()
+            override suspend fun pickFile(accept: String?): String? = null
+        }
+        val b = bridge(id, ui)
+        heads.keys.forEach { assertEquals(JsonNull, call(b, "openFile", """{"path":"$it"}""").value()) }
+        assertEquals(
+            listOf(
+                "page.html:true", "pic.svg:true", "feed.xml:true", "a.HTM:true", "b.xhtml:true", "noext:true", "data.bin:true",
+                "photo.png:false", "notes.txt:false", "report.pdf:false",
+            ),
+            ui.seen,
+        )
     }
 
     @Test fun changesOfThisAppReachThePage() = runTest {

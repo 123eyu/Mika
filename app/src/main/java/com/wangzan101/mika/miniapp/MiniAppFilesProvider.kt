@@ -28,14 +28,22 @@ class MiniAppFilesProvider : FileProvider() {
         private const val DIR = "miniapp-share"
         private const val KEEP_MS = 24 * 60 * 60 * 1000L
 
-        /** 把 [file] 复制一份交出去用的只读地址；文件不在抛 [java.io.FileNotFoundException]。 */
-        fun copy(context: Context, file: File): Uri {
+        /**
+         * 把 [file] 复制一份交出去用的只读地址，复制件叫 [name]（默认原名；当文字看时加 .txt）；
+         * 文件不在抛 [java.io.FileNotFoundException]。
+         */
+        fun copy(context: Context, file: File, name: String = file.name): Uri {
             if (!file.isFile) throw java.io.FileNotFoundException(file.name)
+            return write(context, name) { file.copyTo(it) }
+        }
+
+        /** 在一个新的随机目录里由 [fill] 写出叫 [name] 的文件，返回它的只读地址（导出的包也走这里）。 */
+        fun write(context: Context, name: String, fill: (File) -> Unit): Uri {
             val root = File(context.cacheDir, DIR)
             val cutoff = System.currentTimeMillis() - KEEP_MS
             root.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.deleteRecursively() }
-            val out = File(root, UUID.randomUUID().toString()).apply { mkdirs() }.resolve(file.name)
-            file.copyTo(out)
+            val out = File(root, UUID.randomUUID().toString()).apply { mkdirs() }.resolve(name)
+            fill(out)
             return getUriForFile(context, "${context.packageName}.miniappfiles", out)
         }
     }

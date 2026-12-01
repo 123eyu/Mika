@@ -352,4 +352,20 @@ class MiniAppStoreTest {
         assertEquals(3L, store.dataVersion(id))
         assertEquals(listOf(id, id, id), changes)
     }
+
+    @Test fun importDataFillsTheNewAppAndRefreshes() {
+        val from = create()
+        add(from.id, 5, "a")
+        add(from.id, 6, "b")
+        val exported = tmp.root.resolve("export.db")
+        MiniAppPackage.exportData(store.db(from.id), exported, JdbcOpener)
+        val to = store.create(ledger, ui, AppOrigin.Imported, null)
+        changes.clear()
+
+        assertEquals(2, store.importData(to.id, exported))
+        assertEquals(mapOf("entries" to 2), store.engine(to.id, ZoneOffset.UTC).counts())
+        assertEquals(listOf("import"), store.db(to.id).query("SELECT DISTINCT _source FROM entries").rows.map { it.single() })
+        // 打开着的界面靠它刷新
+        assertEquals(listOf(to.id), changes)
+    }
 }

@@ -176,7 +176,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
 
 /** 种类和什么时候：「定时 · 每天 09:00」「网页条件 · 每 60 分钟检查一次」「通知 · 来自 微信」。 */
 @Composable
-private fun describe(f: FeedDecl, appLabels: List<String>): String {
+internal fun describe(f: FeedDecl, appLabels: List<String>): String {
     val kind: String
     val detail: String
     val schedule = f.on.schedule
