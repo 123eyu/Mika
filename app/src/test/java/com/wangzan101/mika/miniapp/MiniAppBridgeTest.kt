@@ -12,7 +12,7 @@ import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
 import com.wangzan101.mika.core.miniapp.PageCaller
 import com.wangzan101.mika.core.miniapp.parseManifest
-import com.wangzan101.mika.core.screen.observation.Untrusted
+import com.wangzan101.mika.core.miniapp.PageValues
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -128,7 +128,7 @@ class MiniAppBridgeTest {
         assertTrue(host.asked.isEmpty())
         val declared = create(ledger.copy(uses = setOf("task"), actions = ledger.actions + ask))
         call(bridge(declared, page = PageCaller { true }), "run", """{"action":"look_up","params":{"what":"牛奶"}}""").value()
-        assertEquals(listOf("查 " + Untrusted.wrap("牛奶", "miniapp:$declared")), host.asked)
+        assertEquals(listOf("查 " + PageValues.mark("牛奶")), host.asked)
     }
 
     /**

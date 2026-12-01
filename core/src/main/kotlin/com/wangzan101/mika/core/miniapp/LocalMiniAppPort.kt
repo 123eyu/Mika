@@ -117,13 +117,13 @@ class LocalMiniAppPort(
     // ---- ask_mika、ai、script ----
 
     /**
-     * 派给 Mika：调用方就是 Mika 时不派（它自己办）。目标里填进来的值不管哪个小应用一律包成不可信的数据
-     * （出处 `miniapp:<id>`）：模板原文是导入时给用户看过的指令（设计稿 §15），填进来的是页面给的，用户没看过。
+     * 派给 Mika：调用方就是 Mika 时不派（它自己办）。目标里填进来的值不管哪个小应用一律用 [PageValues.mark] 标上，
+     * 目标存的还是原字，交给模型时才包成不可信的数据：模板原文是导入时给用户看过的指令（设计稿 §15），填进来的是页面给的，用户没看过。
      * 页面发起的要用户刚点过页面（[PageCaller.takeTouch]）：模板参数先查好，参数不对不用掉这一下点按。
      */
     private suspend fun ask(id: String, d: ActionResult.Deferred, allowAsk: Boolean, page: PageCaller?): ActionResult {
         if (!allowAsk) return ActionResult.Rejected("ask_from_mika", "you are Mika; do the task yourself")
-        val goal = fill(d.decl.goal.orEmpty(), d) { PageValues.wrap(id, it) }
+        val goal = fill(PageValues.plain(d.decl.goal.orEmpty()), d, PageValues::mark)
         if (page != null && !page.takeTouch()) {
             return ActionResult.Rejected("needs_gesture", "ask_mika runs only right after the user taps the page; call it from a button (mika-ask)")
         }

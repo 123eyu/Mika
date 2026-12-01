@@ -144,7 +144,7 @@ class ConversationSearch(
      * 第一项是用户这次打的字,可能是空串。
      */
     private fun shown(text: String): List<String> {
-        val paged = AttachedPage.parse(PageValues.shown(text))
+        val paged = AttachedPage.parse(PageValues.plain(text))
         val quoted = QuoteMessage.parse(paged.words)
         val attached = AttachmentLines.parse(quoted.words)
         val words = UserScreenMessage.parse(attached.words).words
