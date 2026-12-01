@@ -4,3 +4,4 @@ More tools come in when you first use them
 <!-- needs: web_read_page, web_navigate --> - Web pages: web_read_page reads a page's text by its url; web_navigate opens the page in the built-in browser and brings in the tools to read and operate it.
 <!-- needs: run_command --> - Files and commands: run_command runs a shell command in the Linux sandbox and brings in the file tools.
 <!-- needs: phone_data_read --> - Phone data: phone_data_read reads SMS, calls, contacts, calendar, health, photos and files, location, usage and settings directly, and brings in the tools to change them and to send a text.
+<!-- needs: miniapp_open --> - Mini apps: miniapp_open lists the user's mini apps (small tools with their own data) and brings in the tools to query them, record into them and change them.

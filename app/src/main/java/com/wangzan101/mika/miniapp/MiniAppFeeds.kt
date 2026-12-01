@@ -28,7 +28,10 @@ object MiniAppFeeds {
     @Synchronized fun removeAll(context: Context, appId: String) =
         try { switch(context).removeAll(appId) } finally { NoticeFeedListener.sync(context) }
 
-    /** 回退到别的版本后（Task 23）：开着的数据来源按当前版本重排，当前版本没有的关掉；返回没能重开的数据来源 id。 */
+    /**
+     * 当前版本换了之后（存了新版本，设计稿 §11.3；回退成功，§11.4；都经 [MiniApps] 的保存回调）：
+     * 开着的数据来源按当前版本重排，当前版本没有的关掉；返回没能重开的数据来源 id。
+     */
     @Synchronized fun resync(context: Context, appId: String): List<String> =
         try { switch(context).resync(appId) } finally { NoticeFeedListener.sync(context) }
 
@@ -104,7 +107,7 @@ internal class FeedSwitch(
     }
 
     /**
-     * 当前版本和计划对齐（设计稿 §11.4「数据来源回到那一版」）：计划里写死了那一版的目标和时间，换了版本要重排。
+     * 当前版本和计划对齐（存新版本后，设计稿 §11.3；回退后，§11.4「数据来源回到那一版」）：计划里写死了那一版的目标和时间，换了版本要重排。
      * 开着的先关再按当前清单开（种类变了也不留旧计划）；当前清单里没有的只关掉，绑定的应用留着。返回没能重开的 id。
      */
     fun resync(appId: String): List<String> {
