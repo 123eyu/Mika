@@ -60,9 +60,9 @@ internal class MiniAppCapability(
 
     /**
      * 数据来源的 Run：目标里的固定收尾（英文、带小应用 id）不是用户的话，回复语言只按数据来源自己写的 goal 定。
-     * 页面派的活（ask_mika）：页面填进目标的值（[PageValues]）不是用户的话，记忆、技能的引文不能拿它当用户说过的。
+     * 页面派的活（ask_mika）填进目标的值由 [com.wangzan101.mika.core.agent.UserWords] 统一去掉，这里不用管。
      */
-    override fun userWords(text: String): String = PageValues.ownWords(if (spec.miniappScope != null) Feeds.ownGoal(text) else text)
+    override fun userWords(text: String): String = if (spec.miniappScope != null) Feeds.ownGoal(text) else text
 
     /** 用户答过话（回答了 ask_user 一类的追问）。 */
     override fun onUserAnswered(ctx: ToolContext) {
