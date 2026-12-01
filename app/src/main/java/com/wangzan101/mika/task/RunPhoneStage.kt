@@ -136,7 +136,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
             // 只用 USB 命令起过的助手停了:照实说要再运行命令,不让人去找无线调试
             throw PhoneUnavailable(
                 when (phoneServices.shellControl.restart) {
-                    HelperRestart.UsbCommand -> NO_PHONE_HELPER_USB
+                    HelperRestart.UsbCommand, HelperRestart.LocalPort -> NO_PHONE_HELPER_USB
                     HelperRestart.Shizuku -> NO_PHONE_HELPER_SHIZUKU
                     HelperRestart.Wireless, HelperRestart.None -> NO_PHONE_HELPER
                 },
