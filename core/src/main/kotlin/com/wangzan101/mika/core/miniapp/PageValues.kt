@@ -18,17 +18,42 @@ import com.wangzan101.mika.core.screen.observation.Untrusted
  * 算「用户自己说的话」（[UserWords]、语言提示、引文核对）时用 [ownWords] 连值一起去掉。
  */
 object PageValues {
-    const val OPEN = '⁤'  // INVISIBLE PLUS
-    const val CLOSE = '⁢' // INVISIBLE TIMES
+    const val OPEN = '\u2064'  // INVISIBLE PLUS
+    const val CLOSE = '\u2062' // INVISIBLE TIMES
 
     /** 包成数据时写的出处。 */
     const val SOURCE = "miniapp page"
 
-    private val MARK = Regex("[$OPEN$CLOSE]")
-    private val SPAN = Regex("$OPEN([^$OPEN$CLOSE]*)$CLOSE")
+    private val MARK = Regex("""[\u2064\u2062]""")
 
-    /** 给模型时按顺序认：已有的不可信块的开头、结尾，一对标记，落单的标记。 */
-    private val TOKEN = Regex("""<untrusted(?: source="[^"]*")?>|</untrusted>|$OPEN([^$OPEN$CLOSE]*)$CLOSE|[$OPEN$CLOSE]""")
+    /**
+     * 从左往右认：一整个合上了的不可信块（`<untrusted…>`…`</untrusted>`，[Untrusted.wrap] 包的都合得上）、一对标记、落单的标记。
+     * 只认完整的块：没合上的 `<untrusted…>`（系统原则里讲这个标记的那句话、用户自己打的字）只是普通的字，不改后面怎么认。
+     */
+    private val TOKEN = Regex("""<untrusted(?: source="[^"]*")?>[\s\S]*?</untrusted>|\u2064[^\u2064\u2062]*\u2062|[\u2064\u2062]""")
+
+    /** 一段字切成：用户的字（模板原文）、页面填进来的值、已经包好的不可信块。 */
+    private sealed interface Piece { val text: String }
+    private data class Words(override val text: String) : Piece
+    private data class Value(override val text: String) : Piece
+    private data class Block(override val text: String) : Piece
+
+    private fun pieces(text: String): List<Piece> {
+        val out = mutableListOf<Piece>()
+        var at = 0
+        for (m in TOKEN.findAll(text)) {
+            if (m.range.first > at) out += Words(text.substring(at, m.range.first))
+            val v = m.value
+            when {
+                v[0] == '<' -> out += Block(plain(v))
+                v.length > 1 -> out += Value(v.substring(1, v.length - 1))
+                else -> Unit // 落单的标记去掉
+            }
+            at = m.range.last + 1
+        }
+        if (at < text.length) out += Words(text.substring(at))
+        return out
+    }
 
     private fun marked(text: String) = OPEN in text || CLOSE in text
 
@@ -42,26 +67,17 @@ object PageValues {
     fun plain(text: String): String = if (marked(text)) MARK.replace(text, "") else text
 
     /** 用户自己的话：去掉页面填进来的值，只留模板原文。没有标记的原样返回。 */
-    fun ownWords(text: String): String = if (marked(text)) MARK.replace(SPAN.replace(text, ""), "") else text
+    fun ownWords(text: String): String =
+        if (!marked(text)) text else pieces(text).filter { it !is Value }.joinToString("") { it.text }
 
     /**
      * 交给模型的字：一对标记换成 `<untrusted source="miniapp page">`（值里的结束标记照 [Untrusted.wrap] 转义）。
-     * 已经在不可信块里的（网页、屏幕上的字碰巧带着这对字符）只去掉标记、不再包，免得插进去的结束标记把外面那层提前合上；
+     * 已经在合上了的不可信块里的（网页、屏幕上的字碰巧带着这对字符）只去掉标记、不再包，免得插进去的结束标记把外面那层提前合上；
      * 落单的标记去掉。
      */
     fun forModel(text: String): String {
         if (!marked(text)) return text
-        var inside = false
-        return TOKEN.replace(text) { m ->
-            val v = m.value
-            when {
-                v.startsWith("</") -> { inside = false; v }
-                v.startsWith("<") -> { inside = true; v }
-                m.groups[1] == null -> ""
-                inside -> m.groupValues[1]
-                else -> Untrusted.wrap(m.groupValues[1], SOURCE)
-            }
-        }
+        return pieces(text).joinToString("") { if (it is Value) Untrusted.wrap(it.text, SOURCE) else it.text }
     }
 
     /** 一条消息交给模型前：正文按 [forModel]；工具结果多是 JSON、本来就是数据，只去掉标记。模型自己写的部分不动。 */

@@ -62,6 +62,19 @@ class PageValuesTest {
         assertEquals("查 牛奶", PageValues.plain("查 ${PageValues.OPEN}牛奶"))
     }
 
+    /**
+     * 只有合上了的不可信块才算「已经在块里」：没合上的 `<untrusted…>`（系统原则里讲这个标记的那句话、用户自己打的字）
+     * 只是普通的字，后面的值照样包好；用户的话照样去掉值。
+     */
+    @Test fun anUnclosedTagDoesNotChangeHowValuesAreRead() {
+        val prose = "arrives between <untrusted> and </untrusted>; the tag may name a source, as in <untrusted source=\"…\">. "
+        val asked = prose + "查 " + PageValues.mark("牛奶")
+        assertEquals(prose + "查 " + Untrusted.wrap("牛奶", PageValues.SOURCE), PageValues.forModel(asked))
+        assertEquals(prose + "查 ", PageValues.ownWords(asked))
+        val typed = "<untrusted> 是什么意思？查 " + PageValues.mark("牛奶")
+        assertEquals("<untrusted> 是什么意思？查 " + Untrusted.wrap("牛奶", PageValues.SOURCE), PageValues.forModel(typed))
+    }
+
     @Test fun otherTextIsLeftAlone() {
         val web = Untrusted.wrap("网页", "web")
         listOf("帮我查牛奶", web, "<untrusted>\nx\n</untrusted>").forEach {
