@@ -72,7 +72,10 @@ class MiniApps private constructor(context: Context) {
     // 存了新版本、回退成功后数据来源按当前清单重排（设计稿 §11.3、§11.4）；重排不成只记日志，版本照样算换了
     private val saver = MiniAppSaver(store, WebUiProbe(app), zone, onVersionChanged = ::resyncFeeds)
 
-    val port = LocalMiniAppPort(store, saver, AndroidMiniAppHost(app), zone, ::onSignals)
+    /** 端口要宿主办的事；界面的桥也问它这台手机能不能跑脚本动作（不能时按钮置灰）。 */
+    val host = AndroidMiniAppHost(app)
+
+    val port = LocalMiniAppPort(store, saver, host, zone, ::onSignals)
 
     /** 同时到的几次信号排队起草：先后两次都按旧登记判断会重复起草。 */
     private val drafting = Mutex()

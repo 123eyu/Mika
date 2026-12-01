@@ -69,7 +69,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 - goal、prompt 里用 {{参数名}} 填这次调用的参数。**每个 {{名字}} 都必须写进这个动作的 params**,否则存不进去。模板只填值,不能拼 SQL。
 - ask_mika 是给界面上的按钮(mika-ask)用的:Mika 自己调它会被拒,该办的事直接办。goal 里写清去哪看、看完用 `miniapp_run` 调哪个写动作、参数怎么填。
 - ai 有 then 时,prompt 要求模型只回一个 JSON 对象,键就是那个写动作的参数。
-- script:file 是包里 scripts/ 下的 Python 文件,随 files 一起存。inputs 是名字 → 只读 SQL,先跑好连同调用参数写成一个 JSON 文件,路径是脚本的第一个参数,内容是 {"params": …, "inputs": {名字: {"columns": […], "rows": […]}}}。脚本不碰数据库,只在标准输出最后一行打 {"writes": [{"action": 写动作, "params": {…}}], "message": "一句说明"};writes 里只能出现动作声明的 writes 里列出的写动作,整次是一批,限时 60 秒。inputs 里的 money 是分,写回去的参数要换成元。
+- script:file 是包里 scripts/ 下的 Python 文件,随 files 一起存。inputs 是名字 → 只读 SQL,先跑好连同调用参数写成一个 JSON 文件,路径是脚本的第一个参数,内容是 {"params": …, "inputs": {名字: {"columns": […], "rows": […]}}}。脚本不碰数据库,只在标准输出最后一行打 {"writes": [{"action": 写动作, "params": {…}}], "message": "一句说明"};writes 里只能出现动作声明的 writes 里列出的写动作,整次是一批,限时 60 秒。inputs 里的 money 是分,写回去的参数要换成元。界面上的按钮用 <mika-run>:没有沙箱的手机跑不了脚本,它会自动置灰并写明原因,自己写的按钮做不到。
 
 ### 数据来源(feeds)
 
@@ -126,6 +126,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 | <mika-calendar> | query="SQL";date="列";label="列" | 按日期列显示的月历,date 列可以是 date 或 time |
 | <mika-empty> | text="文字" | 一句空状态提示 |
 | <mika-ask> | action="ask_mika 动作";params='JSON 对象' | 「派 Mika 去办」按钮,带 Mika 标记,文字是动作的 title;没有参数写 params="{}" |
+| <mika-run> | action="script 或 ai 动作";params='JSON 对象' | 跑这个动作的按钮,文字是动作的 title,跑完提示脚本给的 message;这台手机跑不了(没有沙箱时的脚本动作)时置灰并写明原因 |
 | <mika-source-badge> | source="…";batch="撤销编号",或 table="表" row="_id" | 行的来源标记(「Mika 记的」「自动记的」)和「撤销这条」(撤销插入这一行的那一批);source 是 user 时不显示;列表、清单已自带 |
 
 ### 桥:页面里的 mika

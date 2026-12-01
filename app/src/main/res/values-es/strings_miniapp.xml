@@ -30,6 +30,8 @@
     <string name="miniapp_ui_other">Otro</string>
     <string name="miniapp_ui_prev_month">Mes anterior</string>
     <string name="miniapp_ui_next_month">Mes siguiente</string>
+    <string name="miniapp_ui_done">Hecho</string>
+    <string name="miniapp_ui_cannot_run">Este teléfono no puede ejecutar scripts</string>
     <string name="miniapp_ask_mika">Preguntar a Mika</string>
     <string name="miniapp_edit">Modificar</string>
     <string name="miniapp_ask_about">"Sobre %1$s: "</string>

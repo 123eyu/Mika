@@ -328,6 +328,10 @@ button:disabled { cursor: default; opacity: 0.6; }
 .mk-cal-more { opacity: 0.65; }
 .mk-cal-detail { margin: 8px 4px 2px; padding-left: 18px; font-size: 0.875rem; }
 
+/* 跑一个动作；这台手机跑不了时置灰并写明原因 */
+.mk-run { min-height: 44px; }
+.mk-run-why { margin-left: 10px; font-size: 0.8125rem; opacity: 0.7; }
+
 /* 派 Mika 去办 */
 .mk-ask {
   display: inline-flex;

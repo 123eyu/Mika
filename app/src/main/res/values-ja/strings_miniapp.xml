@@ -30,6 +30,8 @@
     <string name="miniapp_ui_other">その他</string>
     <string name="miniapp_ui_prev_month">前の月</string>
     <string name="miniapp_ui_next_month">次の月</string>
+    <string name="miniapp_ui_done">完了しました</string>
+    <string name="miniapp_ui_cannot_run">この端末ではスクリプトを実行できません</string>
     <string name="miniapp_ask_mika">Mika に聞く</string>
     <string name="miniapp_edit">手直し</string>
     <string name="miniapp_ask_about">%1$s について：</string>

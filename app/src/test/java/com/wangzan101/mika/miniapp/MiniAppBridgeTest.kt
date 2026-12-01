@@ -154,6 +154,23 @@ class MiniAppBridgeTest {
         assertEquals("money", v["tables"]!!.jsonObject["entries"]!!.jsonObject["columns"]!!.jsonObject["amount"]!!.jsonObject["type"]!!.jsonPrimitive.content)
     }
 
+    @Test fun schemaMarksScriptActionsThisPhoneCannotRun() = runTest {
+        val categorize = ActionDecl(
+            "自动归类", ActionKind.script, file = "scripts/categorize.py",
+            inputs = mapOf("rows" to "SELECT _id, note FROM entries"), writes = listOf("add"),
+        )
+        val m = ledger.copy(uses = setOf("script"), actions = ledger.actions + ("categorize" to categorize))
+        val id = store.create(m, files + ("scripts/categorize.py" to "print('{}')".toByteArray()), AppOrigin.Own, null).id
+        fun actions(scripts: Boolean) =
+            call(MiniAppBridge(id, port, this, { posted += it }, scriptsAvailable = { scripts }), "schema", "{}").value().jsonObject["actions"]!!.jsonObject
+        // 没有沙箱（非 arm64）：脚本动作带上 unavailable，界面上的按钮据此置灰；别的动作不带
+        val off = actions(scripts = false)
+        assertEquals("no_sandbox", off["categorize"]!!.jsonObject["unavailable"]!!.jsonPrimitive.content)
+        assertTrue(off.filterKeys { it != "categorize" }.values.none { "unavailable" in it.jsonObject })
+        // 能跑：和 app.json 里一个样子
+        assertEquals(MiniAppBridge.schema(m)["actions"], actions(scripts = true))
+    }
+
     @Test fun undoByBatchOrRow() = runTest {
         val id = create()
         val b = bridge(id)

@@ -30,6 +30,8 @@
     <string name="miniapp_ui_other">其他</string>
     <string name="miniapp_ui_prev_month">上个月</string>
     <string name="miniapp_ui_next_month">下个月</string>
+    <string name="miniapp_ui_done">完成了</string>
+    <string name="miniapp_ui_cannot_run">这台手机不能跑脚本动作</string>
     <string name="miniapp_ask_mika">问 Mika</string>
     <string name="miniapp_edit">改一改</string>
     <string name="miniapp_ask_about">关于%1$s：</string>

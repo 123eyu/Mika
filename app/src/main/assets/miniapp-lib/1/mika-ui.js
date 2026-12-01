@@ -24,7 +24,8 @@
  *     run 查询、汇总动作                         {"columns": […], "rows": [{列: 值}…], "total": n}（money 是元）
  *     run 其余动作（ask_mika、ai、script）        原生给什么就是什么，组件只看成功与否
  *     query    [{列: 值}…]（库里存的值，money 是分；最多 1,000 行）
- *     schema   {"tables": …, "actions": …}，和 app.json 里这两项同一个样子（省掉默认值的字段）
+ *     schema   {"tables": …, "actions": …}，和 app.json 里这两项同一个样子（省掉默认值的字段）；
+ *              这台手机跑不了的动作多一个 "unavailable": "原因码"（没有沙箱时脚本动作是 "no_sandbox"）
  *     toast、share、openFile  null
  *     pickFile 存进 data/files/ 后的相对路径；用户取消时 null
  * 数据变了：原生执行 window.__mikaChanged()；mika.onChange(cb) 登记的回调逐个调用。
@@ -135,6 +136,8 @@
     other: 'Other',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
+    done: 'Done',
+    cannotRun: "This phone can't run scripts",
   };
 
   function S(key) {
@@ -1132,6 +1135,48 @@
     }
   }
 
+  // ---------------------------------------------------------------- mika-run
+
+  /**
+   * 跑一个声明的动作的按钮（多半是 script、ai），文字是动作的 title；跑完提示动作给的说明（note），没有说明时提示「完成了」。
+   * schema 里这个动作带着 unavailable（这台手机没有沙箱时的脚本动作）时按钮置灰、旁边写明原因，点不了（设计稿 §7.5）。
+   */
+  class MikaRun extends Component {
+    static get observedAttributes() { return ['action', 'params']; }
+
+    fetchData() { return schema(); }
+
+    render(s) {
+      var self = this;
+      var name = this.attr('action');
+      var action = s.actions[name];
+      var b = el('button', 'mk-secondary mk-run', (action && action.title) || name);
+      b.type = 'button';
+      if (action && action.unavailable) {
+        b.disabled = true;
+        var why = el('span', 'mk-run-why', S('cannotRun'));
+        this.replaceChildren(b, why);
+        return;
+      }
+      b.addEventListener('click', function () {
+        var params;
+        try {
+          params = JSON.parse(self.attr('params') || '{}');
+        } catch (e) {
+          toast(S('failed') + ': params');
+          return;
+        }
+        b.disabled = true;
+        mika.run(name, params).then(function (v) {
+          toast((v && typeof v.note === 'string' && v.note) || S('done'));
+        }, function (e) {
+          toast(S('failed') + ': ' + detailOf(e));
+        }).then(function () { b.disabled = false; });
+      });
+      this.replaceChildren(b);
+    }
+  }
+
   // ---------------------------------------------------------------- 注册
 
   var defs = {
@@ -1143,6 +1188,7 @@
     'mika-calendar': MikaCalendar,
     'mika-empty': MikaEmpty,
     'mika-ask': MikaAsk,
+    'mika-run': MikaRun,
     'mika-source-badge': MikaSourceBadge,
   };
   Object.keys(defs).forEach(function (tag) {

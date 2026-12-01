@@ -228,6 +228,7 @@ text、number、money（存整数分）、bool、time（毫秒时间戳）、dat
 | mika-calendar | 按日期列显示的月历 |
 | mika-empty | 空状态 |
 | mika-ask | 「派 Mika 去办」按钮，绑定一个 ask_mika 动作 |
+| mika-run | 跑一个 script、ai 动作的按钮；这台手机跑不了时置灰（§7.5） |
 | mika-source-badge | 行的来源标记和「撤销这条」 |
 
 颜色、字体、圆角跟随 Mika 当前主题与深浅色（运行时把主题变量注入页面）。组件直接认表结构，模型写界面时多半是在拼组件，页面短、质量稳。组件库升级时旧版本目录保留，小应用固定引用自己那一版。

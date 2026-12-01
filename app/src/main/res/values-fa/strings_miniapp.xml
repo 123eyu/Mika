@@ -30,6 +30,8 @@
     <string name="miniapp_ui_other">سایر</string>
     <string name="miniapp_ui_prev_month">ماه قبل</string>
     <string name="miniapp_ui_next_month">ماه بعد</string>
+    <string name="miniapp_ui_done">انجام شد</string>
+    <string name="miniapp_ui_cannot_run">این گوشی نمی‌تواند اسکریپت اجرا کند</string>
     <string name="miniapp_ask_mika">از Mika بپرس</string>
     <string name="miniapp_edit">تغییر بده</string>
     <string name="miniapp_ask_about">"درباره‌ی %1$s: "</string>

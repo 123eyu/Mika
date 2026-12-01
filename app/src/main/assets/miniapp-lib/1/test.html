@@ -51,6 +51,9 @@
         add_todo: { title: 'Add to-do', kind: 'insert', table: 'todos' },
         check: { title: 'Done', kind: 'update', table: 'todos', params: ['done'] },
         check_now: { title: 'Check prices now', kind: 'ask_mika', goal: 'Look up today\'s prices' },
+        // 脚本动作：tidy 能跑；sort_out 像没有沙箱的手机那样带着 unavailable（原生的 schema 这样给）
+        tidy: { title: 'Tidy up', kind: 'script', file: 'scripts/tidy.py', writes: ['check'] },
+        sort_out: { title: 'Sort out', kind: 'script', file: 'scripts/sort.py', writes: ['check'], unavailable: 'no_sandbox' },
       },
     };
 
@@ -199,6 +202,8 @@
         var decl = SCHEMA.actions[a.action];
         if (!decl) fail('no_action', 'no action "' + a.action + '"');
         if (decl.kind === 'ask_mika') return { asked: true };
+        if (decl.unavailable) fail(decl.unavailable, 'this phone cannot run script actions');
+        if (decl.kind === 'script') return { batch: ++batch, op: 'update', rows: [], note: 'Tidied 2' };
         if (decl.kind === 'query') {
           var rows = DB[decl.table].slice().sort(function (x, y) { return y.at - x.at; }).slice(0, decl.limit);
           var cols = ['_id'].concat(Object.keys(SCHEMA.tables[decl.table].columns), ['_source']);
@@ -264,7 +269,7 @@
         submit: '提交', saved: '已记下', delete: '删除', confirmDelete: '删除？', deleted: '已删除',
         undo: '撤销这条', undone: '已撤销', empty: '暂无数据', byMika: 'Mika 记的', auto: '自动记的',
         imported: '导入的', asked: '已派给 Mika', loadFailed: '读不出来', failed: '没成功', chooseFile: '选文件',
-        other: '其他', prevMonth: '上个月', nextMonth: '下个月',
+        other: '其他', prevMonth: '上个月', nextMonth: '下个月', done: '完成了', cannotRun: '这台手机不能跑脚本动作',
       };
       var dark = matchMedia('(prefers-color-scheme: dark)').matches;
       var s = document.documentElement.style;
@@ -327,6 +332,10 @@
 
   <div class="case">mika-ask</div>
   <mika-ask action="check_now" params="{}"></mika-ask>
+
+  <div class="case">mika-run (script action that runs / one this phone can't run: greyed)</div>
+  <mika-run id="runon" action="tidy" params="{}"></mika-run>
+  <mika-run id="runoff" action="sort_out"></mika-run>
 
   <div class="case">mika-source-badge (mika / feed / import / user=hidden)</div>
   <p>
@@ -414,6 +423,20 @@
       check(del.classList.contains('mk-armed'), 'first tap arms delete');
       del.click();
       return wait(300).then(function () { check(rows() === 4, 'second tap deletes, got ' + rows()); });
+    }).then(function () {
+      // mika-run：能跑的点了就跑、提示脚本的说明；跑不了的置灰、写明原因，点了也不调桥
+      var on = $('#runon button'), off = $('#runoff button');
+      check(on && !on.disabled, 'runnable action button is enabled');
+      check(off && off.disabled, 'action this phone cannot run is greyed');
+      var why = (window.mikaStrings && window.mikaStrings.cannotRun) || "This phone can't run scripts";
+      check(document.getElementById('runoff').textContent.indexOf(why) >= 0, 'greyed button says why');
+      var runs = window.__fake.calls.filter(function (c) { return c === 'run'; }).length;
+      off.click();
+      on.click();
+      return wait(200).then(function () {
+        check(window.__fake.calls.filter(function (c) { return c === 'run'; }).length === runs + 1, 'only the runnable button called run');
+        check(window.__fake.toasts.indexOf('Tidied 2') >= 0, 'toast shows the script message: ' + window.__fake.toasts.join(' | '));
+      });
     }).then(function () {
       check(unexpectedErrors() === 0, 'still no visible errors');
       var text = problems.length ? 'SELFTEST FAIL\n' + problems.join('\n') : 'SELFTEST PASS (' + window.__fake.calls.length + ' bridge calls, toasts: ' + window.__fake.toasts.join(' | ') + ')';

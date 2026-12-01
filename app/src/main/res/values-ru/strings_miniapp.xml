@@ -30,6 +30,8 @@
     <string name="miniapp_ui_other">Другое</string>
     <string name="miniapp_ui_prev_month">Предыдущий месяц</string>
     <string name="miniapp_ui_next_month">Следующий месяц</string>
+    <string name="miniapp_ui_done">Готово</string>
+    <string name="miniapp_ui_cannot_run">Этот телефон не может запускать скрипты</string>
     <string name="miniapp_ask_mika">Спросить Mika</string>
     <string name="miniapp_edit">Изменить</string>
     <string name="miniapp_ask_about">"О «%1$s»: "</string>

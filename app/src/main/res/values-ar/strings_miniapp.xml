@@ -30,6 +30,8 @@
     <string name="miniapp_ui_other">أخرى</string>
     <string name="miniapp_ui_prev_month">الشهر السابق</string>
     <string name="miniapp_ui_next_month">الشهر التالي</string>
+    <string name="miniapp_ui_done">تم</string>
+    <string name="miniapp_ui_cannot_run">لا يمكن لهذا الهاتف تشغيل النصوص البرمجية</string>
     <string name="miniapp_ask_mika">اسأل Mika</string>
     <string name="miniapp_edit">تعديل</string>
     <string name="miniapp_ask_about">"بخصوص %1$s: "</string>

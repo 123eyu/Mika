@@ -404,7 +404,7 @@ class MiniAppActivity : ComponentActivity() {
         val theme = if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar
         val web = PageView(ContextThemeWrapper(this, theme))
         web.setBackgroundColor(bg.toArgb())
-        val bridge = MiniAppBridge(appId, mini.port, web.scope, post = web::post, ui = screen)
+        val bridge = MiniAppBridge(appId, mini.port, web.scope, post = web::post, ui = screen, scriptsAvailable = mini.host::scriptsAvailable)
         bridge.watch(mini.changes)
         MiniAppWebSetup.install(web, appId, mini.store.uiDir(appId), manifest, bridge, probeMode = false, look = look, onRenderGone = onGone)
         if (BuildConfig.DEBUG) web.webChromeClient = ConsoleToLog(appId)
@@ -606,6 +606,8 @@ class MiniAppActivity : ComponentActivity() {
             "other" to R.string.miniapp_ui_other,
             "prevMonth" to R.string.miniapp_ui_prev_month,
             "nextMonth" to R.string.miniapp_ui_next_month,
+            "done" to R.string.miniapp_ui_done,
+            "cannotRun" to R.string.miniapp_ui_cannot_run,
         )
 
         /**

@@ -1,6 +1,7 @@
 package com.wangzan101.mika.miniapp
 
 import android.webkit.JavascriptInterface
+import com.wangzan101.mika.core.miniapp.ActionKind
 import com.wangzan101.mika.core.miniapp.ActionResult
 import com.wangzan101.mika.core.miniapp.MiniAppJson
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
@@ -33,6 +34,7 @@ import kotlinx.serialization.json.put
  * - run：来源固定 `user`，ask_mika 允许（端口按清单的 uses 放行：没声明 task 回 not_declared）
  * - query：只读 SQL，最多 1,000 行（不是给模型的 50 行），值原样（money 是分）
  * - undo：按撤销编号，或按行（插入这一行的那一批）；来源 `user`
+ * - schema：[scriptsAvailable] 为假（这台手机没有沙箱）时脚本动作带 `"unavailable": "no_sandbox"`，组件据此把按钮置灰（设计稿 §7.5）
  * - toast、share、openFile、pickFile：交给界面一侧 [ui]；没有（试跑、单测）时回 unsupported
  *
  * 只有注解来自 Android：在 JVM 单测里能直接跑。[scope] 决定在哪个线程办（界面给 IO 线程），[post] 自己回主线程。
@@ -43,6 +45,7 @@ class MiniAppBridge(
     private val scope: CoroutineScope,
     private val post: (String) -> Unit,
     private val ui: Ui? = null,
+    private val scriptsAvailable: () -> Boolean = { true },
 ) {
     /** 要界面办的几件事。路径都是 data/files 下的相对路径，已检查过不出界。 */
     interface Ui {
@@ -115,7 +118,7 @@ class MiniAppBridge(
         }
         "schema" -> {
             val text = port.file(appId, "app.json") ?: throw BridgeError("no_app", "no mini app \"$appId\"")
-            schema(parseManifest(text).getOrElse { throw BridgeError("failed", it.message ?: "bad app.json") })
+            schema(parseManifest(text).getOrElse { throw BridgeError("failed", it.message ?: "bad app.json") }, scriptsAvailable())
         }
         "undo" -> {
             val batch = (args["batch"] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull
@@ -206,14 +209,23 @@ class MiniAppBridge(
 
         internal const val CHANGED = "window.__mikaChanged && window.__mikaChanged()"
 
-        /** `mika.schema()` 给的：app.json 里的 tables 与 actions，同一个样子（省掉默认值）。试跑的假桥也用它。 */
-        fun schema(manifest: MiniAppManifest): JsonObject {
+        /**
+         * `mika.schema()` 给的：app.json 里的 tables 与 actions，同一个样子（省掉默认值）。试跑的假桥也用它。
+         * [scripts] 为假时每个脚本动作多一个 `"unavailable": "no_sandbox"`（和端口拒绝时的 code 一样）。
+         */
+        fun schema(manifest: MiniAppManifest, scripts: Boolean = true): JsonObject {
             val full = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), manifest).jsonObject
+            val actions = full["actions"]?.jsonObject ?: JsonObject(emptyMap())
             return buildJsonObject {
                 put("tables", full["tables"] ?: JsonObject(emptyMap()))
-                put("actions", full["actions"] ?: JsonObject(emptyMap()))
+                put("actions", if (scripts) actions else JsonObject(actions.mapValues { (name, a) ->
+                    if (manifest.actions[name]?.kind != ActionKind.script) a else JsonObject(a.jsonObject + ("unavailable" to JsonPrimitive(NO_SANDBOX)))
+                }))
             }
         }
+
+        /** 脚本动作在这台手机上跑不了的原因码，和 `LocalMiniAppPort` 拒绝时一样。 */
+        internal const val NO_SANDBOX = "no_sandbox"
 
         private fun ok(value: JsonElement) = buildJsonObject {
             put("ok", true)
