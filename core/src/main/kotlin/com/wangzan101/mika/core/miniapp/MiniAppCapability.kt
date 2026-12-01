@@ -52,6 +52,9 @@ internal class MiniAppCapability(
         answeredSinceRefusal = false
     }
 
+    /** 数据来源的 Run：目标里的固定收尾（英文、带小应用 id）不是用户的话，回复语言只按数据来源自己写的 goal 定。 */
+    override fun userWords(text: String): String = if (spec.miniappScope != null) Feeds.ownGoal(text) else text
+
     /** 用户答过话（回答了 ask_user 一类的追问）。 */
     override fun onUserAnswered(ctx: ToolContext) {
         synchronized(this) { if (lossRefused) answeredSinceRefusal = true }

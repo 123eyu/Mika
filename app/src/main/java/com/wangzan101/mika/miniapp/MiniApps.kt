@@ -105,6 +105,13 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
+     * 小应用 [appId] 的数据来源 Run（目标 [goal]）在对话、通知里给人看的那句：数据来源的名字，现读清单
+     * （见 [com.wangzan101.mika.core.miniapp.Feeds.runTitle]）；[goal] 不是数据来源的目标时为 null。读盘。
+     */
+    fun feedRunTitle(appId: String, goal: String): String? =
+        com.wangzan101.mika.core.miniapp.Feeds.runTitle(appId, runCatching { store.manifest(appId) }.getOrNull(), goal)
+
+    /**
      * 小应用绑定的对话（设计稿 §11.2）：「派 Mika 去办」、「改一改」、建议的「好的」都进这一个；没绑过就新开一个并绑上。
      * 判断和绑定在登记的同一把锁里，同时来的两次只绑一个。小应用不在了为 null。
      */

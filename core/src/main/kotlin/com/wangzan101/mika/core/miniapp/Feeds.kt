@@ -23,6 +23,9 @@ data class NoticeHit(val feed: FeedDecl, val params: JsonObject, val complete: B
  * 排计划、监听通知、真正写入在 App 那边。
  */
 object Feeds {
+    // 算固定收尾时占位用的记号，不会出现在模板里
+    private const val MARK = "\u0000"
+
     /**
      * 开启一条定时或网页条件数据来源时排的计划：goal 用 [goal] 拼好，来源记成用户（开关是用户拨的），
      * 带上所属小应用 [appId] 和数据来源 id。计划页「属于 <名字>」由 App 按 miniappId 现查名字，改名后也对，所以这里不存名字。
@@ -65,6 +68,26 @@ object Feeds {
     fun goal(appId: String, feed: FeedDecl): String {
         val own = requireNotNull(feed.goal?.takeIf { it.isNotBlank() }) { "feed ${feed.id} has no goal" }
         return Feedback.format("miniapp.feed_goal", "goal" to own, "id" to appId, "then" to feed.then)
+    }
+
+    /**
+     * 数据来源自己写的 goal：去掉 [goal] 加上的固定收尾（`miniapp.feed_goal`，英文、带小应用 id，不是用户的话）；
+     * 没有这段收尾的原样返回。收尾的开头按模板现算（三个占位换成记号，取第一、二个记号之间那段），模板改了也跟着变。
+     */
+    fun ownGoal(text: String): String {
+        val ending = Feedback.format("miniapp.feed_goal", "goal" to MARK, "id" to MARK, "then" to MARK)
+            .split(MARK).getOrNull(1)?.takeIf { it.isNotBlank() } ?: return text
+        return if (ending in text) text.substringBeforeLast(ending) else text
+    }
+
+    /**
+     * 数据来源的 Run 在对话、通知里给人看的那句：[manifest] 里哪条数据来源的 [goal] 正是 [text]，就用它的名字；
+     * 找不到（清单读不到、已经没有这条、名字空白）就用它自己写的 goal（[ownGoal]）。[text] 不是数据来源的目标时为 null，照旧显示原文。
+     */
+    fun runTitle(appId: String, manifest: MiniAppManifest?, text: String): String? {
+        manifest?.feeds?.firstOrNull { f -> runCatching { goal(appId, f) }.getOrNull() == text }
+            ?.title?.takeIf { it.isNotBlank() }?.let { return it }
+        return ownGoal(text).takeIf { it != text && it.isNotBlank() }
     }
 
     /**

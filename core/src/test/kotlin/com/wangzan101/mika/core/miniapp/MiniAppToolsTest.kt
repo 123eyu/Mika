@@ -75,6 +75,17 @@ class MiniAppToolsTest {
 
     private fun ToolDispatcher.offeredNames() = offeredNow().map { it.name }.toSet()
 
+    /**
+     * 数据来源的 Run：「用回复语言跟用户说话」按的是用户的话。目标里 `miniapp.feed_goal` 的英文收尾不是用户的话，
+     * 只按数据来源自己写的 goal 定语言；不是数据来源的 Run 照旧。
+     */
+    @Test fun feedRunUserWordsAreTheFeedsOwnGoal() {
+        val id = ledger()
+        val goal = Feeds.goal(id, FeedDecl(id = "f", title = "每天看价格", on = FeedOn(schedule = ScheduleOn(everyMinutes = 30)), then = "add", goal = "查一下今天的价格"))
+        assertEquals("查一下今天的价格", dispatcher(spec(goal = goal, scope = id, origin = RunOrigin.Trigger)).userWords(goal))
+        assertEquals(goal, dispatcher(spec(goal = goal)).userWords(goal))
+    }
+
     @Test fun entryOnlyUntilOpened() = runTest {
         ledger()
         val d = dispatcher()

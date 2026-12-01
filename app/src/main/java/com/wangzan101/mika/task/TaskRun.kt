@@ -211,6 +211,13 @@ class TaskRun(
     internal var preauthorizedCallNumber: String? = null
     /** 小应用数据来源的 Run:只许写这个小应用(见 [com.wangzan101.mika.core.run.RunSpec.miniappScope]);别的为 null。 */
     internal var miniappScope: String? = null
+    /**
+     * 小应用数据来源的 Run 给人看的那句(数据来源的名字,见 [com.wangzan101.mika.core.miniapp.Feeds.runTitle]);
+     * [goal] 是给无人在场的 Run 的,带着固定的英文收尾和小应用 id。别的为 null。
+     */
+    internal var feedTitle: String? = null
+    /** 对话和通知里显示的用户那句:条件检查显示条件原文,数据来源的 Run 显示它的名字,别的显示 [goal]。 */
+    internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: goal
     internal var triggerThreadId: String? = null
     internal var mcpExternalId: String? = null
     internal var workflowAttemptId: String? = null

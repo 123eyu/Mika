@@ -91,6 +91,27 @@ class FeedsTest {
         assertNull(Feeds.planTitle(plan.copy(miniappId = null, miniappFeed = null), manifest))
     }
 
+    /**
+     * 数据来源的 Run 在对话里给人看的那句：数据来源自己的名字；清单里找不到这条数据来源时退回它自己写的 goal（去掉
+     * `miniapp.feed_goal` 的固定收尾和小应用 id）。不是数据来源的 goal 为 null，照旧显示 goal。
+     */
+    @Test fun runTitleIsTheFeedTitleThenItsOwnGoal() {
+        val manifest = ledger.copy(feeds = ledger.feeds + feed(FeedOn(schedule = ScheduleOn(dailyAt = listOf("09:00")))))
+        val goal = Feeds.goal("a-1a2b", manifest.feeds.last())
+        assertEquals("每天看价格", Feeds.runTitle("a-1a2b", manifest, goal))
+        // 清单读不到、清单里已经没有这条：退回它自己写的 goal，不带内部英文和 id
+        assertEquals("看看今天的价格", Feeds.runTitle("a-1a2b", null, goal))
+        assertEquals("看看今天的价格", Feeds.runTitle("a-1a2b", ledger, goal))
+        // 不是数据来源的 goal（条件检查的目标、用户自己说的话）：null
+        assertNull(Feeds.runTitle("a-1a2b", manifest, "现价低于 100 元时告诉我"))
+    }
+
+    /** 数据来源自己写的 goal：去掉固定收尾；没有固定收尾的原样返回。 */
+    @Test fun ownGoalDropsTheFixedEnding() {
+        assertEquals("看看今天的价格", Feeds.ownGoal(Feeds.goal("a-1a2b", feed(FeedOn(schedule = ScheduleOn(everyMinutes = 30))))))
+        assertEquals("午饭 35", Feeds.ownGoal("午饭 35"))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun notificationFeedIsNotAPlan() {
         Feeds.trigger("ledger-1a2b", bank, "th", "id", now, zone)

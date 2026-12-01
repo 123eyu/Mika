@@ -112,6 +112,11 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
 private fun TaskService.miniAppsOff(scope: String?): Boolean =
     com.wangzan101.mika.miniapp.MiniApps.feedRunBlocked(scope) { com.wangzan101.mika.miniapp.MiniApps.get(this).enabled() }
 
+/** 数据来源的 Run（[scope] 不为 null）给人看的那句，见 [TaskRun.feedTitle]；别的 Run 不读清单，为 null。 */
+private fun TaskService.feedTitle(scope: String?, goal: String): String? = scope?.let {
+    runCatching { com.wangzan101.mika.miniapp.MiniApps.get(this).feedRunTitle(it, goal) }.getOrNull()
+}
+
 /**
  * 进门时开关还开着、排队等着的时候关掉了的数据来源 Run:不跑,时段记失败「小应用已关闭」(和进门时被挡的一样),
  * 放开它占的位置,让后面排着的接着开。
@@ -177,6 +182,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             r.run.triggerThreadId = triggerThreadId
             r.run.preauthorizedCallNumber = preauthorizedCallNumber
             r.run.miniappScope = miniappScope
+            r.run.feedTitle = feedTitle(miniappScope, newGoal)
             if (triggerKey != null) center.store.get(com.wangzan101.mika.core.run.RunId(r.run.key))?.let {
                 center.store.save(it.copy(triggerWindowKey = triggerKey, userText = triggerCondition))
             }
@@ -209,6 +215,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
             run.triggerThreadId = triggerThreadId
             run.preauthorizedCallNumber = preauthorizedCallNumber
             run.miniappScope = miniappScope
+            run.feedTitle = feedTitle(miniappScope, newGoal)
             if (triggerKey != null) center.store.get(com.wangzan101.mika.core.run.RunId(run.key))?.let {
                 center.store.save(it.copy(triggerWindowKey = triggerKey, userText = triggerCondition))
             }
