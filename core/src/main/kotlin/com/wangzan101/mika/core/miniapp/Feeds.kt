@@ -14,8 +14,11 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.time.ZoneId
 
-/** 一条通知命中的一条数据来源：[params] 是 fill 加上正则取到的值；[complete] 为真时 then 动作的必填参数都有了。 */
-data class NoticeHit(val feed: FeedDecl, val params: JsonObject, val complete: Boolean)
+/**
+ * 一条通知命中的一条数据来源：[params] 是 fill 加上正则取到的值；[complete] 为真时 then 动作的必填参数都有了。
+ * [missing] 是 insert 收的列里还没有值、也没有缺省值的（必填、选填都算）：写了 ai 时由轻量模型补，不然写进去永远是空的。
+ */
+data class NoticeHit(val feed: FeedDecl, val params: JsonObject, val complete: Boolean, val missing: List<String> = emptyList())
 
 /**
  * 数据来源的核心规则（设计稿 §9）：定时、网页条件变成一条普通计划（[trigger]），由无人在场的 Run 去办 [goal]；
@@ -109,7 +112,7 @@ object Feeds {
      * 正文：match 按 Kotlin 正则找第一处匹配（不要求整段匹配），没匹配上就不算命中。
      * 参数：先放 fill（缺省值和固定值），再用正则命名组取到的值（都是字符串）盖上去；没参与匹配的组不盖。
      * 只有 then 动作收的列才取，别的命名组只用来定位（如卡号尾号），不进参数。
-     * [NoticeHit.complete]：then 动作的必填参数都在、且不是 null 或空白。
+     * [NoticeHit.complete]：then 动作的必填参数都在、且不是 null 或空白；[NoticeHit.missing]：还缺的列（见 [gaps]）。
      */
     fun matchNotice(feeds: List<Pair<FeedDecl, FeedState>>, pkg: String, text: String, manifest: MiniAppManifest): List<NoticeHit> =
         feeds.mapNotNull { (feed, state) ->
@@ -127,7 +130,7 @@ object Feeds {
                 runCatching { match.groups[name] }.getOrNull()?.let { params[name] = JsonPrimitive(it.value) }
             }
             val required = action?.let { requiredParams(it, manifest) }
-            NoticeHit(feed, JsonObject(params), required != null && required.all { present(params[it]) })
+            NoticeHit(feed, JsonObject(params), required != null && required.all { present(params[it]) }, action?.let { gaps(it, manifest, params) }.orEmpty())
         }
 
     /**
@@ -153,7 +156,7 @@ object Feeds {
     fun parseExtract(reply: String): JsonObject? = firstJsonObject(reply)
 
     /**
-     * 用轻量模型抽到的 [extracted] 补 [hit] 缺的参数，重算 [NoticeHit.complete]：只补还没有（或是 null、空白）的，
+     * 用轻量模型抽到的 [extracted] 补 [hit] 缺的参数，重算 [NoticeHit.complete] 和 [NoticeHit.missing]：只补还没有（或是 null、空白）的，
      * 正则取到的和 fill 不被盖；只收 then 动作收的列，模型多给的键丢掉（交给动作会被当成未知参数整次拒掉）。
      */
     fun fillExtracted(hit: NoticeHit, extracted: JsonObject, manifest: MiniAppManifest): NoticeHit {
@@ -161,7 +164,21 @@ object Feeds {
         val accepted = acceptedColumns(action, manifest).toSet()
         val params = LinkedHashMap<String, JsonElement>(hit.params)
         extracted.forEach { (k, v) -> if (k in accepted && !present(params[k]) && present(v)) params[k] = v }
-        return hit.copy(params = JsonObject(params), complete = requiredParams(action, manifest).all { present(params[it]) })
+        return hit.copy(
+            params = JsonObject(params),
+            complete = requiredParams(action, manifest).all { present(params[it]) },
+            missing = gaps(action, manifest, params),
+        )
+    }
+
+    /**
+     * 还缺的列：insert 收的列里没有值、也没有缺省值的。update 不算（不给的列就是不改），delete 只要 `_id`，
+     * 这两种只看 [NoticeHit.complete]。
+     */
+    private fun gaps(action: ActionDecl, manifest: MiniAppManifest, params: Map<String, JsonElement>): List<String> {
+        if (action.kind != ActionKind.insert) return emptyList()
+        val columns = action.table?.let { manifest.tables[it] }?.columns.orEmpty()
+        return acceptedColumns(action, manifest).filter { col -> !present(params[col]) && columns[col]?.default == null }
     }
 
     /** 正则里的命名组 `(?<名字>`；Java 的组名只能是字母开头的字母数字。前面是反斜杠的 `\(` 是字面括号，不算。 */

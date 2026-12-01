@@ -107,7 +107,7 @@ class NoticeFeedDispatcherTest {
         .map { r -> r[0].jsonPrimitive.content to r[1].jsonPrimitive.content }
 
     @Test fun sameNoticeWritesOnce() = runTest {
-        val id = parcelApp()
+        val id = parcelApp(m = parcel.copy(feeds = parcel.feeds.map { it.copy(ai = false) }))
         val d = dispatcher()
         val text = "菜鸟驿站\n您的快递已到，取件码 8-2-1034"
         d.onPosted(SHELL, "k1", text)
@@ -118,8 +118,28 @@ class NoticeFeedDispatcherTest {
         d.onPosted(SHELL, "k1", "菜鸟驿站\n您的快递已到，取件码 3-1-0001")
         advanceUntilIdle()
         assertEquals(listOf("8-2-1034", "3-1-0001"), parcels(id).map { it.first })
-        // 正则取全了，没去问模型
+        // 没写 ai：不去问模型
         assertTrue(prompts.isEmpty())
+    }
+
+    /** 必填的正则取到了、选填的没取到（取件地点）：写了 ai 就问模型补上（真机验收 E11）。 */
+    @Test fun aiFillsOptionalFieldsTheRegexMissed() = runTest {
+        val id = parcelApp()
+        reply = { """{"place":"小区东门驿站"}""" }
+        dispatcher().onPosted(SHELL, "k1", "您的快递已到，取件码 8-2-1034，请到小区东门驿站取件")
+        advanceUntilIdle()
+        assertTrue(prompts.single().contains("- place (text)"))
+        assertEquals(listOf("8-2-1034", "小区东门驿站"), rows(id, "select code, place from parcels").single().map { it.jsonPrimitive.content })
+    }
+
+    /** 补选填的那次模型没回、回的不是 JSON：必填的已经齐了，照样写，只是选填的空着。 */
+    @Test fun optionalFillFailingStillWritesWhatTheRegexGot() = runTest {
+        val id = parcelApp()
+        reply = { "没看懂" }
+        dispatcher().onPosted(SHELL, "k1", "取件码 8-2-1034")
+        advanceUntilIdle()
+        assertEquals(1, prompts.size)
+        assertEquals(listOf("8-2-1034" to "feed:notice"), parcels(id))
     }
 
     @Test fun pausedWritesNothing() = runTest {
@@ -200,7 +220,8 @@ class NoticeFeedDispatcherTest {
         d.onPosted(SHELL, "k1", "您尾号1234卡消费十二元")
         d.onPosted(SHELL, "k2", "取件码 8-2-1034")
         advanceUntilIdle()
-        assertEquals(1, prompts.size)
+        // 两条都问了（取件码问的是选填的地点）：都超时，账本缺金额不写，取件码必填齐了照写
+        assertEquals(2, prompts.size)
         assertTrue(rows(slow, "select _id from entries").isEmpty())
         assertEquals(listOf("8-2-1034"), parcels(codes).map { it.first })
     }

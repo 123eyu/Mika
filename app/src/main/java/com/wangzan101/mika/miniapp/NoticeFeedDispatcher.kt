@@ -40,14 +40,14 @@ import java.util.concurrent.TimeoutException
 
 /**
  * 通知数据来源的分发（设计稿 §9.2）：通知监听收到一条，交到这里，在后台一条一条地办——
- * 按包名和正则挑出开着的通知类数据来源 → 取参数（命名组；没取全且写了 ai 时用轻量模型抽一次）→ 经 then 动作写入，
+ * 按包名和正则挑出开着的通知类数据来源 → 取参数（命名组；写了 ai、还有列没取到时用轻量模型抽一次，选填的也补）→ 经 then 动作写入，
  * 来源记 `feed:<数据来源 id>`，不许 ask_mika。
  *
  * - [apps]：(小应用 id, 当前清单, 登记)；总开关关着时给空。只看 [FeedState.enabled] 的数据来源。
  * - [paused]：「暂停 Mika」期间不写，也不去问模型；这一条不记成办过，恢复后同一条再来照写。
  * - 同一条通知（同一个 key 加同样的正文）只办一次；记最近 [SEEN_MAX] 条，只在内存里。
  * - 通知正文是别的 App 写的：先截到 [MAX_TEXT] 个字；正则按条限时 [matchBudgetMs]（清单里的正则可能灾难性回溯，见 [match]），
- *   超时当没命中；问模型限时 [extractTimeoutMs]，超时、没回、回的不是 JSON 都当没取到，这一条不写。
+ *   超时当没命中；问模型限时 [extractTimeoutMs]，超时、没回、回的不是 JSON 都当没取到：必填的不全这一条不写，齐了照写。
  *
  * [onPosted] 只把通知放进队列就返回，不挡通知监听的线程；队满时丢最早的（一下子来太多时宁可漏几条，不攒内存）。
  */
@@ -180,17 +180,20 @@ class NoticeFeedDispatcher(
         }
     }
 
-    /** 取全了原样给；没取全、写了 ai 时问模型补一次；还是不全为 null。 */
+    /**
+     * 要写的参数：写了 ai、还有列没取到（必填、选填都算，[NoticeHit.missing]）时问模型补一次；没写 ai 的不问。
+     * 必填的不全为 null（这一条不写）；必填齐了、只是选填的没补上（模型没回、回的不是 JSON）照样写，选填的空着。
+     */
     private suspend fun complete(hit: NoticeHit, manifest: MiniAppManifest, text: String): NoticeHit? {
-        if (hit.complete) return hit
-        if (!hit.feed.ai) return null
-        val action = manifest.actions[hit.feed.then] ?: return null
+        val asIs = hit.takeIf { it.complete }
+        if (!hit.feed.ai || (hit.complete && hit.missing.isEmpty())) return asIs
+        val action = manifest.actions[hit.feed.then] ?: return asIs
         val prompt = Feeds.extractPrompt(action, manifest, text)
         val reply = withTimeoutOrNull(extractTimeoutMs) { extract(prompt) } ?: run {
             log("notice feed ${hit.feed.id}: no extraction")
-            return null
+            return asIs
         }
-        val extracted = Feeds.parseExtract(reply) ?: return null
+        val extracted = Feeds.parseExtract(reply) ?: return asIs
         return Feeds.fillExtracted(hit, extracted, manifest).takeIf { it.complete }
     }
 

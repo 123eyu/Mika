@@ -212,6 +212,21 @@ class FeedsTest {
         assertTrue(filled.complete)
     }
 
+    /**
+     * 写了 ai 时「没取全」也包括选填的列（真机验收 E11：取件地点从来没补过）：insert 收的列里没人给、也没有缺省值的都算缺，
+     * 补上了就不再缺；有缺省值（picked、at）的不算缺。
+     */
+    @Test fun optionalColumnsWithoutADefaultCountAsMissing() {
+        val feed = parcel.feeds.single()
+        val hit = Feeds.matchNotice(listOf(feed to FeedState()), "p", "取件码 8-2-1034", parcel).single()
+        assertTrue(hit.complete)
+        assertEquals(listOf("place"), hit.missing)
+        assertEquals(emptyList<String>(), Feeds.fillExtracted(hit, buildJsonObject { put("place", "东门驿站") }, parcel).missing)
+        // fill 给了的也不缺
+        val filled = feed.copy(fill = mapOf("place" to JsonPrimitive("东门")))
+        assertEquals(emptyList<String>(), Feeds.matchNotice(listOf(filled to FeedState()), "p", "取件码 8-2-1034", parcel).single().missing)
+    }
+
     @Test fun extractedValuesCanCompleteAHit() {
         val feed = bank.copy(on = FeedOn(notification = NotificationOn(match = "消费")), ai = true)
         val hit = Feeds.matchNotice(listOf(feed to FeedState()), "p", "您有一笔消费", ledger).single()
