@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">Deshacer</string>
     <string name="miniapp_chat_undo_failed">No se pudo deshacer</string>
     <string name="miniapp_chat_open">Abrir %1$s</string>
+    <string name="miniapp_feed_off">Las miniapps están desactivadas</string>
+    <string name="miniapp_plan_belongs">Parte de %1$s</string>
 </resources>

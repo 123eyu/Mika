@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">撤銷</string>
     <string name="miniapp_chat_undo_failed">沒能撤銷</string>
     <string name="miniapp_chat_open">打開%1$s</string>
+    <string name="miniapp_feed_off">小應用已關閉</string>
+    <string name="miniapp_plan_belongs">屬於 %1$s</string>
 </resources>

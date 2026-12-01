@@ -24,6 +24,7 @@ import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.Role
+import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MikaPause
@@ -345,6 +346,16 @@ class MiniApps private constructor(context: Context) {
 
         /** 起草时当起因记下的信号：参数被拒优先于用了只读 SQL。 */
         private val PRIMARY = listOf("rejected_params", "raw_sql")
+
+        /** 用户在场的来源（设计稿 §10.2）：开局索引列全部小应用。 */
+        private val USER_PRESENT = setOf(RunOrigin.Ui, RunOrigin.Channel, RunOrigin.Mcp)
+
+        /**
+         * 这次运行开局要不要小应用索引（设计稿 §10.2）：用户在场的来源（Ui、Channel、Mcp）要，数据来源的 Run（[scope] 不为 null）
+         * 要它自己那一个；普通定时、子任务、条件检查都不要。总开关由 [index] 自己看。
+         */
+        fun indexWanted(origin: RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
+            !conditionCheck && (scope != null || origin in USER_PRESENT)
 
         @Volatile private var instance: MiniApps? = null
 

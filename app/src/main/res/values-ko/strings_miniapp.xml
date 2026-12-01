@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">실행 취소</string>
     <string name="miniapp_chat_undo_failed">실행 취소하지 못했습니다</string>
     <string name="miniapp_chat_open">%1$s 열기</string>
+    <string name="miniapp_feed_off">미니 앱이 꺼져 있습니다</string>
+    <string name="miniapp_plan_belongs">%1$s 소속</string>
 </resources>

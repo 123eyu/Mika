@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">تراجع</string>
     <string name="miniapp_chat_undo_failed">تعذّر التراجع</string>
     <string name="miniapp_chat_open">فتح %1$s</string>
+    <string name="miniapp_feed_off">التطبيقات المصغّرة متوقفة</string>
+    <string name="miniapp_plan_belongs">جزء من %1$s</string>
 </resources>

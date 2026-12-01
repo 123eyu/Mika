@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">Hoàn tác</string>
     <string name="miniapp_chat_undo_failed">Không thể hoàn tác</string>
     <string name="miniapp_chat_open">Mở %1$s</string>
+    <string name="miniapp_feed_off">Ứng dụng mini đang tắt</string>
+    <string name="miniapp_plan_belongs">Thuộc %1$s</string>
 </resources>

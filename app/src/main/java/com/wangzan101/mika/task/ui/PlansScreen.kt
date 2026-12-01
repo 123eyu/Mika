@@ -110,6 +110,8 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
         2 -> completed
         else -> stopped
     }
+    // 小应用数据来源的计划标「属于 <名字>」:名字按 miniappId 现查(改名后也对),查不到用 id
+    val miniAppNames = remember(snapshot) { miniAppNames(context, snapshot.triggers) }
 
     SubPage(
         tr(R.string.drawer_plans), onBack,
@@ -155,6 +157,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     // no-op. The user should use "Copy as new plan" to reschedule instead.
                     val canToggleHere = segment != 2 && plan.canToggle(snapshot.windows)
                     PlanRow(plan, last, first = i == 0, canToggle = canToggleHere,
+                        miniApp = plan.miniappId?.let { miniAppNames[it] ?: it },
                         onClick = { acting = plan }, onToggle = { on -> act { TriggerRuntime.setEnabled(context, plan.id, on) } })
                 }
             }
@@ -267,7 +270,7 @@ private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDi
 
 @Composable
 private fun PlanRow(plan: TriggerDefinition, last: TriggerWindow?, first: Boolean, canToggle: Boolean,
-    onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+    miniApp: String?, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
     val status = when {
         plan.enabled -> tr(R.string.drawer_running)
         last?.state == TriggerWindowState.Delivered -> tr(R.string.plans_done)
@@ -292,7 +295,8 @@ private fun PlanRow(plan: TriggerDefinition, last: TriggerWindow?, first: Boolea
     val subtitle = plan.conditionGoal?.let {
         tr(if (plan.notifyWhen == ConditionNotify.EachTimeMet) R.string.plans_condition_each else R.string.plans_condition, it, when_)
     } ?: when_
-    val sourceSubtitle = "${planSourceLabel(plan.source)} · $subtitle"
+    val sourceSubtitle = listOfNotNull(planSourceLabel(plan.source), miniApp?.let { tr(R.string.miniapp_plan_belongs, it) }, subtitle)
+        .joinToString(" · ")
     val c = MikaTheme.colors
     val detailColor = when {
         last?.state == TriggerWindowState.Delivered -> c.ok
@@ -313,6 +317,13 @@ internal fun formatPlanTime(ms: Long, use24Hour: Boolean): String {
     val zdt = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(uiLocale()).format(zdt)
     return "$date ${PlanTimeFormat.formatTime(zdt.toLocalTime(), use24Hour, uiLocale())}"
+}
+
+/** 列表里用到的小应用 id → 名字;没有小应用的计划时不去读登记,读不出来就都用 id。 */
+private fun miniAppNames(context: Context, plans: List<TriggerDefinition>): Map<String, String> {
+    if (plans.none { it.miniappId != null }) return emptyMap()
+    return runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).store.list().associate { it.id to it.name } }
+        .getOrDefault(emptyMap())
 }
 
 /** 计划是谁建的,列表里标出来源好追溯。 */

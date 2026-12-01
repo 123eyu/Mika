@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">取り消す</string>
     <string name="miniapp_chat_undo_failed">取り消せませんでした</string>
     <string name="miniapp_chat_open">%1$s を開く</string>
+    <string name="miniapp_feed_off">ミニアプリはオフになっています</string>
+    <string name="miniapp_plan_belongs">%1$s の一部</string>
 </resources>

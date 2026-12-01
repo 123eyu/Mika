@@ -89,6 +89,11 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
     // 一个任务里沙箱命令累计时长上限(设置 › 干活时,默认 30 分钟);主任务和它派的子任务同档,各自独立累计
     val sandboxBudgetMs = FeatureFlags.get(service).sandboxBudgetMinutes() * 60_000L
+    // 小应用(设计稿 §10.1):总开关开着、不是条件检查就装上;存好、写进去之后对话里画卡片(run::addMiniApp)。
+    // 子任务也拿这一份:它的 RunSpec 只读,只剩 miniapp_open、miniapp_query,范围跟着父任务。取不到就当没有,不挡任务
+    val miniApps = if (conditionCheck) null else runCatching {
+        com.wangzan101.mika.miniapp.MiniApps.get(service).takeIf { it.enabled() }?.taskPort(this::addMiniApp)
+    }.onFailure { android.util.Log.w(TaskRun.TAG, "mini apps unavailable for this task", it) }.getOrNull()
     val childRunner = if (provenance.origin == RunOrigin.Ui && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
             val childWeb = if (childSpec.parallelChild) {
@@ -102,7 +107,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 sandbox = sandbox, workspace = { workspaceKey.wire }, runSpec = childSpec,
                 conversationId = conversationId, inlineScreen = speed.inlineScreen,
                 sandboxBudgetMs = sandboxBudgetMs,
-                adaptiveVision = speed.adaptiveVision)
+                adaptiveVision = speed.adaptiveVision,
+                miniapps = miniApps)
             childTools.manualControl = manualControl
             AgentLoop(model, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
                 // 子任务跟着询问 / 自主;询问时它也过关卡,子任务里花钱的一步一律不做
@@ -231,7 +237,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         self = selfPort,
         selfOperate = selfPort?.takeIf { FeatureFlags.get(service).selfOperate() },
         pluginTools = pluginTools, pluginScriptRunner = pluginRunner,
-        pluginArgsDir = java.io.File(service.cacheDir, "plugin-args"))
+        pluginArgsDir = java.io.File(service.cacheDir, "plugin-args"),
+        miniapps = miniApps)
     dispatcher = tools
     tools.manualControl = manualControl
     manualTargetNow = target@{

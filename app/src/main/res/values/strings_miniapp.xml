@@ -60,4 +60,6 @@
     <string name="miniapp_chat_undo">Undo</string>
     <string name="miniapp_chat_undo_failed">Couldn\'t undo</string>
     <string name="miniapp_chat_open">Open %1$s</string>
+    <string name="miniapp_feed_off">Mini apps are turned off</string>
+    <string name="miniapp_plan_belongs">Part of %1$s</string>
 </resources>

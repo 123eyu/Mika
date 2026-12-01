@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">Urungkan</string>
     <string name="miniapp_chat_undo_failed">Tidak dapat diurungkan</string>
     <string name="miniapp_chat_open">Buka %1$s</string>
+    <string name="miniapp_feed_off">Aplikasi mini dinonaktifkan</string>
+    <string name="miniapp_plan_belongs">Bagian dari %1$s</string>
 </resources>

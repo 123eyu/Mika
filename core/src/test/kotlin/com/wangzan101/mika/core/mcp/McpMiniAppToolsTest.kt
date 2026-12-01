@@ -188,4 +188,18 @@ class McpMiniAppToolsTest {
         assertEquals(McpTaskTools(FakeRemoteTasks()).tools.size, bare.tools.size)
         assertEquals(bare.tools.size + 3, tools.tools.size)
     }
+    /** 服务端每次请求现问一次端口：总开关关着（给 null）时这三个工具不出现，开了马上出现。 */
+    @Test fun endpointsOfferTheToolsOnlyWhileThePortIsThere() {
+        var on = false
+        val endpoints = com.wangzan101.mika.core.remote.RemoteEndpoints(FakeRemoteTasks(), "test", miniapps = { port.takeIf { on } })
+        fun list() = endpoints.handle(com.wangzan101.mika.core.remote.HttpRequest("POST", "/mcp",
+            mapOf("content-type" to "application/json"), """{"jsonrpc":"2.0","id":1,"method":"tools/list"}""".toByteArray(),
+            java.net.InetAddress.getLoopbackAddress())).body.toString(Charsets.UTF_8)
+        val off = list()
+        assertTrue(off.contains("mika_run_task"))
+        assertFalse(off.contains(McpMiniAppTools.LIST))
+        on = true
+        val listed = list()
+        for (n in listOf(McpMiniAppTools.LIST, McpMiniAppTools.QUERY, McpMiniAppTools.RUN)) assertTrue(n, listed.contains(n))
+    }
 }

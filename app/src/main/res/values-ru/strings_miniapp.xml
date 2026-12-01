@@ -57,4 +57,6 @@
     <string name="miniapp_chat_undo">Отменить</string>
     <string name="miniapp_chat_undo_failed">Не удалось отменить</string>
     <string name="miniapp_chat_open">Открыть «%1$s»</string>
+    <string name="miniapp_feed_off">Мини-приложения выключены</string>
+    <string name="miniapp_plan_belongs">Часть «%1$s»</string>
 </resources>
