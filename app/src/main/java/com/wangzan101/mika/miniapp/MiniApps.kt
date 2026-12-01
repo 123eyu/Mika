@@ -197,6 +197,20 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
+     * 给前台的小应用清单（[MiniAppIndex.desk]）：名字和 forMika，按用户这句话 [said] 排。前台每句回复前都要，
+     * 所以只读登记和清单、不开库数行数；一个清单读不出照样列名字。关着、没有小应用为 null。读盘，后台调。
+     */
+    fun deskIndex(said: String): String? {
+        if (!enabled()) return null
+        val apps = store.list().map { e ->
+            val forMika = runCatching { store.manifest(e.id).forMika }.getOrDefault("")
+            com.wangzan101.mika.core.miniapp.IndexApp(e.id, e.name, forMika, emptyMap(), e.usedMs, e.updatedMs,
+                foreign = e.origin != AppOrigin.Own)
+        }
+        return MiniAppIndex.desk(apps, said, store.clock())
+    }
+
+    /**
      * 改进信号（设计稿 §11.5）：交出回答之后在后台起草一条建议。暂停着、总开关关着都不做；失败只记日志。
      * 信号里没带用户这次的话，提示里用户的话给空（核心的 [com.wangzan101.mika.core.miniapp.MiniAppPort.signals] 只传 id 和信号）。
      */

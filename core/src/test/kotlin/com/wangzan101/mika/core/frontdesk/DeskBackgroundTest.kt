@@ -25,6 +25,24 @@ class DeskBackgroundTest {
         assertTrue(opening.contains("- 用户不吃辣"))
     }
 
+    // 前台得知道用户有哪些小应用(E3):不然「午饭花了 32 块」只会反问记到哪,「关于账本：…」也认不出来
+    @Test fun miniAppsComeAfterMemoryUnderTheirOwnHeading() = runBlocking {
+        val said = mutableListOf<String>()
+        val withApps = deskBackground({ emptyList() }, { "- 用户不吃辣" }) { q -> said += q; "账本 · 记花销时用" }
+        val text = withApps.render("午饭花了 32 块")!!
+        assertEquals(listOf("午饭花了 32 块"), said)
+        val heading = text.indexOf(DeskBackground.miniAppsHeading())
+        assertTrue(text, heading > text.indexOf(DeskBackground.MEMORY_HEADING))
+        assertTrue(text, text.endsWith("${DeskBackground.miniAppsHeading()}\n账本 · 记花销时用"))
+    }
+
+    @Test fun noMiniAppsNoSection() = runBlocking {
+        val none = deskBackground({ emptyList() }, { null }) { null }
+        assertNull(none.render("你好"))
+        // 原来的两参数写法照旧:没有小应用这一段
+        assertNull(deskBackground({ emptyList() }) { null }.render("你好"))
+    }
+
     @Test fun aNewConversationOpensWithoutMemory() = runBlocking {
         assertNull(background.opening(emptyList()))
         assertTrue(asked.isEmpty())

@@ -14,6 +14,9 @@ import com.wangzan101.mika.core.screen.observation.Untrusted
  */
 object MiniAppIndex {
     const val BUDGET_TOKENS = 600
+
+    /** 前台那一份的预算：它每句回复前都重画，只要认得出名字和用处。 */
+    const val DESK_BUDGET_TOKENS = 300
     const val FOR_MIKA_CHARS = 60
     private const val RECENT_MS = 7L * 24 * 3600 * 1000
     private val SPACES = Regex("\\s+")
@@ -29,6 +32,18 @@ object MiniAppIndex {
         budgetTokens: Int = BUDGET_TOKENS,
         @Suppress("UNUSED_PARAMETER") bound: String? = null,
     ): String? {
+        return fit(apps, task, nowMs, budgetTokens) { kept, dropped -> text(kept, dropped, ::line, "miniapp.index_more") }
+    }
+
+    /**
+     * 给前台的那一份（前台只说话、不调小应用工具）：每行 `名字 · forMika`，不给 id 和行数；排序、别人写的另起一段、
+     * 放不下写还有几个，都和 [render] 一样，只是不提 miniapp_open。没有小应用为 null。
+     */
+    fun desk(apps: List<IndexApp>, said: String, nowMs: Long, budgetTokens: Int = DESK_BUDGET_TOKENS): String? =
+        fit(apps, said, nowMs, budgetTokens) { kept, dropped -> text(kept, dropped, ::deskLine, "miniapp.desk_index_more") }
+
+    private fun fit(apps: List<IndexApp>, task: String, nowMs: Long, budgetTokens: Int,
+        text: (List<IndexApp>, Int) -> String): String? {
         if (apps.isEmpty()) return null
         val ordered = apps.sortedWith(order(task, nowMs))
         val kept = mutableListOf<IndexApp>()
@@ -57,15 +72,15 @@ object MiniAppIndex {
     }
 
     /** 自己的在前；别人写的另起一段；[dropped] 是两段里一共没放下的个数。 */
-    private fun text(kept: List<IndexApp>, dropped: Int): String {
-        val foreign = kept.filter { it.foreign }.map(::line)
+    private fun text(kept: List<IndexApp>, dropped: Int, line: (IndexApp) -> String, moreKey: String): String {
+        val foreign = kept.filter { it.foreign }.map(line)
         return buildList {
-            addAll(kept.filterNot { it.foreign }.map(::line))
+            addAll(kept.filterNot { it.foreign }.map(line))
             if (foreign.isNotEmpty()) {
                 add(Feedback["miniapp.index_foreign"])
                 add(Untrusted.wrap(foreign.joinToString("\n")))
             }
-            if (dropped > 0) add(Feedback.format("miniapp.index_more", "count" to dropped))
+            if (dropped > 0) add(Feedback.format(moreKey, "count" to dropped))
         }.joinToString("\n")
     }
 
@@ -74,6 +89,10 @@ object MiniAppIndex {
         val tables = app.tables.entries.joinToString(", ") { (t, n) -> "$t $n" }
         return listOf(app.id, flat(app.name), clip(flat(app.forMika)), tables).filter { it.isNotEmpty() }.joinToString(" · ")
     }
+
+    /** 前台那一份的一行：名字和截过的 forMika。 */
+    private fun deskLine(app: IndexApp): String =
+        listOf(flat(app.name), clip(flat(app.forMika))).filter { it.isNotEmpty() }.joinToString(" · ")
 
     private fun flat(s: String) = s.replace(SPACES, " ").trim()
 
