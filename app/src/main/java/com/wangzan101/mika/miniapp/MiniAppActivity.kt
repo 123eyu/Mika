@@ -608,9 +608,16 @@ class MiniAppActivity : ComponentActivity() {
             "nextMonth" to R.string.miniapp_ui_next_month,
         )
 
-        /** 打开 [appId] 这个小应用；每个小应用一个最近任务格子。 */
+        /**
+         * 打开 [appId] 这个小应用；每个小应用一个最近任务格子。系统找已有的文档任务（intoExisting）比的是 data，
+         * 不看 identifier，所以 data 按小应用区分，见 [documentData]。
+         */
         fun intent(context: Context, appId: String): Intent =
-            Intent(context, MiniAppActivity::class.java).putExtra(EXTRA_APP, appId).setIdentifier("miniapp:$appId")
+            Intent(context, MiniAppActivity::class.java).setData(Uri.parse(documentData(appId)))
+                .putExtra(EXTRA_APP, appId).setIdentifier("miniapp:$appId")
+
+        /** 小应用界面 intent 的 data：每个小应用一个、每次一样，系统据此把它放回自己的最近任务格子。 */
+        internal fun documentData(appId: String): String = "mika-miniapp://app/$appId"
 
         /**
          * 从入口（侧栏、列表页、对话卡片、胶囊）打开 [appId]：总开关关着时只提示「小应用已关闭」，不开界面；

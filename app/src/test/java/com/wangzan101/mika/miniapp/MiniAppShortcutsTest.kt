@@ -14,6 +14,14 @@ class MiniAppShortcutsTest {
         assertNotEquals(MiniAppShortcuts.shortcutId("ledger-3f9a"), MiniAppShortcuts.shortcutId("ledger-3f9b"))
     }
 
+    @Test fun eachMiniAppIsItsOwnRecentsDocument() {
+        // 系统按 intent 的 data 找「已有的文档任务」（documentLaunchMode=intoExisting），不看 identifier：
+        // data 都为空时开第二个小应用会被并进第一个的任务、还显示第一个。每个小应用的 data 要不同、且每次一样
+        assertEquals("mika-miniapp://app/ledger-3f9a", MiniAppActivity.documentData("ledger-3f9a"))
+        assertEquals(MiniAppActivity.documentData("ledger-3f9a"), MiniAppActivity.documentData("ledger-3f9a"))
+        assertNotEquals(MiniAppActivity.documentData("ledger-3f9a"), MiniAppActivity.documentData("price-9c12"))
+    }
+
     @Test fun fallbackIconUsesTheFirstLetter() {
         // 没有 icon.png 时画名字的第一个字;空名字用「小」
         assertEquals("记", MiniAppShortcuts.letter("记账本"))
