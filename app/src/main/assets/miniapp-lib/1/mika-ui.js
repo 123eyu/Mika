@@ -1138,8 +1138,9 @@
   // ---------------------------------------------------------------- mika-run
 
   /**
-   * 跑一个声明的动作的按钮（多半是 script、ai），文字是动作的 title；跑完提示动作给的说明（note），没有说明时提示「完成了」。
-   * schema 里这个动作带着 unavailable（这台手机没有沙箱时的脚本动作）时按钮置灰、旁边写明原因，点不了（设计稿 §7.5）。
+   * 跑一个脚本动作的按钮，文字是动作的 title；跑完提示脚本给的说明（note），没有说明时提示「完成了」。
+   * schema 里这个动作带着 unavailable（这台手机没有沙箱）时按钮置灰、旁边写明原因，点不了（设计稿 §7.5）。
+   * 只给脚本动作用：ai 动作的按钮要带「AI」标记（§13），不归它；动作名写错或不是脚本动作时当场报错，试跑就能看出来。
    */
   class MikaRun extends Component {
     static get observedAttributes() { return ['action', 'params']; }
@@ -1150,9 +1151,11 @@
       var self = this;
       var name = this.attr('action');
       var action = s.actions[name];
-      var b = el('button', 'mk-secondary mk-run', (action && action.title) || name);
+      if (!action) throw bridgeError('no_action', name);
+      if (action.kind !== 'script') throw bridgeError('not_script', name + ' is ' + action.kind);
+      var b = el('button', 'mk-secondary mk-run', action.title || name);
       b.type = 'button';
-      if (action && action.unavailable) {
+      if (action.unavailable) {
         b.disabled = true;
         var why = el('span', 'mk-run-why', S('cannotRun'));
         this.replaceChildren(b, why);

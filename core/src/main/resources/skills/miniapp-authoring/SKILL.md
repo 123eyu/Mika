@@ -126,7 +126,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 | <mika-calendar> | query="SQL";date="列";label="列" | 按日期列显示的月历,date 列可以是 date 或 time |
 | <mika-empty> | text="文字" | 一句空状态提示 |
 | <mika-ask> | action="ask_mika 动作";params='JSON 对象' | 「派 Mika 去办」按钮,带 Mika 标记,文字是动作的 title;没有参数写 params="{}" |
-| <mika-run> | action="script 或 ai 动作";params='JSON 对象' | 跑这个动作的按钮,文字是动作的 title,跑完提示脚本给的 message;这台手机跑不了(没有沙箱时的脚本动作)时置灰并写明原因 |
+| <mika-run> | action="script 动作";params='JSON 对象' | 跑这个脚本动作的按钮,文字是动作的 title,跑完提示脚本给的 message;这台手机没有沙箱时置灰并写明原因;只认 script 动作,别的种类会报错 |
 | <mika-source-badge> | source="…";batch="撤销编号",或 table="表" row="_id" | 行的来源标记(「Mika 记的」「自动记的」)和「撤销这条」(撤销插入这一行的那一批);source 是 user 时不显示;列表、清单已自带 |
 
 ### 桥:页面里的 mika

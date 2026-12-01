@@ -24,6 +24,15 @@ class MiniAppLookTest {
         assertEquals(keys, MiniAppActivity.STRINGS.keys)
     }
 
+    /** 组件库注册的标签和契约 [ComponentLib.TAGS]（技能的例子按它检查）是同一套：库里加了组件，契约也要加。 */
+    @Test fun libraryRegistersExactlyTheContractTags() {
+        val js = File("src/main/assets/miniapp-lib/1/mika-ui.js").readText()
+        val block = Regex("""var defs = \{(.*?)\n  \};""", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
+        val tags = Regex("""'(mika-[a-z0-9-]+)':""").findAll(block).map { it.groupValues[1] }.toSet()
+        assertTrue(tags.isNotEmpty())
+        assertEquals(com.wangzan101.mika.core.miniapp.ComponentLib.TAGS, tags)
+    }
+
     @Test fun screenTextsAreTranslatedEverywhere() {
         val screen = MiniAppActivity.STRINGS.values.map { names.getValue(it) } + listOf(
             "miniapp_ask_mika", "miniapp_edit", "miniapp_ask_about", "miniapp_suggestion", "miniapp_suggestion_yes",

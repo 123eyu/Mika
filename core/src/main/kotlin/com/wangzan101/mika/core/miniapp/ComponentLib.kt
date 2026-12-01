@@ -16,6 +16,7 @@ object ComponentLib {
         "mika-calendar",
         "mika-empty",
         "mika-ask",
+        "mika-run",
         "mika-source-badge",
     )
 }

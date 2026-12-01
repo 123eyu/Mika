@@ -54,6 +54,7 @@
         // 脚本动作：tidy 能跑；sort_out 像没有沙箱的手机那样带着 unavailable（原生的 schema 这样给）
         tidy: { title: 'Tidy up', kind: 'script', file: 'scripts/tidy.py', writes: ['check'] },
         sort_out: { title: 'Sort out', kind: 'script', file: 'scripts/sort.py', writes: ['check'], unavailable: 'no_sandbox' },
+        summarize: { title: 'Summarize', kind: 'ai', prompt: 'Summarize this month' },
       },
     };
 
@@ -324,10 +325,12 @@
   <mika-empty text="Nothing planned yet"></mika-empty>
   <mika-list query="SELECT title FROM todos WHERE 0"></mika-list>
 
-  <div class="case">errors thrown while rendering show in the component (unknown table / unknown column)</div>
+  <div class="case">errors thrown while rendering show in the component (unknown table / unknown column / mika-run on a non-script or missing action)</div>
   <div class="expect-error">
     <mika-form id="badtable" table="nope" action="add"></mika-form>
     <mika-form id="badcolumn" table="entries" action="add" fields="amount,nope"></mika-form>
+    <mika-run id="runai" action="summarize" params="{}"></mika-run>
+    <mika-run id="runnone" action="nope" params="{}"></mika-run>
   </div>
 
   <div class="case">mika-ask</div>
@@ -371,6 +374,9 @@
       check(document.querySelectorAll('.mk-cal-item').length >= 3, 'calendar shows items');
       check(shownError('badtable').indexOf('no_table') >= 0, 'unknown table shows an error in the form: ' + shownError('badtable'));
       check(shownError('badcolumn').indexOf('no_column') >= 0, 'unknown column shows an error in the form: ' + shownError('badcolumn'));
+      // mika-run 只给脚本动作用：ai 动作的按钮要带「AI」标记（设计稿 §13），不归它；写错动作名也当场报出来
+      check(shownError('runai').indexOf('not_script') >= 0 && !$('#runai button'), 'mika-run on an ai action shows an error, no button: ' + shownError('runai'));
+      check(shownError('runnone').indexOf('no_action') >= 0 && !$('#runnone button'), 'mika-run on a missing action shows an error, no button: ' + shownError('runnone'));
       check(document.querySelectorAll('mika-list')[1].querySelectorAll('.mk-row').length === 3, 'action list shows 3 rows');
       check(unexpectedErrors() === 0, 'no visible errors');
 
