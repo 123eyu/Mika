@@ -90,13 +90,14 @@ class MiniAppStore(
 
     fun list(): List<MiniAppEntry> = synchronized(lock) { loadIndex() }
 
-    fun entry(id: String): MiniAppEntry? = list().firstOrNull { it.id == id }
+    fun entry(id: String): MiniAppEntry? = if (!ID.matches(id)) null else list().firstOrNull { it.id == id }
 
     /**
      * 改一条登记（用过的时间、数据来源开关、建议等）；不能改 id。
      * 绑到了另一个对话时这条挪到登记末尾：登记的先后就是建立或绑定的先后，[boundTo] 靠它挑最近的。
      */
     fun update(id: String, f: (MiniAppEntry) -> MiniAppEntry): Unit = synchronized(lock) {
+        known(id)
         val all = loadIndex()
         val old = all.firstOrNull { it.id == id } ?: throw NoSuchElementException("no mini app $id")
         val new = f(old)
@@ -134,11 +135,11 @@ class MiniAppStore(
 
     /** 第 [version] 版（不给就是当前版本）的清单。 */
     fun manifest(id: String, version: Int? = null): MiniAppManifest =
-        parseManifest(versionDir(id, version ?: currentVersion(id)).resolve(APP_JSON).readText()).getOrThrow()
+        parseManifest(versionDir(known(id), version ?: currentVersion(id)).resolve(APP_JSON).readText()).getOrThrow()
 
     /** 第 [version] 版的界面、脚本等文件：相对路径 → 字节数（不含 app.json）。 */
     fun files(id: String, version: Int? = null): Map<String, Long> {
-        val dir = versionDir(id, version ?: currentVersion(id))
+        val dir = versionDir(known(id), version ?: currentVersion(id))
         return dir.walkTopDown().filter { it.isFile }
             .map { it.relativeTo(dir).invariantSeparatorsPath to it.length() }
             .filter { (path, _) -> path != APP_JSON && path != NOTE_JSON }
@@ -147,17 +148,17 @@ class MiniAppStore(
 
     /** 读第 [version] 版里的一个文件；路径不合规或不存在时为 null。 */
     fun read(id: String, path: String, version: Int? = null): ByteArray? {
-        if (pathIssue(path) != null && path != APP_JSON) return null
+        if (!ID.matches(id) || (pathIssue(path) != null && path != APP_JSON)) return null
         val f = versionDir(id, version ?: currentVersion(id)).resolve(path)
         return if (f.isFile) f.readBytes() else null
     }
 
     /** 当前版本的目录：界面地址 `https://app.mika.local/` 映射到这里，清单里的 ui 相对它。 */
-    fun uiDir(id: String): File = versionDir(id, currentVersion(id))
+    fun uiDir(id: String): File = versionDir(known(id), currentVersion(id))
 
     /** 版本列表，按版本号从小到大。 */
     fun versions(id: String): List<VersionInfo> = synchronized(lock) {
-        versionNumbers(id).map { n ->
+        versionNumbers(known(id)).map { n ->
             val note = JSON.decodeFromString(VersionNote.serializer(), versionDir(id, n).resolve(NOTE_JSON).readText())
             VersionInfo(n, note.atMs, note.note)
         }
@@ -210,6 +211,7 @@ class MiniAppStore(
         note: String,
         zone: ZoneId = ZoneId.systemDefault(),
     ): MiniAppEntry {
+        known(id)
         checkFiles(files)
         val entry = synchronized(lock) {
             val m = distinctName(requested, id)
@@ -273,7 +275,7 @@ class MiniAppStore(
      */
     fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult {
         val result = synchronized(lock) {
-            require(version in versionNumbers(id)) { "no version $version of $id" }
+            require(version in versionNumbers(known(id))) { "no version $version of $id" }
             val target = manifest(id, version)
             if (isSubset(id, target)) {
                 pointTo(id, version)
@@ -293,6 +295,7 @@ class MiniAppStore(
 
     /** 读写连接，每个小应用缓存一个；调用方不要关。 */
     fun db(id: String): SqlDb = synchronized(lock) {
+        known(id)
         awaitRestore()
         dbs.getOrPut(id) { opener.open(dbFile(id).also { it.parentFile.mkdirs() }, false) }
     }
@@ -305,10 +308,10 @@ class MiniAppStore(
     }
 
     /** 按当前版本清单执行动作的引擎；每次写入或撤销后数据版本号加一。回退或存新版本后要重新取。 */
-    fun engine(id: String, zone: ZoneId): ActionEngine = ActionEngine(db(id), manifest(id), clock, zone) { bump(id) }
+    fun engine(id: String, zone: ZoneId): ActionEngine = ActionEngine(db(known(id)), manifest(id), clock, zone) { bump(id) }
 
     /** file 列存的文件所在目录 `data/files/`（不随版本走；列里存的是相对它的路径）。 */
-    fun filesDir(id: String): File = dataDir(id).resolve("files")
+    fun filesDir(id: String): File = dataDir(known(id)).resolve("files")
 
     /** 内存里的数据版本号：动作写入、存新版本、回退后加一。 */
     fun dataVersion(id: String): Long = dataVersions[id] ?: 0L
@@ -319,6 +322,7 @@ class MiniAppStore(
      * [source] 是调用方的临时副本，这里会打开它。返回拷进去的行数；数据不能用时抛 [IllegalArgumentException]，库不变。
      */
     fun importData(id: String, source: File): Int {
+        known(id)
         val n = synchronized(lock) { ImportedData.copy(source, db(id), manifest(id), opener) }
         bump(id)
         return n
@@ -359,6 +363,7 @@ class MiniAppStore(
 
     /** 删掉这个小应用：关连接、删目录、去登记。 */
     fun delete(id: String): Unit = synchronized(lock) {
+        if (!ID.matches(id)) return
         closeDbs(id)
         root.resolve(id).deleteRecursively()
         val all = loadIndex()
@@ -366,6 +371,12 @@ class MiniAppStore(
     }
 
     // ---- 内部 ----
+
+    /**
+     * id 要是 [newId] 造出来的样子，不合规的当没有这个小应用（和登记里找不到一样抛 NoSuchElementException），
+     * 不拼进路径。纵深防御：调用方（工具、桥、MCP）都先查过登记，存储自己不靠这个。
+     */
+    private fun known(id: String): String = id.takeIf { ID.matches(it) } ?: throw NoSuchElementException("no mini app $id")
 
     private fun bump(id: String) {
         dataVersions.merge(id, 1L, Long::plus)
@@ -547,6 +558,9 @@ class MiniAppStore(
         private const val SNAPSHOT_AT = "snapshot_at"
         private const val MAX_SLUG = 32
         private val SNAPSHOT_NAME = Regex("^[0-9]+\\.db$")
+
+        /** [newId] 造出来的 id：小写字母数字短横线串，加 4 位十六进制。 */
+        val ID = Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$")
         private val PATH = Regex("^[a-zA-Z0-9_\\-./]+$")
         private val JSON = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 

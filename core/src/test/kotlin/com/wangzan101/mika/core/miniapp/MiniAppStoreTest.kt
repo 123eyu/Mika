@@ -316,6 +316,35 @@ class MiniAppStoreTest {
         assertThrows(IllegalArgumentException::class.java) { store.rollback(id, 9, useSnapshot = false) }
     }
 
+    /**
+     * 存储自己也认 id 的样子（纵深防御：调用方都先查过登记，这里不靠它）：不合规的 id 和没有这个小应用一样处理，
+     * 读的给 null、删什么也不做、要库要清单的抛 NoSuchElementException；绝不拼进路径、不在盘上建出东西。
+     */
+    @Test fun malformedIdsAreTreatedAsMissing() {
+        val id = create().id
+        add(id, 5)
+        val outside = tmp.root.resolve("outside").apply { mkdirs(); resolve("keep.txt").writeText("x") }
+        listOf("../outside", "..", "", "Ledger-3F9A", "ledger", "ledger-3f9a/../x", "a/b-1234", "ledger-3f9az").forEach { bad ->
+            assertNull(bad, store.entry(bad))
+            assertNull(bad, store.read(bad, "ui/index.html"))
+            assertEquals(bad, 0L, store.dataVersion(bad))
+            store.delete(bad)
+            listOf<() -> Any?>(
+                { store.db(bad) }, { store.readDb(bad) }, { store.manifest(bad) }, { store.files(bad) },
+                { store.uiDir(bad) }, { store.versions(bad) }, { store.engine(bad, ZoneOffset.UTC) }, { store.filesDir(bad) },
+                { store.rollback(bad, 1, useSnapshot = false) }, { store.update(bad) { it } },
+                { store.commit(bad, ledger, ui, SchemaPlan(emptyList(), emptyList()), "x") },
+                { store.importData(bad, tmp.root.resolve("none.db")) },
+            ).forEachIndexed { i, call -> assertThrows("$bad #$i", NoSuchElementException::class.java) { call() } }
+        }
+        // 别的东西都还在
+        assertTrue(outside.resolve("keep.txt").isFile)
+        assertEquals(listOf(id), store.list().map { it.id })
+        assertEquals(setOf("miniapps", "outside"), tmp.root.list()!!.toSet())
+        assertEquals(setOf(id, "index.json"), tmp.root.resolve("miniapps").list()!!.toSet())
+        assertEquals(1L, store.db(id).query("SELECT count(*) FROM entries").rows.single().single())
+    }
+
     @Test fun idsAreUniqueAndValid() {
         val idRule = Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$")
         val zh = store.newId("账本")
