@@ -8,6 +8,7 @@ import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.ModelReply
 import com.wangzan101.mika.core.model.TokenEstimate
 import com.wangzan101.mika.core.model.ToolSpec
+import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.run.RunProvenance
@@ -86,11 +87,25 @@ class RequestSizeTest {
         install(30)
         assertEquals(30, store.list().size)
         val thirty = requestTokens(withMiniApps = true)
-        // 入口说明：开着小应用、一个都没有时比不开多出来的（miniapp_open 入口工具的定义和能力分组那一行；量下来约 210）
+        // 入口：开着小应用、一个都没有时比不开多出来的。量下来约 210 =
+        // 名字 miniapp_open 3 + 短说明 prompts/entries/miniapp_open.md 60 + 参数（id、file 和共用的 reason）107 + 能力分组那一行 40；
+        // 参数和分组行是每个入口工具都付的结构开销，「几十 token」说的是短说明
         val entry = none - off
-        println("request tokens: off=$off, 0 apps=$none (entry note $entry), 30 apps=$thirty (index ${thirty - none})")
-        assertTrue("entry note $entry", entry > 0)
+        println("request tokens: off=$off, 0 apps=$none (entry $entry), 30 apps=$thirty (index ${thirty - none})")
+        assertTrue("entry $entry", entry in 1..ENTRY_CEILING)
         assertTrue("30 apps add ${thirty - none} over 0 apps", thirty - none <= MiniAppIndex.BUDGET_TOKENS)
-        assertTrue("30 apps vs none: ${thirty - off}", thirty - off <= entry + MiniAppIndex.BUDGET_TOKENS)
+        assertTrue("30 apps vs off: ${thirty - off}", thirty - off <= ENTRY_CEILING + MiniAppIndex.BUDGET_TOKENS)
+    }
+
+    /** 入口工具的短说明就是设计稿 §10.1 的「入口说明（几十 token）」，和手机、网页、沙箱入口同一个量级。 */
+    @Test fun entryNoteStaysInTheTensOfTokens() {
+        val note = TokenEstimate.of(Prompts.entry("miniapp_open"))
+        assertTrue("entry note $note", note in 1..ENTRY_NOTE_CEILING)
+    }
+
+    private companion object {
+        /** 入口工具整体（名字、短说明、参数、分组行）的上限：量得约 210，留一点余量；短说明退回全文（多约 180）就会超。 */
+        const val ENTRY_CEILING = 250
+        const val ENTRY_NOTE_CEILING = 100
     }
 }
