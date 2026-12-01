@@ -13,7 +13,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -73,9 +72,12 @@ class MiniAppBridge(
         }
     }
 
-    /** 这个小应用的数据版本变了（不算开始时的那一次）就通知页面重查。 */
+    /**
+     * 这个小应用的数据版本变了（不算开始时的那一次）就通知页面重查。
+     * 冷启动后 changes 里还没有它的键（第一次 bump 才有），没有键当 0：第一次 bump 是 0→1 的变化，照样通知。
+     */
     fun watch(changes: Flow<Map<String, Long>>): Job = scope.launch {
-        changes.map { it[appId] }.filterNotNull().distinctUntilChanged().drop(1).collect { post(CHANGED) }
+        changes.map { it[appId] ?: 0L }.distinctUntilChanged().drop(1).collect { post(CHANGED) }
     }
 
     private suspend fun handle(method: String, args: JsonObject): JsonElement = when (method) {

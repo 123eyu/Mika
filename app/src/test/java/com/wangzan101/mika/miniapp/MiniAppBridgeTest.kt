@@ -209,6 +209,22 @@ class MiniAppBridgeTest {
         job.cancel()
     }
 
+    /** 冷启动时 changes 里还没有这个小应用的键：第一次 bump 也要通知页面，不能被当成「开始时的那一次」丢掉。 */
+    @Test fun firstChangeAfterColdStartReachesThePage() = runTest {
+        val id = create()
+        val changes = MutableStateFlow(emptyMap<String, Long>())
+        val job = bridge(id).watch(changes)
+        runCurrent()
+        assertTrue(posted.isEmpty())
+        changes.value = mapOf("other-0000" to 1L)
+        runCurrent()
+        assertTrue(posted.isEmpty())
+        changes.value = mapOf("other-0000" to 1L, id to 1L)
+        runCurrent()
+        assertEquals(listOf("window.__mikaChanged && window.__mikaChanged()"), posted)
+        job.cancel()
+    }
+
     @Test fun replyEscapesForJavaScript() {
         val tricky = "a\u2028b\u2029'\\"
         val s = MiniAppBridge.replyScript("m\"1</script>", JsonObject(mapOf("ok" to JsonPrimitive(true), "value" to JsonArray(listOf(JsonPrimitive(tricky))))))

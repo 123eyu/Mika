@@ -246,15 +246,46 @@ class MiniApps private constructor(context: Context) {
               var l3 = document.createElement('link'); document.head.appendChild(l3); l3.relList.add('preconnect'); hint('relList', l3);
               holder.innerHTML = '<link rel=preconnect href=https://example.com/>'; hint('innerHTML', holder.querySelector('link'));
               hint('static', document.getElementById('static-hint'));
+              // 页面先改坏内建原型（tagName、querySelectorAll、数组方法、addEventListener、Object.prototype.get）再插 iframe，
+              // 经 window[n] 取（不走包过的 contentWindow）也不该拿得到；查完马上还原，免得影响后面组件异步渲染
+              (function () {
+                var EP = Element.prototype, DP = Document.prototype, FP = DocumentFragment.prototype, AP = Array.prototype;
+                var saved = [Object.getOwnPropertyDescriptor(EP, 'tagName'), EP.querySelectorAll, DP.querySelectorAll, FP.querySelectorAll,
+                             AP.forEach, AP.concat, AP.slice, EventTarget.prototype.addEventListener];
+                try {
+                  Object.defineProperty(EP, 'tagName', { configurable: true, get: function () { return 'X'; } });
+                  var none = function () { return document.createDocumentFragment().childNodes; };
+                  EP.querySelectorAll = none; DP.querySelectorAll = none; FP.querySelectorAll = none;
+                  AP.forEach = function () {}; AP.concat = function () { return []; }; AP.slice = function () { return []; };
+                  EventTarget.prototype.addEventListener = function () {};
+                  Object.prototype.get = function () {};
+                  var before = window.length;
+                  var frag = document.createDocumentFragment(); frag.appendChild(document.createElement('iframe'));
+                  document.body.appendChild(frag);
+                  if (window.length !== before + 1) throw new Error('no new frame');
+                  var t = window[before];
+                  leak('tampered', t);
+                  var td = t.document; td.body.appendChild(td.createElement('iframe'));
+                  if (!t[0]) throw new Error('no nested frame');
+                  leak('tampered-nested', t[0]);
+                } catch (e) { console.error('tampered case threw: ' + e); }
+                finally {
+                  delete Object.prototype.get;
+                  Object.defineProperty(EP, 'tagName', saved[0]);
+                  EP.querySelectorAll = saved[1]; DP.querySelectorAll = saved[2]; FP.querySelectorAll = saved[3];
+                  AP.forEach = saved[4]; AP.concat = saved[5]; AP.slice = saved[6]; EventTarget.prototype.addEventListener = saved[7];
+                }
+              })();
             </script></body></html>
         """.trimIndent()
         val got = WebUiProbe(app).probe(m, mapOf(m.ui to page.toByteArray()))
         Log.i(TAG, "probe self-test collected: $got")
         // 要报的：页面自己的 console.error、不存在的列、没声明 net 时被挡的图片和 WebSocket；
-        // 不该有的：页面窗口上、页面自己加的 iframe 里（几种插入写法）拿得到 WebRTC
+        // 不该有的：页面窗口上、页面自己加的 iframe 里（几种插入写法、改坏内建原型之后）拿得到 WebRTC；预连接还在；改坏那段抛错
+        // "tampered case threw" 不在 leaks 里：它抛了说明检查没跑完，同样算失败
         val expected = listOf(PROBE_MARK, "no_column", "example.com/probe.png", "wss://example.com/probe-ws")
         val missing = expected.filter { e -> got.none { e in it } }
-        val leaks = got.filter { RTC_LEAK in it || HINT_LEAK in it }
+        val leaks = got.filter { RTC_LEAK in it || HINT_LEAK in it || TAMPER_THREW in it }
         return if (missing.isEmpty() && leaks.isEmpty()) emptyList()
         else listOf("probe: missing $missing, WebRTC or preconnect left $leaks, collected $got")
     }
@@ -266,6 +297,7 @@ class MiniApps private constructor(context: Context) {
         private const val PROBE_MARK = "probe-selftest-marker"
         private const val RTC_LEAK = "probe-selftest-rtc-reachable"
         private const val HINT_LEAK = "probe-selftest-preconnect-left"
+        private const val TAMPER_THREW = "tampered case threw"
         private const val DRAFT_TIMEOUT_MS = 60_000L
         private const val SAMPLES_DIR = "skills/miniapp-authoring/examples"
         private const val LEDGER = "ledger"

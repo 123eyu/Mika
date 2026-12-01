@@ -251,16 +251,26 @@ object MiniAppWebSetup {
     /**
      * 文档开始时装好的两道防线，CSP 管不到的出口（不论声明没声明 net）：
      * - WebRTC：向随便哪个 STUN/TURN 服务器发请求也能把数据带出去；声明了 net 也不给。拿掉后页面再赋值也改不回来。
-     *   页面自己加的 about:blank、srcdoc iframe 里文档开始脚本不跑：那里的窗口在插入的那一刻拿掉（包住各种插入方法、
-     *   innerHTML 一类的写法、document.write，以及 contentWindow、contentDocument 的取值），最后有 MutationObserver 兜底。
-     *   拿掉的窗口里同样装好这些，从 iframe 里借来的原始方法也绕不过去。
+     *   页面自己加的 about:blank、srcdoc iframe 里文档开始脚本不跑：那里的窗口在插入方法返回之前就拿掉——插入之前先记下
+     *   要插的节点里（含文档片段、记下的影子根）的 iframe/frame，插完逐个拿掉；innerHTML 一类的写法、document.write 写完
+     *   在所在子树里找；contentWindow、contentDocument 的取值也先拿掉。框架换文档（srcdoc、跳转）后在 load 上再拿一次：
+     *   document 上捕获阶段的监听在文档开始时最先挂上，另外每个框架自己也挂一个（影子根里的框架 load 到不了 document）。
+     *   最后有 MutationObserver 兜底。拿掉的窗口里同样装好这些，从 iframe 里借来的原始方法也绕不过去。
+     *   找框架、挂监听、MutationObserver 的回调都只用文档开始时取好的原生方法（localName、querySelectorAll、
+     *   addEventListener、MutationRecord 的取值、Array.prototype.slice），写描述符用无原型的对象：页面改 tagName、
+     *   querySelectorAll、数组方法、addEventListener、Function.prototype.call/apply、Object.defineProperty，
+     *   或往 Object.prototype 上加 get/set，都不影响（`window[n]`、`frames[n]` 取到的窗口也已拿掉）。
+     *   没防住的：srcdoc 文档自己的脚本在 load 之前就运行，此时那个新窗口还没拿掉（WebView 的文档开始脚本是否进 srcdoc
+     *   框架未在真机确认）；从 load 之前到 load 之间，父页面也可能取到那个新窗口；`javascript:` 地址的 iframe 未核对；
+     *   页面在 Array.prototype 上定义下标 setter 只会让 relList.add 少加（偏保守），不会多放过。
      * - 预连接：`<link rel=preconnect|dns-prefetch|prerender>` 不归 CSP 管，WebView 照样去解析域名、建 TLS 连接（真机核对过），
      *   把数据编进域名就带出去了。一个 link 进文档之前、rel 被改之前把这几个词去掉：插入方法先过一遍要插的节点
      *   （含模板内容、记下的影子根、iframe 的 srcdoc），写 HTML 字符串的地方先在惰性的 template 里解析、去掉再交出去，
      *   setAttribute、rel、relList、Attr、attributes 这几条改属性的路也先过滤。页面 HTML 里写死的 link 由 MutationObserver
      *   在页面下一段脚本之前去掉：写死的那一次连接仍会发生，但它的地址是固定的，带不出数据。
-     * 用到的原生方法在文档开始时取好，页面改内建原型（Array、RegExp、WeakMap 的方法）影响不到过滤本身。
-     * 尽力而为：只有 MutationObserver 兜得住的写法（异步）在兜底之前的同一段脚本里仍可能拿到。
+     * 用到的原生方法在文档开始时取好，页面改内建原型（Array、RegExp、WeakMap 的方法等）影响不到过滤本身。
+     * 尽力而为：只有 MutationObserver 兜得住的写法（异步）在兜底之前的同一段脚本里仍可能拿到；页面 HTML 里写死的、
+     * closed 的声明式影子根里的 link 与 iframe 不在这些路上。
      */
     private val GUARD = """
         (function () {
@@ -273,9 +283,19 @@ object MiniAppWebSetup {
           var toLower = String.prototype.toLowerCase;
           var wmHas = WeakMap.prototype.has, wmGet = WeakMap.prototype.get, wmSet = WeakMap.prototype.set;
           var wsHas = WeakSet.prototype.has, wsAdd = WeakSet.prototype.add;
-          function d(o, k) { return Object.getOwnPropertyDescriptor(o, k); }
+          var gopd = Object.getOwnPropertyDescriptor, defProp = Object.defineProperty;
+          var hasOwn = Object.prototype.hasOwnProperty, slice = Array.prototype.slice;
+          function d(o, k) { return gopd(o, k); }
           var nodeTypeGet = d(Node.prototype, 'nodeType').get;
           var localNameGet = d(Element.prototype, 'localName').get;
+          var parentGet = d(Node.prototype, 'parentNode').get;
+          var addEL = EventTarget.prototype.addEventListener, targetGet = d(Event.prototype, 'target').get;
+          var MO = MutationObserver, observe = MutationObserver.prototype.observe;
+          var mrType = d(MutationRecord.prototype, 'type').get, mrTarget = d(MutationRecord.prototype, 'target').get;
+          var mrAdded = d(MutationRecord.prototype, 'addedNodes').get;
+          // 原始的 contentWindow 取值（跨 realm 的 iframe 也能用）；下面 hook 把页面看到的那个包起来
+          var cwGets = [d(HTMLIFrameElement.prototype, 'contentWindow').get];
+          if (window.HTMLFrameElement) cwGets[1] = d(HTMLFrameElement.prototype, 'contentWindow').get;
           var getAttr = Element.prototype.getAttribute, setAttr = Element.prototype.setAttribute;
           var qsa = { 1: Element.prototype.querySelectorAll, 9: Document.prototype.querySelectorAll, 11: DocumentFragment.prototype.querySelectorAll };
           var nlLen = d(NodeList.prototype, 'length').get, nlItem = NodeList.prototype.item;
@@ -289,10 +309,10 @@ object MiniAppWebSetup {
           var maps = new WeakMap();    // 元素的 attributes → 元素
           var shadows = new WeakMap(); // 宿主 → 影子根（含 closed）
           var shadowCount = 0;
-          var getters = [];
           var watched = new WeakSet();
           var SKIP = {};
 
+          function loop(a, f) { for (var i = 0; i < a.length; i++) f(a[i]); }
           function hit(re, s) { return R(exec, re, [s]) !== null; }
           function type(n) { try { return R(nodeTypeGet, n, []); } catch (e) { return 0; } }
           function named(n, name) { return type(n) === 1 && R(localNameGet, n, []) === name; }
@@ -352,46 +372,56 @@ object MiniAppWebSetup {
           }
 
           function guard(w) {
-            try { if (w.__mikaNoRtc) return; } catch (e) { return; }
-            try { Object.defineProperty(w, '__mikaNoRtc', { value: true }); } catch (e) {}
-            KEYS.forEach(function (k) {
-              try { Object.defineProperty(w, k, { value: undefined, writable: false, configurable: false }); } catch (e) {}
-            });
+            try { if (R(hasOwn, w, ['__mikaNoRtc'])) return; } catch (e) { return; }
+            try { defProp(w, '__mikaNoRtc', { __proto__: null, value: true }); } catch (e) {}
+            for (var i = 0; i < KEYS.length; i++) {
+              try { defProp(w, KEYS[i], { __proto__: null, value: undefined, writable: false, configurable: false }); } catch (e) {}
+            }
             hook(w);
           }
           function rawWindow(f) {
-            for (var i = 0; i < getters.length; i++) {
-              try { return getters[i].call(f); } catch (e) {}
+            for (var i = 0; i < cwGets.length; i++) {
+              try { return R(cwGets[i], f, []); } catch (e) {}
             }
-            return f.contentWindow;
+            return null;
           }
-          function frames(node) {
+          function guardFrame(f) { try { var w = rawWindow(f); if (w) guard(w); } catch (e) {} }
+          /** 框架换了文档（srcdoc、跳转）是一个新窗口：加载完再拿一次（影子根里的框架，load 事件到不了 document）。 */
+          function watchFrame(f) {
+            if (R(wsHas, watched, [f])) return;
+            R(wsAdd, watched, [f]);
+            try { R(addEL, f, ['load', function () { guardFrame(f); }]); } catch (e) {}
+          }
+          /** [node] 自己、子树里、记下的影子根里的 iframe/frame，记进 [L]（无原型的表，页面改不到它的写入）。 */
+          function collect(node, L) {
+            var t = type(node);
+            if (t !== 1 && t !== 9 && t !== 11) return L;
             try {
-              if (!node || typeof node !== 'object') return;
-              var list = [];
-              if (node.tagName === 'IFRAME' || node.tagName === 'FRAME') list.push(node);
-              if (node.querySelectorAll) list = list.concat([].slice.call(node.querySelectorAll('iframe,frame')));
-              list.forEach(function (f) {
-                try { var w = rawWindow(f); if (w) guard(w); } catch (e) {}
-                // 框架换了文档（srcdoc、跳转）是一个新窗口：加载完再拿一次
-                if (!R(wsHas, watched, [f])) {
-                  R(wsAdd, watched, [f]);
-                  f.addEventListener('load', function () { try { var w2 = rawWindow(f); if (w2) guard(w2); } catch (e) {} });
-                }
-              });
+              var q = qsa[t];
+              if (t === 1) {
+                var own = R(localNameGet, node, []);
+                if (own === 'iframe' || own === 'frame') L[L.n++] = node;
+                if (shadowCount && R(wmHas, shadows, [node])) collect(R(wmGet, shadows, [node]), L);
+              }
+              each(R(q, node, ['iframe,frame']), function (f) { L[L.n++] = f; });
+              if (shadowCount) each(R(q, node, ['*']), function (el) { if (R(wmHas, shadows, [el])) collect(R(wmGet, shadows, [el]), L); });
             } catch (e) {}
+            return L;
           }
-          /** 包一个方法：[pre] 先过一遍参数（可改；返回 SKIP 就不调原方法、回 false），[post] 调完再看。 */
+          function list() { return { __proto__: null, n: 0 }; }
+          function guardAll(L) { for (var i = 0; i < L.n; i++) { guardFrame(L[i]); watchFrame(L[i]); } }
+          function frames(node) { guardAll(collect(node, list())); }
+          /** 包一个方法：[pre] 先过一遍参数（可改；返回 SKIP 就不调原方法、回 false），[post] 调完再看（第四个参数是 [pre] 的返回值）。 */
           function wrap(proto, name, pre, post) {
             var orig = proto && proto[name];
             if (typeof orig !== 'function') return;
             try {
-              Object.defineProperty(proto, name, { configurable: false, writable: false, value: function () {
-                var a = [];
-                for (var i = 0; i < arguments.length; i++) a[i] = arguments[i];
-                if (pre && pre(this, a) === SKIP) return false;
+              defProp(proto, name, { __proto__: null, configurable: false, writable: false, value: function () {
+                var a = R(slice, arguments, []);
+                var p = pre ? pre(this, a) : undefined;
+                if (p === SKIP) return false;
                 var r = R(orig, this, a);
-                if (post) post(this, a, r);
+                if (post) post(this, a, r, p);
                 return r;
               } });
             } catch (e) {}
@@ -401,25 +431,31 @@ object MiniAppWebSetup {
             var p = proto && d(proto, name);
             if (!p || !p.set) return;
             try {
-              Object.defineProperty(proto, name, { configurable: false, enumerable: p.enumerable, get: p.get, set: function (v) {
-                var parent = post ? this.parentNode : null;
+              defProp(proto, name, { __proto__: null, configurable: false, enumerable: p.enumerable, get: p.get, set: function (v) {
+                var parent = null;
+                if (post) { try { parent = R(parentGet, this, []); } catch (e) {} }
                 R(p.set, this, [pre ? pre(this, v) : v]);
                 if (post) post(this, parent);
               } });
             } catch (e) {}
           }
-          function stripArgs(self, a) { for (var i = 0; i < a.length; i++) strip(a[i]); }
-          function added(self, a) { for (var i = 0; i < a.length; i++) frames(a[i]); }
-          function around(self) { frames(self); try { frames(self.parentNode); } catch (e) {} }
+          /** 插入之前：过滤要插的节点，并记下其中的框架（文档片段插完就空了，插完再找就找不到）。 */
+          function stripArgs(self, a) {
+            var L = list();
+            for (var i = 0; i < a.length; i++) { strip(a[i]); collect(a[i], L); }
+            return L;
+          }
+          function added(self, a, r, L) { if (L) guardAll(L); }
+          function around(self) { frames(self); try { frames(R(parentGet, self, [])); } catch (e) {} }
           function htmlAt(i) { return function (self, a) { if (a.length > i) a[i] = cleanHtml(a[i]); }; }
           function htmlAll(self, a) { for (var i = 0; i < a.length; i++) a[i] = cleanHtml(a[i]); }
           function hook(w) {
             try {
               var E = w.Element.prototype;
-              ['appendChild', 'insertBefore', 'replaceChild'].forEach(function (n) { wrap(w.Node.prototype, n, stripArgs, added); });
-              ['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren', 'moveBefore'].forEach(function (n) { wrap(E, n, stripArgs, added); });
+              loop(['appendChild', 'insertBefore', 'replaceChild'], function (n) { wrap(w.Node.prototype, n, stripArgs, added); });
+              loop(['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren', 'moveBefore'], function (n) { wrap(E, n, stripArgs, added); });
               wrap(E, 'insertAdjacentElement', stripArgs, added);
-              ['append', 'prepend', 'replaceChildren', 'moveBefore'].forEach(function (n) {
+              loop(['append', 'prepend', 'replaceChildren', 'moveBefore'], function (n) {
                 wrap(w.Document.prototype, n, stripArgs, added);
                 wrap(w.DocumentFragment.prototype, n, stripArgs, added);
               });
@@ -428,21 +464,21 @@ object MiniAppWebSetup {
               if (w.ShadowRoot) wrap(w.ShadowRoot.prototype, 'setHTMLUnsafe', htmlAt(0), null);
               wrap(w.Range.prototype, 'insertNode', stripArgs, added);
               wrap(w.Range.prototype, 'surroundContents', stripArgs, added);
-              ['write', 'writeln'].forEach(function (n) { wrap(w.Document.prototype, n, htmlAll, function (doc) { frames(doc.documentElement); }); });
+              loop(['write', 'writeln'], function (n) { wrap(w.Document.prototype, n, htmlAll, function (doc) { frames(doc); }); });
               wrap(w.Document.prototype, 'execCommand', function (self, a) { if (lower(a[0]) === 'inserthtml' && a.length > 2) a[2] = cleanHtml(a[2]); }, null);
-              ['innerHTML', 'outerHTML'].forEach(function (n) {
+              loop(['innerHTML', 'outerHTML'], function (n) {
                 wrapSet(E, n, function (self, v) { return cleanHtml(v); }, function (self, parent) { frames(self); frames(parent); });
               });
               if (w.ShadowRoot) wrapSet(w.ShadowRoot.prototype, 'innerHTML', function (self, v) { return cleanHtml(v); }, null);
               // 改属性的几条路
               wrap(E, 'setAttribute', function (self, a) { if (a.length > 1) { a[0] = '' + a[0]; a[1] = attrValueFor(self, a[0], a[1]); } }, null);
               wrap(E, 'setAttributeNS', function (self, a) { if (a.length > 2) { a[1] = '' + a[1]; a[2] = attrValueFor(self, a[1], a[2]); } }, null);
-              ['setAttributeNode', 'setAttributeNodeNS'].forEach(function (n) { wrap(E, n, function (self, a) { fixAttrNode(self, a[0]); }, null); });
-              ['setNamedItem', 'setNamedItemNS'].forEach(function (n) {
+              loop(['setAttributeNode', 'setAttributeNodeNS'], function (n) { wrap(E, n, function (self, a) { fixAttrNode(self, a[0]); }, null); });
+              loop(['setNamedItem', 'setNamedItemNS'], function (n) {
                 wrap(w.NamedNodeMap.prototype, n, function (self, a) { if (R(wmHas, maps, [self])) fixAttrNode(R(wmGet, maps, [self]), a[0]); }, null);
               });
               var attrs = d(E, 'attributes');
-              if (attrs && attrs.get) Object.defineProperty(E, 'attributes', { configurable: false, enumerable: attrs.enumerable, get: function () {
+              if (attrs && attrs.get) defProp(E, 'attributes', { __proto__: null, configurable: false, enumerable: attrs.enumerable, get: function () {
                 var m = R(attrs.get, this, []); R(wmSet, maps, [m, this]); return m;
               } });
               var onAttr = function (self, v) {
@@ -456,7 +492,7 @@ object MiniAppWebSetup {
               wrapSet(w.HTMLLinkElement.prototype, 'rel', function (self, v) { return cleanRel(v); }, null);
               wrapSet(w.HTMLIFrameElement.prototype, 'srcdoc', function (self, v) { return cleanHtml(v); }, null);
               var rl = d(w.HTMLLinkElement.prototype, 'relList');
-              if (rl && rl.get) Object.defineProperty(w.HTMLLinkElement.prototype, 'relList', { configurable: false, enumerable: rl.enumerable, get: function () {
+              if (rl && rl.get) defProp(w.HTMLLinkElement.prototype, 'relList', { __proto__: null, configurable: false, enumerable: rl.enumerable, get: function () {
                 var l = R(rl.get, this, []); R(wmSet, lists, [l, this]); return l;
               }, set: rl.set });
               var TL = w.DOMTokenList.prototype;
@@ -472,26 +508,33 @@ object MiniAppWebSetup {
               wrap(TL, 'replace', function (self, a) { if (mine(self) && hit(HINT, '' + a[1])) return SKIP; }, null);
               wrapSet(TL, 'value', function (self, v) { return mine(self) ? cleanRel(v) : v; }, null);
               wrap(E, 'attachShadow', null, function (self, a, root) { if (root) { R(wmSet, shadows, [self, root]); shadowCount++; } });
-              [w.HTMLIFrameElement, w.HTMLFrameElement].forEach(function (C) {
+              loop([w.HTMLIFrameElement, w.HTMLFrameElement], function (C) {
                 if (!C) return;
                 var cw = d(C.prototype, 'contentWindow');
                 var cd = d(C.prototype, 'contentDocument');
                 if (!cw || !cw.get) return;
-                getters.push(cw.get);
-                Object.defineProperty(C.prototype, 'contentWindow', { configurable: false, enumerable: cw.enumerable, get: function () {
-                  var win = cw.get.call(this); if (win) guard(win); return win;
+                defProp(C.prototype, 'contentWindow', { __proto__: null, configurable: false, enumerable: cw.enumerable, get: function () {
+                  var win = R(cw.get, this, []); if (win) guard(win); return win;
                 } });
-                if (cd && cd.get) Object.defineProperty(C.prototype, 'contentDocument', { configurable: false, enumerable: cd.enumerable, get: function () {
-                  var win = cw.get.call(this); if (win) guard(win); return cd.get.call(this);
+                if (cd && cd.get) defProp(C.prototype, 'contentDocument', { __proto__: null, configurable: false, enumerable: cd.enumerable, get: function () {
+                  var win = R(cw.get, this, []); if (win) guard(win); return R(cd.get, this, []);
                 } });
               });
-              // 兜底：页面 HTML 里写死的 link、上面没包到的写法
-              new w.MutationObserver(function (records) {
-                records.forEach(function (r) {
-                  if (r.type === 'attributes') { strip(r.target); return; }
-                  [].forEach.call(r.addedNodes, function (n) { strip(n); frames(n); });
-                });
-              }).observe(w.document, { childList: true, subtree: true, attributes: true, attributeFilter: ['rel', 'srcdoc'] });
+              // 框架换文档后的 load：捕获阶段、文档开始时最先挂上，页面在 document 上 stopImmediatePropagation 也拦不住它
+              R(addEL, w.document, ['load', function (e) {
+                try { var t = R(targetGet, e, []); if (named(t, 'iframe') || named(t, 'frame')) guardFrame(t); } catch (x) {}
+              }, true]);
+              // 兜底：页面 HTML 里写死的 link、上面没包到的写法。过滤列表用那个窗口自己的 Array（此时页面还没碰过它）
+              var mo = new MO(function (records) {
+                for (var i = 0; i < records.length; i++) {
+                  try {
+                    var rec = records[i];
+                    if (R(mrType, rec, []) === 'attributes') { strip(R(mrTarget, rec, [])); continue; }
+                    each(R(mrAdded, rec, []), function (n) { strip(n); frames(n); });
+                  } catch (e) {}
+                }
+              });
+              R(observe, mo, [w.document, { __proto__: null, childList: true, subtree: true, attributes: true, attributeFilter: new w.Array('rel', 'srcdoc') }]);
             } catch (e) {}
           }
           guard(window);
