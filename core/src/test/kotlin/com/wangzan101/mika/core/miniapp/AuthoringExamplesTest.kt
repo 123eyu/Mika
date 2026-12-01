@@ -33,6 +33,7 @@ class AuthoringExamplesTest {
 
     private val names = listOf("ledger", "price-watch", "parcel-codes")
     private val dir = "skills/miniapp-authoring"
+    private val lib = "https://lib.mika.local/${ComponentLib.VERSION}/"
 
     private fun resource(path: String): String =
         javaClass.classLoader.getResourceAsStream("$dir/$path")!!.use { it.readBytes().toString(Charsets.UTF_8) }
@@ -68,8 +69,33 @@ class AuthoringExamplesTest {
     }
 
     @Test fun examplesLoadOnlyTheLibrary() = names.forEach { name ->
-        val urls = files(example(name)).values.flatMap { text -> Regex("https?://[^\"'\\s)]+").findAll(text).map { it.value } }
-        assertTrue("$name: $urls", urls.all { it.startsWith("https://lib.mika.local/${ComponentLib.VERSION}/") })
+        val urls = files(example(name)).values.flatMap(::outsideRefs)
+        assertTrue("$name: $urls", urls.all { it.startsWith(lib) })
+    }
+
+    /** 查外链的办法本身要认得出各种写法：协议相对的 `//cdn`、别的协议、属性和 CSS 里的地址；相对路径、页内锚点不算。 */
+    @Test fun outsideRefsCatchesEveryForm() {
+        val page = """
+            <script src="//cdn.jsdelivr.net/npm/chart.js"></script>
+            <link rel="stylesheet" href='//fonts.googleapis.com/css'>
+            <img src="http://example.com/a.png"><a href="javascript:alert(1)">x</a>
+            <style>body { background: url(//cdn.example.com/bg.png) }</style>
+            <script>import("//esm.sh/lodash"); fetch('https://api.example.com/x')</script>
+            <script src="$lib" ></script><a href="#top">top</a><img src="img/logo.png">
+        """.trimIndent()
+        val found = outsideRefs(page).filterNot { it.startsWith(lib) }
+        listOf("//cdn.jsdelivr.net/npm/chart.js", "//fonts.googleapis.com/css", "http://example.com/a.png", "javascript:alert(1)",
+            "//cdn.example.com/bg.png", "//esm.sh/lodash", "https://api.example.com/x").forEach { assertTrue("$it in $found", it in found) }
+        assertTrue(found.toString(), found.none { it == "#top" || it == "img/logo.png" })
+    }
+
+    /** 文本里指向别处的地址：带协议的、`//` 开头协议相对的（属性值、CSS url()、脚本里的字符串都算）。 */
+    private fun outsideRefs(text: String): List<String> {
+        val attrs = Regex("""(?:src|href|action)\s*=\s*["']([^"']*)["']""").findAll(text).map { it.groupValues[1].trim() }
+        val css = Regex("""url\(\s*["']?([^"')\s]+)""").findAll(text).map { it.groupValues[1] }
+        val bare = Regex("""(?:[a-zA-Z][a-zA-Z0-9+.-]*:)?//[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+[^"'\s)]*""").findAll(text).map { it.value }
+        val scheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:")
+        return (attrs + css + bare).filter { it.startsWith("//") || scheme.containsMatchIn(it) }.distinct().toList()
     }
 
     /**
@@ -106,10 +132,15 @@ class AuthoringExamplesTest {
     }
 
     @Test fun samplesAreTheExamples() {
-        val ledger = example("ledger")
-        assertEquals(ledger.getValue("manifest"), Json.parseToJsonElement(MiniAppSamples.LEDGER_JSON))
-        assertEquals(files(ledger).getValue("ui/index.html"), MiniAppSamples.LEDGER_HTML)
-        assertEquals(files(example("price-watch")).getValue("ui/index.html"), MiniAppSamples.PRICE_WATCH_HTML)
-        assertEquals(files(example("parcel-codes")).getValue("ui/index.html"), MiniAppSamples.PARCEL_HTML)
+        // 三个样板的清单和界面都照抄技能里的例子，哪个都不能走样
+        listOf(
+            "ledger" to (MiniAppSamples.LEDGER_JSON to MiniAppSamples.LEDGER_HTML),
+            "price-watch" to (MiniAppSamples.PRICE_WATCH_JSON to MiniAppSamples.PRICE_WATCH_HTML),
+            "parcel-codes" to (MiniAppSamples.PARCEL_JSON to MiniAppSamples.PARCEL_HTML),
+        ).forEach { (name, sample) ->
+            val e = example(name)
+            assertEquals(name, e.getValue("manifest"), Json.parseToJsonElement(sample.first))
+            assertEquals(name, files(e).getValue("ui/index.html"), sample.second)
+        }
     }
 }

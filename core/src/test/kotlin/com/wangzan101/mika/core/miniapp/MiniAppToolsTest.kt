@@ -234,6 +234,21 @@ class MiniAppToolsTest {
         assertTrue(signals.isEmpty())
     }
 
+    @Test fun childRunsRecordNoSignals() = runTest {
+        val l = ledger()
+        // 子任务（只读、无人值守）用原始 SQL 查：这个信号在用户在场的任务里会记（对照），在子任务里不交给端口
+        val child = RunSpec(RunId("c1"), "t", "conv-x", provenance = RunProvenance(RunOrigin.Child, Attendance.Unattended),
+            readOnly = true)
+        for ((spec, expected) in listOf(spec() to listOf(l to setOf("raw_sql")), child to emptyList())) {
+            signals.clear()
+            // 只读的任务要有一个界面（网页），两边一样给
+            val d = toolDispatcher(LocScreen(), web = FakeWebPort(), runSpec = spec, miniapps = port)
+            assertEquals("true", d.call("miniapp_query", """{"id":"$l","sql":"SELECT COUNT(*) AS n FROM entries"}""").s("ok"))
+            d.taskEnded()
+            assertEquals("${spec.provenance.origin}", expected, signals)
+        }
+    }
+
     @Test fun childRunsOnlyReadAndKeepTheScope() = runTest {
         val l = ledger()
         val p = parcel()
@@ -355,9 +370,14 @@ class MiniAppToolsTest {
     @Test fun saveReportsConflictAndInvalid() = runTest {
         val l = ledger()
         val d = dispatcher()
-        val conflict = d.call("miniapp_save", """{"id":"$l","baseVersion":3,"files":[{"path":"ui/a.html","content":"x"}],"note":"n"}""")
+        // 先存出第 2 版，再拿第 1 版当底子存：提示里要说清现在是第 2 版（不是随便哪个数字碰上了）
+        assertEquals("2", d.call("miniapp_save", """{"id":"$l","baseVersion":1,"files":[{"path":"ui/a.html","content":"x"}],"note":"n"}""").s("version"))
+        val conflict = d.call("miniapp_save", """{"id":"$l","baseVersion":1,"files":[{"path":"ui/b.html","content":"x"}],"note":"n"}""")
         assertEquals("miniapp_conflict", conflict.s("error"))
-        assertTrue(conflict.s("message").contains("1"))
+        val message = conflict.s("message")
+        assertTrue(message, message.contains("at version 2 now"))
+        assertTrue(message, message.contains("redo the change on version 2"))
+        assertEquals(2, store.entry(l)!!.version)
         val invalid = d.call("miniapp_save", """{"id":"$l","baseVersion":1,"files":[{"path":"app.json","content":"{}"}],"note":"n"}""")
         assertEquals("miniapp_invalid", invalid.s("error"))
         assertTrue(invalid.s("message").contains("app.json must be changed through manifest or manifestPatch"))
