@@ -196,7 +196,8 @@ class TaskService : Service() {
                     triggerThreadId = intent.getStringExtra(EXTRA_TRIGGER_THREAD),
                     triggerCondition = intent.getStringExtra(EXTRA_TRIGGER_CONDITION),
                     preauthorizedCallNumber = intent.getStringExtra(EXTRA_PREAUTHORIZED_CALL_NUMBER),
-                    miniappScope = intent.getStringExtra(EXTRA_MINIAPP))
+                    miniappScope = intent.getStringExtra(EXTRA_MINIAPP),
+                    miniappFeed = intent.getStringExtra(EXTRA_MINIAPP_FEED))
             } finally { TriggerHandoffWake.release() }
             ACTION_START_WORKFLOW -> {
                 workflowStarts.incrementAndGet()
@@ -406,6 +407,7 @@ class TaskService : Service() {
         internal const val EXTRA_PREAUTHORIZED_CALL_NUMBER = "preauthorized_call_number"
         /** 小应用数据来源的计划:所属小应用的 id,这次 Run 只许写它(设计稿 §9.1)。 */
         internal const val EXTRA_MINIAPP = "miniapp"
+        internal const val EXTRA_MINIAPP_FEED = "miniapp_feed"
         internal const val EXTRA_MCP_ID = "mcp_id"
         internal const val EXTRA_ATTENDANCE = "attendance"
         internal const val EXTRA_CHANNEL_ID = "channel_id"
@@ -517,11 +519,11 @@ class TaskService : Service() {
 
         /**
          * [checkGoal] 是只读检查目标,[condition] 是给人看的用户条件原文;动作仍使用 [goal]。
-         * [miniappId] 不为 null 时这是小应用数据来源的计划,Run 只许写这个小应用。
+         * [miniappId] 不为 null 时这是小应用数据来源的计划,Run 只许写这个小应用;[miniappFeed] 是哪条数据来源,写进去的行记在它名下。
          */
         fun startTrigger(context: Context, goal: String, threadId: String, windowKey: String,
             checkGoal: String? = null, condition: String? = null, preauthorizedCallNumber: String? = null,
-            miniappId: String? = null) {
+            miniappId: String? = null, miniappFeed: String? = null) {
             if (FeatureFlags.get(context).quitRequested()) return
             val checking = checkGoal != null
             // 闹钟广播一结束系统就不再撑 CPU:撑到服务处理完这次启动(见 [TriggerHandoffWake])
@@ -536,6 +538,7 @@ class TaskService : Service() {
                             putExtra(EXTRA_PREAUTHORIZED_CALL_NUMBER, preauthorizedCallNumber)
                         }
                         if (miniappId != null) putExtra(EXTRA_MINIAPP, miniappId)
+                        if (miniappId != null && miniappFeed != null) putExtra(EXTRA_MINIAPP_FEED, miniappFeed)
                     })
             } catch (e: Exception) {
                 TriggerHandoffWake.release()

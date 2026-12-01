@@ -260,6 +260,24 @@ class MiniAppToolsTest {
         }
     }
 
+    // 为数据来源跑的 Run 写的行记在那条数据来源名下(feed:<id>),撤销也是;不管是哪条数据来源、定时还是别的方式排的(真机验收 E7)
+    @Test fun feedRunsWriteUnderTheFeed() = runTest {
+        val l = ledger()
+        val spec = RunSpec(RunId("r9"), "t", "conv-x", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended),
+            miniappScope = l, miniappFeed = "bank")
+        val d = dispatcher(spec)
+        val r = d.call("miniapp_run", """{"id":"$l","action":"add","params":{"amount":30,"note":"午饭"}}""")
+        assertEquals("true", r.s("ok"))
+        val src = port.query(l, null, "SELECT _source FROM entries", JsonObject(emptyMap()), forModel = true) as ActionResult.Rows
+        assertEquals(JsonPrimitive("feed:bank"), src.rows.single().single())
+        assertEquals("true", d.call("miniapp_undo", """{"id":"$l","batch":${r.s("batch")}}""").s("ok"))
+        // 没说数据来源的(用户在场、子任务)照旧记在这次运行名下
+        val plain = dispatcher(spec(scope = l))
+        plain.call("miniapp_run", """{"id":"$l","action":"add","params":{"amount":5}}""")
+        val again = port.query(l, null, "SELECT _source FROM entries", JsonObject(emptyMap()), forModel = true) as ActionResult.Rows
+        assertEquals(JsonPrimitive("mika:r1"), again.rows.single().single())
+    }
+
     @Test fun childRunsOnlyReadAndKeepTheScope() = runTest {
         val l = ledger()
         val p = parcel()

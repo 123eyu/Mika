@@ -52,6 +52,12 @@ internal class MiniAppCapability(
         answeredSinceRefusal = false
     }
 
+    /**
+     * 这次任务写进小应用的行记在谁名下（`_source`）：为数据来源跑的记 `feed:<数据来源 id>`，和通知类数据来源直接写的一样，
+     * 列表里显示「自动记的」；别的记 `mika:<运行编号>`。
+     */
+    val writer: String get() = spec.miniappFeed?.takeIf { spec.miniappScope != null }?.let { "feed:$it" } ?: "mika:${spec.id.value}"
+
     /** 数据来源的 Run：目标里的固定收尾（英文、带小应用 id）不是用户的话，回复语言只按数据来源自己写的 goal 定。 */
     override fun userWords(text: String): String = if (spec.miniappScope != null) Feeds.ownGoal(text) else text
 

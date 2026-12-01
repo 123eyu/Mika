@@ -177,7 +177,7 @@ internal object MiniAppRun : AgentTool {
         val action = a.str("action", max = 40)!!
         val params = a.obj("params") ?: JsonObject(emptyMap())
         outOfScope(cap, id)?.let { return it }
-        val r = cap.port.run(id, action, params, "mika:${cap.spec.id.value}", allowAsk = false)
+        val r = cap.port.run(id, action, params, cap.writer, allowAsk = false)
         if (r is ActionResult.Rejected && r.code == "bad_params") cap.note(id, "rejected_params")
         return outcome(cap, id, r)
     }
@@ -207,7 +207,7 @@ internal object MiniAppUndo : AgentTool {
         val id = a.str("id", max = 80)!!
         val batch = a.int("batch", 1, Int.MAX_VALUE)!!
         outOfScope(cap, id)?.let { return it }
-        return outcome(cap, id, cap.port.undo(id, batch.toLong(), "mika:${cap.spec.id.value}"))
+        return outcome(cap, id, cap.port.undo(id, batch.toLong(), cap.writer))
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? = target(o)
