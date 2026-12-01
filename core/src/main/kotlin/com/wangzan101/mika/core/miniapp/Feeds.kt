@@ -68,6 +68,17 @@ object Feeds {
     }
 
     /**
+     * 计划页给人看的标题：排这条计划的数据来源自己的名字（[FeedDecl.title]）。计划存的 goal 是给无人在场的 Run 的，
+     * 带着 `miniapp.feed_goal` 的固定收尾和小应用 id，不给人看；「属于 <名字>」计划页另外标。
+     * 不是数据来源的计划、[manifest] 读不到、清单里已经没有这条数据来源（或名字空白）时为 null，由调用方照旧显示 goal。
+     */
+    fun planTitle(plan: TriggerDefinition, manifest: MiniAppManifest?): String? {
+        val feedId = plan.miniappFeed ?: return null
+        if (plan.miniappId == null) return null
+        return manifest?.feeds?.firstOrNull { it.id == feedId }?.title?.takeIf { it.isNotBlank() }
+    }
+
+    /**
      * 一条通知（包名 [pkg]、正文 [text]）命中了 [manifest] 里哪些通知类数据来源；只看带 notification 的那几条，
      * 开没开（[FeedState.enabled]）由调用方先筛，这里不管。
      *

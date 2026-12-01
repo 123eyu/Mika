@@ -78,6 +78,19 @@ class FeedsTest {
         )
     }
 
+    /**
+     * 计划页给人看的标题是数据来源自己的名字，不是给无人在场的 Run 的 goal（那里带着 miniapp_run 的固定收尾和小应用 id）；
+     * 「属于 <小应用名>」计划页另外标。不是数据来源的计划、清单读不到、清单里已经没有这条数据来源时为 null，照旧显示 goal。
+     */
+    @Test fun planTitleIsTheFeedTitleNotTheRunGoal() {
+        val manifest = ledger.copy(feeds = ledger.feeds + feed(FeedOn(schedule = ScheduleOn(dailyAt = listOf("09:00")))))
+        val plan = Feeds.trigger("a-1a2b", manifest.feeds.last(), "th", "id", now, zone)
+        assertEquals("每天看价格", Feeds.planTitle(plan, manifest))
+        assertNull(Feeds.planTitle(plan, null))
+        assertNull(Feeds.planTitle(plan, ledger))
+        assertNull(Feeds.planTitle(plan.copy(miniappId = null, miniappFeed = null), manifest))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun notificationFeedIsNotAPlan() {
         Feeds.trigger("ledger-1a2b", bank, "th", "id", now, zone)

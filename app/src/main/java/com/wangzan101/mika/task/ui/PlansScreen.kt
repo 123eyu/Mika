@@ -112,6 +112,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
     }
     // 小应用数据来源的计划标「属于 <名字>」:名字按 miniappId 现查(改名后也对),查不到用 id
     val miniAppNames = remember(snapshot) { miniAppNames(context, snapshot.triggers) }
+    val feedTitles = remember(snapshot) { feedPlanTitles(context, snapshot.triggers) }
 
     SubPage(
         tr(R.string.drawer_plans), onBack,
@@ -156,7 +157,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     // nextAtMs is in the past, and enabling them would immediately misfire or be a
                     // no-op. The user should use "Copy as new plan" to reschedule instead.
                     val canToggleHere = segment != 2 && plan.canToggle(snapshot.windows)
-                    PlanRow(plan, last, first = i == 0, canToggle = canToggleHere,
+                    PlanRow(plan, feedTitles[plan.id] ?: plan.reminderText ?: plan.goal, last, first = i == 0, canToggle = canToggleHere,
                         miniApp = plan.miniappId?.let { miniAppNames[it] ?: it },
                         onClick = { acting = plan }, onToggle = { on -> act { TriggerRuntime.setEnabled(context, plan.id, on) } })
                 }
@@ -169,7 +170,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
 
     acting?.let { plan ->
         ActionSheet(
-            plan.reminderText ?: plan.goal,
+            feedTitles[plan.id] ?: plan.reminderText ?: plan.goal,
             listOf(
                 SheetAction(tr(R.string.plans_open_chat)) { onOpenConversation(plan.threadId) },
                 SheetAction(tr(R.string.plans_run_history)) {
@@ -234,7 +235,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
     }
     deleting?.let { plan ->
         MikaDialog(onDismissRequest = { deleting = null }, title = { Text(tr(R.string.plans_delete_title)) },
-            text = { Text(plan.goal) },
+            text = { Text(feedTitles[plan.id] ?: plan.goal) },
             confirmButton = { TextButton(onClick = { act { TriggerRuntime.remove(context, plan.id) }; deleting = null }) {
                 Text(tr(R.string.confirm_delete), color = MikaTheme.colors.bad)
             } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel)) } })
@@ -269,7 +270,7 @@ private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDi
 }
 
 @Composable
-private fun PlanRow(plan: TriggerDefinition, last: TriggerWindow?, first: Boolean, canToggle: Boolean,
+private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?, first: Boolean, canToggle: Boolean,
     miniApp: String?, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
     val status = when {
         plan.enabled -> tr(R.string.drawer_running)
@@ -305,7 +306,7 @@ private fun PlanRow(plan: TriggerDefinition, last: TriggerWindow?, first: Boolea
         else -> c.ink3
     }
     ListRow(
-        null, plan.reminderText ?: plan.goal, sourceSubtitle, first = first,
+        null, title, sourceSubtitle, first = first,
         detail = last?.let { lastResult(plan, it, is24Hour) } ?: tr(R.string.plans_never_run),
         detailColor = detailColor,
         onClick = onClick,
@@ -324,6 +325,20 @@ private fun miniAppNames(context: Context, plans: List<TriggerDefinition>): Map<
     if (plans.none { it.miniappId != null }) return emptyMap()
     return runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).store.list().associate { it.id to it.name } }
         .getOrDefault(emptyMap())
+}
+
+/**
+ * 数据来源排的计划 id → 给人看的标题（数据来源自己的名字，见 [com.wangzan101.mika.core.miniapp.Feeds.planTitle]）；
+ * 计划的 goal 是给无人在场的 Run 的，带着固定收尾和小应用 id。没有这类计划时不读清单，读不出来的就不在表里、照旧显示 goal。
+ */
+private fun feedPlanTitles(context: Context, plans: List<TriggerDefinition>): Map<String, String> {
+    val feedPlans = plans.filter { it.miniappId != null && it.miniappFeed != null }
+    if (feedPlans.isEmpty()) return emptyMap()
+    val store = runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).store }.getOrNull() ?: return emptyMap()
+    val manifests = feedPlans.mapNotNull { it.miniappId }.distinct().associateWith { id -> runCatching { store.manifest(id) }.getOrNull() }
+    return feedPlans.mapNotNull { plan ->
+        com.wangzan101.mika.core.miniapp.Feeds.planTitle(plan, manifests[plan.miniappId])?.let { plan.id to it }
+    }.toMap()
 }
 
 /** 计划是谁建的,列表里标出来源好追溯。 */
