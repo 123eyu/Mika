@@ -126,16 +126,18 @@ class MiniApps private constructor(context: Context) {
      * 它们点开时本来就按「不在了」兜底。读写盘，后台调。
      */
     fun delete(id: String) {
-        MiniAppFeeds.removeAll(app, id)
-        MiniAppShortcuts.remove(app, id)
-        runCatching {
-            val flags = FeatureFlags.get(app)
-            val canTalk = (app as? MikaApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
-            val slots = flags.capsuleSlots()
-            val next = CapsuleLauncher.unpin(slots, id, canTalk)
-            if (next != slots) flags.setCapsuleSlots(next)
-        }.onFailure { Log.w(TAG, "unpin $id from the capsule", it) }
-        store.delete(id)
+        deleteSteps(
+            removeFeeds = { MiniAppFeeds.removeAll(app, id) },
+            disableShortcut = { MiniAppShortcuts.remove(app, id) },
+            unpin = {
+                val flags = FeatureFlags.get(app)
+                val canTalk = (app as? MikaApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
+                val slots = flags.capsuleSlots()
+                val next = CapsuleLauncher.unpin(slots, id, canTalk)
+                if (next != slots) flags.setCapsuleSlots(next)
+            },
+            deleteStore = { store.delete(id) },
+        )?.let { Log.w(TAG, "unpin $id from the capsule", it) }
     }
 
     /** 把每个小应用库的 WAL 写回主库（备份、导出前）；一个失败不挡别的。 */
@@ -422,6 +424,19 @@ class MiniApps private constructor(context: Context) {
          * 读开关出错由调用处当「没有」处理，不挡任务。
          */
         fun toolsWanted(conditionCheck: Boolean, enabled: () -> Boolean): Boolean = !conditionCheck && enabled()
+
+        /**
+         * [delete] 的几步和先后：撤计划 → 停用快捷方式 → 从胶囊拿下 → 删存储。撤计划抛出就到此为止（往外抛、什么都不删）；
+         * 拿不下胶囊那格不挡删除，把错交回去让调用处记日志。快捷方式自己吞掉错。
+         */
+        internal fun deleteSteps(removeFeeds: () -> Unit, disableShortcut: () -> Unit, unpin: () -> Unit,
+            deleteStore: () -> Unit): Throwable? {
+            removeFeeds()
+            disableShortcut()
+            val unpinError = runCatching(unpin).exceptionOrNull()
+            deleteStore()
+            return unpinError
+        }
 
         @Volatile private var instance: MiniApps? = null
 
