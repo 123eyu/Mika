@@ -1,5 +1,6 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.i18n.tr
 import android.app.ActivityManager
 import android.app.Notification
@@ -469,27 +470,39 @@ class TaskService : Service() {
         /**
          * 开始任务;其他对话忙时排队。messageId 非空时按插话处理。
          * [goal] 是用户的原话;[brief] 是前台派活时附的补充说明,以 Mika 的说明进任务上下文,不当用户原话。
+         * 进来的字去掉小应用页面值的标记(粘贴、分享、语音、前台转来的字碰巧带着这两个看不见的字符,不能被当成页面填进来的值);
+         * 只有小应用页面派的活([startFromPage])带着标记进来。
          */
-        fun start(context: Context, goal: String, conversationId: String? = null, messageId: String? = null, brief: String? = null) {
+        fun start(context: Context, goal: String, conversationId: String? = null, messageId: String? = null, brief: String? = null) =
+            send(context, startExtras(goal, conversationId, messageId, brief))
+
+        /** 小应用页面派的活(ask_mika):目标里页面填进来的值带着 [PageValues.mark] 的标记,原样交给任务,交给模型时包成数据。 */
+        fun startFromPage(context: Context, goal: String, conversationId: String) =
+            send(context, startExtras(goal, conversationId, null, null, fromPage = true))
+
+        private fun send(context: Context, extras: List<Pair<String, String>>) {
             if (FeatureFlags.get(context).quitRequested()) return
             context.startForegroundService(
                 Intent(context, TaskService::class.java).setAction(ACTION_START)
-                    .apply { startExtras(goal, conversationId, messageId, brief).forEach { (k, v) -> putExtra(k, v) } },
+                    .apply { extras.forEach { (k, v) -> putExtra(k, v) } },
             )
         }
 
         /** [start] 发出的请求带的几项;没有的不带。 */
-        internal fun startExtras(goal: String, conversationId: String?, messageId: String?, brief: String?): List<Pair<String, String>> =
-            listOfNotNull(EXTRA_GOAL to goal, conversationId?.let { EXTRA_CONVERSATION to it },
-                messageId?.let { EXTRA_MESSAGE_ID to it }, brief?.let { EXTRA_BRIEF to it })
+        internal fun startExtras(goal: String, conversationId: String?, messageId: String?, brief: String?,
+            fromPage: Boolean = false): List<Pair<String, String>> =
+            listOfNotNull(EXTRA_GOAL to (if (fromPage) goal else PageValues.plain(goal)), conversationId?.let { EXTRA_CONVERSATION to it },
+                messageId?.let { EXTRA_MESSAGE_ID to it }, brief?.let { EXTRA_BRIEF to PageValues.plain(it) })
 
         /**
          * 用户明确选了「排队」:先在调用方把原话写进持久账本,再让服务认领。
          * 后台起服务被系统挡下时排队项也已经安全保存,下次打开对话再跑。
          * [startIfIdle] 为假只落盘:原话任务还在等前一个不相关任务收尾,不能抢在它前面开始。
          */
-        fun enqueueFollowUp(context: Context, conversationId: String, messageId: String, text: String,
+        fun enqueueFollowUp(context: Context, conversationId: String, messageId: String, said: String,
             source: QueuedSource = QueuedSource.Explicit, startIfIdle: Boolean = true): Boolean {
+            // 用户排进来的话:去掉小应用页面值的标记(见 [start])
+            val text = PageValues.plain(said)
             if (text.isBlank() || FeatureFlags.get(context).quitRequested() || MikaPause.get(context).paused()) return false
             val app = context.applicationContext as? com.wangzan101.mika.MikaApp ?: return false
             val item = QueuedFollowUp(messageId, conversationId, text, System.currentTimeMillis(), source)
@@ -530,10 +543,10 @@ class TaskService : Service() {
             TriggerHandoffWake.hold(context)
             try {
                 context.startForegroundService(Intent(context, TaskService::class.java).setAction(ACTION_START_TRIGGER)
-                    .putExtra(EXTRA_GOAL, checkGoal ?: goal).putExtra(EXTRA_CONVERSATION, threadId)
+                    .putExtra(EXTRA_GOAL, PageValues.plain(checkGoal ?: goal)).putExtra(EXTRA_CONVERSATION, threadId)
                     .putExtra(EXTRA_TRIGGER_KEY, windowKey).putExtra(EXTRA_TRIGGER_THREAD, threadId)
                     .apply {
-                        if (checking) putExtra(EXTRA_TRIGGER_ACTION, goal).putExtra(EXTRA_TRIGGER_CONDITION, condition)
+                        if (checking) putExtra(EXTRA_TRIGGER_ACTION, PageValues.plain(goal)).putExtra(EXTRA_TRIGGER_CONDITION, condition?.let(PageValues::plain))
                         if (!preauthorizedCallNumber.isNullOrBlank()) {
                             putExtra(EXTRA_PREAUTHORIZED_CALL_NUMBER, preauthorizedCallNumber)
                         }
@@ -550,7 +563,7 @@ class TaskService : Service() {
         fun startChannel(context: Context, peer: ChannelPeer, messageId: String, goal: String) {
             if (FeatureFlags.get(context).quitRequested()) return
             context.startForegroundService(Intent(context, TaskService::class.java).setAction(ACTION_START_CHANNEL)
-                .putExtra(EXTRA_GOAL, goal).putExtra(EXTRA_CONVERSATION, peer.threadId)
+                .putExtra(EXTRA_GOAL, PageValues.plain(goal)).putExtra(EXTRA_CONVERSATION, peer.threadId)
                 .putExtra(EXTRA_CHANNEL_ID, peer.channelId).putExtra(EXTRA_PEER_ID, peer.peerId)
                 .putExtra(EXTRA_CHANNEL_MESSAGE_ID, messageId))
         }
@@ -559,7 +572,7 @@ class TaskService : Service() {
         fun startMcp(context: Context, goal: String, conversation: String, externalId: String, attendance: Attendance) {
             if (FeatureFlags.get(context).quitRequested()) return
             context.startForegroundService(Intent(context, TaskService::class.java).setAction(ACTION_START_MCP)
-                .putExtra(EXTRA_GOAL, goal).putExtra(EXTRA_CONVERSATION, conversation)
+                .putExtra(EXTRA_GOAL, PageValues.plain(goal)).putExtra(EXTRA_CONVERSATION, conversation)
                 .putExtra(EXTRA_MCP_ID, externalId).putExtra(EXTRA_ATTENDANCE, attendance.name))
         }
 

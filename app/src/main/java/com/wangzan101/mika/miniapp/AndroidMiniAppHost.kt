@@ -36,7 +36,7 @@ class AndroidMiniAppHost(context: Context) : MiniAppHost {
 
     override suspend fun askMika(appId: String, goal: String): String {
         val conversation = MiniApps.get(app).conversationFor(appId) ?: error("no mini app $appId")
-        TaskService.start(app, goal, conversation)
+        TaskService.startFromPage(app, goal, conversation)
         return "started"
     }
 
