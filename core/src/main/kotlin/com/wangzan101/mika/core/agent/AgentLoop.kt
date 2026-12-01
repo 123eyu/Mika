@@ -485,6 +485,10 @@ class AgentLoop(
         private var languageNudged = false
         // 工具调用漏成文字的回复刚退回过一次(见 [LeakedToolCall]);正常调了工具就重新算
         private var leakNudged = false
+        // 上一次结果自己说明改动成了的调用(不动屏幕的写:存小应用、记一笔、写文件;写记忆)之后还没有调用失败过。
+        // 这时调 end_not_done 多半是拿它当「收尾」:「任务已完成，无需结束失败。」,任务却记成没办成。先提醒一次,再调才算数
+        private var changeWentThrough = false
+        private var endQuestioned = false
         private fun facts() = ReviewFacts(acted, paymentHandedOver || recorder.outwardActs > 0, recorder.lastChangeMark?.let { !tools.readSince(it) } == true)
         // 网页上每个站点只在第一次进入时按域名找一次知识
         private val visitedSites = mutableSetOf<String>()
@@ -836,9 +840,20 @@ class AgentLoop(
                 emit(RunEvent.Media(now(), shotId, step, RunEvent.placeLabel(place)))
             }
 
+            val questionEnd = verb == Verb.EndNotDone && exec.outcome is Outcome.Failure && changeWentThrough && !endQuestioned
+            if (verb != Verb.EndNotDone) {
+                if (isError) changeWentThrough = false
+                else if (tools.changesOffScreen(first.name) || verb in MEMORY_WRITE_VERBS) changeWentThrough = true
+            }
             val stopNow = guards.stop ?: executor.offScreenStop
             val end = StopRules.afterAction(exec.outcome, stopNow)
             if (end != null) {
+                if (stopNow == null && questionEnd) {
+                    endQuestioned = true
+                    emit(RunEvent.State(now(), "end_not_done_questioned", first.name))
+                    history += ctx.notice(END_QUESTION_SOURCE, Feedback["loop.end_not_done_after_change"])
+                    return null
+                }
                 // 模型自己说做不成(end_not_done)时用户刚补了话:不收尾,带着这句话接着做;守卫叫停照样结束
                 if (stopNow == null && exec.outcome is Outcome.Failure && inbox?.closeUnlessSteered() == false) {
                     appendSteers(history, inbox)
@@ -865,6 +880,8 @@ class AgentLoop(
 
     companion object {
         const val STEER_MARKER = "<user_interjection>"
+        /** 改动成了之后又调 end_not_done 时那次提醒的来源名(见 handleTool)。 */
+        const val END_QUESTION_SOURCE = "end_not_done"
         const val DEFAULT_MAX_STEPS = 60
         /** 开局各段耗时(毫秒)的运行事件名,见 [reportOpening]。 */
         const val OPENING_STATE = "opening_ms"

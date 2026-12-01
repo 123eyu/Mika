@@ -282,7 +282,7 @@ Ask the user a question when information is missing or a choice is theirs to mak
 {"type":"object","properties":{"prompt":{"type":"string","description":"The question to show the user."},"options":{"type":"array","description":"Optional 2-8 answer choices.","minItems":2,"maxItems":8,"items":{"type":"string"}},"reason":{"type":"string","description":"Short note shown to the user as the step label."}},"required":["prompt"],"additionalProperties":false}
 
 ## end_not_done
-End the task without the requested result, when it cannot be reached or only part of it can. In message, say what was confirmed done, what exactly stopped you and what the screen shows now. Do not use it just because the user asked you to stop.
+End the task without the requested result, when it cannot be reached or only part of it can; the task is recorded as not done. In message, say what was confirmed done, what exactly stopped you and what the screen shows now. Do not use it just because the user asked you to stop. A task that is done is not ended with this or any other tool: reply to the user in text with the result.
 {"type":"object","properties":{"message":{"type":"string","description":"The concrete blocker, what was and was not completed, and the screen's current state."},"subtype":{"type":"string","description":"Failure kind (default interaction_failed).","enum":["blocked","login_incomplete","captcha_incomplete","route_failed","device_unavailable","interaction_failed"]},"recoverable":{"type":"boolean","description":"Whether a retry could still succeed (default false)."},"reason":{"type":"string","description":"Short note shown to the user as the step label."}},"required":["message"],"additionalProperties":false}
 
 ## knowledge_search

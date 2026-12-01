@@ -167,6 +167,9 @@ class ToolDispatcher internal constructor(
     /** 不动屏幕的工具(沙箱一类):不进屏幕守卫,由各自的守卫另管;结果里的图是文件。 */
     fun offScreen(name: String): Boolean = registry.declared(name)?.offScreen == true
 
+    /** 不动屏幕又会改东西的工具(存小应用、记一笔、写文件、发短信……):结果本身就说明改动成没成,不用再看屏幕核对。 */
+    fun changesOffScreen(name: String): Boolean = registry.declared(name)?.let { it.offScreen && it.risk != Risk.Read } == true
+
     /** 模型给这次调用写的用意(附加的 reason 参数);工具自己有叫 reason 的字段、没写或写空时为 null。 */
     fun callReason(name: String, args: JsonObject): String? {
         if (registry.declared(name)?.def?.ownReason == true) return null

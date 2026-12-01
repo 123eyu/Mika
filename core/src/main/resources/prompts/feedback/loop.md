@@ -257,3 +257,6 @@ The user's mini apps — small tools you built for them, each keeping its own da
 
 ## miniapp.desk_index_more
 … {{count}} more
+
+## loop.end_not_done_after_change
+end_not_done records this task as not done, yet your last change went through. If what the user asked for is done, do not call any tool: reply to the user now in text with the result. Only if it really is not done, call end_not_done again with what is missing.
