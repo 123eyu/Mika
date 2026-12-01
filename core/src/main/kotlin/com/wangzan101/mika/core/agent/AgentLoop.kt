@@ -104,6 +104,12 @@ private val MEMORY_WRITE_VERBS = setOf(Verb.MemorySave, Verb.MemoryEdit)
 private val MEMORY_VERBS = setOf(Verb.MemorySearch, Verb.MemorySave, Verb.MemoryEdit)
 /** 讨论历史时仍可查本地记忆与技能资料、之前几轮的记录；这些调用不会打开 App 或网站。 */
 private val DISCUSSION_LOOKUP_VERBS = setOf(Verb.MemorySearch, Verb.KnowledgeSearch, Verb.KnowledgeRead, Verb.SkillSearch, Verb.SkillRead, Verb.HistoryRead, Verb.NoticesRead)
+/**
+ * 查、记进、撤销用户自己的小应用也不经过意图判断：只动本机里用户的那份数据，不打开 App 或网站，写进去的结果卡上能撤销。
+ * 交给它判的话，「午饭花了 32 块」在真机上被判成了讨论，模型只回「我来记」、一行没写，任务照样算办成了。
+ * 新建、改小应用（miniapp_save）照旧经过判断：那是在改工具本身，不是记一笔。
+ */
+private val MINIAPP_DATA_VERBS = setOf(Verb.MiniAppOpen, Verb.MiniAppQuery, Verb.MiniAppRun, Verb.MiniAppUndo)
 
 /**
  * 驱动“模型 ↔ 工具”的循环,只做调度:问模型([ModelCaller])→ 交执行入口([ActionExecutor])→
@@ -565,7 +571,7 @@ class AgentLoop(
             var (reply, used) = routed
             val proposed = reply.parts.firstActionCall()
             if (provenance.origin == RunOrigin.Ui && intentGate != null && proposed != null &&
-                tools.verb(proposed.name).let { it !in DISCUSSION_LOOKUP_VERBS && it !in MEMORY_WRITE_VERBS }) {
+                tools.verb(proposed.name).let { it !in DISCUSSION_LOOKUP_VERBS && it !in MEMORY_WRITE_VERBS && it !in MINIAPP_DATA_VERBS }) {
                 if (!intentAssessed) intent = assessIntent()
                 if (intent == IntentGate.Intent.Discuss) {
                     // 提议的调用尚未写进历史、也没有执行；重问一次，只给直接回答的机会。
