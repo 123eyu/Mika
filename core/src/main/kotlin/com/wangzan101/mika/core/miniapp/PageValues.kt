@@ -6,6 +6,12 @@ import com.wangzan101.mika.core.model.ModelReply
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.StreamingChatModel
 import com.wangzan101.mika.core.model.ToolSpec
+import com.wangzan101.mika.core.model.decision.DecisionChoice
+import com.wangzan101.mika.core.model.decision.DecisionModel
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import com.wangzan101.mika.core.screen.observation.Untrusted
 
 /**
@@ -14,7 +20,7 @@ import com.wangzan101.mika.core.screen.observation.Untrusted
  *
  * 存的、记的目标都是原字：每个值前后只多一对看不见的标记（[OPEN]…[CLOSE]，Unicode 的不可见格式字符，界面上不占位置），
  * 气泡、标题、任务记录、记忆、路线、中断提示……谁读都看到原字，新加的读者也不会漏出标记。
- * 只在交给模型的那一处（[forModel]，由 [rendering] 套在每个服务商适配器外面）把一对标记换成不可信数据的包装；
+ * 只在交给模型的那一处（[forModel]，由 [rendering] 套在每个服务商适配器和决策模型外面）把一对标记换成不可信数据的包装；
  * 算「用户自己说的话」（[UserWords]、语言提示、引文核对）时用 [ownWords] 连值一起去掉。
  */
 object PageValues {
@@ -110,6 +116,25 @@ object PageValues {
     /** 套在服务商适配器外面：系统提示词和每条消息先按 [forModel] 换好再发。保留流式。 */
     fun rendering(model: ChatModel): ChatModel =
         if (model is StreamingChatModel) RenderingStreamingModel(model) else RenderingModel(model)
+
+    /**
+     * 决策模型（意图判断、路线选择用的，另一套接口、不经 ProviderStore 建）：发出去之前，状态 JSON 里的每个字符串、
+     * 说明、选项和适用性问题都按 [forModel] 换好。
+     */
+    fun rendering(model: DecisionModel): DecisionModel = RenderingDecision(model)
+
+    /** 套好的决策模型；[inner] 是里面那个适配器（设置页、测试按它认是哪种协议）。 */
+    class RenderingDecision internal constructor(val inner: DecisionModel) : DecisionModel {
+        override suspend fun choose(
+            state: JsonElement, instructions: String, options: Map<String, String>, applicability: String?,
+        ): DecisionChoice = inner.choose(forModel(state), forModel(instructions), options.mapValues { forModel(it.value) }, applicability?.let(::forModel))
+    }
+
+    private fun forModel(json: JsonElement): JsonElement = when (json) {
+        is JsonObject -> JsonObject(json.mapValues { forModel(it.value) })
+        is JsonArray -> JsonArray(json.map(::forModel))
+        is JsonPrimitive -> if (json.isString && marked(json.content)) JsonPrimitive(forModel(json.content)) else json
+    }
 
     private open class RenderingModel(private val inner: ChatModel) : ChatModel {
         override val capabilities get() = inner.capabilities
