@@ -357,6 +357,13 @@ class MiniApps private constructor(context: Context) {
         fun indexWanted(origin: RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
             !conditionCheck && (scope != null || origin in USER_PRESENT)
 
+        /**
+         * 数据来源的 Run（[scope] 不为 null）此刻该不该跑：总开关关着就不跑，以「小应用已关闭」失败。
+         * 进门时和排队后真正开跑时都要问；普通任务不看开关；读不到开关（不该发生）当开着，不因为这一步把计划跑挂。
+         */
+        fun feedRunBlocked(scope: String?, enabled: () -> Boolean): Boolean =
+            scope != null && !runCatching(enabled).getOrDefault(true)
+
         @Volatile private var instance: MiniApps? = null
 
         fun get(context: Context): MiniApps = instance ?: synchronized(this) {

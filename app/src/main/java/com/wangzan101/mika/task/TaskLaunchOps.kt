@@ -70,7 +70,7 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
         return
     }
     // 小应用总开关关着:数据来源的计划照旧在,跑起来这一次直接以失败结束(设计稿 §9、总开关)
-    if (miniappScope != null && !miniAppsOn()) {
+    if (miniAppsOff(miniappScope)) {
         finishMiniAppsOffStart(triggerKey)
         return
     }
@@ -108,9 +108,23 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
         brief = brief, preauthorizedCallNumber = preauthorizedCallNumber, miniappScope = miniappScope)
 }
 
-/** 读不到开关(不该发生)时当开着:不因为这一步把计划跑挂。 */
-private fun TaskService.miniAppsOn(): Boolean =
-    runCatching { com.wangzan101.mika.miniapp.MiniApps.get(this).enabled() }.getOrDefault(true)
+/** 数据来源的 Run([scope] 不为 null)碰上总开关关着:进门时和排队放出来开跑时都问。 */
+private fun TaskService.miniAppsOff(scope: String?): Boolean =
+    com.wangzan101.mika.miniapp.MiniApps.feedRunBlocked(scope) { com.wangzan101.mika.miniapp.MiniApps.get(this).enabled() }
+
+/**
+ * 进门时开关还开着、排队等着的时候关掉了的数据来源 Run:不跑,时段记失败「小应用已关闭」(和进门时被挡的一样),
+ * 放开它占的位置,让后面排着的接着开。
+ */
+private fun TaskService.endMiniAppsOff(run: TaskRun, store: ConversationStore) {
+    val reason = tr(R.string.miniapp_feed_off)
+    run.triggerWindowKey?.let { key ->
+        runCatching { TriggerRuntime.actionFailed(this, key, reason) }.onFailure { Log.w(TAG, "could not record trigger result", it) }
+    }
+    run.end(TaskState.Failed(reason, FailKind.Environment))
+    center.markDelivered(run)
+    onRunEnded(run, store)
+}
 
 /** 小应用关着时到门口的数据来源 Run:时段记失败「小应用已关闭」,兑现前台启动的约定后撤下。 */
 private fun TaskService.finishMiniAppsOffStart(triggerKey: String?) {
@@ -262,6 +276,11 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
     val meter = store.meter(run.conversationId)
     run.job = scope.launch(meter) {
         center.markRunning(run)
+        // 排队放出来的不再经过 begin:开跑这一刻再看一次小应用开关
+        if (miniAppsOff(run.miniappScope)) {
+            endMiniAppsOff(run, store)
+            return@launch
+        }
         // 定时任务没人在场,卡住了没人停:跑过设置里的最长运行时间就停下(默认不限制)
         val limitMinutes = if (run.triggerWindowKey != null) FeatureFlags.get(service).triggerRunMinutes() else null
         val result = try {

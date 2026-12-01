@@ -151,4 +151,17 @@ class MiniAppFeedsTest {
         assertFalse(MiniApps.indexWanted(RunOrigin.Child, null, conditionCheck = false))
         assertFalse(MiniApps.indexWanted(RunOrigin.Trigger, "ledger-3f9a", conditionCheck = true))
     }
+
+    @Test fun feedRunIsStoppedWheneverItStartsWhileMiniAppsAreOff() {
+        // 进门时、排队后放出来真正开跑时都问这一句：数据来源的 Run 在总开关关着时不跑
+        var asked = 0
+        assertTrue(MiniApps.feedRunBlocked("ledger-3f9a") { asked++; false })
+        assertFalse(MiniApps.feedRunBlocked("ledger-3f9a") { asked++; true })
+        assertEquals(2, asked)
+        // 普通任务不看开关
+        assertFalse(MiniApps.feedRunBlocked(null) { asked++; false })
+        assertEquals(2, asked)
+        // 读不到开关当开着：不因为这一步把计划跑挂
+        assertFalse(MiniApps.feedRunBlocked("ledger-3f9a") { error("prefs gone") })
+    }
 }
