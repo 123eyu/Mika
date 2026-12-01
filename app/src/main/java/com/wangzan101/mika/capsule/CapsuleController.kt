@@ -362,10 +362,11 @@ class CapsuleController(
             exchanges.keys.retainAll(all.map { it.key }.toSet())
             if (all.isEmpty()) flowOf(emptyList())
             else combine(all.map { r ->
-                // 此刻在操作画面:有自己的虚拟屏,或正在用内置浏览器(卡片据此选任务卡片还是对话卡片)
+                // 此刻在操作画面:有自己的虚拟屏,或正在用内置浏览器(卡片据此选任务卡片还是对话卡片)。
+                // 卡片上写的是给人看的那句([TaskRun.shownGoal]):数据来源、条件检查的 goal 是写给模型的
                 combine(r.state, r.takeoverStage, r.activities, r.displayId, r.webOpen) { s, st, acts, display, web ->
                     CapsuleRun(
-                        r.key, r.conversationId, s, st, r.goal, exchange(r, s, acts),
+                        r.key, r.conversationId, s, st, r.shownGoal, exchange(r, s, acts),
                         runId = r.runId.value, onScreen = display >= 0 || web,
                     )
                 }.combine(r.steers) { c, steers -> c.copy(steers = steers) }
@@ -381,7 +382,7 @@ class CapsuleController(
     }
 
     internal fun exchange(r: TaskRun, s: TaskState, acts: List<RunEvent.Activity>): Exchange {
-        val before = exchanges[r.key] ?: Exchange(r.goal, emptyList(), ExchangeStatus.Working, live = true)
+        val before = exchanges[r.key] ?: Exchange(r.shownGoal, emptyList(), ExchangeStatus.Working, live = true)
         return ChatViewModel.reduce(before.copy(activities = acts), s, ::appLabel, toolLabels::label).also { exchanges[r.key] = it }
     }
 

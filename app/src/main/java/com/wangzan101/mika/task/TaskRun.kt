@@ -218,7 +218,10 @@ class TaskRun(
      * [goal] 是给无人在场的 Run 的,带着固定的英文收尾和小应用 id。别的为 null。
      */
     internal var feedTitle: String? = null
-    /** 对话和通知里显示的用户那句:条件检查显示条件原文,数据来源的 Run 显示它的名字,别的显示 [goal]。 */
+    /**
+     * 给人看的用户那句:条件检查显示条件原文,数据来源的 Run 显示它的名字,别的显示 [goal]。
+     * 对话、通知、胶囊卡片、浏览器页内卡片、屏幕列表、远程查看都显示这一句,不显示 [goal]。
+     */
     internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: goal
     internal var triggerThreadId: String? = null
     internal var mcpExternalId: String? = null

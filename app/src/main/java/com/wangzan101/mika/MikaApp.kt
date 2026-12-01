@@ -601,8 +601,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             endedRunIds = taskState.endedRunIds,
             shownTask = taskState.shownTask,
             activeConversations = taskState.activeConversations,
-            // 数据来源的 Run 显示它的名字(goal 带着固定的英文收尾和小应用 id);别的照旧显示 goal
-            runGoal = { taskState.run(it)?.let { r -> r.feedTitle ?: r.goal } },
+            // 给人看的那句(见 TaskRun.shownGoal):数据来源的 Run 显示它的名字,条件检查显示条件原文,别的显示 goal
+            runGoal = { taskState.run(it)?.shownGoal },
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
             runNotes = memory.notes,
