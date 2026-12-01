@@ -168,4 +168,7 @@
     <string name="miniapp_import_data_why_values">algunos valores no encajan con esta miniaplicación</string>
     <string name="miniapp_import_data_why_repeated_id">algunas filas comparten el mismo número</string>
     <string name="miniapp_import_data_why_copy_failed">falló al copiarlos</string>
+    <!-- Imported data: values left empty and records skipped because they don't fit the manifest. -->
+    <string name="miniapp_import_data_nulled">%1$d valores que no encajan con esta miniaplicación quedarán vacíos.</string>
+    <string name="miniapp_import_data_skipped">Se omitirán %1$d registros cuyo valor obligatorio no encaja.</string>
 </resources>

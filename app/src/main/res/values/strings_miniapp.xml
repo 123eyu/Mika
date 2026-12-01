@@ -171,4 +171,7 @@
     <string name="miniapp_import_data_why_values">some values don\'t fit this mini app</string>
     <string name="miniapp_import_data_why_repeated_id">some rows share the same number</string>
     <string name="miniapp_import_data_why_copy_failed">copying it failed</string>
+    <!-- Imported data: values left empty and records skipped because they don't fit the manifest. -->
+    <string name="miniapp_import_data_nulled">%1$d values that don\'t fit this mini app will be left empty.</string>
+    <string name="miniapp_import_data_skipped">%1$d records whose required value doesn\'t fit will be skipped.</string>
 </resources>

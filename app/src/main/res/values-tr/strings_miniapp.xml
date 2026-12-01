@@ -168,4 +168,7 @@
     <string name="miniapp_import_data_why_values">bazı değerler bu mini uygulamaya uymuyor</string>
     <string name="miniapp_import_data_why_repeated_id">bazı satırların numarası aynı</string>
     <string name="miniapp_import_data_why_copy_failed">kopyalanırken hata oluştu</string>
+    <!-- Imported data: values left empty and records skipped because they don't fit the manifest. -->
+    <string name="miniapp_import_data_nulled">Bu mini uygulamaya uymayan %1$d değer boş bırakılacak.</string>
+    <string name="miniapp_import_data_skipped">Zorunlu değeri uymayan %1$d kayıt atlanacak.</string>
 </resources>

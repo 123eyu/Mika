@@ -70,9 +70,14 @@ class ImportedDataTest {
         unusable(handMade(entriesTable.replace("_source TEXT, ", "")), DataProblem.ColumnMismatch, "entries._source")
     }
 
-    @Test fun valuesOfTheWrongKindAreUnusable() {
-        unusable(handMade(entriesTable, "INSERT INTO entries (_id, amount) VALUES (1, 'lots')"), DataProblem.WrongValue, "wrong type")
-        unusable(handMade(entriesTable, "INSERT INTO entries (_id, note) VALUES (1, x'00ff')"), DataProblem.WrongValue, "wrong type")
+    @Test fun valuesOfTheWrongKindAreNulledOrTheirRowSkipped() {
+        // amount 必填：存储类型不对就整行不拷；note 选填：二进制置空，这一行照拷
+        val source = handMade(
+            entriesTable,
+            "INSERT INTO entries (_id, amount) VALUES (1, 'lots')",
+            "INSERT INTO entries (_id, amount, note) VALUES (2, 500, x'00ff')",
+        )
+        assertEquals(DataCheck.Usable(mapOf("entries" to 1), nulled = 1, skipped = 1), ImportedData.check(source, ledger, JdbcOpener))
     }
 
     @Test fun copyKeepsRowsAndIdsAndMarksThemImported() {
@@ -144,41 +149,123 @@ class ImportedDataTest {
     )
     private val kindsTable = SchemaSql.createTable("t", kinds.tables.getValue("t"))
 
-    private fun badValue(insert: String, part: String) = unusable(handMade(kindsTable, insert), DataProblem.WrongValue, part, kinds)
-
-    @Test fun enumOutsideItsOptionsIsUnusable() = badValue("INSERT INTO t (_id, e) VALUES (1, 'c')", "e:")
-
-    @Test fun boolOtherThanZeroOrOneIsUnusable() = badValue("INSERT INTO t (_id, b) VALUES (1, 7)", "b:")
-
-    @Test fun malformedDateIsUnusable() {
-        badValue("INSERT INTO t (_id, d) VALUES (1, '2026-13-01')", "d:")
-        badValue("INSERT INTO t (_id, d) VALUES (1, '2026-1-1')", "d:")
-        // 写入时 "today" 会换成当天的日期，但库里存着的 "today" 不是日期
-        badValue("INSERT INTO t (_id, d) VALUES (1, 'today')", "d:")
+    /**
+     * 第 1 行里 [col] 列的值对不上（[value] 是它的 SQL 写法）：只把这个值置空并计数，第 1 行别的列（x）和第 2 行照拷。
+     */
+    private fun nulledValue(col: String, value: String) {
+        val source = handMade(
+            kindsTable,
+            "INSERT INTO t (_id, ${SchemaSql.quote(col)}, x) VALUES (1, $value, 'keep')",
+            "INSERT INTO t (_id, x) VALUES (2, 'other')",
+        )
+        assertEquals(DataCheck.Usable(mapOf("t" to 2), nulled = 1), ImportedData.check(source, kinds, JdbcOpener))
+        JdbcOpener.open(tmp.root.resolve("new-${System.nanoTime()}.db"), false).use { db ->
+            db.exec(kindsTable)
+            assertEquals(2, ImportedData.copy(source, db, kinds, JdbcOpener))
+            assertEquals(
+                listOf(listOf<Any?>(1L, null, "keep"), listOf<Any?>(2L, null, "other")),
+                db.query("SELECT _id, ${SchemaSql.quote(col)}, x FROM t ORDER BY _id").rows,
+            )
+        }
     }
 
-    @Test fun malformedJsonIsUnusable() = badValue("INSERT INTO t (_id, j) VALUES (1, '{\"a\": ')", "j:")
+    @Test fun enumOutsideItsOptionsIsNulled() = nulledValue("e", "'c'")
 
-    @Test fun filePathOutsideDataFilesIsUnusable() {
-        badValue("INSERT INTO t (_id, f) VALUES (1, '../x')", "f:")
-        badValue("INSERT INTO t (_id, f) VALUES (1, '/etc/passwd')", "f:")
-        badValue("INSERT INTO t (_id, f) VALUES (1, 'a//b')", "f:")
+    @Test fun boolOtherThanZeroOrOneIsNulled() = nulledValue("b", "7")
+
+    @Test fun malformedDateIsNulled() {
+        nulledValue("d", "'2026-13-01'")
+        nulledValue("d", "'2026-1-1'")
+        // 写入时 "today" 会换成当天的日期，但库里存着的 "today" 不是日期
+        nulledValue("d", "'today'")
+    }
+
+    @Test fun malformedJsonIsNulled() = nulledValue("j", "'{\"a\": '")
+
+    @Test fun filePathOutsideDataFilesIsNulled() {
+        // 越界的路径不进新库，就没有东西会去解析它
+        nulledValue("f", "'../x'")
+        nulledValue("f", "'/etc/passwd'")
+        nulledValue("f", "'a//b'")
+    }
+
+    @Test fun valuesOfTheWrongStorageClassAreNulled() {
+        nulledValue("m", "'lots'")
+        nulledValue("n", "x'00ff'")
+        nulledValue("tm", "'soon'")
+    }
+
+    @Test fun requiredColumnThatDoesNotFitSkipsTheRow() {
+        val strict = kinds.copy(tables = mapOf("t" to TableDecl(kinds.tables.getValue("t").columns + ("e" to ColumnDecl(ColType.enum, required = true, values = listOf("a", "b"))))))
+        // 第 1 行必填的 e 对不上，整行不拷；它的 b 也对不上，但行已跳过，不再计进置空数
+        val source = handMade(
+            SchemaSql.createTable("t", strict.tables.getValue("t")),
+            "INSERT INTO t (_id, e, b) VALUES (1, 'c', 7)",
+            "INSERT INTO t (_id, e, b) VALUES (2, 'a', 9)",
+        )
+        assertEquals(DataCheck.Usable(mapOf("t" to 1), nulled = 1, skipped = 1), ImportedData.check(source, strict, JdbcOpener))
     }
 
     @Test fun idOutsideTheSafeRangeIsUnusable() {
-        badValue("INSERT INTO t (_id) VALUES (9223372036854775807)", "_id")
-        badValue("INSERT INTO t (_id) VALUES (${ImportedData.MAX_ID + 1})", "_id")
-        badValue("INSERT INTO t (_id) VALUES (0)", "_id")
-        badValue("INSERT INTO t (_id) VALUES (-5)", "_id")
+        listOf("9223372036854775807", "${ImportedData.MAX_ID + 1}", "0", "-5").forEach { id ->
+            unusable(handMade(kindsTable, "INSERT INTO t (_id) VALUES ($id)"), DataProblem.WrongValue, "_id", kinds)
+        }
     }
 
-    @Test fun copyRefusesABadValueAndLeavesTheTargetEmpty() {
-        val source = handMade(kindsTable, "INSERT INTO t (_id, e) VALUES (1, 'a')", "INSERT INTO t (_id, b) VALUES (2, 7)")
+    @Test fun copyRefusesABadIdAndLeavesTheTargetEmpty() {
+        val source = handMade(kindsTable, "INSERT INTO t (_id, e) VALUES (1, 'a')", "INSERT INTO t (_id, e) VALUES (0, 'b')")
         JdbcOpener.open(tmp.root.resolve("new.db"), false).use { db ->
             db.exec(kindsTable)
             val e = assertThrows(ImportedDataException::class.java) { ImportedData.copy(source, db, kinds, JdbcOpener) }
             assertEquals(DataProblem.WrongValue, e.problem)
             assertEquals(0L, db.query("SELECT count(*) FROM t").rows.single().single())
+        }
+    }
+
+    @Test fun ownExportAfterSchemaChangesImportsWithLeftoverValuesNulledAndCounted() {
+        fun table(vararg cols: Pair<String, ColumnDecl>) = ledger.copy(tables = mapOf("t" to TableDecl(linkedMapOf(*cols))))
+        val before = table(
+            "cat" to ColumnDecl(ColType.enum, values = listOf("a", "b", "c")),
+            "kind" to ColumnDecl(ColType.enum, required = true, values = listOf("x", "y")),
+            "day" to ColumnDecl(ColType.text),
+            "note" to ColumnDecl(ColType.text),
+        )
+        // 枚举各删一个选项（一个选填、一个必填），文字改成日期
+        val after = table(
+            "cat" to ColumnDecl(ColType.enum, values = listOf("a", "b")),
+            "kind" to ColumnDecl(ColType.enum, required = true, values = listOf("x")),
+            "day" to ColumnDecl(ColType.date),
+            "note" to ColumnDecl(ColType.text),
+        )
+        val out = tmp.root.resolve("own-export.db")
+        JdbcOpener.open(tmp.root.resolve("own.db"), false).use { db ->
+            SchemaSql.init(db, before)
+            db.exec("INSERT INTO t (cat, kind, day, note) VALUES ('a', 'x', '2026-11-30', 'n1')")
+            db.exec("INSERT INTO t (cat, kind, day, note) VALUES ('c', 'x', 'next tuesday', 'n2')")
+            db.exec("INSERT INTO t (cat, kind, day, note) VALUES ('b', 'y', NULL, 'n3')")
+            db.exec("INSERT INTO t (cat, kind, day, note) VALUES (NULL, 'x', '2026-12-01', 'n4')")
+            val plan = SchemaDiff.plan(before, after, emptyList(), db)
+            // 三处都是会丢数据的变化，用户点过头后照做
+            assertEquals(3, plan.destructive.size)
+            SchemaDiff.apply(db, plan, ZoneOffset.UTC)
+            // 迁移把对不上的旧值原样留在库里
+            assertEquals(listOf<Any?>("c", "next tuesday"), db.query("SELECT cat, day FROM t WHERE _id = 2").rows.single())
+            assertEquals("y", db.query("SELECT kind FROM t WHERE _id = 3").rows.single().single())
+            MiniAppPackage.exportData(db, out, JdbcOpener)
+        }
+        // 第 2 行的 cat、day 置空（2 个），第 3 行必填的 kind 对不上整行跳过；第 1、4 行原样
+        assertEquals(DataCheck.Usable(mapOf("t" to 3), nulled = 2, skipped = 1), ImportedData.check(out, after, JdbcOpener))
+        JdbcOpener.open(tmp.root.resolve("imported.db"), false).use { db ->
+            SchemaSql.init(db, after)
+            assertEquals(3, ImportedData.copy(out, db, after, JdbcOpener))
+            assertEquals(
+                listOf(
+                    listOf<Any?>(1L, "a", "x", "2026-11-30", "n1"),
+                    listOf<Any?>(2L, null, "x", null, "n2"),
+                    listOf<Any?>(4L, null, "x", "2026-12-01", "n4"),
+                ),
+                db.query("SELECT _id, cat, kind, day, note FROM t ORDER BY _id").rows,
+            )
         }
     }
 

@@ -168,4 +168,7 @@
     <string name="miniapp_import_data_why_values">بعضی مقدارها با این مینی‌اپ جور نیست</string>
     <string name="miniapp_import_data_why_repeated_id">چند ردیف شمارهٔ یکسان دارند</string>
     <string name="miniapp_import_data_why_copy_failed">هنگام کپی خطا رخ داد</string>
+    <!-- Imported data: values left empty and records skipped because they don't fit the manifest. -->
+    <string name="miniapp_import_data_nulled">%1$d مقدار که با این مینی‌اپ جور نیست خالی می‌ماند.</string>
+    <string name="miniapp_import_data_skipped">%1$d رکورد که مقدار الزامی‌اش جور نیست وارد نمی‌شود.</string>
 </resources>

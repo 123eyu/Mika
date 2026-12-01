@@ -176,6 +176,11 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
             is DataCheck.Unusable -> stringResource(R.string.miniapp_import_data_unusable, stringResource(dataReason(d.problem)))
         }
         ListRow(null, data, titleColor = if (p.data is DataCheck.Unusable) c.bad else Color.Unspecified)
+        // 对不上的旧值（多半是改过结构留下的）先说清楚：置空几个、跳过几条
+        (p.data as? DataCheck.Usable)?.let { d ->
+            if (d.nulled > 0) ListRow(null, stringResource(R.string.miniapp_import_data_nulled, d.nulled), titleColor = c.warn)
+            if (d.skipped > 0) ListRow(null, stringResource(R.string.miniapp_import_data_skipped, d.skipped), titleColor = c.warn)
+        }
     }
 }
 
