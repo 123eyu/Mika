@@ -1,5 +1,7 @@
 package com.wangzan101.mika.miniapp.ui
 
+import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -26,13 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.FeedDecl
 import com.wangzan101.mika.core.miniapp.FeedState
 import com.wangzan101.mika.i18n.uiLocale
 import com.wangzan101.mika.miniapp.MiniAppFeeds
 import com.wangzan101.mika.miniapp.MiniApps
+import com.wangzan101.mika.proactive.NoticeListenerService
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
@@ -88,7 +90,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
                 val feeds = mini.store.manifest(appId).feeds
                 val states = mini.store.entry(appId)?.feeds.orEmpty()
                 val pkgs = feeds.flatMap { shownApps(states[it.id], it) }.distinct()
-                val authorized = (context.applicationContext as? MikaApp)?.proactive?.authorized() ?: false
+                val authorized = listenerAccess(context)
                 FeedsView(feeds, states, authorized, pkgs.associateWith { ConfirmationNotifier.appLabel(context, it) })
             }.getOrNull()
         }
@@ -203,6 +205,15 @@ private fun describe(f: FeedDecl, appLabels: List<String>): String {
 /** 星期几（1..7 为周一到周日）按界面语言的简称。 */
 private fun days(weekdays: List<Int>): String = weekdays.filter { it in 1..7 }.distinct().sorted()
     .joinToString(", ") { DayOfWeek.of(it).getDisplayName(TextStyle.SHORT, uiLocale()) }
+
+/**
+ * Mika 有没有通知使用权。直接问通知服务（和 ProactiveRuntime.authorized 同一个判断），
+ * 不经 `MikaApp.proactive`：那会把主动能力的运行时建起来，只是看一眼面板不该有这个副作用。
+ */
+private fun listenerAccess(context: Context): Boolean = runCatching {
+    context.getSystemService(NotificationManager::class.java)
+        .isNotificationListenerAccessGranted(ComponentName(context, NoticeListenerService::class.java))
+}.getOrDefault(false)
 
 private fun openListenerSettings(context: Context) {
     runCatching {

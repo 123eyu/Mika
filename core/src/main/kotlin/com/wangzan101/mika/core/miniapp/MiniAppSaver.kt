@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.miniapp
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
@@ -51,18 +52,38 @@ sealed interface SaveOutcome {
  * 保存流程（设计稿 §11.1、§11.3）：合成新清单与新文件 → [ManifestCheck] → [SchemaDiff.plan] →
  * 会丢数据且没确认就停 → 试跑 → [MiniAppStore.create] 或 [MiniAppStore.commit]（快照、迁移、写版本都在存储里）。
  * 迁移缺省值里的本地时间按 [zone] 解释。
+ * 已有的小应用换了当前版本（存了新版本、回退成功）后调 [onVersionChanged]（app 侧据此按新清单重排数据来源）；
+ * 它抛出只算它自己的：版本已经换了，结果照旧返回。
  */
 class MiniAppSaver(
     private val store: MiniAppStore,
     private val probe: UiProbe,
     private val zone: ZoneId = ZoneId.systemDefault(),
+    private val onVersionChanged: (id: String) -> Unit = {},
 ) {
-    // 一次只存一个：两次保存都按同一个 baseVersion 算迁移、先后提交，第二次的迁移会作用在已经变了的库上
+    // 一次只存一个：两次保存都按同一个 baseVersion 算迁移、先后提交，第二次的迁移会作用在已经变了的库上。
+    // 回退也拿这把锁：不然试跑后核对版本和提交之间回退进来，迁移就作用在回退后的库上
     private val mutex = Mutex()
 
     suspend fun save(req: SaveRequest): SaveOutcome = mutex.withLock {
         requestIssue(req)?.let { return SaveOutcome.Invalid(listOf(it)) }
         if (req.id == null) create(req) else edit(req.id, req)
+    }
+
+    /** 回到第 [version] 版（[MiniAppStore.rollback]），和保存排队：正在存的那次存完才回退。 */
+    suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult = mutex.withLock {
+        store.rollback(id, version, useSnapshot).also { if (it == RollbackResult.Done) versionChanged(id) }
+    }
+
+    /** 在锁里调：下一次保存或回退要等数据来源对齐了这一版。 */
+    private fun versionChanged(id: String) {
+        try {
+            onVersionChanged(id)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // 由回调自己记日志；版本已经换了，不能报成没换
+        }
     }
 
     private suspend fun create(req: SaveRequest): SaveOutcome {
@@ -108,6 +129,7 @@ class MiniAppSaver(
         val now = store.entry(id)?.version ?: return invalid("id: no mini app \"$id\"")
         if (now != current) return SaveOutcome.Conflict(now)
         val entry = store.commit(id, m, files, plan, req.note, zone)
+        versionChanged(id)
         return SaveOutcome.Saved(entry, created = false, steps = plan.steps.map(::describe))
     }
 

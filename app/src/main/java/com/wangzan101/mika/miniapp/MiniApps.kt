@@ -15,6 +15,7 @@ import com.wangzan101.mika.core.miniapp.MiniAppMark
 import com.wangzan101.mika.core.miniapp.MiniAppPort
 import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.RollbackResult
 import com.wangzan101.mika.core.miniapp.SaveOutcome
 import com.wangzan101.mika.core.miniapp.SaveRequest
 import com.wangzan101.mika.core.miniapp.SqlDbChecks
@@ -67,7 +68,8 @@ class MiniApps private constructor(context: Context) {
     /** 小应用 id → 数据版本号；打开着的界面看自己那一项变了就刷新。 */
     val changes: StateFlow<Map<String, Long>> = _changes.asStateFlow()
 
-    private val saver = MiniAppSaver(store, WebUiProbe(app), zone)
+    // 存了新版本、回退成功后数据来源按当前清单重排（设计稿 §11.3、§11.4）；重排不成只记日志，版本照样算换了
+    private val saver = MiniAppSaver(store, WebUiProbe(app), zone, onVersionChanged = ::resyncFeeds)
 
     val port = LocalMiniAppPort(store, saver, AndroidMiniAppHost(app), zone, ::onSignals)
 
@@ -100,6 +102,17 @@ class MiniApps private constructor(context: Context) {
         } catch (_: NoSuchElementException) {
             null
         }
+    }
+
+    /** 版本面板的「用这一版」：和保存排队（见 [MiniAppSaver.rollback]），回退成了数据来源跟着重排。读写盘，后台调。 */
+    suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): RollbackResult =
+        saver.rollback(id, version, useSnapshot)
+
+    /** 开着的数据来源按当前版本重排、当前版本没有的关掉；失败只记日志。 */
+    private fun resyncFeeds(id: String) {
+        runCatching { MiniAppFeeds.resync(app, id) }
+            .onSuccess { if (it.isNotEmpty()) Log.w(TAG, "feeds of $id not re-planned for the new version: $it") }
+            .onFailure { Log.w(TAG, "re-plan feeds of $id", it) }
     }
 
     /**

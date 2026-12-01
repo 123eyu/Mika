@@ -2,6 +2,9 @@ package com.wangzan101.mika.core.miniapp
 
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_HTML
 import com.wangzan101.mika.core.miniapp.MiniAppSamples.LEDGER_JSON
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -29,8 +32,19 @@ class MiniAppSaverTest {
     /** 假试跑：记下每次收到的清单和文件，返回 [errors]。 */
     private var errors = emptyList<String>()
     private val probed = mutableListOf<Pair<MiniAppManifest, Map<String, ByteArray>>>()
+    /** 不为 null 时试跑停在这里，等测试放行（模拟试跑的那几秒）。 */
+    private var gate: CompletableDeferred<Unit>? = null
+
+    /** 换了当前版本的小应用 id，按先后；[changeFails] 时回调记下后抛出。 */
+    private val changed = mutableListOf<String>()
+    private var changeFails = false
     private val saver by lazy {
-        MiniAppSaver(store, { m, files -> probed += m to files; errors }, ZoneOffset.UTC)
+        MiniAppSaver(
+            store,
+            { m, files -> probed += m to files; gate?.await(); errors },
+            ZoneOffset.UTC,
+            onVersionChanged = { id -> changed += "$id@${store.entry(id)!!.version}"; if (changeFails) error("feeds down") },
+        )
     }
 
     private val ledger = Json.parseToJsonElement(LEDGER_JSON).jsonObject
@@ -240,5 +254,49 @@ class MiniAppSaverTest {
         assertEquals(listOf("files: bad path \"../evil.js\": must not contain .."), out.issues)
         assertTrue(probed.isEmpty())
         assertTrue(store.list().isEmpty())
+    }
+
+    @Test fun newVersionsAndRollbacksAreReportedOnce() = runTest {
+        val e = create()
+        // 新建不算换版本：还没有开着的数据来源
+        assertEquals(emptyList<String>(), changed)
+        saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "1")))) as SaveOutcome.Saved
+        assertEquals(listOf("${e.id}@2"), changed)
+        // 没存成（对不上、试跑失败）不报
+        saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "2"))))
+        errors = listOf("boom")
+        saver.save(editReq(e.id, 2, files = listOf(FileChange("ui/extra.js", content = "2"))))
+        assertEquals(listOf("${e.id}@2"), changed)
+        assertEquals(RollbackResult.Done, saver.rollback(e.id, 1, useSnapshot = false))
+        assertEquals(listOf("${e.id}@2", "${e.id}@1"), changed)
+    }
+
+    @Test fun failingVersionHookDoesNotUndoTheSave() = runTest {
+        val e = create()
+        changeFails = true
+        val out = saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "1"))))
+        assertTrue(out.toString(), out is SaveOutcome.Saved)
+        assertEquals(2, store.entry(e.id)!!.version)
+        assertEquals(RollbackResult.Done, saver.rollback(e.id, 1, useSnapshot = false))
+        assertEquals(1, store.entry(e.id)!!.version)
+        assertEquals(listOf("${e.id}@2", "${e.id}@1"), changed)
+    }
+
+    @Test fun rollbackWaitsForTheSaveInFlight() = runTest {
+        val e = create()
+        saver.save(editReq(e.id, 1, files = listOf(FileChange("ui/extra.js", content = "1")))) as SaveOutcome.Saved
+        gate = CompletableDeferred()
+        val save = async { saver.save(editReq(e.id, 2, files = listOf(FileChange("ui/extra.js", content = "2")))) }
+        runCurrent()
+        // 保存停在试跑里：回退要排在它后面，不能插进试跑和提交之间
+        val back = async { saver.rollback(e.id, 1, useSnapshot = false) }
+        runCurrent()
+        assertFalse(back.isCompleted)
+        assertEquals(2, store.entry(e.id)!!.version)
+        gate!!.complete(Unit)
+        assertEquals(3, (save.await() as SaveOutcome.Saved).entry.version)
+        assertEquals(RollbackResult.Done, back.await())
+        assertEquals(1, store.entry(e.id)!!.version)
+        assertEquals(listOf("${e.id}@2", "${e.id}@3", "${e.id}@1"), changed)
     }
 }

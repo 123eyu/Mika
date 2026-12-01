@@ -5,13 +5,21 @@ import com.wangzan101.mika.core.miniapp.FeedDecl
 import com.wangzan101.mika.core.miniapp.FeedOn
 import com.wangzan101.mika.core.miniapp.FeedState
 import com.wangzan101.mika.core.miniapp.JdbcOpener
+import com.wangzan101.mika.core.miniapp.MiniAppJson
+import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppSamples
+import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.SaveOutcome
+import com.wangzan101.mika.core.miniapp.SaveRequest
+import com.wangzan101.mika.core.miniapp.ScheduleOn
 import com.wangzan101.mika.core.miniapp.WebCheckOn
 import com.wangzan101.mika.core.miniapp.parseManifest
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.trigger.ConditionNotify
 import com.wangzan101.mika.core.trigger.TriggerDefinition
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -93,6 +101,33 @@ class MiniAppFeedsTest {
         assertEquals(FeedState(enabled = true, triggerId = "feed-2"), feeds["daily"])
         assertEquals(FeedState(enabled = false, apps = listOf("com.x")), feeds["gone"])
         assertEquals(listOf("feed-2"), scheduled.map { it.id }.filter { it !in removed })
+    }
+
+    /**
+     * 存了新版本（设计稿 §11.3）：保存经 [MiniAppSaver] 的回调重排——开着的按新清单换时间，
+     * 新清单删掉的关掉、撤计划，新加的、没开过的照旧关着。
+     */
+    @Test fun savingANewVersionReplansEnabledFeeds() = runBlocking {
+        val app = priceWatch()
+        switch.enable(app, "daily", emptyList())
+        switch.enable(app, "cheaper", emptyList())
+        val saver = MiniAppSaver(store, { _, _ -> emptyList() }, ZoneOffset.UTC, onVersionChanged = { switch.resync(it) })
+        val old = store.manifest(app)
+        val daily = old.feeds.first { it.id == "daily" }
+        val noon = FeedDecl("noon", "中午记一笔", FeedOn(schedule = ScheduleOn(dailyAt = listOf("12:00"))), "record_price", goal = "看现价")
+        val next = old.copy(feeds = listOf(daily.copy(on = FeedOn(schedule = ScheduleOn(dailyAt = listOf("08:00")))), noon))
+        val json = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), next).jsonObject
+        val out = saver.save(SaveRequest(app, 1, json, null, emptyList(), "早上记", confirmDestructive = false, conversationId = null))
+        assertTrue(out.toString(), out is SaveOutcome.Saved)
+
+        assertEquals(setOf("feed-1", "feed-2"), removed.toSet())
+        val live = scheduled.filter { it.id !in removed }
+        assertEquals(listOf("daily"), live.map { it.miniappFeed })
+        assertEquals(listOf("08:00"), live.single().calendarClocks())
+        val feeds = store.entry(app)!!.feeds
+        assertEquals(FeedState(enabled = true, triggerId = live.single().id), feeds["daily"])
+        assertEquals(FeedState(enabled = false), feeds["cheaper"])
+        assertFalse(feeds["noon"]?.enabled == true)
     }
 
     @Test fun enablingAgainReplacesTheOldPlan() {

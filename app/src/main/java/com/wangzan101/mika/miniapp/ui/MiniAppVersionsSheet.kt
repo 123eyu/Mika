@@ -20,7 +20,6 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.RollbackResult
 import com.wangzan101.mika.core.miniapp.VersionInfo
 import com.wangzan101.mika.i18n.uiLocale
-import com.wangzan101.mika.miniapp.MiniAppFeeds
 import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
@@ -29,6 +28,7 @@ import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.theme.MikaTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,7 +46,7 @@ private class SnapshotAsk(val version: Int, val atMs: Long, val newerRows: Int)
 /**
  * 「版本」面板（设计稿 §11.4）：每一版一行，时间和变更说明；当前那一版标「当前」，别的给「用这一版」。
  * 那一版的表结构是现在的子集就直接回；不是子集要恢复快照，先弹确认写明会丢多少条，用户同意了才用快照。
- * 回到别的版本后数据来源按那一版重排（[MiniAppFeeds.resync]）。都在后台办，办的时候按钮点不了。
+ * 回退和保存排队，回到别的版本后数据来源按那一版重排（[MiniApps.rollback]）。都在后台办，办的时候按钮点不了。
  */
 @Composable
 fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
@@ -69,14 +69,10 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
+            // 数据来源的重排在 MiniApps.rollback 里、失败单独记日志：回退成了就报成了
             val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    mini.store.rollback(appId, version, useSnapshot).also {
-                        // 计划里写死了那一版的目标和时间：换了版本重排；重排不成的只记日志，开关状态照实显示
-                        if (it == RollbackResult.Done) MiniAppFeeds.resync(context, appId).takeIf { f -> f.isNotEmpty() }
-                            ?.let { f -> Log.w(TAG, "feeds of $appId not re-planned after rollback: $f") }
-                    }
-                }.onFailure { Log.w(TAG, "rollback $appId to $version", it) }.getOrNull()
+                runCatching { mini.rollback(appId, version, useSnapshot) }
+                    .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "rollback $appId to $version", it) }.getOrNull()
             }
             busy = false
             when (result) {
