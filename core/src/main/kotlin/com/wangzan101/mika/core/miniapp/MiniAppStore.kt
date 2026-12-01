@@ -301,6 +301,19 @@ class MiniAppStore(
         return n
     }
 
+    /**
+     * 关掉全部缓存的连接（备份恢复要换库文件前后）：开着的连接会接着读写已经被换掉的旧文件。
+     * 下次 [db]、[readDb] 按盘上的文件重新打开。[reopened] 为真时（文件换完之后）每个登记着的小应用数据版本号加一，
+     * 打开着的界面重读、重新取连接。
+     */
+    fun closeAll(reopened: Boolean = false) {
+        val ids = synchronized(lock) {
+            (dbs.keys + readDbs.keys).toSet().forEach(::closeDbs)
+            if (reopened) loadIndex().map { it.id } else emptyList()
+        }
+        ids.forEach(::bump)
+    }
+
     /** 删掉这个小应用：关连接、删目录、去登记。 */
     fun delete(id: String): Unit = synchronized(lock) {
         closeDbs(id)

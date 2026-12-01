@@ -78,6 +78,12 @@ class BackupEngine(
     private val appVersionCode: Long = 0,
     private val readAppLanguage: () -> String? = { null },
     private val applyAppLanguage: (String?) -> Unit = {},
+    /** Runs before export reads any file (mini-app databases fold their WAL into the main file). */
+    private val beforeExport: () -> Unit = {},
+    /** Runs on import after every entry is staged, right before files are replaced (mini-app connections close). */
+    private val beforeReplace: () -> Unit = {},
+    /** Runs after a successful import (mini apps reopen; listener and alarms follow the restored data). Failures are ignored. */
+    private val afterImport: () -> Unit = {},
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -124,6 +130,13 @@ class BackupEngine(
                 appVersionCode = com.wangzan101.mika.BuildConfig.VERSION_CODE.toLong(),
                 readAppLanguage = { com.wangzan101.mika.i18n.AppLanguage.current(app).tag },
                 applyAppLanguage = { tag -> com.wangzan101.mika.i18n.AppLanguage.restoreTag(app, tag) },
+                beforeExport = { com.wangzan101.mika.miniapp.MiniApps.get(app).checkpointAll() },
+                beforeReplace = { com.wangzan101.mika.miniapp.MiniApps.get(app).releaseForRestore() },
+                afterImport = {
+                    com.wangzan101.mika.miniapp.MiniApps.get(app).restored()
+                    // The plans file came back with the data: alarms follow the restored plans, not this install's old ones.
+                    com.wangzan101.mika.task.TriggerRuntime.rearm(app)
+                },
             )
         }
     }
@@ -141,6 +154,7 @@ class BackupEngine(
      * decrypted fails the whole export, except provider keys (see [BackupManifest.skippedProviderKeys]).
      */
     fun export(output: OutputStream): BackupManifest {
+        beforeExport()
         val entries = mutableListOf<BackupEntryInfo>()
         val decryptedPrefs = mutableMapOf<String, Map<String, String>>()
         val skippedProviderKeys = mutableListOf<String>()
@@ -302,6 +316,7 @@ class BackupEngine(
                 tmp.writeBytes(out)
                 staged += tmp to target
             }
+            beforeReplace()
             staged.forEach { (tmp, target) ->
                 if (target.exists() && !target.delete()) {
                     throw BackupException("Could not replace ${target.name}")
@@ -318,6 +333,8 @@ class BackupEngine(
             throw BackupException("Import failed: ${e.message}")
         }
         if (manifest.appLanguageTag != null) applyAppLanguage(manifest.appLanguageTag)
+        // The files are already replaced: a failed reopen must not report the import as failed.
+        runCatching(afterImport)
         return manifest
     }
 

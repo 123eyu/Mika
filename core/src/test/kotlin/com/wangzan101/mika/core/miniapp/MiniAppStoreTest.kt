@@ -368,4 +368,30 @@ class MiniAppStoreTest {
         // 打开着的界面靠它刷新
         assertEquals(listOf(to.id), changes)
     }
+
+    /** 备份恢复换掉库文件：关掉缓存的连接后按盘上的新文件重新打开；换完通知各小应用重读。 */
+    @Test fun closeAllReopensFromDisk() {
+        val id = create().id
+        add(id, 1)
+        val db = store.db(id)
+        db.checkpoint()
+        val dbFile = store.root.resolve(id).resolve("data/app.db")
+        val saved = tmp.root.resolve("saved.db")
+        dbFile.copyTo(saved)
+        add(id, 2)
+
+        store.closeAll()
+        listOf("-wal", "-shm").forEach { java.io.File(dbFile.path + it).delete() }
+        dbFile.delete()
+        saved.copyTo(dbFile)
+        changes.clear()
+
+        // 重新打开的是换上来的文件：只有换之前那一行
+        assertEquals(mapOf("entries" to 1), store.engine(id, ZoneOffset.UTC).counts())
+        assertEquals(emptyList<String>(), changes)
+        val other = create().id
+        store.closeAll(reopened = true)
+        assertEquals(setOf(id, other), changes.toSet())
+        assertEquals(mapOf("entries" to 1), store.engine(id, ZoneOffset.UTC).counts())
+    }
 }
