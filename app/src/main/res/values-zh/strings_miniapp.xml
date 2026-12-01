@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_flag_title">小应用</string>
+    <string name="miniapp_flag_sub">Mika 替你做的、能记数据的小工具。关掉后不显示，Mika 也不再使用。</string>
+    <string name="dev_miniapp_selftest">小应用库自检</string>
+    <string name="dev_miniapp_selftest_sub">检查手机上的数据库和界面试跑</string>
+    <string name="dev_miniapp_selftest_running">检查中…</string>
+    <string name="dev_miniapp_selftest_passed">全部通过</string>
+    <string name="dev_miniapp_selftest_failed">%1$d 项没过：%2$s</string>
+</resources>

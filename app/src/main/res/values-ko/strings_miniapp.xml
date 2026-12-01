@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_flag_title">미니 앱</string>
+    <string name="miniapp_flag_sub">Mika가 만들어 주는, 데이터를 기록할 수 있는 작은 도구예요. 끄면 표시되지 않고 Mika도 사용하지 않아요.</string>
+    <string name="dev_miniapp_selftest">미니 앱 자체 점검</string>
+    <string name="dev_miniapp_selftest_sub">기기 데이터베이스와 화면 시험 실행을 확인해요</string>
+    <string name="dev_miniapp_selftest_running">확인 중…</string>
+    <string name="dev_miniapp_selftest_passed">모두 통과</string>
+    <string name="dev_miniapp_selftest_failed">%1$d개 실패: %2$s</string>
+</resources>

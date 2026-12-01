@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_flag_title">Aplikasi mini</string>
+    <string name="miniapp_flag_sub">Alat kecil yang dibuat Mika untuk Anda dan menyimpan data. Jika dinonaktifkan, alat ini disembunyikan dan Mika tidak menggunakannya.</string>
+    <string name="dev_miniapp_selftest">Uji mandiri aplikasi mini</string>
+    <string name="dev_miniapp_selftest_sub">Periksa database ponsel dan uji coba halaman</string>
+    <string name="dev_miniapp_selftest_running">Memeriksa…</string>
+    <string name="dev_miniapp_selftest_passed">Semua lolos</string>
+    <string name="dev_miniapp_selftest_failed">%1$d gagal: %2$s</string>
+</resources>

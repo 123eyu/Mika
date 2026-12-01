@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_flag_title">Miniaplicaciones</string>
+    <string name="miniapp_flag_sub">Pequeñas herramientas que Mika crea para ti y que guardan datos. Si las desactivas, se ocultan y Mika no las usa.</string>
+    <string name="dev_miniapp_selftest">Autoprueba de miniaplicaciones</string>
+    <string name="dev_miniapp_selftest_sub">Comprueba la base de datos del teléfono y la prueba de la página</string>
+    <string name="dev_miniapp_selftest_running">Comprobando…</string>
+    <string name="dev_miniapp_selftest_passed">Todo correcto</string>
+    <string name="dev_miniapp_selftest_failed">%1$d fallaron: %2$s</string>
+</resources>

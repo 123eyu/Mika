@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_flag_title">التطبيقات المصغّرة</string>
+    <string name="miniapp_flag_sub">أدوات صغيرة يصنعها Mika لك وتحفظ البيانات. عند إيقافها تُخفى ولا يستخدمها Mika.</string>
+    <string name="dev_miniapp_selftest">فحص ذاتي للتطبيقات المصغّرة</string>
+    <string name="dev_miniapp_selftest_sub">فحص قاعدة بيانات الهاتف والتشغيل التجريبي للصفحة</string>
+    <string name="dev_miniapp_selftest_running">جارٍ الفحص…</string>
+    <string name="dev_miniapp_selftest_passed">نجحت كل الفحوص</string>
+    <string name="dev_miniapp_selftest_failed">فشل %1$d: %2$s</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mini apps: the on/off switch in Settings and the developer-menu self-test. -->
+    <string name="miniapp_flag_title">Mini apps</string>
+    <string name="miniapp_flag_sub">Small tools Mika builds for you and keeps data in. When off, they are hidden and Mika does not use them.</string>
+    <string name="dev_miniapp_selftest">Mini app self-test</string>
+    <string name="dev_miniapp_selftest_sub">Check the phone database and the page test run</string>
+    <string name="dev_miniapp_selftest_running">Checking…</string>
+    <string name="dev_miniapp_selftest_passed">All checks passed</string>
+    <string name="dev_miniapp_selftest_failed">%1$d failed: %2$s</string>
+</resources>

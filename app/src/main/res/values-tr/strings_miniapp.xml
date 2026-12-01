@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="miniapp_flag_title">Mini uygulamalar</string>
+    <string name="miniapp_flag_sub">Mika tarafından sizin için yapılan ve veri tutan küçük araçlar. Kapalıyken gizlenir ve Mika bunları kullanmaz.</string>
+    <string name="dev_miniapp_selftest">Mini uygulama öz testi</string>
+    <string name="dev_miniapp_selftest_sub">Telefon veritabanını ve sayfa deneme çalıştırmasını denetler</string>
+    <string name="dev_miniapp_selftest_running">Denetleniyor…</string>
+    <string name="dev_miniapp_selftest_passed">Tüm denetimler geçti</string>
+    <string name="dev_miniapp_selftest_failed">%1$d başarısız: %2$s</string>
+</resources>

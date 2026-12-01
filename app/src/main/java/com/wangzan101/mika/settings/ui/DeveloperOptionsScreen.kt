@@ -5,6 +5,12 @@ import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.wangzan101.mika.core.agent.SpeedFlags
@@ -75,8 +81,12 @@ fun DeveloperOptionsScreen(
     deviceFiles: Boolean = false,
     onDeviceFiles: (Boolean) -> Unit = {},
     onDeviceDirectories: (() -> Unit)? = null,
+    /** 「小应用库自检」：返回失败项，空即全过；为 null 时不显示这一行。 */
+    onMiniAppSelfTest: (suspend () -> List<String>)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
+    val scope = rememberCoroutineScope()
+    var selfTest by remember { mutableStateOf<String?>(null) }
     PageScaffold(tr(R.string.settings_developer), onBack, scrollState = scrollState) {
         GroupLabel(tr(R.string.dev_speed))
         SwitchGroup(DeveloperSwitches.speed(speed), onSpeed)
@@ -87,6 +97,24 @@ fun DeveloperOptionsScreen(
             }
             if (onDeviceDirectories != null) {
                 ListRow(null, tr(R.string.device_dirs_entry), onClick = onDeviceDirectories) { RowChevron() }
+            }
+            if (onMiniAppSelfTest != null) {
+                val running = tr(R.string.dev_miniapp_selftest_running)
+                val passed = tr(R.string.dev_miniapp_selftest_passed)
+                val failed = tr(R.string.dev_miniapp_selftest_failed)
+                ListRow(
+                    null, tr(R.string.dev_miniapp_selftest), selfTest ?: tr(R.string.dev_miniapp_selftest_sub),
+                    onClick = {
+                        if (selfTest != running) {
+                            selfTest = running
+                            scope.launch {
+                                val fails = runCatching { onMiniAppSelfTest() }.getOrElse { listOf("self-test crashed: $it") }
+                                selfTest = if (fails.isEmpty()) passed else failed.format(fails.size, fails.joinToString("; "))
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("dev-miniapp-selftest"),
+                ) { RowChevron() }
             }
         }
         if (grounding != null) {

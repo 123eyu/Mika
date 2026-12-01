@@ -363,6 +363,13 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
+    /** 小应用(设计稿 2026-11-30-mini-apps):默认开。关掉时不装能力、不给索引、不显示入口,数据来源跑起来报「小应用已关闭」。 */
+    fun miniApps(): Boolean = prefs.getBoolean(MINI_APPS, true)
+
+    fun setMiniApps(on: Boolean) {
+        prefs.edit().putBoolean(MINI_APPS, on).commit()
+    }
+
     /** 人格:默认开。开关留着,出问题时能整体关掉(关掉后界面不显示入口,任务也不读对话上的绑定)。 */
     fun persona(): Boolean = prefs.getBoolean(PERSONA, true)
 
@@ -562,6 +569,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val EXTERNAL_SCHEDULE = "external_schedule"
         private const val PROACTIVE = "proactive"
         private const val PERSONA = "persona"
+        private const val MINI_APPS = "mini_apps"
         private const val THEME_MODE = "theme_mode"
         private const val PERSONAL_START = "personal_start"
         private const val SPLASH_SKIP = "splash_skip"
