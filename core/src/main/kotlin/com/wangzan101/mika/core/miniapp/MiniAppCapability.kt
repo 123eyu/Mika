@@ -32,6 +32,31 @@ internal class MiniAppCapability(
 
     @Synchronized private fun drain(): Map<String, Set<String>> = signals.mapValues { it.value.toSet() }.also { signals.clear() }
 
+    // 要删数据的保存被拒（miniapp_needs_confirm）之后用户答过话没有（设计稿 §11.3：模型用 ask_user 问过用户，才带
+    // confirmDestructive 重存）。拒过、之后用户答过，这一次 confirmDestructive 才算数；算过一次就清掉，下一次删数据再问
+    private var lossRefused = false
+    private var answeredSinceRefusal = false
+
+    /** 一次要删数据的保存被拒了：之后用户答过话，confirmDestructive 才算数。 */
+    @Synchronized fun lossRefused() {
+        lossRefused = true
+        answeredSinceRefusal = false
+    }
+
+    /** confirmDestructive 这次算不算数：上一次要删数据的保存被拒之后，用户答过话。 */
+    @Synchronized fun lossAgreed(): Boolean = lossRefused && answeredSinceRefusal
+
+    /** 用户同意的那次删数据存成了：同意只用一次，下一次删数据再问。 */
+    @Synchronized fun lossSaved() {
+        lossRefused = false
+        answeredSinceRefusal = false
+    }
+
+    /** 用户答过话（回答了 ask_user 一类的追问）。 */
+    override fun onUserAnswered(ctx: ToolContext) {
+        synchronized(this) { if (lossRefused) answeredSinceRefusal = true }
+    }
+
     // 小应用 id → 名字、是不是别人写的：写入结果要说写进了哪个小应用，别人写的要套不可信标记；
     // 不必每次都列一遍（列表会数各表行数）
     private val known = HashMap<String, IndexApp>()

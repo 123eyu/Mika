@@ -762,6 +762,11 @@ Not saved: this change would delete data:
 {{items}}
 Ask the user with ask_user whether to go ahead, saying what would be lost. Only if they agree, call miniapp_save again with the same changes and confirmDestructive: true.
 
+## miniapp.needs_confirm_unasked
+Not saved: confirmDestructive does not count until the user has answered an ask_user question about this loss. This change would delete data:
+{{items}}
+Ask the user with ask_user whether to go ahead, saying what would be lost. Only if they agree, call miniapp_save again with the same changes and confirmDestructive: true.
+
 ## miniapp.destructive_item
 - {{what}} ({{rows}} rows with a value)
 

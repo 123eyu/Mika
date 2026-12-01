@@ -240,6 +240,9 @@ internal object MiniAppSave : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val cap = ctx[MiniAppCapability.KEY]!!
+        // 设计稿 §11.3：confirmDestructive 只在要删数据的保存被拒、之后用户答过话时算数；没问就带上的不算，照样拒
+        val claimed = a.bool("confirmDestructive", false)
+        val agreed = claimed && cap.lossAgreed()
         val req = SaveRequest(
             id = a.str("id", max = 80),
             baseVersion = a.int("baseVersion", 1, Int.MAX_VALUE),
@@ -247,7 +250,7 @@ internal object MiniAppSave : AgentTool {
             manifestPatch = a.arr("manifestPatch"),
             files = a.arr("files")?.let(::fileChanges).orEmpty(),
             note = a.str("note", max = 500)!!,
-            confirmDestructive = a.bool("confirmDestructive", false),
+            confirmDestructive = agreed,
             conversationId = cap.spec.threadId,
         )
         return when (val r = cap.port.save(req)) {
@@ -259,9 +262,16 @@ internal object MiniAppSave : AgentTool {
                 if (r.steps.isNotEmpty()) putJsonArray("steps") { r.steps.forEach { add(JsonPrimitive(it)) } }
                 // 界面按这一项在回答下面画出小应用卡片
                 put("card", "miniapp:${r.entry.id}")
-            }.also { cap.named(r.entry.id, r.entry.name, foreign = r.entry.origin != AppOrigin.Own) }
-            is SaveOutcome.NeedsConfirm -> fail("miniapp_needs_confirm", Feedback.format("miniapp.needs_confirm",
-                "items" to r.destructive.joinToString("\n") { Feedback.format("miniapp.destructive_item", "what" to it.what, "rows" to it.rowsWithValue) }))
+            }.also {
+                cap.named(r.entry.id, r.entry.name, foreign = r.entry.origin != AppOrigin.Own)
+                if (agreed) cap.lossSaved()
+            }
+            is SaveOutcome.NeedsConfirm -> {
+                cap.lossRefused()
+                val items = r.destructive.joinToString("\n") { Feedback.format("miniapp.destructive_item", "what" to it.what, "rows" to it.rowsWithValue) }
+                // 没问过用户就带了 confirmDestructive：照样拒，并说清为什么不算数
+                fail("miniapp_needs_confirm", Feedback.format(if (claimed) "miniapp.needs_confirm_unasked" else "miniapp.needs_confirm", "items" to items))
+            }
             is SaveOutcome.Invalid -> fail("miniapp_invalid", Feedback.format("miniapp.invalid", "issues" to items(r.issues)))
             is SaveOutcome.Conflict -> fail("miniapp_conflict", Feedback.format("miniapp.conflict", "current" to r.current))
             is SaveOutcome.ProbeFailed -> fail("miniapp_probe_failed", Feedback.format("miniapp.probe_failed", "errors" to items(r.errors)))

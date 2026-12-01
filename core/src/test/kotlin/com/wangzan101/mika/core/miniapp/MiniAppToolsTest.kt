@@ -362,9 +362,38 @@ class MiniAppToolsTest {
         val r = d.call("miniapp_save", """{"id":"$l","baseVersion":1,"manifestPatch":$patch,"note":"去掉备注"}""")
         assertEquals("miniapp_needs_confirm", r.s("error"))
         assertTrue(r.s("message").contains("entries.note (1 rows with a value)"))
+        // 用户答应了(ask_user 的回答)才认 confirmDestructive
+        d.noteUserAnswer("要删掉备注这一列吗?1 行有值", "删吧")
         val ok = d.call("miniapp_save", """{"id":"$l","baseVersion":1,"manifestPatch":$patch,"note":"去掉备注","confirmDestructive":true}""")
         assertEquals(ok.toString(), "true", ok.s("ok"))
         assertEquals("2", ok.s("version"))
+    }
+
+    // 设计稿 §11.3:要删数据的保存被拒之后,模型没问用户就带 confirmDestructive 重存,不算数,照样不保存(真机上就这么丢过数据)
+    @Test fun confirmDestructiveCountsOnlyAfterTheUserAnswered() = runTest {
+        val l = ledger()
+        val d = dispatcher()
+        d.call("miniapp_run", """{"id":"$l","action":"add","params":{"amount":5,"note":"有值"}}""")
+        val patch = """[{"op":"remove","path":"/tables/entries/columns/note"}]"""
+        val save = """{"id":"$l","baseVersion":1,"manifestPatch":$patch,"note":"去掉备注","confirmDestructive":true}"""
+        // 一上来就带着,没被拒过、也没问过:不算
+        val first = d.call("miniapp_save", save)
+        assertEquals("miniapp_needs_confirm", first.s("error"))
+        assertTrue(first.s("message"), first.s("message").contains("ask_user"))
+        // 被拒之后没问就重存:还是不算
+        val again = d.call("miniapp_save", save)
+        assertEquals("miniapp_needs_confirm", again.s("error"))
+        assertEquals(1, store.entry(l)!!.version)
+        // 问过、用户答了:存
+        d.noteUserAnswer("要删掉备注这一列吗?1 行有值", "删")
+        assertEquals("2", d.call("miniapp_save", save).s("version"))
+        // 用过一次就没了:下一次删数据的改动要重新问
+        val add = """[{"op":"add","path":"/tables/entries/columns/memo","value":{"type":"text"}}]"""
+        assertEquals("3", d.call("miniapp_save", """{"id":"$l","baseVersion":2,"manifestPatch":$add,"note":"加备忘"}""").s("version"))
+        d.call("miniapp_run", """{"id":"$l","action":"add","params":{"amount":6,"memo":"有值"}}""")
+        val drop = """[{"op":"remove","path":"/tables/entries/columns/memo"}]"""
+        val next = d.call("miniapp_save", """{"id":"$l","baseVersion":3,"manifestPatch":$drop,"note":"去掉备忘","confirmDestructive":true}""")
+        assertEquals("miniapp_needs_confirm", next.s("error"))
     }
 
     @Test fun saveReportsConflictAndInvalid() = runTest {

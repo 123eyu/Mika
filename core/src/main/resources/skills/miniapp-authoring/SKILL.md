@@ -164,7 +164,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
     "files": [{"path": "ui/index.html", "edits": [{"find": "<mika-chart", "replace": "<mika-stat label=\"预算\" format=\"money\" query=\"SELECT sum(budget) / 100.0 FROM entries\"></mika-stat>\n  <mika-chart", "expect": 1}]}],
     "note": "加预算字段和预算数字"}
    ```
-3. **删列、删表、改列类型、enum 删值会丢数据**:先用 `ask_user` 问用户,说清会丢什么。直接存的话 `miniapp_save` 返回 miniapp_needs_confirm 并列出会丢的数据,什么都不改;用户同意后带 confirmDestructive: true 再存一次,不同意就换个不丢数据的改法(比如只是不在界面上显示)。
+3. **删列、删表、改列类型、enum 删值会丢数据**:照常存,`miniapp_save` 返回 miniapp_needs_confirm 并列出会丢的数据,什么都不改。这时用 `ask_user` 问用户,说清会丢什么;用户同意后带 confirmDestructive: true 再存一次,不同意就换个不丢数据的改法(比如只是不在界面上显示)。没问过用户就带 confirmDestructive 不算数,照样被拒。
 4. 返回版本冲突说明中途被别处改过:重新 open,在新版本上重做这次改动。
 5. 存好后告诉用户改了什么。
 
