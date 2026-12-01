@@ -154,6 +154,9 @@ class ActionEngineTest {
         assertEquals(listOf(2L, 3L), ids("list", """{"from": "2026-12-01", "to": "2026-12-31"}"""))
         assertEquals(listOf(1L, 2L), ids("upto", """{"to": "2026-12-01"}"""))
         assertEquals(listOf(2L, 3L, 4L), ids("after", """{"from": "2026-12-01"}"""))
+        // "today" 同样是今天一整天（测试时钟 now 在 2027-01-15）
+        e.run("add", p("""{"amount": 1}"""), "user")
+        assertEquals(listOf(5L), ids("list", """{"from": "today", "to": "today"}"""))
         // 带时刻的照字面比
         assertEquals(listOf(2L), ids("list", """{"from": "2026-12-01T00:00", "to": "2026-12-01T00:01"}"""))
     }

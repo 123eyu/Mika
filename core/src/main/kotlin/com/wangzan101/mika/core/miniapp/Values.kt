@@ -97,7 +97,7 @@ object Values {
         ColType.text -> "expected a string"
         ColType.number, ColType.money -> "expected a number"
         ColType.bool -> "expected true, false, 0 or 1"
-        ColType.time -> "expected milliseconds, \"now\", a local time like 2026-11-30T12:00 or a date like 2026-11-30"
+        ColType.time -> "expected milliseconds, \"now\", a local time like 2026-11-30T12:00, a date like 2026-11-30 or \"today\""
         ColType.date -> "expected a date like 2026-11-30 or \"today\""
         ColType.enum -> "expected one of ${col.values.joinToString(", ")}"
         ColType.ref -> "expected an integer row id"
@@ -123,18 +123,23 @@ object Values {
     }
 
     /**
-     * 只有日期（2026-12-01）的值：给时间列时它说的是那一整天。调用方据此把上界放到那天结束（[ActionEngine] 的过滤）；
+     * 只有日期（2026-12-01、"today"）的值：给时间列时它说的是那一整天。调用方据此把上界放到那天结束（[ActionEngine] 的过滤）；
      * 不是字符串或带了时刻时为 null。
      */
-    fun dayOnly(v: JsonElement): LocalDate? =
-        (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    fun dayOnly(v: JsonElement, nowMs: Long, zone: ZoneId): LocalDate? {
+        val s = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim() ?: return null
+        if (s == "today") return Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        return runCatching { LocalDate.parse(s) }.getOrNull()
+    }
 
     /**
-     * 时刻：毫秒、"now"、ISO 本地时间（按 [zone]）或带时区的时间；日期和时刻中间写空格也收，只给日期时是那天 0 点。
+     * 时刻：毫秒、"now"、ISO 本地时间（按 [zone]）或带时区的时间；日期和时刻中间写空格也收，只给日期（或 "today"）时是那天 0 点。
      * 时间参数、日期参数都经这里，模型和界面常见的几种写法一处收齐。
      */
     private fun time(s: String, nowMs: Long, zone: ZoneId): Long? {
         if (s == "now") return nowMs
+        // 日期列认 "today"，时间列也认：和只给日期一样，是今天 0 点
+        if (s == "today") return Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
         decimal(s)?.let { return roundToLong(it) }
         instant(s, zone)?.let { return it }
         return runCatching { LocalDate.parse(s).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()

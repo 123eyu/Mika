@@ -69,6 +69,9 @@ class ValuesTest {
         assertEquals(midnight, to(ColType.time, JsonPrimitive("2026-12-01")).getOrThrow())
         assertEquals(now, to(ColType.time, JsonPrimitive("2026-11-30 12:00")).getOrThrow())
         assertTrue(to(ColType.time, JsonPrimitive("2026-02-30")).isFailure)
+        // 真机上模型给时间列传了 "today"（日期列认的写法）：一样是今天 0 点
+        val today = LocalDateTime.of(2026, 11, 30, 0, 0).atZone(zone).toInstant().toEpochMilli()
+        assertEquals(today, to(ColType.time, JsonPrimitive("today")).getOrThrow())
     }
 
     /** 反过来日期列给了带时刻的值：取那个时刻在本地是哪天。 */

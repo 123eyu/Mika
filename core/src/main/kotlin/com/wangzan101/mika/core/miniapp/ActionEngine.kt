@@ -288,7 +288,7 @@ class ActionEngine(
             val op = parts.getOrNull(1)?.takeIf { parts.size == 2 && it in FILTER_OPS } ?: reject("bad_manifest", "filter \"$param\": bad expression \"$expr\"")
             val cd = known(t, parts[0])
             // 时间列的界只给了日期：说的是含那一整天。上界放到那天结束，不然「到 12-31」漏掉 31 号；下界从那天 0 点起（> 也含 0 点）
-            val day = Values.dayOnly(v)?.takeIf { cd.type == ColType.time && op in RANGE_OPS }
+            val day = Values.dayOnly(v, now, zone)?.takeIf { cd.type == ColType.time && op in RANGE_OPS }
             args += if (op == "like") {
                 (v as? JsonPrimitive)?.content ?: reject("bad_params", "$param: expected a string")
             } else if (day != null) {
