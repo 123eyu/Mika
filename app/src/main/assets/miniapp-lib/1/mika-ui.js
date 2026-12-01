@@ -7,7 +7,7 @@
  *   id      页面里唯一的字符串
  *   method  run | query | schema | undo | toast | share | openFile | pickFile
  *   argsJson 一个 JSON 对象：
- *     run       {"action": "add", "params": {…}}            params 按名字给，money 给元
+ *     run       {"action": "add", "params": {…}}            params 按名字给，money 给主单位的小数（12.5）
  *     query     {"sql": "SELECT …", "args": […]}             args 按顺序填 ?
  *     schema    {}
  *     undo      {"batch": 12}                                按撤销编号撤销一批
@@ -26,9 +26,9 @@
  *     ai_timeout     ai 动作等模型超时
  *   value：
  *     run 写动作（insert/update/delete）、undo   {"batch": n, "op": "insert", "rows": [_id…], "note"?: "…"}
- *     run 查询、汇总动作                         {"columns": […], "rows": [{列: 值}…], "total": n}（money 是元）
+ *     run 查询、汇总动作                         {"columns": […], "rows": [{列: 值}…], "total": n}（money 是主单位的小数）
  *     run 其余动作（ask_mika、ai、script）        原生给什么就是什么，组件只看成功与否
- *     query    [{列: 值}…]（库里存的值，money 是分；最多 1,000 行）
+ *     query    [{列: 值}…]（库里存的值，money 是主单位的百分之一的整数，12.5 存成 1250；最多 1,000 行）
  *     schema   {"tables": …, "actions": …}，和 app.json 里这两项同一个样子（省掉默认值的字段）；
  *              这台手机跑不了的动作多一个 "unavailable": "原因码"（没有沙箱时脚本动作是 "no_sandbox"）
  *     toast、share、openFile  null
@@ -201,7 +201,7 @@
       : { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
-  /** 一格的显示文字：time 列的毫秒换成本地时间，bool 列换成 ✓ / ✗，其余原样（money 不再除，SQL 里已经换成元）。 */
+  /** 一格的显示文字：time 列的毫秒换成本地时间，bool 列换成 ✓ / ✗，其余原样（money 不再除，SQL 里已经换成主单位）。 */
   function cellText(types, col, v) {
     if (v === null || v === undefined) return '';
     var t = types[col];
