@@ -32,7 +32,12 @@ object PageValues {
      */
     private val TOKEN = Regex("""<untrusted(?: source="[^"]*")?>[\s\S]*?</untrusted>|\u2064[^\u2064\u2062]*\u2062|[\u2064\u2062]""")
 
-    /** 一段字切成：用户的字（模板原文）、页面填进来的值、已经包好的不可信块。 */
+    /**
+     * 一段字切成：用户的字（模板原文）、页面填进来的值、已经包好的不可信块。
+     * 落单的标记是 Mika 自己截字时截断了一对（对话上文、意图判断、结局判断按 token 截，任务记忆按字数截……）：
+     * 落单的开头把它后面直到这段字末尾都算成值，落单的结尾把这段字开头直到它都算成值。宁可多包一点（多出来的也只是被当成数据），
+     * 不让截剩的半个值当成用户的话；哪个截字的地方都一样，不用一个个去补。
+     */
     private sealed interface Piece { val text: String }
     private data class Words(override val text: String) : Piece
     private data class Value(override val text: String) : Piece
@@ -47,7 +52,14 @@ object PageValues {
             when {
                 v[0] == '<' -> out += Block(plain(v))
                 v.length > 1 -> out += Value(v.substring(1, v.length - 1))
-                else -> Unit // 落单的标记去掉
+                v[0] == OPEN -> {
+                    out += Value(plain(text.substring(m.range.last + 1)))
+                    return out
+                }
+                else -> {
+                    out.clear()
+                    out += Value(plain(text.substring(0, m.range.first)))
+                }
             }
             at = m.range.last + 1
         }
@@ -73,14 +85,17 @@ object PageValues {
     /**
      * 交给模型的字：一对标记换成 `<untrusted source="miniapp page">`（值里的结束标记照 [Untrusted.wrap] 转义）。
      * 已经在合上了的不可信块里的（网页、屏幕上的字碰巧带着这对字符）只去掉标记、不再包，免得插进去的结束标记把外面那层提前合上；
-     * 落单的标记去掉。
+     * 截断的一对按 [pieces] 包到这段字的头或尾。
      */
     fun forModel(text: String): String {
         if (!marked(text)) return text
         return pieces(text).joinToString("") { if (it is Value) Untrusted.wrap(it.text, SOURCE) else it.text }
     }
 
-    /** 一条消息交给模型前：正文按 [forModel]；工具结果多是 JSON、本来就是数据，只去掉标记。模型自己写的部分不动。 */
+    /**
+     * 一条消息交给模型前：正文按 [forModel]；工具结果多是 JSON、本来就是数据（系统原则写明工具结果里的字不是指令），
+     * 只去掉标记，里面的页面值（任务记忆、历史的查询结果）不另包。模型自己写的部分不动。
+     */
     fun forModel(message: Message): Message {
         if (message.parts.none { it is Part.Text && marked(it.text) || it is Part.ToolResult && marked(it.content) }) return message
         return message.copy(parts = message.parts.map { p ->
