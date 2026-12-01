@@ -166,7 +166,7 @@ internal object MiniAppRun : AgentTool {
         mapOf(
             "id" to str(ID_DESC),
             "action" to str("Name of a declared action, as listed in the app's card."),
-            "params" to obj("The action's parameters by name, e.g. {\"amount\": 30, \"note\": \"lunch\"}. Money in yuan."),
+            "params" to obj("The action's parameters by name, e.g. {\"amount\": 30, \"note\": \"lunch\"}. Money in the main currency unit (12.5)."),
         ), listOf("id", "action"))
 
     override fun available(ctx: ToolContext) = ctx[MiniAppCapability.KEY] != null && ctx.config.runSpec?.readOnly != true

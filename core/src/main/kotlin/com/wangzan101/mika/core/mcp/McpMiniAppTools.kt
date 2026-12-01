@@ -40,7 +40,7 @@ internal class McpMiniAppTools(private val port: MiniAppPort) {
             schema(listOf("id", "action")) {
                 idProp()
                 putJsonObject("action") { put("type", "string"); put("maxLength", MAX_ACTION); put("description", "Name of a declared action, as listed in the app's card.") }
-                putJsonObject("params") { put("type", "object"); put("description", "The action's parameters by name, e.g. {\"amount\": 30, \"note\": \"lunch\"}. Money in yuan.") }
+                putJsonObject("params") { put("type", "object"); put("description", "The action's parameters by name, e.g. {\"amount\": 30, \"note\": \"lunch\"}. Money in the main currency unit (12.5).") }
             }, readOnly = false),
     )
 

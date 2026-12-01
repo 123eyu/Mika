@@ -27,7 +27,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 
 - schema:写 1。
 - name:给人看的短名字。description:一句话给人看。
-- forMika:给 Mika 看的一两句「什么时候用、用哪个动作」,会进开局索引,只显示前 60 字,要紧的写前面;有金额时写明「金额单位是元」。
+- forMika:给 Mika 看的一两句「什么时候用、用哪个动作」,会进开局索引,只显示前 60 字,要紧的写前面;有金额时写明是哪种货币(如「金额单位是元」)。
 - tables:表名 → `{"columns": {列名 → 列声明}}`。表名、列名以小写字母开头,只用小写字母、数字、下划线,最长 40。每张表自动有 _id、_created、_updated(毫秒)和 _source(谁写的),不要自己声明。
 - 列声明:type 必填;required(必填,默认否);default(缺省值,time 可写 "now",date 可写 "today");values(enum 的可选值,必填);ref(ref 列指向本应用的哪张表)。
 - actions:动作名 → 动作声明(动作名同样的名字规则)。写数据只经动作:界面、Mika、数据来源、脚本都一样。
@@ -41,7 +41,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 |---|---|---|
 | text | 文字 | 字符串 |
 | number | 数 | 数 |
-| money | 整数分 | 元,如 12.5 |
+| money | 整数,主单位的百分之一(下称「分」:12.5 存成 1250) | 主单位(元、美元、欧元……),如 12.5 |
 | bool | 0 / 1 | true / false |
 | time | 毫秒时间戳 | "now"、本地时间 "2026-11-30T12:00"、毫秒,或只给日期、"today"(那天 0 点;作过滤的界时按那一整天比,见 filters) |
 | date | yyyy-MM-dd 文字 | "2026-11-30" 或 "today" |
@@ -69,7 +69,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 - goal、prompt 里用 {{参数名}} 填这次调用的参数。**每个 {{名字}} 都必须写进这个动作的 params**,否则存不进去。模板只填值,不能拼 SQL。
 - ask_mika 是给界面上的按钮(mika-ask)用的:Mika 自己调它会被拒,该办的事直接办。goal 里写清去哪看、看完用 `miniapp_run` 调哪个写动作、参数怎么填。
 - ai 有 then 时,prompt 要求模型只回一个 JSON 对象,键就是那个写动作的参数。
-- script:file 是包里 scripts/ 下的 Python 文件,随 files 一起存。inputs 是名字 → 只读 SQL,先跑好连同调用参数写成一个 JSON 文件,路径是脚本的第一个参数,内容是 {"params": …, "inputs": {名字: {"columns": […], "rows": […]}}}。脚本不碰数据库,只在标准输出最后一行打 {"writes": [{"action": 写动作, "params": {…}}], "message": "一句说明"};writes 里只能出现动作声明的 writes 里列出的写动作,整次是一批,限时 60 秒。inputs 里的 money 是分,写回去的参数要换成元。界面上的按钮用 <mika-run>:没有沙箱的手机跑不了脚本,它会自动置灰并写明原因,自己写的按钮做不到。
+- script:file 是包里 scripts/ 下的 Python 文件,随 files 一起存。inputs 是名字 → 只读 SQL,先跑好连同调用参数写成一个 JSON 文件,路径是脚本的第一个参数,内容是 {"params": …, "inputs": {名字: {"columns": […], "rows": […]}}}。脚本不碰数据库,只在标准输出最后一行打 {"writes": [{"action": 写动作, "params": {…}}], "message": "一句说明"};writes 里只能出现动作声明的 writes 里列出的写动作,整次是一批,限时 60 秒。inputs 里的 money 是分,写回去的参数要换回主单位。界面上的按钮用 <mika-run>:没有沙箱的手机跑不了脚本,它会自动置灰并写明原因,自己写的按钮做不到。
 
 ### 数据来源(feeds)
 
@@ -77,7 +77,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 
 1. **定时**:`"on": {"schedule": {"dailyAt": ["09:00", "21:00"]}}`(可加 weekdays,1 到 7 是周一到周日)或 `{"schedule": {"everyMinutes": 60}}`(至少 15)。goal 必填:无人在场的 Mika 去办的事(打开哪个网页或 App 看什么),取到后它经 then 写入。
 2. **网页条件**:`"on": {"webCheck": {"condition": "打开某网页看是否有货", "everyMinutes": 60}}`(至少 15)。condition 是只读检查,满足时才去办 goal;goal 必填。
-3. **通知**:`"on": {"notification": {"apps": [], "match": "正则"}}`。正则的命名组 (?<列名>…) 直接当写动作的参数(金额取到的是元);apps 留空,用户装好后自己选。写 "ai": true 时,正则没取到的列(必填、选填都算,有缺省值的不算)由轻量模型从通知原文补,uses 要有 ai;必填的齐了、模型没补上的照样写,那几列空着。通知正文是外来文字,只当参数值。
+3. **通知**:`"on": {"notification": {"apps": [], "match": "正则"}}`。正则的命名组 (?<列名>…) 直接当写动作的参数(金额取到的是主单位);apps 留空,用户装好后自己选。写 "ai": true 时,正则没取到的列(必填、选填都算,有缺省值的不算)由轻量模型从通知原文补,uses 要有 ai;必填的齐了、模型没补上的照样写,那几列空着。通知正文是外来文字,只当参数值。
 
 ### uses
 
@@ -110,7 +110,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 
 - **页面默认不能联网**:只加载得到两个地址,包里自己的文件(https://app.mika.local/)和组件库(https://lib.mika.local/1/ 下的 mika-ui.js、mika-ui.css);别的地址的请求(fetch、CDN、网络图片和字体)一律被拦。页面里的链接点了会交给系统浏览器打开。外面的数据优先写数据来源,让 Mika 去取;页面本身确实要调某个 https 接口时才在 uses 里声明 net,声明后页面能发 https 请求,导入时用户会看到这一项。
 - 颜色、字体、圆角、深浅色跟随 Mika 的主题,不要自己写配色;要排版时少量 CSS 写在页面里,颜色用 var(--mika-fg)、var(--mika-accent) 这类变量。组件里的固定文字由 Mika 按用户的语言给;页面上自己写的标题、标签用用户的语言。
-- 组件的 query 是原始只读 SQL,看到的是库里存的值:**money 列是分**,要显示元就在 SQL 里写 amount / 100.0;time 是毫秒。用 action 取的声明动作给的已经是元。**组件自己从不换算金额**:mika-list、mika-stat、mika-chart、mika-calendar 显示的就是查询给的数;mika-form 里填的金额是元,原样交给写动作。
+- 组件的 query 是原始只读 SQL,看到的是库里存的值:**money 列是分**,要显示主单位就在 SQL 里写 amount / 100.0;time 是毫秒。用 action 取的声明动作给的已经是主单位。**组件自己从不换算金额**:mika-list、mika-stat、mika-chart、mika-calendar 显示的就是查询给的数;mika-form 里填的金额是主单位,原样交给写动作。
 - 列表的 query 带上 _id 和 _source:删除和来源标记靠它们。来源标记的「撤销这条」要知道行在哪张表:按 action、delete 动作的表,都没有时按 SQL 最外层 FROM 的表。
 - 组件在数据变了以后自己刷新,不用写刷新代码。组件够用就不写脚本;实在要写,只用下面的 mika 接口,写短。
 
@@ -135,7 +135,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 
 | 接口 | 说明 |
 |---|---|
-| mika.run(action, params) | 调一个声明过的动作,params 按名字给,money 给元;来源记为用户。ask_mika、ai、script 也经它调,按 uses 放行 |
+| mika.run(action, params) | 调一个声明过的动作,params 按名字给,money 给主单位;来源记为用户。ask_mika、ai、script 也经它调,按 uses 放行 |
 | mika.query(sql, args) | 一条只读 SQL,args 是数组,按顺序填 SQL 里的 ?;值是库里存的(money 是分);最多 1,000 行 |
 | mika.schema() | 这个小应用的表结构和动作列表 |
 | mika.onChange(cb) | 数据变了就回调 |
@@ -178,7 +178,7 @@ terms: ["小应用", "小工具", "账本", "清单", "追踪", "打卡", "记�
 
 ## 容易出错的地方
 
-- 金额:动作参数和声明动作的结果是元;原始 SQL(组件的 query、mika.query、`miniapp_query` 的 sql、脚本的 inputs)里是分。
+- 金额:动作参数和声明动作的结果是主单位(如 12.5);原始 SQL(组件的 query、mika.query、`miniapp_query` 的 sql、脚本的 inputs)里是分。
 - 每个动作都要 title;写动作要 table;filters、orderBy、groupBy 里的列都要在表里(可以用 _id、_created、_updated、_source)。
 - ask_mika 的 goal、ai 的 prompt 里每个 {{名字}} 都要在 params 里。
 - 没声明 net 时页面里不要请求外部地址(fetch、CDN、网络图片);不要自己写颜色。
