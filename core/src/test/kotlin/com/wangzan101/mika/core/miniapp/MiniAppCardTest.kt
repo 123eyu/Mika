@@ -34,7 +34,8 @@ class MiniAppCardTest {
         assertTrue(card, "entries 3 rows: amount money required, category enum(吃饭|交通|购物|其他) default 其他, note text, at time default now" in card)
         assertTrue(card, "add(amount*, category, note, at) insert entries · 记一笔" in card)
         assertTrue(card, "remove(_id*) delete entries · 删除" in card)
-        assertTrue(card, "summary(from, to) aggregate entries · 汇总" in card)
+        // 过滤参数带着比的列和比较符：只给日期时 < 和 <= 差一整天
+        assertTrue(card, "summary(from: at >=, to: at <=) aggregate entries · 汇总" in card)
         assertTrue(card, "bank notification → add · on · 银行扣款通知自动记账" in card)
         assertTrue(card, "ui/index.html 512 B: mika-form, mika-list" in card)
         assertTrue(card, "uses: ai" in card)

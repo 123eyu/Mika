@@ -69,6 +69,12 @@ class ValuesTest {
         assertEquals(midnight, to(ColType.time, JsonPrimitive("2026-12-01")).getOrThrow())
         assertEquals(now, to(ColType.time, JsonPrimitive("2026-11-30 12:00")).getOrThrow())
         assertTrue(to(ColType.time, JsonPrimitive("2026-02-30")).isFailure)
+        // 一位数的小时（空格或 T 分隔、带不带时区）也收，不是认了写法又解析失败
+        val nine = LocalDateTime.of(2026, 11, 30, 9, 5).atZone(zone).toInstant().toEpochMilli()
+        assertEquals(nine, to(ColType.time, JsonPrimitive("2026-11-30 9:05")).getOrThrow())
+        assertEquals(nine, to(ColType.time, JsonPrimitive("2026-11-30T9:05")).getOrThrow())
+        assertEquals(now, to(ColType.time, JsonPrimitive("2026-11-30T4:00:00Z")).getOrThrow())
+        assertEquals("2026-11-30", to(ColType.date, JsonPrimitive("2026-11-30 9:05")).getOrThrow())
         // 真机上模型给时间列传了 "today"（日期列认的写法）：一样是今天 0 点
         val today = LocalDateTime.of(2026, 11, 30, 0, 0).atZone(zone).toInstant().toEpochMilli()
         assertEquals(today, to(ColType.time, JsonPrimitive("today")).getOrThrow())

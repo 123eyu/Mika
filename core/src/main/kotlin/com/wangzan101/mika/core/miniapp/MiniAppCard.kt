@@ -94,7 +94,8 @@ object MiniAppCard {
             }
             ActionKind.update -> listOf("_id*") + (a.params ?: table?.columns?.keys?.toList().orEmpty())
             ActionKind.delete -> listOf("_id*")
-            ActionKind.query, ActionKind.aggregate -> a.filters.keys.toList()
+            // 过滤参数带上比的列和比较符（from: at >=）：只给日期时 < 和 <= 差一整天，模型得看得到
+            ActionKind.query, ActionKind.aggregate -> a.filters.map { (param, expr) -> "$param: ${expr.trim()}" }
             ActionKind.ask_mika, ActionKind.ai -> {
                 val used = templateParams(a.goal.orEmpty() + "\n" + a.prompt.orEmpty()).toSet()
                 a.params.orEmpty().map { if (it in used) "$it*" else it }

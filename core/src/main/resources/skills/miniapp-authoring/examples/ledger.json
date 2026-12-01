@@ -23,7 +23,7 @@
         "table": "entries",
         "groupBy": ["category"],
         "sum": ["amount"],
-        "filters": {"from": "at >=", "to": "at <"}
+        "filters": {"from": "at >=", "to": "at <="}
       }
     },
     "feeds": [

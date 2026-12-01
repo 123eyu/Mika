@@ -145,9 +145,9 @@ object Values {
         return runCatching { LocalDate.parse(s).atStartOfDay(zone).toInstant().toEpochMilli() }.getOrNull()
     }
 
-    /** ISO 写法的时刻（本地按 [zone]，或带时区）；「2026-11-30 12:00」这样中间是空格的也认。不是时刻为 null。 */
+    /** ISO 写法的时刻（本地按 [zone]，或带时区）；「2026-11-30 12:00」这样中间是空格的、「9:00」这样一位数的小时也认。不是时刻为 null。 */
     private fun instant(s: String, zone: ZoneId): Long? {
-        val iso = SPACED.matchEntire(s)?.let { "${it.groupValues[1]}T${it.groupValues[2]}" } ?: s
+        val iso = DATE_TIME.matchEntire(s)?.let { "${it.groupValues[1]}T${it.groupValues[2].padStart(2, '0')}${it.groupValues[3]}" } ?: s
         return try {
             LocalDateTime.parse(iso).atZone(zone).toInstant().toEpochMilli()
         } catch (_: DateTimeParseException) {
@@ -163,7 +163,8 @@ object Values {
         return instant(s, zone)?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toString() }
     }
 
-    private val SPACED = Regex("""(\d{4}-\d{2}-\d{2}) +(\d{1,2}:\d{2}.*)""")
+    /** 日期、分隔（T 或空格）、小时、其余；一位数的小时补成两位，LocalDateTime 只认两位。 */
+    private val DATE_TIME = Regex("""(\d{4}-\d{2}-\d{2})(?:T| +)(\d{1,2})(:\d{2}.*)""")
 
     /** 只收 data/files/ 下的相对路径：不能以 / 开头，不能有 .. 段或空段。 */
     private fun isRelativePath(s: String): Boolean =

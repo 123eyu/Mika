@@ -28,7 +28,7 @@ class ManifestCheckTest {
         assertEquals(ColType.enum, entries.columns.getValue("category").type)
         assertEquals(JsonPrimitive("now"), entries.columns.getValue("at").default)
         assertEquals(ActionKind.aggregate, ledger.actions.getValue("summary").kind)
-        assertEquals(mapOf("from" to "at >=", "to" to "at <"), ledger.actions.getValue("summary").filters)
+        assertEquals(mapOf("from" to "at >=", "to" to "at <="), ledger.actions.getValue("summary").filters)
         assertEquals("add", ledger.feeds.single().then)
     }
 

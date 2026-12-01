@@ -135,15 +135,19 @@ class ActionEngineTest {
     }
 
     /**
-     * 只给日期的时间界（真机验收 E9）：上界（< <=）包含那一整天，下界（>= >）从那天 0 点起；
-     * 于是「from 12-01 to 12-31」就是整个十二月，不管 filters 写的是 < 还是 <=。
+     * 只给日期的时间界（真机验收 E9）：比较符的意思不变，按那一整天比——< 是那天之前，<= 到那天结束，
+     * > 是那天之后，>= 从那天 0 点起。于是 from(>=) 12-01 到 to(<=) 12-31 就是整个十二月，而「< 12-01」不含 12-01。
      */
-    @Test fun aDateAloneAsATimeBoundCoversThatWholeDay() = open().use { db ->
+    @Test fun aDateAloneAsATimeBoundComparesWholeDaysKeepingTheOperator() = open().use { db ->
         val day = 86_400_000L
         val dec1 = java.time.LocalDate.of(2026, 12, 1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        fun q(filters: Map<String, String>) = ActionDecl(title = "查", kind = ActionKind.query, table = "entries", filters = filters, orderBy = "at")
         val m = ledger.copy(actions = ledger.actions + mapOf(
-            "upto" to ActionDecl(title = "到", kind = ActionKind.query, table = "entries", filters = mapOf("to" to "at <="), orderBy = "at"),
-            "after" to ActionDecl(title = "后", kind = ActionKind.query, table = "entries", filters = mapOf("from" to "at >"), orderBy = "at"),
+            "range" to q(mapOf("from" to "at >=", "to" to "at <=")),
+            "before" to q(mapOf("to" to "at <")),
+            "upto" to q(mapOf("to" to "at <=")),
+            "after" to q(mapOf("from" to "at >")),
+            "since" to q(mapOf("from" to "at >=")),
         ))
         val e = db.engine(m)
         // 11-30 23:00、12-01 00:00、12-31 23:59、01-01 00:00
@@ -151,12 +155,18 @@ class ActionEngineTest {
         fun ids(action: String, params: String) = (e.run(action, p(params), "user") as Rows).let { r ->
             r.rows.map { (it[r.columns.indexOf("_id")] as JsonPrimitive).content.toLong() }
         }
-        assertEquals(listOf(2L, 3L), ids("list", """{"from": "2026-12-01", "to": "2026-12-31"}"""))
+        assertEquals(listOf(2L, 3L), ids("range", """{"from": "2026-12-01", "to": "2026-12-31"}"""))
+        assertEquals(listOf(1L), ids("before", """{"to": "2026-12-01"}"""))
         assertEquals(listOf(1L, 2L), ids("upto", """{"to": "2026-12-01"}"""))
-        assertEquals(listOf(2L, 3L, 4L), ids("after", """{"from": "2026-12-01"}"""))
-        // "today" 同样是今天一整天（测试时钟 now 在 2027-01-15）
+        assertEquals(listOf(3L, 4L), ids("after", """{"from": "2026-12-01"}"""))
+        assertEquals(listOf(2L, 3L, 4L), ids("since", """{"from": "2026-12-01"}"""))
+        // 上界写 < 的：给下一天才含到 12-31
+        assertEquals(listOf(2L), ids("list", """{"from": "2026-12-01", "to": "2026-12-31"}"""))
+        assertEquals(listOf(2L, 3L), ids("list", """{"from": "2026-12-01", "to": "2027-01-01"}"""))
+        // "today" 同样按今天一整天比（测试时钟 now 在 2027-01-15）
         e.run("add", p("""{"amount": 1}"""), "user")
-        assertEquals(listOf(5L), ids("list", """{"from": "today", "to": "today"}"""))
+        assertEquals(listOf(5L), ids("range", """{"from": "today", "to": "today"}"""))
+        assertEquals(emptyList<Long>(), ids("after", """{"from": "today"}"""))
         // 带时刻的照字面比
         assertEquals(listOf(2L), ids("list", """{"from": "2026-12-01T00:00", "to": "2026-12-01T00:01"}"""))
     }

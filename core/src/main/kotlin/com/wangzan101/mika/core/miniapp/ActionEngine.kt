@@ -275,7 +275,7 @@ class ActionEngine(
 
     /**
      * 按给了的参数拼 WHERE：参数名是 filters 的键，值按对应列的类型换算；JSON null 当没给。
-     * 时间列的界（< <= > >=）只给日期时含那一整天：下界从那天 0 点起，上界到那天结束。
+     * 时间列的界只给日期时，比较符的意思不变、按那一整天算：< 是那天之前，<= 到那天结束，> 是那天之后，>= 从那天 0 点起。
      */
     private fun filters(decl: ActionDecl, t: TableDecl, params: JsonObject): Pair<String, List<Any?>> {
         params.keys.firstOrNull { it !in decl.filters }?.let { reject("bad_params", "unknown parameter \"$it\"") }
@@ -287,14 +287,14 @@ class ActionEngine(
             val parts = expr.trim().split(WS)
             val op = parts.getOrNull(1)?.takeIf { parts.size == 2 && it in FILTER_OPS } ?: reject("bad_manifest", "filter \"$param\": bad expression \"$expr\"")
             val cd = known(t, parts[0])
-            // 时间列的界只给了日期：说的是含那一整天。上界放到那天结束，不然「到 12-31」漏掉 31 号；下界从那天 0 点起（> 也含 0 点）
+            // 时间列的界只给了日期：比较的是那一整天。<= 放到那天结束，不然「到 12-31」漏掉 31 号；> 是那天之后，不含那天
             val day = Values.dayOnly(v, now, zone)?.takeIf { cd.type == ColType.time && op in RANGE_OPS }
             args += if (op == "like") {
                 (v as? JsonPrimitive)?.content ?: reject("bad_params", "$param: expected a string")
             } else if (day != null) {
                 val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
                 val end = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-                when (op) { "<" -> end; "<=" -> end - 1; ">" -> start - 1; else -> start }
+                when (op) { "<" -> start; "<=" -> end - 1; ">" -> end - 1; else -> start }
             } else {
                 Values.toDb(param, cd, v, now, zone).getOrElse { reject("bad_params", it.message ?: "$param: bad value") }
             }
