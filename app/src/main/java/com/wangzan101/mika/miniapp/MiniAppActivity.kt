@@ -2,6 +2,7 @@ package com.wangzan101.mika.miniapp
 
 import android.app.ActivityManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -286,7 +287,9 @@ class MiniAppActivity : ComponentActivity() {
             val result = withContext(Dispatchers.IO) { runCatching { MiniAppTransfer.export(this@MiniAppActivity, appId, withData) } }
             exporting = false
             result.onSuccess { uri ->
-                FileViewer.share(this@MiniAppActivity, uri, uri.lastPathSegment.orEmpty())
+                // 分享面板里不列 Mika 自己的「添加小应用」：导出的文件在 Mika 自己的内容提供方里，那边按设计不收（防借刀）
+                val self = listOf(ComponentName(this@MiniAppActivity, MiniAppImportActivity::class.java))
+                FileViewer.share(this@MiniAppActivity, uri, uri.lastPathSegment.orEmpty(), exclude = self)
             }.onFailure { e ->
                 Log.w(TAG, "export $appId", e)
                 val text = if (e is MiniAppTransfer.TooLarge) R.string.miniapp_export_too_large else R.string.miniapp_export_failed
