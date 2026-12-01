@@ -3,6 +3,7 @@ package com.wangzan101.mika.miniapp
 import com.wangzan101.mika.core.miniapp.ActionResult
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.IndexApp
+import com.wangzan101.mika.core.miniapp.PageCaller
 import com.wangzan101.mika.core.miniapp.MiniAppEntry
 import com.wangzan101.mika.core.miniapp.MiniAppPort
 import com.wangzan101.mika.core.miniapp.SaveOutcome
@@ -55,7 +56,7 @@ class MiniAppBoundConversationTest {
             override fun card(id: String): String? = null
             override fun file(id: String, path: String): String? = null
             override fun query(id: String, action: String?, sql: String?, params: JsonObject, forModel: Boolean): ActionResult = error("unused")
-            override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): ActionResult = error("unused")
+            override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: PageCaller?): ActionResult = error("unused")
             override fun undo(id: String, batch: Long, source: String): ActionResult = error("unused")
             override fun batchOf(id: String, table: String, row: Long): Long? = null
             override suspend fun save(req: SaveRequest): SaveOutcome = error("unused")

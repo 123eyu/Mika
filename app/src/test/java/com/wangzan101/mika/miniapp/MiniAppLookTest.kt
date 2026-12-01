@@ -20,7 +20,7 @@ class MiniAppLookTest {
         val js = File("src/main/assets/miniapp-lib/1/mika-ui.js").readText()
         val block = Regex("""var FALLBACK = \{(.*?)\n  \};""", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
         val keys = Regex("""^\s*(\w+):""", RegexOption.MULTILINE).findAll(block).map { it.groupValues[1] }.toSet()
-        assertEquals(20, keys.size)
+        assertEquals(23, keys.size)
         assertEquals(keys, MiniAppActivity.STRINGS.keys)
     }
 

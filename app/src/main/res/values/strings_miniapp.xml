@@ -34,6 +34,9 @@
     <string name="miniapp_ui_next_month">Next month</string>
     <string name="miniapp_ui_done">Done</string>
     <string name="miniapp_ui_cannot_run">This phone can\'t run scripts</string>
+    <string name="miniapp_ui_needs_tap">Tap a button to hand this to Mika</string>
+    <string name="miniapp_ui_busy">Still working on the last one, try again in a moment</string>
+    <string name="miniapp_ui_ai_timeout">No answer in time, please try again</string>
     <string name="miniapp_ask_mika">Ask Mika</string>
     <string name="miniapp_edit">Edit</string>
     <string name="miniapp_ask_about">"About %1$s: "</string>

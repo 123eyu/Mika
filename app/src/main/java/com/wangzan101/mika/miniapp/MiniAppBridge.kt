@@ -7,6 +7,7 @@ import com.wangzan101.mika.core.miniapp.MiniAppJson
 import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppPort
 import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.PageCaller
 import com.wangzan101.mika.core.miniapp.parseManifest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -31,13 +32,15 @@ import kotlinx.serialization.json.put
  * 小应用页面与原生之间的桥（设计稿 §8.3），页面里叫 `MikaBridge`。线上约定见组件库 `mika-ui.js` 顶上的注释：
  * 页面调 `MikaBridge.call(id, method, argsJson)`，这里在 [scope] 里办完后经 [post] 执行 `window.__mikaReply(id, json)`。
  *
- * - run：来源固定 `user`，ask_mika 允许（端口按清单的 uses 放行：没声明 task 回 not_declared）
+ * - run：来源固定 `user`，ask_mika 允许（端口按清单的 uses 放行：没声明 task 回 not_declared）；
+ *   调用算页面发起的（[page]）：ask_mika 要用户刚点过这个页面（不然 needs_gesture），ai 同一个小应用同时只跑一个（不然 busy）
  * - query：只读 SQL，最多 1,000 行（不是给模型的 50 行），值原样（money 是分）
  * - undo：按撤销编号，或按行（插入这一行的那一批）；来源 `user`
  * - schema：[scriptsAvailable] 为假（这台手机没有沙箱）时脚本动作带 `"unavailable": "no_sandbox"`，组件据此把按钮置灰（设计稿 §7.5）
  * - toast、share、openFile、pickFile：交给界面一侧 [ui]；没有（试跑、单测）时回 unsupported
  *
  * 只有注解来自 Android：在 JVM 单测里能直接跑。[scope] 决定在哪个线程办（界面给 IO 线程），[post] 自己回主线程。
+ * [page] 是原生记下的「用户刚点过这个页面」（见 [PageTouch]）；不给就当从没点过。
  */
 class MiniAppBridge(
     private val appId: String,
@@ -46,6 +49,7 @@ class MiniAppBridge(
     private val post: (String) -> Unit,
     private val ui: Ui? = null,
     private val scriptsAvailable: () -> Boolean = { true },
+    private val page: PageCaller = PageCaller { false },
 ) {
     /** 要界面办的几件事。路径都是 data/files 下的相对路径，已检查过不出界。 */
     interface Ui {
@@ -95,7 +99,7 @@ class MiniAppBridge(
                 is JsonObject -> p
                 else -> bad("params must be an object")
             }
-            when (val r = port.run(appId, action, params, SOURCE, allowAsk = true)) {
+            when (val r = port.run(appId, action, params, SOURCE, allowAsk = true, page = page)) {
                 is ActionResult.Rows -> buildJsonObject {
                     put("columns", JsonArray(r.columns.map(::JsonPrimitive)))
                     put("rows", objects(r))

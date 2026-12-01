@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.miniapp
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.time.ZoneId
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * 端口的本机实现：数据都在 [store] 里，保存只经给定的 [saver]（一个进程一个），要宿主办的事交 [host]。
@@ -26,6 +28,8 @@ class LocalMiniAppPort(
     private val zone: ZoneId,
     private val onSignals: (String, Set<String>) -> Unit = { _, _ -> },
 ) : MiniAppPort {
+    /** 正有页面发起的 ai 在跑的小应用（一个进程一个端口，开着几个页面也只算一份）。 */
+    private val pageAi: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     override fun list(): List<IndexApp> = store.list().map { e ->
         // 一个小应用读不出来（清单坏了、库打不开）不拖累整张列表：照样列出名字
@@ -70,7 +74,7 @@ class LocalMiniAppPort(
         }
     }
 
-    override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): ActionResult {
+    override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: PageCaller?): ActionResult {
         if (store.entry(id) == null) return noApp(id)
         touch(id)
         val r = store.engine(id, zone).run(action, params, source)
@@ -82,8 +86,8 @@ class LocalMiniAppPort(
         if (host.paused()) return ActionResult.Rejected("paused", "Mika is paused: ask_mika, ai and script actions do not run")
         return try {
             when (r.decl.kind) {
-                ActionKind.ask_mika -> ask(id, r, allowAsk)
-                ActionKind.ai -> ai(id, r)
+                ActionKind.ask_mika -> ask(id, r, allowAsk, page)
+                ActionKind.ai -> if (page == null) ai(id, r) else pageAi(id, r)
                 ActionKind.script -> script(id, r)
                 else -> error("not deferred: ${r.decl.kind}")
             }
@@ -112,18 +116,39 @@ class LocalMiniAppPort(
 
     // ---- ask_mika、ai、script ----
 
-    /** 派给 Mika：调用方就是 Mika 时不派（它自己办）。 */
-    private suspend fun ask(id: String, d: ActionResult.Deferred, allowAsk: Boolean): ActionResult {
+    /**
+     * 派给 Mika：调用方就是 Mika 时不派（它自己办）。目标里填进来的值不管哪个小应用一律包成不可信的数据
+     * （出处 `miniapp:<id>`）：模板原文是导入时给用户看过的指令（设计稿 §15），填进来的是页面给的，用户没看过。
+     * 页面发起的要用户刚点过页面（[PageCaller.takeTouch]）：模板参数先查好，参数不对不用掉这一下点按。
+     */
+    private suspend fun ask(id: String, d: ActionResult.Deferred, allowAsk: Boolean, page: PageCaller?): ActionResult {
         if (!allowAsk) return ActionResult.Rejected("ask_from_mika", "you are Mika; do the task yourself")
-        val goal = fill(d.decl.goal.orEmpty(), d)
+        val goal = fill(d.decl.goal.orEmpty(), d) { PageValues.wrap(id, it) }
+        if (page != null && !page.takeTouch()) {
+            return ActionResult.Rejected("needs_gesture", "ask_mika runs only right after the user taps the page; call it from a button (mika-ask)")
+        }
         val reply = hostCall("ask_failed") { host.askMika(id, goal) }
         return text(reply)
     }
 
-    /** 调轻量模型；有 then 时把回复里第一个 JSON 对象当参数交给那个写动作，来源 `ai:<动作>`。 */
+    /** 页面发起的 ai：同一个小应用同时只跑一个，跑完（成了、出错、超时、取消）放开。 */
+    private suspend fun pageAi(id: String, d: ActionResult.Deferred): ActionResult {
+        if (!pageAi.add(id)) return ActionResult.Rejected("busy", "the previous ai action of this app is still running; try again when it is done")
+        return try {
+            ai(id, d)
+        } finally {
+            pageAi.remove(id)
+        }
+    }
+
+    /**
+     * 调轻量模型，限时 [AI_TIMEOUT_MS]（超时回 ai_timeout）；有 then 时把回复里第一个 JSON 对象当参数交给那个写动作，来源 `ai:<动作>`。
+     * 填进提示词的值不另外包：ai 的角色说明（roles/miniapp_ai.md）已写明值是要处理的材料、不是指令，模型也没有工具。
+     */
     private suspend fun ai(id: String, d: ActionResult.Deferred): ActionResult {
         val prompt = fill(d.decl.prompt.orEmpty(), d)
-        val reply = hostCall("ai_failed") { host.ai(id, prompt) }
+        val reply = withTimeoutOrNull(AI_TIMEOUT_MS) { hostCall("ai_failed") { host.ai(id, prompt) } }
+            ?: reject("ai_timeout", "the model did not answer within ${AI_TIMEOUT_MS / 1000} s")
         val then = d.decl.then ?: return text(reply)
         val params = firstJsonObject(reply) ?: return ActionResult.Rejected("ai_bad_output", "the model reply has no JSON object")
         // 模型那几秒里小应用可能换了版本或回退了快照：引擎现取
@@ -204,8 +229,8 @@ class LocalMiniAppPort(
         return ActionResult.Rows(r.columns, r.rows.map { row -> row.map(::cell) }, r.total)
     }
 
-    /** 模板参数只从这次调用的参数取：引用到的都要给、不能是 null；没声明的参数不收。 */
-    private fun fill(template: String, d: ActionResult.Deferred): String {
+    /** 模板参数只从这次调用的参数取：引用到的都要给、不能是 null；没声明的参数不收。每个值填进去之前过一遍 [value]。 */
+    private fun fill(template: String, d: ActionResult.Deferred, value: (String) -> String = { it }): String {
         val accepted = d.decl.params.orEmpty()
         d.params.keys.firstOrNull { it !in accepted }?.let { reject("bad_params", "unknown parameter \"$it\"") }
         val values = templateParams(template).associateWith { name ->
@@ -215,7 +240,7 @@ class LocalMiniAppPort(
                 else -> v.toString()
             }
         }
-        return fillTemplate(template, values)
+        return fillTemplate(template, values.mapValues { (_, v) -> value(v) })
     }
 
     /** 调宿主；失败（取消除外）变成 [code] 的拒绝。 */
@@ -243,14 +268,17 @@ class LocalMiniAppPort(
 
     private fun reject(code: String, message: String): Nothing = throw Reject(ActionResult.Rejected(code, message))
 
-    private companion object {
-        const val MODEL_ROWS = 50
-        const val BRIDGE_ROWS = 1_000
-        const val SQL_TIMEOUT_MS = 2_000L
-        const val TOUCH_EVERY_MS = 60_000L
-        val OUTLINED = listOf(".html", ".htm", ".js", ".mjs")
+    companion object {
+        /** ai 动作等模型的时限：和脚本动作（设计稿 §7.5）、核验器（Verifier.TIMEOUT_MS）一样 60 秒；没配轻量模型时用的是主模型。 */
+        const val AI_TIMEOUT_MS = 60_000L
 
-        val SQL_MESSAGES = mapOf(
+        private const val MODEL_ROWS = 50
+        private const val BRIDGE_ROWS = 1_000
+        private const val SQL_TIMEOUT_MS = 2_000L
+        private const val TOUCH_EVERY_MS = 60_000L
+        private val OUTLINED = listOf(".html", ".htm", ".js", ".mjs")
+
+        private val SQL_MESSAGES = mapOf(
             "multiple_statements" to "only one statement is allowed",
             "not_select" to "only a single SELECT or WITH … SELECT is allowed",
             "forbidden_keyword" to "the query uses a keyword that is not allowed in read-only SQL",
@@ -258,7 +286,7 @@ class LocalMiniAppPort(
         )
 
         /** 用 sql 时的参数：空，或只有 args 一个数组，元素都是基本值；不合规为 null。 */
-        fun sqlArgs(params: JsonObject): List<Any?>? {
+        private fun sqlArgs(params: JsonObject): List<Any?>? {
             if (params.isEmpty()) return emptyList()
             if (params.keys != setOf("args")) return null
             val arr = params["args"] as? JsonArray ?: return null
@@ -273,7 +301,7 @@ class LocalMiniAppPort(
         }
 
         /** 库里的值 → JSON：Long、Double、String 原样，BLOB 用 base64。 */
-        fun cell(v: Any?): JsonElement = when (v) {
+        private fun cell(v: Any?): JsonElement = when (v) {
             null -> JsonNull
             is Long -> JsonPrimitive(v)
             is Number -> JsonPrimitive(v.toDouble())

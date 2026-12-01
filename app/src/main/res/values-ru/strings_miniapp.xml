@@ -32,6 +32,9 @@
     <string name="miniapp_ui_next_month">Следующий месяц</string>
     <string name="miniapp_ui_done">Готово</string>
     <string name="miniapp_ui_cannot_run">Этот телефон не может запускать скрипты</string>
+    <string name="miniapp_ui_needs_tap">Нажмите кнопку, чтобы передать это Mika</string>
+    <string name="miniapp_ui_busy">Предыдущий запрос ещё выполняется, попробуйте чуть позже</string>
+    <string name="miniapp_ui_ai_timeout">Ответ не пришёл вовремя, попробуйте ещё раз</string>
     <string name="miniapp_ask_mika">Спросить Mika</string>
     <string name="miniapp_edit">Изменить</string>
     <string name="miniapp_ask_about">"О «%1$s»: "</string>

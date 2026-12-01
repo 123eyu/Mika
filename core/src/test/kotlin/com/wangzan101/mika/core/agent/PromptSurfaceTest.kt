@@ -43,7 +43,7 @@ class PromptSurfaceTest {
         override fun file(id: String, path: String): String? = null
         override fun query(id: String, action: String?, sql: String?, params: kotlinx.serialization.json.JsonObject, forModel: Boolean) =
             com.wangzan101.mika.core.miniapp.ActionResult.Rejected("no_app", id)
-        override suspend fun run(id: String, action: String, params: kotlinx.serialization.json.JsonObject, source: String, allowAsk: Boolean) =
+        override suspend fun run(id: String, action: String, params: kotlinx.serialization.json.JsonObject, source: String, allowAsk: Boolean, page: com.wangzan101.mika.core.miniapp.PageCaller?) =
             com.wangzan101.mika.core.miniapp.ActionResult.Rejected("no_app", id)
         override fun undo(id: String, batch: Long, source: String) = com.wangzan101.mika.core.miniapp.ActionResult.Rejected("no_app", id)
         override fun batchOf(id: String, table: String, row: Long): Long? = null

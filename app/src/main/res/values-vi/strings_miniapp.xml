@@ -32,6 +32,9 @@
     <string name="miniapp_ui_next_month">Tháng sau</string>
     <string name="miniapp_ui_done">Đã xong</string>
     <string name="miniapp_ui_cannot_run">Điện thoại này không chạy được tập lệnh</string>
+    <string name="miniapp_ui_needs_tap">Chạm vào nút để giao việc này cho Mika</string>
+    <string name="miniapp_ui_busy">Yêu cầu trước vẫn đang xử lý, hãy thử lại sau giây lát</string>
+    <string name="miniapp_ui_ai_timeout">Không có phản hồi kịp thời, hãy thử lại</string>
     <string name="miniapp_ask_mika">Hỏi Mika</string>
     <string name="miniapp_edit">Sửa</string>
     <string name="miniapp_ask_about">"Về %1$s: "</string>

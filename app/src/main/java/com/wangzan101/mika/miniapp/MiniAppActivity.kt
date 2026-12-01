@@ -10,6 +10,10 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Log
 import android.view.ContextThemeWrapper
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -407,7 +411,10 @@ class MiniAppActivity : ComponentActivity() {
         val theme = if (dark) android.R.style.Theme_DeviceDefault_NoActionBar else android.R.style.Theme_DeviceDefault_Light_NoActionBar
         val web = PageView(ContextThemeWrapper(this, theme))
         web.setBackgroundColor(bg.toArgb())
-        val bridge = MiniAppBridge(appId, mini.port, web.scope, post = web::post, ui = screen, scriptsAvailable = mini.host::scriptsAvailable)
+        val bridge = MiniAppBridge(
+            appId, mini.port, web.scope, post = web::post, ui = screen,
+            scriptsAvailable = mini.host::scriptsAvailable, page = web.touch,
+        )
         bridge.watch(mini.changes)
         MiniAppWebSetup.install(web, appId, mini.store.uiDir(appId), manifest, bridge, probeMode = false, look = look, onRenderGone = onGone)
         if (BuildConfig.DEBUG) web.webChromeClient = ConsoleToLog(appId)
@@ -415,10 +422,34 @@ class MiniAppActivity : ComponentActivity() {
         return web
     }
 
-    /** 小应用页面的 WebView：桥的协程跟着它走，拆掉时一起取消。 */
+    /**
+     * 小应用页面的 WebView：桥的协程跟着它走，拆掉时一起取消。
+     * 用户真的点这个页面时记进 [touch]（页面发起 ask_mika 要它，见 [PageTouch]）：手指按下、抬起，
+     * 确认键（外接键盘、方向键），无障碍服务（TalkBack 双击）点页面里的元素。页面脚本造不出这几样。
+     */
     private class PageView(context: Context) : WebView(context) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val touch = PageTouch()
         private var released = false
+        private var a11y: ClickNoting? = null
+
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            // 按下、抬起都算：页面的点击处理在抬起后跑，也有页面在 touchstart、pointerdown 里就调桥
+            if (event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_UP) touch.touched()
+            return super.dispatchTouchEvent(event)
+        }
+
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (event.keyCode in CONFIRM_KEYS) touch.touched()
+            return super.dispatchKeyEvent(event)
+        }
+
+        /** 页面里的元素是 WebView 的虚拟节点，无障碍点击不经触摸事件，走这个 provider 的 performAction。 */
+        override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider? {
+            val inner = super.getAccessibilityNodeProvider() ?: return null
+            a11y?.takeIf { it.inner === inner }?.let { return it }
+            return ClickNoting(inner, touch).also { a11y = it }
+        }
 
         /** 把脚本交回主线程执行；已拆掉就不执行。 */
         fun post(script: String) {
@@ -431,6 +462,24 @@ class MiniAppActivity : ComponentActivity() {
             scope.cancel()
             stopLoading()
             destroy()
+        }
+    }
+
+    /** 原样转给 WebView 自己的 provider，只在无障碍点击时先记一下点按。 */
+    private class ClickNoting(val inner: AccessibilityNodeProvider, private val touch: PageTouch) : AccessibilityNodeProvider() {
+        override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? = inner.createAccessibilityNodeInfo(virtualViewId)
+
+        override fun addExtraDataToAccessibilityNodeInfo(virtualViewId: Int, info: AccessibilityNodeInfo, extraDataKey: String, arguments: Bundle?) =
+            inner.addExtraDataToAccessibilityNodeInfo(virtualViewId, info, extraDataKey, arguments)
+
+        override fun findAccessibilityNodeInfosByText(text: String, virtualViewId: Int): MutableList<AccessibilityNodeInfo>? =
+            inner.findAccessibilityNodeInfosByText(text, virtualViewId)
+
+        override fun findFocus(focus: Int): AccessibilityNodeInfo? = inner.findFocus(focus)
+
+        override fun performAction(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
+            if (action == AccessibilityNodeInfo.ACTION_CLICK) touch.touched()
+            return inner.performAction(virtualViewId, action, arguments)
         }
     }
 
@@ -589,6 +638,11 @@ class MiniAppActivity : ComponentActivity() {
         private const val MAX_PICK_BYTES = 50L * 1024 * 1024
         private val UNSAFE = Regex("[^A-Za-z0-9_.-]")
 
+        /** 在页面上算「点了一下」的按键：回车、空格、方向键中间键。 */
+        private val CONFIRM_KEYS = setOf(
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER, KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_DPAD_CENTER,
+        )
+
         /** 组件库 FALLBACK 的键 → 字符串资源；页面里是 `window.mikaStrings`。 */
         internal val STRINGS = mapOf(
             "submit" to R.string.miniapp_ui_submit,
@@ -611,6 +665,9 @@ class MiniAppActivity : ComponentActivity() {
             "nextMonth" to R.string.miniapp_ui_next_month,
             "done" to R.string.miniapp_ui_done,
             "cannotRun" to R.string.miniapp_ui_cannot_run,
+            "needsTap" to R.string.miniapp_ui_needs_tap,
+            "busy" to R.string.miniapp_ui_busy,
+            "aiTimeout" to R.string.miniapp_ui_ai_timeout,
         )
 
         /**

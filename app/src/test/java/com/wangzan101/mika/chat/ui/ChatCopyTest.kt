@@ -63,6 +63,10 @@ class ChatCopyTest {
         // 在浏览器页上对着一页问的:页面说明不当标题
         val paged = com.wangzan101.mika.core.agent.AttachedPage.compose(com.wangzan101.mika.core.agent.AttachedPage.Page("https://a.example/", "页"), "挑一个\n第二行")
         assertEquals("挑一个", ChatCopy.plainTitle(paged))
+        // 小应用页面派的活：页面填进来的值显示原字，不显示给模型的标记；侧栏、列表的那句也一样
+        val asked = "查 " + com.wangzan101.mika.core.miniapp.PageValues.wrap("ledger-ab12", "牛奶") + " 的价格"
+        assertEquals("查 牛奶 的价格", ChatCopy.plainTitle(asked))
+        assertEquals("查 牛奶 的价格", ScreenCopy.plain(asked))
     }
 
     private val zone = ZoneId.of("Asia/Shanghai")

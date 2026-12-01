@@ -90,6 +90,8 @@ class ChatBranchTest {
         assertEquals("", retryText("[[screen:s1]]"))
         val page = AttachedPage.compose(AttachedPage.Page("https://a.example/", "页", "选中的字"), "帮我改一下")
         assertEquals("帮我改一下", retryText(page))
+        // 小应用页面派的活：重新问时输入框里是原字，不是给模型的标记
+        assertEquals("查 牛奶", retryText("查 " + com.wangzan101.mika.core.miniapp.PageValues.wrap("ledger-ab12", "牛奶")))
         assertFalse(needsReattach(page))
         assertTrue(needsReattach("[[screen:s1]]\n帮我看看"))
         assertTrue(needsReattach("看这个\n附件:/workspace/inbox/a.pdf(1 KB)"))

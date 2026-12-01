@@ -97,7 +97,7 @@ class ToolRiskTest {
         override fun file(id: String, path: String): String? = error("read call reached mini apps")
         override fun query(id: String, action: String?, sql: String?, params: JsonObject, forModel: Boolean): com.wangzan101.mika.core.miniapp.ActionResult =
             error("read call reached mini apps")
-        override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): com.wangzan101.mika.core.miniapp.ActionResult =
+        override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: com.wangzan101.mika.core.miniapp.PageCaller?): com.wangzan101.mika.core.miniapp.ActionResult =
             error("read call reached mini apps")
         override fun undo(id: String, batch: Long, source: String): com.wangzan101.mika.core.miniapp.ActionResult = error("read call reached mini apps")
         override fun batchOf(id: String, table: String, row: Long): Long? = error("read call reached mini apps")

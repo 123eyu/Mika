@@ -32,6 +32,9 @@
     <string name="miniapp_ui_next_month">ماه بعد</string>
     <string name="miniapp_ui_done">انجام شد</string>
     <string name="miniapp_ui_cannot_run">این گوشی نمی‌تواند اسکریپت اجرا کند</string>
+    <string name="miniapp_ui_needs_tap">برای سپردن این به Mika روی یک دکمه بزنید</string>
+    <string name="miniapp_ui_busy">درخواست قبلی هنوز در حال انجام است، کمی بعد دوباره امتحان کنید</string>
+    <string name="miniapp_ui_ai_timeout">پاسخی به‌موقع نرسید، دوباره امتحان کنید</string>
     <string name="miniapp_ask_mika">از Mika بپرس</string>
     <string name="miniapp_edit">تغییر بده</string>
     <string name="miniapp_ask_about">"درباره‌ی %1$s: "</string>

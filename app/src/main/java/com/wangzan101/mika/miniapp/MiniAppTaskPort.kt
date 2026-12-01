@@ -4,6 +4,7 @@ import android.util.Log
 import com.wangzan101.mika.core.miniapp.ActionResult
 import com.wangzan101.mika.core.miniapp.MiniAppMark
 import com.wangzan101.mika.core.miniapp.MiniAppPort
+import com.wangzan101.mika.core.miniapp.PageCaller
 import com.wangzan101.mika.core.miniapp.SaveOutcome
 import com.wangzan101.mika.core.miniapp.SaveRequest
 import kotlinx.coroutines.CancellationException
@@ -24,8 +25,8 @@ class MiniAppTaskPort(
 ) : MiniAppPort by base {
     override fun boundTo(conversationId: String): String? = bound(conversationId)
 
-    override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): ActionResult =
-        base.run(id, action, params, source, allowAsk).also { r ->
+    override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: PageCaller?): ActionResult =
+        base.run(id, action, params, source, allowAsk, page).also { r ->
             if (r is ActionResult.Wrote) mark { MiniAppMark(id, nameOf(id)?.takeIf { it.isNotBlank() } ?: id, r.batch) }
         }
 

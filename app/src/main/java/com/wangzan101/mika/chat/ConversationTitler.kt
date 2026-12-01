@@ -2,6 +2,7 @@ package com.wangzan101.mika.chat
 
 import com.wangzan101.mika.core.agent.AttachedPage
 import com.wangzan101.mika.core.agent.SystemPrompt
+import com.wangzan101.mika.core.miniapp.PageValues
 import com.wangzan101.mika.core.model.Author
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.Message
@@ -46,7 +47,7 @@ object ConversationTitler {
         language: String? = null,
     ): String? {
         // 网页说明不算第一句话;只带着选中的字、没写话时按选中的字起
-        val page = AttachedPage.parse(first)
+        val page = AttachedPage.parse(PageValues.shown(first))
         val said = page.words.ifBlank { page.page?.selection.orEmpty() }
         val words = UserScreenMessage.parse(said).words.take(MAX_INPUT)
         if (words.isBlank()) return null

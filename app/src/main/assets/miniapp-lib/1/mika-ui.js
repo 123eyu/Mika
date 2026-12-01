@@ -19,7 +19,12 @@
  *     pickFile  {} 或 {"accept": "image/*"}
  * 原生 → 页面：执行 window.__mikaReply(id, json)；json 最好是 JSON 文字的字符串字面量（对象字面量也认）：
  *     {"ok": true, "value": …} 或 {"ok": false, "error": {"code": "…", "detail": "…"}}
- *   出错时 Promise 以 Error 拒绝，error.code、error.detail 照原样。value：
+ *   出错时 Promise 以 Error 拒绝，error.code、error.detail 照原样（组件给人看时，下面几个码换成宿主给的文字）。
+ *   run 页面发起时另有几个码：
+ *     needs_gesture  ask_mika 要用户刚点过页面才派（从按钮的点击里调，如 mika-ask）；页面自己调的回这个
+ *     busy           这个小应用上一个 ai 动作还没跑完
+ *     ai_timeout     ai 动作等模型超时
+ *   value：
  *     run 写动作（insert/update/delete）、undo   {"batch": n, "op": "insert", "rows": [_id…], "note"?: "…"}
  *     run 查询、汇总动作                         {"columns": […], "rows": [{列: 值}…], "total": n}（money 是元）
  *     run 其余动作（ask_mika、ai、script）        原生给什么就是什么，组件只看成功与否
@@ -138,7 +143,13 @@
     nextMonth: 'Next month',
     done: 'Done',
     cannotRun: "This phone can't run scripts",
+    needsTap: 'Tap a button to hand this to Mika',
+    busy: 'Still working on the last one, try again in a moment',
+    aiTimeout: 'No answer in time, please try again',
   };
+
+  // 给人看时换成文字的错误码（其余照原样显示 detail）
+  var FRIENDLY = { needs_gesture: 'needsTap', busy: 'busy', ai_timeout: 'aiTimeout' };
 
   function S(key) {
     var m = window.mikaStrings;
@@ -151,6 +162,7 @@
   }
 
   function detailOf(e) {
+    if (e && FRIENDLY.hasOwnProperty(e.code)) return S(FRIENDLY[e.code]);
     return (e && (e.detail || e.message)) || String(e);
   }
 

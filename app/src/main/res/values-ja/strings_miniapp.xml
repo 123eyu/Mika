@@ -32,6 +32,9 @@
     <string name="miniapp_ui_next_month">次の月</string>
     <string name="miniapp_ui_done">完了しました</string>
     <string name="miniapp_ui_cannot_run">この端末ではスクリプトを実行できません</string>
+    <string name="miniapp_ui_needs_tap">ボタンをタップすると Mika に任せられます</string>
+    <string name="miniapp_ui_busy">前の処理がまだ終わっていません。少ししてからもう一度お試しください</string>
+    <string name="miniapp_ui_ai_timeout">時間内に応答がありませんでした。もう一度お試しください</string>
     <string name="miniapp_ask_mika">Mika に聞く</string>
     <string name="miniapp_edit">手直し</string>
     <string name="miniapp_ask_about">%1$s について：</string>

@@ -3,6 +3,7 @@ package com.wangzan101.mika.miniapp
 import com.wangzan101.mika.core.miniapp.ActionResult
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.IndexApp
+import com.wangzan101.mika.core.miniapp.PageCaller
 import com.wangzan101.mika.core.miniapp.MiniAppEntry
 import com.wangzan101.mika.core.miniapp.MiniAppMark
 import com.wangzan101.mika.core.miniapp.MiniAppPort
@@ -27,7 +28,7 @@ class MiniAppChatMarksTest {
         override fun card(id: String): String? = null
         override fun file(id: String, path: String): String? = null
         override fun query(id: String, action: String?, sql: String?, params: JsonObject, forModel: Boolean): ActionResult = runResult
-        override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): ActionResult = runResult
+        override suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: PageCaller?): ActionResult = runResult
         override fun undo(id: String, batch: Long, source: String): ActionResult = runResult
         override fun batchOf(id: String, table: String, row: Long): Long? = null
         override suspend fun save(req: SaveRequest): SaveOutcome = saveResult

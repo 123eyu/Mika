@@ -32,6 +32,9 @@
     <string name="miniapp_ui_next_month">下個月</string>
     <string name="miniapp_ui_done">完成了</string>
     <string name="miniapp_ui_cannot_run">這台手機不能跑腳本動作</string>
+    <string name="miniapp_ui_needs_tap">點一下按鈕才能交給 Mika</string>
+    <string name="miniapp_ui_busy">上一個還在處理，稍後再試</string>
+    <string name="miniapp_ui_ai_timeout">等了太久沒有回應，請再試一次</string>
     <string name="miniapp_ask_mika">問 Mika</string>
     <string name="miniapp_edit">改一改</string>
     <string name="miniapp_ask_about">關於%1$s：</string>

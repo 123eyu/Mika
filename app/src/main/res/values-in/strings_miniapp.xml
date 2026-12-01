@@ -32,6 +32,9 @@
     <string name="miniapp_ui_next_month">Bulan berikutnya</string>
     <string name="miniapp_ui_done">Selesai</string>
     <string name="miniapp_ui_cannot_run">Ponsel ini tidak bisa menjalankan skrip</string>
+    <string name="miniapp_ui_needs_tap">Ketuk tombol untuk menyerahkan ini ke Mika</string>
+    <string name="miniapp_ui_busy">Permintaan sebelumnya masih diproses, coba lagi sebentar lagi</string>
+    <string name="miniapp_ui_ai_timeout">Tidak ada jawaban tepat waktu, coba lagi</string>
     <string name="miniapp_ask_mika">Tanya Mika</string>
     <string name="miniapp_edit">Ubah</string>
     <string name="miniapp_ask_about">"Tentang %1$s: "</string>

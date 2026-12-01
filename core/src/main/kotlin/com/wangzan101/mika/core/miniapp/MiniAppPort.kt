@@ -37,6 +37,18 @@ interface MiniAppHost {
 }
 
 /**
+ * 页面经桥发起的调用（设计稿 §8.3）。页面脚本想调就调：一打开就调、循环调、定时调都行，
+ * 所以交给模型的活由端口按这一条看用户是不是真在场（§6：ask_mika 是「用户在场」的派活）。
+ */
+fun interface PageCaller {
+    /**
+     * 用户刚真的点过这个页面（原生收到的触摸、按键、无障碍点击，页面脚本造不出来）：有就拿走这一次并返回 true，
+     * 同一下点按只放行一次派活；没有返回 false。
+     */
+    fun takeTouch(): Boolean
+}
+
+/**
  * 所有调用方（模型工具、界面的桥、MCP、数据来源）用小应用都经这里。
  * 找不到小应用时：读的返回 null，动作返回 `Rejected("no_app", …)`。
  */
@@ -60,8 +72,10 @@ interface MiniAppPort {
     /**
      * 跑一个声明的动作；写入的来源记 [source]。ask_mika、ai、script 也在这里办完；
      * [allowAsk] 为 false（调用方就是 Mika）时 ask_mika 被拒。
+     * [page] 不为 null 表示是页面发起的（界面的桥）：ask_mika 要用户刚点过页面（不然 `needs_gesture`），
+     * ai 同一个小应用同时只跑一个（不然 `busy`）。别的调用方给 null。
      */
-    suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean): ActionResult
+    suspend fun run(id: String, action: String, params: JsonObject, source: String, allowAsk: Boolean, page: PageCaller? = null): ActionResult
 
     /** 按撤销编号撤销一批。 */
     fun undo(id: String, batch: Long, source: String): ActionResult

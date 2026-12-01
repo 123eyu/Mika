@@ -10,7 +10,9 @@ import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppSamples
 import com.wangzan101.mika.core.miniapp.MiniAppSaver
 import com.wangzan101.mika.core.miniapp.MiniAppStore
+import com.wangzan101.mika.core.miniapp.PageCaller
 import com.wangzan101.mika.core.miniapp.parseManifest
+import com.wangzan101.mika.core.screen.observation.Untrusted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -61,7 +63,8 @@ class MiniAppBridgeTest {
 
     private fun create(m: MiniAppManifest = ledger) = store.create(m, files, AppOrigin.Own, null).id
 
-    private fun TestScope.bridge(id: String, ui: MiniAppBridge.Ui? = null) = MiniAppBridge(id, port, this, { posted += it }, ui)
+    private fun TestScope.bridge(id: String, ui: MiniAppBridge.Ui? = null, page: PageCaller = PageCaller { false }) =
+        MiniAppBridge(id, port, this, { posted += it }, ui, page = page)
 
     /** 发一次调用，跑完协程，取这次的回复（`{"ok":…}`）。 */
     private fun TestScope.call(b: MiniAppBridge, method: String, args: String, id: String = "m${posted.size + 1}"): JsonObject {
@@ -124,8 +127,27 @@ class MiniAppBridgeTest {
         assertEquals("not_declared", r.errorCode())
         assertTrue(host.asked.isEmpty())
         val declared = create(ledger.copy(uses = setOf("task"), actions = ledger.actions + ask))
-        call(bridge(declared), "run", """{"action":"look_up","params":{"what":"牛奶"}}""").value()
-        assertEquals(listOf("查 牛奶"), host.asked)
+        call(bridge(declared, page = PageCaller { true }), "run", """{"action":"look_up","params":{"what":"牛奶"}}""").value()
+        assertEquals(listOf("查 " + Untrusted.wrap("牛奶", "miniapp:$declared")), host.asked)
+    }
+
+    /**
+     * 桥发起的 ask_mika 是页面发起的：用户没刚点过页面（页面脚本自己调）回 needs_gesture，什么都没派；
+     * 点过（mika-ask 按钮）照常派。没给点按来源的桥一律当没点过。写动作不受影响。
+     */
+    @Test fun askFromPageScriptWithoutTouchIsRefused() = runTest {
+        val ask = mapOf("look_up" to ActionDecl("去查", ActionKind.ask_mika, goal = "查 {{what}}", params = listOf("what")))
+        val id = create(ledger.copy(uses = setOf("task"), actions = ledger.actions + ask))
+        var touched = false
+        val b = bridge(id, page = PageCaller { touched.also { touched = false } })
+        val args = """{"action":"look_up","params":{"what":"牛奶"}}"""
+        assertEquals("needs_gesture", call(b, "run", args).errorCode())
+        assertEquals("needs_gesture", call(bridge(id), "run", args).errorCode())
+        assertTrue(host.asked.isEmpty())
+        call(b, "run", """{"action":"add","params":{"amount":1}}""").value()
+        touched = true
+        call(b, "run", args).value()
+        assertEquals(1, host.asked.size)
     }
 
     @Test fun queryIsNotModelCapped() = runTest {
