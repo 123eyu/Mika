@@ -391,8 +391,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.wangzan101.mika.settings.AppAccessStore(java.io.File(filesDir, "app-access.json"))
     }
 
-    /** 主动能力:通知白名单、监听与本机收件箱。 */
-    val proactive by lazy {
+    // 要写在 [proactive] 前面:委托在构造时按声明顺序取
+    private val proactiveLazy = lazy {
         com.wangzan101.mika.proactive.ProactiveRuntime.create(this,
             { com.wangzan101.mika.proactive.AppGate.of(appAccess.current()) },
             appAccess.state.map { com.wangzan101.mika.proactive.AppGate.of(it) }.distinctUntilChanged(),
@@ -405,6 +405,12 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             keepBound = { com.wangzan101.mika.miniapp.NoticeFeedListener.keepBound(this) },
         ) { phone.shellManager.commandRunner }
     }
+
+    /** 主动能力:通知白名单、监听与本机收件箱。 */
+    val proactive by proactiveLazy
+
+    /** [proactive] 建过没有。通知监听在主动能力关着、又还没建过时不为通知数据来源把它建起来。 */
+    val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
 
     /** 首页推荐任务。文件还不存在时,由界面用当前语言的内置示例初始化一次。 */
     val recommendedTasks: com.wangzan101.mika.settings.RecommendedTaskStore by lazy {

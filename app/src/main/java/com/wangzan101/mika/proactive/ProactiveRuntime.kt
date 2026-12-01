@@ -179,6 +179,15 @@ class ProactiveRuntime(
     private val connected = MutableStateFlow(false)
     val isConnected: StateFlow<Boolean> = connected.asStateFlow()
 
+    init {
+        // 主动能力关着时通知数据来源可能已经让监听连上了,运行时是后来(打开主动能力时)才建的:
+        // 连着的照实接过来——对已经绑着的监听,重绑请求什么都不做,不会再有连上的回调
+        NoticeListenerService.current?.let {
+            service = it
+            connected.value = true
+        }
+    }
+
     /** 「应用访问」设置读不读得出来(设置页的状态卡用;没在看守时也是准的)。读不出来时主动能力整个停着。 */
     val accessKnown: Flow<Boolean> = accessChanges.map { it.known }.distinctUntilChanged()
     fun accessKnownNow(): Boolean = access().known

@@ -6,6 +6,7 @@ import android.service.notification.NotificationListenerService
 import android.util.Log
 import com.wangzan101.mika.core.miniapp.MiniAppStore
 import com.wangzan101.mika.proactive.ListenerComponent
+import com.wangzan101.mika.proactive.NoticeListenerService
 import com.wangzan101.mika.settings.FeatureFlags
 
 /**
@@ -38,7 +39,9 @@ object NoticeFeedListener {
     /**
      * 重算并对齐监听：要了就启用组件、请系统绑上（已经绑着时这个请求什么都不做）；
      * 从要变成不要、主动能力又关着时请系统解绑。读盘，后台调；什么错都不往外抛。
+     * 开关数据来源、改总开关、退出回来可能同时调，一次只办一个（[wanted] 的先读后写不能交错）。
      */
+    @Synchronized
     fun sync(context: Context) {
         val app = context.applicationContext
         runCatching {
@@ -55,6 +58,23 @@ object NoticeFeedListener {
                     .onFailure { Log.i(TAG, "unbind refused: ${it.javaClass.simpleName}") }
             }
         }.onFailure { Log.w(TAG, "could not sync the notification listener", it) }
+    }
+
+    /**
+     * 「完全退出」时调（这时 [keepBound] 已经为假）：主动能力关着、监听又为数据来源连着时请系统解绑——
+     * 主动能力开着时由它自己解绑。不读盘；什么错都不往外抛。回来时 [sync] 照常重新绑上。
+     */
+    @Synchronized
+    fun release(context: Context) {
+        val app = context.applicationContext
+        runCatching {
+            if (FeatureFlags.get(app).proactive()) return
+            if (NoticeListenerService.current?.unbindQuietly() == true) return
+            if (wanted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                runCatching { NotificationListenerService.requestUnbind(ListenerComponent.of(app)) }
+                    .onFailure { Log.i(TAG, "unbind refused: ${it.javaClass.simpleName}") }
+            }
+        }.onFailure { Log.w(TAG, "could not release the notification listener", it) }
     }
 
     private fun recompute(app: Context): Boolean =

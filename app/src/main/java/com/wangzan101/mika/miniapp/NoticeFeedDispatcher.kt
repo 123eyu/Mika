@@ -30,6 +30,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import java.util.concurrent.SynchronousQueue
@@ -61,6 +62,8 @@ class NoticeFeedDispatcher(
     private val log: (String) -> Unit = {},
     private val matchBudgetMs: Long = MATCH_BUDGET_MS,
     private val extractTimeoutMs: Long = EXTRACT_TIMEOUT_MS,
+    /** 要人看见的（正则被停用）；默认同 [log]。 */
+    private val warn: (String) -> Unit = log,
 ) {
     private class Pending(val pkg: String, val key: String, val text: () -> String?)
 
@@ -69,7 +72,13 @@ class NoticeFeedDispatcher(
     /** 办过的通知（key + 正文摘要），按先后；只在 [queue] 的那一个协程里读写。 */
     private val seen = LinkedHashSet<String>()
 
-    /** 匹配超过时限的（小应用 id、数据来源 id、正则），这个进程里不再匹配；只在队列协程里读写。 */
+    /**
+     * 以下三样按（小应用 id、数据来源 id、正则）记，只在队列协程里读写：
+     * [stray] 超时被扔下、可能还在跑的那次匹配；[overruns] 接连超时的次数（按时跑完一次清零）；
+     * [tooSlow] 接连超时 [OVERRUNS_MAX] 次的，这个进程里不再匹配。
+     */
+    private val stray = HashMap<String, FutureTask<*>>()
+    private val overruns = HashMap<String, Int>()
     private val tooSlow = HashSet<String>()
 
     init {
@@ -101,6 +110,7 @@ class NoticeFeedDispatcher(
         val mark = p.key + "\u0000" + sha1(text)
         if (mark in seen) return
         var hit = false
+        var wrote = false
         for ((id, manifest, entry) in apps()) {
             val feeds = manifest.feeds.mapNotNull { f ->
                 entry.feeds[f.id]?.takeIf { it.enabled && f.on.notification != null }?.let { f to it }
@@ -108,35 +118,64 @@ class NoticeFeedDispatcher(
             for (pair in feeds) {
                 val h = match(id, pair, p.pkg, text, manifest) ?: continue
                 hit = true
-                // 问模型要时间，回来时可能已经暂停了
+                // 问模型要时间，回来时可能已经暂停了。已经有数据来源写过的，这一条记成办过：
+                // 恢复后同一条再来不再写一遍（没轮到的那几条就漏了，宁漏不重）
                 val full = complete(h, manifest, text) ?: continue
-                if (paused()) return
+                if (paused()) {
+                    if (wrote) remember(mark)
+                    return
+                }
                 write(id, full)
+                wrote = true
             }
         }
-        // 暂停中途返回的不记：恢复后同一条再来照写。没有一条数据来源命中的也不记，免得占位
+        // 暂停中途返回、一条也没写的不记：恢复后同一条再来照写。没有一条数据来源命中的也不记，免得占位
         if (hit) remember(mark)
     }
 
     /**
-     * 一条数据来源对这条通知：正则在 [MATCHERS] 的线程上跑，最多等 [matchBudgetMs]（照真实时间等）；超时当没命中，
-     * 并且这条数据来源的这个正则在这个进程里不再拿来匹配——安卓的正则在原生代码里跑，打断不了，超时的那条线程只能扔下不等，
-     * 不能让每来一条通知就再扔下一条。改了正则（存了新版本）的照常匹配。
+     * 一条数据来源对这条通知：正则在 [MATCHERS] 的线程上跑，从那条线程开跑算起最多等 [matchBudgetMs]；超时当没命中。
+     * 安卓的正则在原生代码里跑，打断不了，超时的那次只能扔下不等，所以：
+     * - 同一个正则上回扔下的那次还在跑，这回就不再开一条（每个正则最多一条扔下没跑完的线程），当没命中；
+     * - 接连超时 [OVERRUNS_MAX] 次才在这个进程里停用它（报 warn），偶尔一次慢（手机忙、通知特别长）不算；按时跑完一次就清零。
+     * 改了正则（存了新版本）的另起一份记录，照常匹配。
      */
     private fun match(appId: String, pair: Pair<FeedDecl, FeedState>, pkg: String, text: String, manifest: MiniAppManifest): NoticeHit? {
+        val name = "notice feed ${pair.first.id} of $appId"
         val slow = appId + "\u0000" + pair.first.id + "\u0000" + pair.first.on.notification?.match
         if (slow in tooSlow) return null
-        val task = FutureTask { Feeds.matchNotice(listOf(pair), pkg, text, manifest).firstOrNull() }
+        stray[slow]?.let { prev ->
+            if (!prev.isDone) {
+                log("$name: last match still running, skipped")
+                return null
+            }
+            stray.remove(slow)
+        }
+        val started = CountDownLatch(1)
+        val task = FutureTask {
+            started.countDown()
+            Feeds.matchNotice(listOf(pair), pkg, text, manifest).firstOrNull()
+        }
         MATCHERS.execute(task)
         return try {
-            task.get(matchBudgetMs, TimeUnit.MILLISECONDS)
+            // 线程起来之前的排队不算进时限
+            started.await(START_WAIT_MS, TimeUnit.MILLISECONDS)
+            task.get(matchBudgetMs, TimeUnit.MILLISECONDS).also { overruns.remove(slow) }
         } catch (_: TimeoutException) {
-            task.cancel(true)
-            tooSlow += slow
-            log("notice feed ${pair.first.id} of $appId: match ran over ${matchBudgetMs} ms, not used again")
+            // 不 cancel：cancel 了 isDone 就成真，看不出那条线程还在不在跑（反正也打断不了原生的正则）
+            stray[slow] = task
+            val n = (overruns[slow] ?: 0) + 1
+            if (n >= OVERRUNS_MAX) {
+                overruns.remove(slow)
+                tooSlow += slow
+                warn("$name: match ran over $matchBudgetMs ms $n times in a row, not used again")
+            } else {
+                overruns[slow] = n
+                log("$name: match ran over $matchBudgetMs ms ($n)")
+            }
             null
         } catch (e: ExecutionException) {
-            log("notice feed ${pair.first.id} of $appId: match failed: ${e.cause?.javaClass?.simpleName}")
+            log("$name: match failed: ${e.cause?.javaClass?.simpleName}")
             null
         }
     }
@@ -174,8 +213,12 @@ class NoticeFeedDispatcher(
     companion object {
         /** 通知正文最多看这么多字。 */
         const val MAX_TEXT = 2_000
-        /** 一条数据来源的正则对一条通知最多跑多久。 */
-        const val MATCH_BUDGET_MS = 250L
+        /** 一条数据来源的正则对一条通知最多跑多久（从跑正则的线程起来算）。正常的正则对两千字是毫秒级，放宽些免得手机忙时误伤。 */
+        const val MATCH_BUDGET_MS = 1_000L
+        /** 接连超时这么多次才停用一个正则。 */
+        const val OVERRUNS_MAX = 3
+        /** 等跑正则的线程起来最多等多久；过了就连同排队一起算进时限。 */
+        private const val START_WAIT_MS = 5_000L
         /** 问轻量模型补参数最多等多久。 */
         const val EXTRACT_TIMEOUT_MS = 30_000L
         /** 记住办过的通知条数。 */
@@ -185,12 +228,12 @@ class NoticeFeedDispatcher(
         private const val TAG = "MiniAppNotice"
 
         /**
-         * 跑正则的线程：要多少开多少、闲了回收；守护线程、最低优先级，超时被扔下的那条不拦着进程退出，也少抢前台的 CPU。
+         * 跑正则的线程：要多少开多少、闲了回收；守护线程，超时被扔下的那条不拦着进程退出。
+         * 普通优先级：最低优先级在手机忙时排不上，正常的正则也会被算成超时。
          */
         private val MATCHERS = ThreadPoolExecutor(0, Int.MAX_VALUE, 30L, TimeUnit.SECONDS, SynchronousQueue()) { r ->
             Thread(r, "miniapp-notice-match").apply {
                 isDaemon = true
-                priority = Thread.MIN_PRIORITY
             }
         }
 
@@ -212,6 +255,7 @@ class NoticeFeedDispatcher(
                     scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
                     ownPackage = app.packageName,
                     log = { Log.i(TAG, it) },
+                    warn = { Log.w(TAG, it) },
                 )
             }.also { instance = it }
         }

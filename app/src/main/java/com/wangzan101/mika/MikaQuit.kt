@@ -11,6 +11,7 @@ import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
 import com.wangzan101.mika.cap.sandbox.RuntimePreparer
 import com.wangzan101.mika.mcp.McpService
+import com.wangzan101.mika.miniapp.NoticeFeedListener
 import com.wangzan101.mika.sandbox.SandboxService
 import com.wangzan101.mika.settings.ChatGptSignInService
 import com.wangzan101.mika.settings.FeatureFlags
@@ -47,6 +48,8 @@ object MikaQuit {
         runCatching { app.wechat.stop() }
         // 主动能力开着时不再读通知:请系统解绑监听,免得系统为了它把进程又拉起来
         runCatching { if (FeatureFlags.get(app).proactive()) app.proactive.pause() }
+        // 主动能力关着、监听只为小应用的通知数据来源连着时,也一样请系统解绑
+        runCatching { NoticeFeedListener.release(app) }
         runCatching { app.mcp.stopServer() }
         runCatching { app.chatGptSignIn.cancel() }
         runCatching { app.stopService(Intent(app, TaskService::class.java)) }

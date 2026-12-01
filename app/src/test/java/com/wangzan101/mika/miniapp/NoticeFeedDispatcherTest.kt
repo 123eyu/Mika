@@ -47,6 +47,7 @@ class NoticeFeedDispatcherTest {
     private val prompts = mutableListOf<String>()
     private var reply: suspend (String) -> String? = { null }
     private val logs = mutableListOf<String>()
+    private val warns = mutableListOf<String>()
 
     private val parcel = parseManifest(MiniAppSamples.PARCEL_JSON).getOrThrow()
     private val ledger = parseManifest(MiniAppSamples.LEDGER_JSON).getOrThrow()
@@ -67,14 +68,19 @@ class NoticeFeedDispatcherTest {
         override suspend fun script(appId: String, file: File, input: String) = error("no sandbox")
     }
 
-    private fun TestScope.dispatcher() = NoticeFeedDispatcher(
+    private fun TestScope.dispatcher(
+        matchBudgetMs: Long = NoticeFeedDispatcher.MATCH_BUDGET_MS,
+        pausedNow: () -> Boolean = { paused },
+    ) = NoticeFeedDispatcher(
         apps = { store.list().map { Triple(it.id, store.manifest(it.id), it) } },
         port = port,
         extract = { prompts += it; reply(it) },
-        paused = { paused },
+        paused = pausedNow,
         scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job().also { jobs += it }),
         ownPackage = MIKA,
         log = { logs += it },
+        matchBudgetMs = matchBudgetMs,
+        warn = { warns += it },
     )
 
     /** 建一个小应用，把它的数据来源 [feed] 记成 [state]。 */
@@ -128,6 +134,21 @@ class NoticeFeedDispatcherTest {
         d.onPosted(SHELL, "k1", "取件码 8-2-1034")
         advanceUntilIdle()
         assertEquals(1, parcels(id).size)
+    }
+
+    @Test fun pauseMidwayDoesNotWriteTheSameNoticeTwice() = runTest {
+        // 两个小应用都开着取件码：第一个写进去之后用户暂停了 Mika，第二个就不写了
+        val apps = listOf(parcelApp(), parcelApp())
+        var pauseAfterFirstWrite = true
+        val d = dispatcher(pausedNow = { pauseAfterFirstWrite && apps.any { parcels(it).isNotEmpty() } })
+        d.onPosted(SHELL, "k1", "取件码 8-2-1034")
+        advanceUntilIdle()
+        assertEquals(listOf(1, 0), apps.map { parcels(it).size })
+        // 恢复后同一条再来：已经写过的不再写第二遍（没轮到的那个漏掉，宁漏不重）
+        pauseAfterFirstWrite = false
+        d.onPosted(SHELL, "k1", "取件码 8-2-1034")
+        advanceUntilIdle()
+        assertEquals(listOf(1, 0), apps.map { parcels(it).size })
     }
 
     @Test fun disabledFeedIgnored() = runTest {
@@ -190,8 +211,9 @@ class NoticeFeedDispatcherTest {
         val classic = ledgerApp("(a+)+$", ai = false)
         val jvmSlow = ledgerApp("((a+)+)+(?<=b)", ai = false)
         val codes = parcelApp()
-        val d = dispatcher()
+        val d = dispatcher(matchBudgetMs = 100)
         val started = System.nanoTime()
+        // 28 个 a：被扔下的那次要跑好几秒
         d.onPosted(SHELL, "k1", "a".repeat(28) + "b 取件码 8-2-1034")
         advanceUntilIdle()
         val tookMs = (System.nanoTime() - started) / 1_000_000
@@ -200,13 +222,58 @@ class NoticeFeedDispatcherTest {
         assertTrue(rows(jvmSlow, "select _id from entries").isEmpty())
         assertEquals(listOf("8-2-1034"), parcels(codes).map { it.first })
         assertEquals(logs.toString(), 1, logs.count { "ran over" in it })
-        // 超时过的那条正则不再拿来匹配：第二条通知不再等它
+        // 上回扔下的那次还在跑：这回不再开一条线程、也不等它，别的数据来源照写
         val again = System.nanoTime()
         d.onPosted(SHELL, "k2", "a".repeat(28) + "b 取件码 3-1-0001")
         advanceUntilIdle()
-        assertTrue((System.nanoTime() - again) / 1_000_000 < NoticeFeedDispatcher.MATCH_BUDGET_MS)
-        assertEquals(1, logs.count { "ran over" in it })
+        val againMs = (System.nanoTime() - again) / 1_000_000
+        assertTrue("took $againMs ms", againMs < 1_000)
+        assertEquals(logs.toString(), 1, logs.count { "ran over" in it })
+        assertEquals(logs.toString(), 1, logs.count { "still running" in it })
         assertEquals(listOf("8-2-1034", "3-1-0001"), parcels(codes).map { it.first })
+        // 只慢了一次，还没停用
+        assertTrue(warns.toString(), warns.isEmpty())
+    }
+
+    /** 取件码这条数据来源的正则前面并上一段会灾难性回溯的：正文前头一长串 a 时慢，平常的取件码通知照常快。 */
+    private fun sometimesSlowParcel(): MiniAppManifest {
+        val f = parcel.feeds.single()
+        val slowFirst = "((a+)+)+(?<=b)|" + f.on.notification!!.match
+        return parcel.copy(feeds = listOf(f.copy(on = FeedOn(notification = f.on.notification!!.copy(match = slowFirst)))))
+    }
+
+    /** 等被扔下的那次匹配跑完（20 个 a 在 JVM 上是几十到几百毫秒）。 */
+    private fun letStrayMatchFinish() = Thread.sleep(1_500)
+
+    @Test fun normalRegexSurvivesOneSlowMatch() = runTest {
+        val id = parcelApp(m = sometimesSlowParcel())
+        val d = dispatcher(matchBudgetMs = 5)
+        d.onPosted(SHELL, "k1", "a".repeat(20) + " 取件码 9-9-9999")
+        advanceUntilIdle()
+        assertTrue(parcels(id).isEmpty())
+        assertEquals(logs.toString(), 1, logs.count { "ran over" in it })
+        letStrayMatchFinish()
+        // 偶尔一次慢不停用：平常的通知照写
+        d.onPosted(SHELL, "k2", "菜鸟驿站\n取件码 2-2-0002")
+        advanceUntilIdle()
+        assertEquals(listOf("2-2-0002"), parcels(id).map { it.first })
+        assertTrue(warns.toString(), warns.isEmpty())
+    }
+
+    @Test fun regexThatRunsOverThreeTimesInARowIsDropped() = runTest {
+        val id = parcelApp(m = sometimesSlowParcel())
+        val d = dispatcher(matchBudgetMs = 5)
+        repeat(NoticeFeedDispatcher.OVERRUNS_MAX) { i ->
+            d.onPosted(SHELL, "k$i", "a".repeat(20) + " 取件码 9-9-000$i")
+            advanceUntilIdle()
+            letStrayMatchFinish()
+        }
+        assertEquals(logs.toString(), NoticeFeedDispatcher.OVERRUNS_MAX, logs.count { "ran over" in it } + warns.count { "ran over" in it })
+        // 停用时报 warn
+        assertEquals(warns.toString(), 1, warns.count { "not used again" in it })
+        d.onPosted(SHELL, "k9", "取件码 2-2-0002")
+        advanceUntilIdle()
+        assertTrue(parcels(id).isEmpty())
     }
 
     @Test fun longTextIsCutBeforeMatching() = runTest {
