@@ -78,12 +78,14 @@ class BackupEngine(
     private val appVersionCode: Long = 0,
     private val readAppLanguage: () -> String? = { null },
     private val applyAppLanguage: (String?) -> Unit = {},
-    /** 导出读任何文件之前跑（小应用库把 WAL 写回主库）。 */
+    /** 导出读任何文件之前跑（小应用库把 WAL 写回主库）。出错不挡备份：交给 [onHookError] 记下，照盘上的文件导出。 */
     private val beforeExport: () -> Unit = {},
     /** 导入时全部条目暂存好、马上要换文件之前跑（关掉小应用库的连接，换完之前不让再开）。 */
     private val beforeReplace: () -> Unit = {},
     /** [beforeReplace] 跑过之后一定跑，换成功或换到一半失败都跑（小应用重开；通知监听和闹钟按盘上的数据对齐）。出错忽略。 */
     private val afterImport: () -> Unit = {},
+    /** [beforeExport] 出的错（记日志用）。 */
+    private val onHookError: (Throwable) -> Unit = {},
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -137,6 +139,7 @@ class BackupEngine(
                     // 计划文件和数据一起恢复回来了：闹钟按恢复的计划排，不按这台机器原来的
                     com.wangzan101.mika.task.TriggerRuntime.rearm(app)
                 },
+                onHookError = { android.util.Log.w("BackupEngine", "mini app checkpoint before export failed", it) },
             )
         }
     }
@@ -154,7 +157,8 @@ class BackupEngine(
      * decrypted fails the whole export, except provider keys (see [BackupManifest.skippedProviderKeys]).
      */
     fun export(output: OutputStream): BackupManifest {
-        beforeExport()
+        // 小应用库写回出了岔子不该让整个 App 的备份做不成，照盘上的文件导出
+        runCatching(beforeExport).onFailure(onHookError)
         val entries = mutableListOf<BackupEntryInfo>()
         val decryptedPrefs = mutableMapOf<String, Map<String, String>>()
         val skippedProviderKeys = mutableListOf<String>()

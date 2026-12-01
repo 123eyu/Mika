@@ -465,6 +465,23 @@ class BackupEngineTest {
         assertEquals("after checkpoint", String(readZip(out.toByteArray()).getValue("files/miniapps/a-1234/data/app.db")))
     }
 
+    /** beforeExport 出错(小应用库写回失败)不挡整个 App 的备份:照样导出盘上的文件,错误交给 onHookError 记下。 */
+    @Test fun exportHookFailureDoesNotBlockBackup() {
+        val srcFiles = tmp.newFolder("hookfail-src-files")
+        val srcPrefs = tmp.newFolder("hookfail-src-prefs")
+        srcFiles.write("miniapps/a-1234/data/app.db", "as on disk")
+        val out = ByteArrayOutputStream()
+        val logged = mutableListOf<Throwable>()
+        BackupEngine(
+            srcFiles, srcPrefs, { exportCipher },
+            beforeExport = { error("checkpoint failed") },
+            onHookError = { logged += it },
+        ).export(out)
+        val zip = readZip(out.toByteArray())
+        assertEquals("as on disk", String(zip.getValue("files/miniapps/a-1234/data/app.db")))
+        assertEquals(listOf("checkpoint failed"), logged.map { it.message })
+    }
+
     /** 导入:全部暂存好了才放开旧文件(关小应用库的连接),换完再通知重开;放开时盘上还是旧的,重开时已是新的。 */
     @Test fun importReleasesBeforeReplacingAndRestoresAfter() {
         val srcFiles = tmp.newFolder("imp-src-files")
