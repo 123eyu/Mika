@@ -11,6 +11,7 @@ import com.wangzan101.mika.core.miniapp.DataProblem
 import com.wangzan101.mika.core.miniapp.ImportedData
 import com.wangzan101.mika.core.miniapp.ImportedDataException
 import com.wangzan101.mika.core.miniapp.ManifestCheck
+import com.wangzan101.mika.core.miniapp.MiniAppManifest
 import com.wangzan101.mika.core.miniapp.MiniAppPackage
 import com.wangzan101.mika.core.miniapp.PackageContent
 import com.wangzan101.mika.core.miniapp.PackageException
@@ -179,15 +180,19 @@ object MiniAppTransfer {
 
     /** 读包并核对，给导入页看。读写盘，后台调。 */
     suspend fun preview(context: Context, bytes: ByteArray): Result<Preview> = withContext(Dispatchers.IO) {
+        previewOf(bytes) { d, m -> withDataFile(context, d) { ImportedData.check(it, m, AndroidSqlOpener) } }.onSuccess { p ->
+            // 界面只说原因的大类，英文细节留在日志里
+            (p.data as? DataCheck.Unusable)?.let { Log.w(TAG, "data not usable (${it.problem}): ${it.detail}") }
+        }
+    }
+
+    /** [preview] 不碰安卓的部分：读包、再清一遍绑定（手做的包可能带着）、按清过的清单核对；带了数据才交 [checkData] 核对。 */
+    internal fun previewOf(bytes: ByteArray, checkData: (ByteArray, MiniAppManifest) -> DataCheck): Result<Preview> =
         MiniAppPackage.read(bytes).map { c ->
             val m = MiniAppPackage.stripBindings(c.manifest)
             val issues = ManifestCheck.issues(m, c.files.keys)
-            val data = c.data?.let { d -> withDataFile(context, d) { ImportedData.check(it, m, AndroidSqlOpener) } }
-            // 界面只说原因的大类，英文细节留在日志里
-            (data as? DataCheck.Unusable)?.let { Log.w(TAG, "data not usable (${it.problem}): ${it.detail}") }
-            Preview(c.copy(manifest = m), bytes.size.toLong(), issues, data)
+            Preview(c.copy(manifest = m), bytes.size.toLong(), issues, c.data?.let { checkData(it, m) })
         }
-    }
 
     // ---- 导入：装 ----
 
@@ -203,17 +208,29 @@ object MiniAppTransfer {
      * 拷是一个事务，失败了库是空的，不会半截）。读写盘，后台调。
      */
     suspend fun install(context: Context, content: PackageContent, origin: AppOrigin): InstallResult = withContext(Dispatchers.IO) {
-        require(origin != AppOrigin.Own) { "imported mini apps are never own" }
         val mini = MiniApps.get(context)
+        installWith(content, origin, mini::install, onDataError = { id, e -> Log.w(TAG, "data of $id not imported", e) }) { id, data ->
+            withDataFile(context, data) { mini.store.importData(id, it) }
+        }
+    }
+
+    /**
+     * [install] 不碰安卓的部分：[save] 是保存器的导入（新小应用的数据来源一律关着），[importData] 把包里的库拷进建好的小应用、
+     * 返回行数。
+     */
+    internal suspend fun installWith(content: PackageContent, origin: AppOrigin,
+        save: suspend (MiniAppManifest, Map<String, ByteArray>, AppOrigin, String) -> SaveOutcome,
+        onDataError: (String, Exception) -> Unit = { _, _ -> },
+        importData: (String, ByteArray) -> Int): InstallResult {
+        require(origin != AppOrigin.Own) { "imported mini apps are never own" }
         val m = MiniAppPackage.stripBindings(content.manifest)
-        val outcome = mini.install(m, content.files, origin, content.meta.note.take(MAX_NOTE))
-        val saved = outcome as? SaveOutcome.Saved ?: return@withContext InstallResult(outcome)
-        val data = content.data ?: return@withContext InstallResult(outcome)
-        try {
-            val rows = withDataFile(context, data) { mini.store.importData(saved.entry.id, it) }
-            InstallResult(outcome, dataRows = rows)
+        val outcome = save(m, content.files, origin, content.meta.note.take(MAX_NOTE))
+        val saved = outcome as? SaveOutcome.Saved ?: return InstallResult(outcome)
+        val data = content.data ?: return InstallResult(outcome)
+        return try {
+            InstallResult(outcome, dataRows = importData(saved.entry.id, data))
         } catch (e: Exception) {
-            Log.w(TAG, "data of ${saved.entry.id} not imported", e)
+            onDataError(saved.entry.id, e)
             InstallResult(outcome, dataError = (e as? ImportedDataException)?.problem ?: DataProblem.CopyFailed)
         }
     }
