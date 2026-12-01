@@ -78,11 +78,11 @@ class BackupEngine(
     private val appVersionCode: Long = 0,
     private val readAppLanguage: () -> String? = { null },
     private val applyAppLanguage: (String?) -> Unit = {},
-    /** Runs before export reads any file (mini-app databases fold their WAL into the main file). */
+    /** 导出读任何文件之前跑（小应用库把 WAL 写回主库）。 */
     private val beforeExport: () -> Unit = {},
-    /** Runs on import after every entry is staged, right before files are replaced (mini-app connections close). */
+    /** 导入时全部条目暂存好、马上要换文件之前跑（关掉小应用库的连接，换完之前不让再开）。 */
     private val beforeReplace: () -> Unit = {},
-    /** Runs after a successful import (mini apps reopen; listener and alarms follow the restored data). Failures are ignored. */
+    /** [beforeReplace] 跑过之后一定跑，换成功或换到一半失败都跑（小应用重开；通知监听和闹钟按盘上的数据对齐）。出错忽略。 */
     private val afterImport: () -> Unit = {},
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -134,7 +134,7 @@ class BackupEngine(
                 beforeReplace = { com.wangzan101.mika.miniapp.MiniApps.get(app).releaseForRestore() },
                 afterImport = {
                     com.wangzan101.mika.miniapp.MiniApps.get(app).restored()
-                    // The plans file came back with the data: alarms follow the restored plans, not this install's old ones.
+                    // 计划文件和数据一起恢复回来了：闹钟按恢复的计划排，不按这台机器原来的
                     com.wangzan101.mika.task.TriggerRuntime.rearm(app)
                 },
             )
@@ -282,59 +282,65 @@ class BackupEngine(
         // Stage every entry before replacing anything: a corrupt payload or a full
         // disk then fails with the install's existing data untouched.
         val staged = mutableListOf<Pair<File, File>>()
+        // 放开过连接（开始换文件）就一定要通知重开，换到一半失败也一样：小应用按盘上现有的文件对齐
+        var released = false
         try {
-            manifest.entries.forEach { info ->
-                val bytes = byPath[info.path]
-                    ?: throw BackupException("Backup is missing ${info.path}")
-                val target = targets.getValue(info.path)
-                val out: ByteArray = when {
-                    info.path.removePrefix("files/") == PROVIDER_KEYS_PATH -> {
-                        val alias = info.alias ?: PROVIDER_KEYS_ALIAS
-                        encryptProviderKeys(bytes, alias)
-                    }
-                    // Prefs files go before the generic encrypted branch: their entries carry
-                    // no single alias (each decrypted key has its own, in manifest.decryptedPrefs).
-                    info.path.startsWith("shared_prefs/") -> {
-                        val fileName = info.path.removePrefix("shared_prefs/")
-                        val aliases = manifest.decryptedPrefs[fileName].orEmpty()
-                        if (aliases.isEmpty()) bytes
-                        else BackupPrefs.transformForImport(bytes, fileName, aliases, cipherFor)
-                    }
-                    info.encrypted -> {
-                        val alias = info.alias
-                            ?: throw BackupException("Backup entry ${info.path} has no KeyStore alias")
-                        try {
-                            cipherFor(alias).encrypt(bytes)
-                        } catch (e: Exception) {
-                            throw BackupException("Could not encrypt ${info.path}: ${e.message}")
+            try {
+                manifest.entries.forEach { info ->
+                    val bytes = byPath[info.path]
+                        ?: throw BackupException("Backup is missing ${info.path}")
+                    val target = targets.getValue(info.path)
+                    val out: ByteArray = when {
+                        info.path.removePrefix("files/") == PROVIDER_KEYS_PATH -> {
+                            val alias = info.alias ?: PROVIDER_KEYS_ALIAS
+                            encryptProviderKeys(bytes, alias)
                         }
+                        // Prefs files go before the generic encrypted branch: their entries carry
+                        // no single alias (each decrypted key has its own, in manifest.decryptedPrefs).
+                        info.path.startsWith("shared_prefs/") -> {
+                            val fileName = info.path.removePrefix("shared_prefs/")
+                            val aliases = manifest.decryptedPrefs[fileName].orEmpty()
+                            if (aliases.isEmpty()) bytes
+                            else BackupPrefs.transformForImport(bytes, fileName, aliases, cipherFor)
+                        }
+                        info.encrypted -> {
+                            val alias = info.alias
+                                ?: throw BackupException("Backup entry ${info.path} has no KeyStore alias")
+                            try {
+                                cipherFor(alias).encrypt(bytes)
+                            } catch (e: Exception) {
+                                throw BackupException("Could not encrypt ${info.path}: ${e.message}")
+                            }
+                        }
+                        else -> bytes
                     }
-                    else -> bytes
+                    target.parentFile?.mkdirs()
+                    val tmp = File(target.parentFile, "${target.name}.import-tmp")
+                    tmp.writeBytes(out)
+                    staged += tmp to target
                 }
-                target.parentFile?.mkdirs()
-                val tmp = File(target.parentFile, "${target.name}.import-tmp")
-                tmp.writeBytes(out)
-                staged += tmp to target
-            }
-            beforeReplace()
-            staged.forEach { (tmp, target) ->
-                if (target.exists() && !target.delete()) {
-                    throw BackupException("Could not replace ${target.name}")
+                released = true
+                beforeReplace()
+                staged.forEach { (tmp, target) ->
+                    if (target.exists() && !target.delete()) {
+                        throw BackupException("Could not replace ${target.name}")
+                    }
+                    if (!tmp.renameTo(target)) throw BackupException("Could not write ${target.name}")
                 }
-                if (!tmp.renameTo(target)) throw BackupException("Could not write ${target.name}")
+                // Do not delete old-only data if validation, encryption or staging fails.
+                obsolete.forEach { old ->
+                    if (old.exists() && !old.delete()) throw BackupException("Could not remove ${old.name}")
+                }
+            } catch (e: Exception) {
+                staged.forEach { (tmp, _) -> tmp.delete() }
+                if (e is BackupException) throw e
+                throw BackupException("Import failed: ${e.message}")
             }
-            // Do not delete old-only data if validation, encryption or staging fails.
-            obsolete.forEach { old ->
-                if (old.exists() && !old.delete()) throw BackupException("Could not remove ${old.name}")
-            }
-        } catch (e: Exception) {
-            staged.forEach { (tmp, _) -> tmp.delete() }
-            if (e is BackupException) throw e
-            throw BackupException("Import failed: ${e.message}")
+            if (manifest.appLanguageTag != null) applyAppLanguage(manifest.appLanguageTag)
+        } finally {
+            // 文件已经换了（或换了一部分）：重开出错不算导入失败，也不盖掉换文件时的错
+            if (released) runCatching(afterImport)
         }
-        if (manifest.appLanguageTag != null) applyAppLanguage(manifest.appLanguageTag)
-        // The files are already replaced: a failed reopen must not report the import as failed.
-        runCatching(afterImport)
         return manifest
     }
 

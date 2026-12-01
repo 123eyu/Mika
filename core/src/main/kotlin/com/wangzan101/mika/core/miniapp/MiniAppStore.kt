@@ -83,6 +83,9 @@ class MiniAppStore(
     private val readDbs = HashMap<String, SqlDb>()
     private val dataVersions = ConcurrentHashMap<String, Long>()
 
+    /** 备份恢复期间（[beginRestore] 到 [endRestore]）不为 null：要开库的人在这里等着，换完文件才开。 */
+    @Volatile private var restoreGate: java.util.concurrent.CountDownLatch? = null
+
     // ---- 登记 ----
 
     fun list(): List<MiniAppEntry> = synchronized(lock) { loadIndex() }
@@ -271,6 +274,7 @@ class MiniAppStore(
 
     /** 读写连接，每个小应用缓存一个；调用方不要关。 */
     fun db(id: String): SqlDb = synchronized(lock) {
+        awaitRestore()
         dbs.getOrPut(id) { opener.open(dbFile(id).also { it.parentFile.mkdirs() }, false) }
     }
 
@@ -312,6 +316,26 @@ class MiniAppStore(
             if (reopened) loadIndex().map { it.id } else emptyList()
         }
         ids.forEach(::bump)
+    }
+
+    /**
+     * 备份恢复要换库文件了：关掉全部连接，并且在 [endRestore] 之前谁也开不了库（[db]、[readDb] 等着）。
+     * 不拦的话，通知分发、数据来源这时开的连接抓着将被换掉的旧文件，换完关它时会按路径删掉恢复回来的 -wal、-shm。
+     */
+    fun beginRestore(): Unit = synchronized(lock) {
+        restoreGate = java.util.concurrent.CountDownLatch(1)
+        (dbs.keys + readDbs.keys).toSet().forEach(::closeDbs)
+    }
+
+    /**
+     * 恢复换完文件（或换到一半失败）：放开等着开库的人（他们开到的是盘上换好的文件），每个登记着的小应用数据版本号加一，
+     * 打开着的界面重读。不再关一遍连接：门关着时没人开得了库，放开后开的连接都连着新文件，关掉反而断了正在用的人。
+     * 放开不拿 [lock]：等着的人是在 [lock] 里等的。
+     */
+    fun endRestore() {
+        restoreGate?.countDown()
+        restoreGate = null
+        synchronized(lock) { loadIndex().map { it.id } }.forEach(::bump)
     }
 
     /** 删掉这个小应用：关连接、删目录、去登记。 */
@@ -412,6 +436,15 @@ class MiniAppStore(
         }
     }
 
+    /**
+     * 恢复期间在这里等（在 [lock] 里调；[endRestore] 放开时不拿锁，所以不会互等）。
+     * 等太久（恢复卡住了）就抛错，不让开库的人永远挂着。
+     */
+    private fun awaitRestore() {
+        val gate = restoreGate ?: return
+        check(gate.await(RESTORE_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) { "正在恢复备份，小应用的库暂时打不开" }
+    }
+
     private fun closeDbs(id: String) {
         listOfNotNull(readDbs.remove(id), dbs.remove(id)).forEach { runCatching { it.close() } }
     }
@@ -486,6 +519,8 @@ class MiniAppStore(
     companion object {
         const val KEEP_VERSIONS = 20
         const val KEEP_SNAPSHOTS = 3
+        /** 恢复期间开库最多等这么久；换文件是几次改名，正常远用不了。 */
+        private const val RESTORE_WAIT_MS = 30_000L
         private const val APP_JSON = "app.json"
         private const val NOTE_JSON = "note.json"
         private const val TMP = ".tmp"

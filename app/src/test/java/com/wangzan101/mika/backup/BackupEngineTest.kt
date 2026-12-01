@@ -505,6 +505,31 @@ class BackupEngineTest {
         assertEquals(emptyList<String>(), calls)
     }
 
+    /** 换文件换到一半失败(一个目标删不掉):连接已经放开过,照样通知重开,让小应用按盘上的文件对齐;导入照样报失败。 */
+    @Test fun replaceFailureStillRestores() {
+        val srcFiles = tmp.newFolder("half-src-files")
+        val srcPrefs = tmp.newFolder("half-src-prefs")
+        srcFiles.write("miniapps/a-1234/data/app.db", "NEW")
+        srcFiles.write("stuck", "NEW")
+        val zip = exportBytes(srcFiles, srcPrefs)
+
+        val dstFiles = tmp.newFolder("half-dst-files")
+        // 目标是个非空目录:File.delete() 删不掉,换到它时失败
+        dstFiles.write("stuck/inner", "x")
+        val calls = mutableListOf<String>()
+        try {
+            BackupEngine(
+                dstFiles, tmp.newFolder("half-dst-prefs"), { importCipher },
+                beforeReplace = { calls += "release" },
+                afterImport = { calls += "restored"; error("boom") },
+            ).import(ByteArrayInputStream(zip), replace = false)
+            fail("a target that cannot be replaced must fail the import")
+        } catch (e: BackupException) {
+            assertTrue(e.message.orEmpty(), e.message.orEmpty().contains("stuck"))
+        }
+        assertEquals(listOf("release", "restored"), calls)
+    }
+
     /** 重开时出错(例如通知监听对不上)不算导入失败:文件已经换好了。 */
     @Test fun restoreHookFailureDoesNotFailTheImport() {
         val srcFiles = tmp.newFolder("thr-src-files")

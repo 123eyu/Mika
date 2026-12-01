@@ -176,6 +176,8 @@ class EvalRunTest {
             }
             runnable += t
         }
+        // 这次运行建的小应用跑完就删(见 cleanUpMiniApps),只认这之后建的
+        val runStart = System.currentTimeMillis()
         if (variants) {
             val originals = mutableListOf<Pair<TaskScore, Observed>>()
             for (t in runnable) {
@@ -189,22 +191,30 @@ class EvalRunTest {
                     scoresFile.appendText(scoreLine(score, vo) + "\n")
                 }
             }
-            File(out, "summary.md").writeText(EvalReport.markdown(run, model, scores, skipped, prices, flags.describe(), originals = originals))
+            val leftovers = cleanUpMiniApps(run, runStart, runnable)
+            File(out, "summary.md").writeText(EvalReport.markdown(run, model, scores, skipped, prices, flags.describe(), originals = originals, leftovers = leftovers))
             File(out, "metrics.json").writeText(EvalReport.metricsJson(scores))
             return
         }
         val t0 = System.currentTimeMillis()
-        for (group in EvalPairing.groups(runnable, parallel)) {
-            val results = if (parallel == 1) listOf(runOne(group.single(), run, probes, runs, File(out, group.single().id), sessionConversation(group.single())))
-                else runGroup(group, run, probes, runs, out)
-            for ((task, observed) in results) {
-                val score = Scoring.score(task, observed)
-                scores += score to observed
-                scoresFile.appendText(scoreLine(score, observed) + "\n")
+        try {
+            for (group in EvalPairing.groups(runnable, parallel)) {
+                val results = if (parallel == 1) listOf(runOne(group.single(), run, probes, runs, File(out, group.single().id), sessionConversation(group.single())))
+                    else runGroup(group, run, probes, runs, out)
+                for ((task, observed) in results) {
+                    val score = Scoring.score(task, observed)
+                    scores += score to observed
+                    scoresFile.appendText(scoreLine(score, observed) + "\n")
+                }
             }
+        } catch (e: Throwable) {
+            // 中途出错也别把这次建的小应用留在手机上
+            runCatching { cleanUpMiniApps(run, runStart, runnable) }
+            throw e
         }
         val total = if (parallel > 1) System.currentTimeMillis() - t0 else null
-        File(out, "summary.md").writeText(EvalReport.markdown(run, model, scores, skipped, prices, flags.describe(), total, parallel))
+        val leftovers = cleanUpMiniApps(run, runStart, runnable)
+        File(out, "summary.md").writeText(EvalReport.markdown(run, model, scores, skipped, prices, flags.describe(), total, parallel, leftovers = leftovers))
         File(out, "metrics.json").writeText(EvalReport.metricsJson(scores))
         // 学到的技能各被用了几次(对比报告用)
         val skillUse = scores.flatMap { it.second.skillsUsed }.groupingBy { it }.eachCount()
@@ -392,6 +402,32 @@ class EvalRunTest {
                 }
             }
         }
+    }
+
+    /**
+     * 这次运行建的小应用,打完分就删(经 [MiniApps.delete]:数据来源、计划、快捷方式、胶囊那格一起撤),
+     * 不然越积越多,进到之后每道题开局上下文的小应用索引里,悄悄改了别的题看到的东西。
+     * 只删 [since](开跑)之后建的、并且名字对得上某道 miniapp 题的 created 核对项或带着运行名的;手机上原有的一个不碰。
+     * 删不掉的返回(题 id 到说明),列进汇总的「留下的测试数据」。
+     */
+    private fun cleanUpMiniApps(run: String, since: Long, tasks: List<EvalTask>): List<Pair<String, String>> {
+        val miniTasks = tasks.filter { it.category == EvalCategory.Miniapp }
+        if (miniTasks.isEmpty()) return emptyList()
+        val created = miniTasks.flatMap { t ->
+            EvalTasks.substitute(t, run, emptyMap()).checks.filterIsInstance<Check.MiniAppHas>().filter { it.created }
+                .map { t.id to Regex(it.name, RegexOption.IGNORE_CASE) }
+        }
+        val miniApps = MiniApps.get(context)
+        val left = mutableListOf<Pair<String, String>>()
+        for (e in miniApps.store.list()) {
+            if (e.createdMs < since) continue
+            val owner = created.firstOrNull { it.second.containsMatchIn(e.name) }?.first
+                ?: if (run in e.name) "miniapp" else continue
+            runCatching { miniApps.delete(e.id) }
+                .onFailure { left += owner to "小应用「${e.name}」(${e.id})没删掉:${it.message}" }
+                .onSuccess { if (miniApps.store.entry(e.id) != null) left += owner to "小应用「${e.name}」(${e.id})删了还在" }
+        }
+        return left
     }
 
     /** 跑完后把 `{app:<能力>}` 换成这台手机上的包名:Agent 打开过的候选优先(见 [AppCapabilities.choose])。 */

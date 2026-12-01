@@ -394,4 +394,42 @@ class MiniAppStoreTest {
         assertEquals(setOf(id, other), changes.toSet())
         assertEquals(mapOf("entries" to 1), store.engine(id, ZoneOffset.UTC).counts())
     }
+
+    /** 恢复期间(放开连接到换完文件)别人要开库得等着:换完才开,开到的是换上来的文件,不会抓着旧文件把恢复的 WAL 删掉。 */
+    @Test fun opensWaitWhileRestoring() {
+        val id = create().id
+        add(id, 1)
+        store.db(id).checkpoint()
+        val dbFile = store.root.resolve(id).resolve("data/app.db")
+        val saved = tmp.root.resolve("saved-gate.db")
+        dbFile.copyTo(saved)
+        add(id, 2)
+
+        store.beginRestore()
+        val opened = java.util.concurrent.CountDownLatch(1)
+        var counts: Map<String, Int>? = null
+        var failure: Throwable? = null
+        val writer = kotlin.concurrent.thread {
+            try {
+                counts = store.engine(id, ZoneOffset.UTC).counts()
+            } catch (t: Throwable) {
+                failure = t
+            }
+            opened.countDown()
+        }
+        assertFalse(opened.await(300, java.util.concurrent.TimeUnit.MILLISECONDS))
+
+        listOf("-wal", "-shm").forEach { java.io.File(dbFile.path + it).delete() }
+        dbFile.delete()
+        saved.copyTo(dbFile)
+        changes.clear()
+        store.endRestore()
+        // 打开着的界面要重读
+        assertEquals(listOf(id), changes)
+
+        assertTrue(opened.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        writer.join()
+        assertNull(failure)
+        assertEquals(mapOf("entries" to 1), counts)
+    }
 }

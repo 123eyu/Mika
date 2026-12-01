@@ -145,16 +145,19 @@ class MiniApps private constructor(context: Context) {
         }
     }
 
-    /** 备份恢复要换文件之前：关掉全部库连接（开着的连接会接着读写已经被换掉的旧文件）。 */
-    fun releaseForRestore() = store.closeAll()
+    /** 备份恢复要换文件之前：关掉全部库连接（开着的连接会接着读写已经被换掉的旧文件），并且到 [restored] 之前谁也开不了库。 */
+    fun releaseForRestore() = store.beginRestore()
 
     /**
-     * 备份恢复之后：再关一遍连接（换文件期间可能又有人打开过），打开着的界面按恢复的库重读、重新取连接；
+     * 备份恢复之后（换完或换到一半失败）：放开开库，打开着的界面按盘上的库重读、重新取连接；
      * 通知监听按恢复的登记对齐。数据来源的计划（`triggers-v3.json`）和登记在同一份备份里，编号本来就对得上，不用重排。
      */
     fun restored() {
-        store.closeAll(reopened = true)
-        NoticeFeedListener.sync(app)
+        try {
+            store.endRestore()
+        } finally {
+            NoticeFeedListener.sync(app)
+        }
     }
 
     /**
