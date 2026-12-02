@@ -49,6 +49,36 @@ internal object MiniAppResults {
 
     fun noApp(id: String): JsonObject = rejected(id, ActionResult.Rejected("no_app", id))
 
+    /**
+     * 一次保存（miniapp_save、mika_miniapp_save、导入）的结果。存成了给 id、版本、迁移步骤和还关着的数据来源；
+     * 没存成按 [SaveOutcome] 给错误码和逐条英文原话，模型改了再存。
+     * [claimed] 是没问过用户就带了 confirmDestructive（只有手机上的模型工具会这样）。
+     */
+    fun save(r: SaveOutcome, port: MiniAppPort, claimed: Boolean = false): JsonObject = when (r) {
+        is SaveOutcome.Saved -> okObj {
+            put("id", r.entry.id)
+            put("app", r.entry.name)
+            put("version", r.entry.version)
+            put("created", r.created)
+            if (r.steps.isNotEmpty()) putJsonArray("steps") { r.steps.forEach { add(JsonPrimitive(it)) } }
+            // 界面按这一项在回答下面画出小应用卡片
+            put("card", "miniapp:${r.entry.id}")
+            // 数据来源装上都关着、只有用户能开：说清去哪点，免得模型自己去试
+            port.file(r.entry.id, "app.json")?.let { parseManifest(it).getOrNull() }
+                ?.let { MiniAppCard.feedsOffNote(it, r.entry.feeds) }?.let { put("feedsOff", it) }
+        }
+        is SaveOutcome.NeedsConfirm -> {
+            val items = r.destructive.joinToString("\n") { Feedback.format("miniapp.destructive_item", "what" to it.what, "rows" to it.rowsWithValue) }
+            // 没问过用户就带了 confirmDestructive：照样拒，并说清为什么不算数
+            fail("miniapp_needs_confirm", Feedback.format(if (claimed) "miniapp.needs_confirm_unasked" else "miniapp.needs_confirm", "items" to items)).content
+        }
+        is SaveOutcome.Invalid -> fail("miniapp_invalid", Feedback.format("miniapp.invalid", "issues" to items(r.issues))).content
+        is SaveOutcome.Conflict -> fail("miniapp_conflict", Feedback.format("miniapp.conflict", "current" to r.current)).content
+        is SaveOutcome.ProbeFailed -> fail("miniapp_probe_failed", Feedback.format("miniapp.probe_failed", "errors" to items(r.errors))).content
+    }
+
+    private fun items(lines: List<String>): String = lines.joinToString("\n") { Feedback.format("miniapp.item", "text" to it) }
+
     /** 端口、引擎、只读 SQL 检查会给出的拒绝码 → 反馈键。 */
     private val REJECTIONS = mapOf(
         "no_app" to "miniapp.no_app",

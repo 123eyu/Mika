@@ -25,7 +25,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
 
 internal object MiniAppGroup {
     val tools: List<AgentTool> = listOf(MiniAppOpen, MiniAppQuery, MiniAppRun, MiniAppUndo, MiniAppSave)
@@ -253,31 +252,16 @@ internal object MiniAppSave : AgentTool {
             confirmDestructive = agreed,
             conversationId = cap.spec.threadId,
         )
-        return when (val r = cap.port.save(req)) {
-            is SaveOutcome.Saved -> ok {
-                put("id", r.entry.id)
-                put("app", r.entry.name)
-                put("version", r.entry.version)
-                put("created", r.created)
-                if (r.steps.isNotEmpty()) putJsonArray("steps") { r.steps.forEach { add(JsonPrimitive(it)) } }
-                // 界面按这一项在回答下面画出小应用卡片
-                put("card", "miniapp:${r.entry.id}")
-                // 数据来源装上都关着、只有用户能开：说清去哪点，免得模型自己去试
-                cap.port.file(r.entry.id, "app.json")?.let { parseManifest(it).getOrNull() }
-                    ?.let { MiniAppCard.feedsOffNote(it, r.entry.feeds) }?.let { put("feedsOff", it) }
-            }.committing().also {
+        val r = cap.port.save(req)
+        // 结果的样子和 MCP 的 mika_miniapp_save 共用（[MiniAppResults.save]）；这里只多记本次任务里的事
+        val result = ToolExecution(MiniAppResults.save(r, cap.port, claimed))
+        return when (r) {
+            is SaveOutcome.Saved -> result.committing().also {
                 cap.named(r.entry.id, r.entry.name, foreign = r.entry.origin != AppOrigin.Own)
                 if (agreed) cap.lossSaved()
             }
-            is SaveOutcome.NeedsConfirm -> {
-                cap.lossRefused()
-                val items = r.destructive.joinToString("\n") { Feedback.format("miniapp.destructive_item", "what" to it.what, "rows" to it.rowsWithValue) }
-                // 没问过用户就带了 confirmDestructive：照样拒，并说清为什么不算数
-                fail("miniapp_needs_confirm", Feedback.format(if (claimed) "miniapp.needs_confirm_unasked" else "miniapp.needs_confirm", "items" to items))
-            }
-            is SaveOutcome.Invalid -> fail("miniapp_invalid", Feedback.format("miniapp.invalid", "issues" to items(r.issues)))
-            is SaveOutcome.Conflict -> fail("miniapp_conflict", Feedback.format("miniapp.conflict", "current" to r.current))
-            is SaveOutcome.ProbeFailed -> fail("miniapp_probe_failed", Feedback.format("miniapp.probe_failed", "errors" to items(r.errors)))
+            is SaveOutcome.NeedsConfirm -> result.also { cap.lossRefused() }
+            else -> result
         }
     }
 
@@ -316,7 +300,5 @@ private fun untrusted(id: String): (String) -> String = { Untrusted.wrap(it, "mi
 private fun noApp(id: String) = ToolExecution(MiniAppResults.noApp(id))
 
 private fun rejected(id: String, r: ActionResult.Rejected): ToolExecution = ToolExecution(MiniAppResults.rejected(id, r))
-
-private fun items(lines: List<String>): String = lines.joinToString("\n") { Feedback.format("miniapp.item", "text" to it) }
 
 private fun target(o: JsonObject): String? = (o["id"] as? JsonPrimitive)?.content

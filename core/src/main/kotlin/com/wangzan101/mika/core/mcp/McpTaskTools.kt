@@ -26,13 +26,15 @@ class McpTaskTools(
     device: DeviceAccess? = null,
     calls: com.wangzan101.mika.core.calls.PhoneCallPort? = null,
     miniapps: com.wangzan101.mika.core.miniapp.MiniAppPort? = null,
+    /** 装一个 .mikaapp（和导入页同一条路）；为 null 时没有 mika_miniapp_import。 */
+    miniappInstall: (suspend (com.wangzan101.mika.core.miniapp.PackageContent) -> com.wangzan101.mika.core.miniapp.InstallResult)? = null,
 ) {
     constructor(tasks: RemoteTasks, pollMs: Long = 250, device: DeviceAccess? = null) :
         this(RemoteTaskService(tasks, pollMs), device)
 
     private val deviceTools = device?.let(::McpDeviceTools)
     private val callTools = calls?.let(::McpCallTools)
-    private val miniAppTools = miniapps?.let(::McpMiniAppTools)
+    private val miniAppTools = miniapps?.let { McpMiniAppTools(it, miniappInstall) }
     class ToolError(message: String) : Exception(message)
 
     data class Tool(val name: String, val description: String, val schema: JsonObject, val readOnly: Boolean)
@@ -186,7 +188,8 @@ class McpTaskTools(
 
     companion object {
         /** 暂停时拒绝的设备、通话与小应用写入工具(任务工具的拒绝在 [RemoteTaskService] 与任务入口里)。 */
-        private val PAUSE_REFUSED = setOf(McpDeviceTools.WAKE, McpDeviceTools.UNLOCK, McpCallTools.DIAL, McpCallTools.ANSWER, McpMiniAppTools.RUN)
+        private val PAUSE_REFUSED = setOf(McpDeviceTools.WAKE, McpDeviceTools.UNLOCK, McpCallTools.DIAL, McpCallTools.ANSWER,
+            McpMiniAppTools.RUN, McpMiniAppTools.SAVE, McpMiniAppTools.IMPORT)
         const val RUN = "mika_run_task"
         const val STEER = "mika_steer_task"
         const val STATUS = "mika_task_status"

@@ -783,6 +783,17 @@ Not saved: the new UI failed its test load:
 {{errors}}
 Fix the files and call miniapp_save again.
 
+## miniapp.bad_package
+Not imported: the package cannot be read: {{detail}}. A .mikaapp is a zip with app.json, meta.json and files under ui/ and scripts/ (optionally icon.png and data.db), at most 5 MB and 200 entries.
+
+## miniapp.mcp_authoring
+You are writing a Mika mini app from a computer over MCP. The guide below is written for Mika's own agent on the phone; read its tool names as the MCP tools: miniapp_save is mika_miniapp_save (same arguments), miniapp_open is mika_miniapp_open, miniapp_query is mika_miniapp_query, miniapp_run is mika_miniapp_run, and ask_user means asking your user. Results and error messages from mika_miniapp_save use the same names.
+- Create: mika_miniapp_save without id, with the whole manifest and every file as {path, content}. Each example below is a complete, valid set of save arguments.
+- Change: mika_miniapp_open with the id gives the card with the current version and files; with file it gives that file in full. Then mika_miniapp_save with id, baseVersion and manifestPatch and/or file edits. Each save is a new version the user can roll back on the phone.
+- When a save reports data loss (miniapp_needs_confirm), ask your user; only if they agree, save again with confirmDestructive: true.
+- mika_miniapp_import installs a whole .mikaapp package (base64) as a new mini app.
+- One request carries at most 256 KB, base64 included.
+
 ## miniapp.feeds_off
 Data sources still off: {{feeds}}. They do nothing until switched on, and only the user can switch them on: open the mini app, then its menu → Data sources, and turn each one on. You cannot switch them on, not through any tool, the phone's settings or the screen, so do not try. When the user wants one on, tell them where to tap.
 

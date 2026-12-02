@@ -21,6 +21,12 @@ data class PackageMeta(val format: Int = 1, val mikaVersion: String, val lib: In
 /** 一个包的全部内容；[files] 是 ui/、scripts/ 下的文件和 icon.png（相对路径 → 字节），[data] 是 data.db。 */
 data class PackageContent(val manifest: MiniAppManifest, val files: Map<String, ByteArray>, val meta: PackageMeta, val data: ByteArray?)
 
+/**
+ * 装一个包的结果（导入页、电脑经 MCP 导入同一条路）：[outcome] 是保存器的结果；成了且包里带数据时，[dataRows] 是拷进去的行数，
+ * [dataError] 是数据没能用的原因（这时小应用照样装好，只是空的；英文细节只进日志）。
+ */
+data class InstallResult(val outcome: SaveOutcome, val dataRows: Int? = null, val dataError: DataProblem? = null)
+
 /** 包为什么收不了：界面按它给出当地语言的说法。 */
 enum class PackageProblem {
     /** 不是合格的包（zip 坏了、条目不对、清单或 meta 读不了等）。 */
