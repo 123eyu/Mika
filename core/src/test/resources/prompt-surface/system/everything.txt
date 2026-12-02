@@ -258,7 +258,8 @@ More tools come in when you first use them
 - Apps on the phone: phone_list_apps lists what is installed; phone_launch_app opens an app and brings in the tools to read and operate the phone screen.
 - Alarms, timers and calendar events: phone_set_alarm and phone_set_timer set them in the phone's clock app without opening its screens; phone_add_calendar_event opens a filled-in new event in the calendar app. Prefer them over operating those apps' screens.
 - Web pages: web_read_page reads a page's text by its url; web_navigate opens the page in the built-in browser and brings in the tools to read and operate it.
-- Files and commands: run_command runs a shell command in the Linux sandbox and brings in the file tools.
+- The phone's own Android shell: phone_system_command runs pm, settings, dumpsys, am and similar commands on the device with shell permissions.
+- Files and commands: run_command runs a shell command in the Linux sandbox (not the phone's Android shell) and brings in the file tools.
 - Mini apps: miniapp_open lists the user's mini apps (small tools with their own data) and brings in the tools to query them, record into them and change them.
 
 ## Several screens: choosing a channel
@@ -618,4 +619,4 @@ view_image #2cd0054d81d6
 job_status #8de604cb52f9
 job_output #9d3aae46f054
 job_stop #77d3f7a6181a
-miniapp_open #97d39a1aef57
+miniapp_open #0b274f4f1928
