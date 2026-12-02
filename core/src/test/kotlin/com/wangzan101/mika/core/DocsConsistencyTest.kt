@@ -93,12 +93,18 @@ class DocsConsistencyTest {
      * 电脑/远程 API 的名字,不是发给模型的工具名。`mika_` 现在是自身工具的前缀,文档里这些
      * 远程调用名不能再靠「前缀不认识」自动放过,逐个列出来。
      */
-    private val remoteApiNames = setOf(
-        "mika_run_task", "mika_task_status", "mika_wait_task", "mika_answer", "mika_steer_task",
-        "mika_cancel_task", "mika_list_tasks", "mika_device_state", "mika_wake_device", "mika_unlock_device",
-        // 电脑侧控制 API 的名字(不是发给模型的工具);`task_` 因 task_memory_* 成了工具前缀后也要逐个列出。
-        "task_steer", "task_id", "task_recovery", "task_files", "task_interrupted", "task_result_v2",
-    )
+    /** 电脑经 MCP 调的工具名:从 core/mcp 源码里的 `"mika_…"` 字面量取,新增工具不用再回来登记。 */
+    private val mcpToolNames: Set<String> by lazy {
+        File(root, "core/src/main/kotlin/com/wangzan101/mika/core/mcp").walkTopDown().filter { it.extension == "kt" }
+            .flatMap { Regex("\"(mika_[a-z_]+)\"").findAll(it.readText()).map { m -> m.groupValues[1] } }.toSet()
+    }
+
+    private val remoteApiNames: Set<String> by lazy {
+        mcpToolNames + setOf(
+            // 电脑侧控制 API 的名字(不是发给模型的工具);`task_` 因 task_memory_* 成了工具前缀后也要逐个列出。
+            "task_steer", "task_id", "task_recovery", "task_files", "task_interrupted", "task_result_v2",
+        )
+    }
 
     private fun isPath(s: String): Boolean =
         !s.startsWith("/") && !s.startsWith("~") && "://" !in s &&
