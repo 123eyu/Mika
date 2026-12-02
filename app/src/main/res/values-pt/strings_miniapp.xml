@@ -2,6 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">Miniapps</string>
     <string name="miniapp_flag_sub">Pequenas ferramentas que o Mika cria para você e que guardam dados. Desativadas, ficam ocultas e o Mika não as usa.</string>
+    <string name="miniapp_settings_open">Meus miniapps</string>
     <string name="dev_miniapp_selftest">Autoteste de miniapps</string>
     <string name="dev_miniapp_selftest_sub">Verifica o banco de dados do telefone e o teste da página</string>
     <string name="dev_miniapp_selftest_running">Verificando…</string>
@@ -47,7 +48,6 @@
     <string name="dev_miniapp_samples_sub">Adiciona o livro de gastos, o monitor de preços e os códigos de encomenda e abre o livro de gastos</string>
     <string name="dev_miniapp_samples_failed">Não foi possível instalar: %1$s</string>
     <string name="miniapp_closed">Os miniapps estão desativados</string>
-    <string name="miniapp_drawer_all">Todos</string>
     <string name="miniapp_new">Novo</string>
     <string name="miniapp_list_empty">Ainda não há miniapps. Diga ao Mika do que você precisa e ele cria um para você.</string>
     <string name="miniapp_new_draft">"Crie um miniapp para mim: "</string>

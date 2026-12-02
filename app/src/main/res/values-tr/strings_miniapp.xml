@@ -2,6 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">Mini uygulamalar</string>
     <string name="miniapp_flag_sub">Mika tarafından sizin için yapılan ve veri tutan küçük araçlar. Kapalıyken gizlenir ve Mika bunları kullanmaz.</string>
+    <string name="miniapp_settings_open">Mini uygulamalarım</string>
     <string name="dev_miniapp_selftest">Mini uygulama öz testi</string>
     <string name="dev_miniapp_selftest_sub">Telefon veritabanını ve sayfa deneme çalıştırmasını denetler</string>
     <string name="dev_miniapp_selftest_running">Denetleniyor…</string>
@@ -47,7 +48,6 @@
     <string name="dev_miniapp_samples_sub">Harcama defteri, fiyat takibi ve kargo kodlarını ekle, sonra harcama defterini aç</string>
     <string name="dev_miniapp_samples_failed">Yüklenemedi: %1$s</string>
     <string name="miniapp_closed">Mini uygulamalar kapalı</string>
-    <string name="miniapp_drawer_all">Tümü</string>
     <string name="miniapp_new">Yeni</string>
     <string name="miniapp_list_empty">Henüz mini uygulama yok. Mika\'ya neye ihtiyacın olduğunu söyle, senin için bir tane yapsın.</string>
     <string name="miniapp_new_draft">"Bana bir mini uygulama yap: "</string>

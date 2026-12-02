@@ -2,6 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">小应用</string>
     <string name="miniapp_flag_sub">Mika 替你做的、能记数据的小工具。关掉后不显示，Mika 也不再使用。</string>
+    <string name="miniapp_settings_open">我的小应用</string>
     <string name="dev_miniapp_selftest">小应用库自检</string>
     <string name="dev_miniapp_selftest_sub">检查手机上的数据库和界面试跑</string>
     <string name="dev_miniapp_selftest_running">检查中…</string>
@@ -47,7 +48,6 @@
     <string name="dev_miniapp_samples_sub">装入账本、价格盯梢、取件码三个样板，然后打开账本</string>
     <string name="dev_miniapp_samples_failed">没装上：%1$s</string>
     <string name="miniapp_closed">小应用已关闭</string>
-    <string name="miniapp_drawer_all">全部</string>
     <string name="miniapp_new">新建</string>
     <string name="miniapp_list_empty">还没有小应用。跟 Mika 说你想要什么，它会帮你做一个。</string>
     <string name="miniapp_new_draft">帮我做一个小应用：</string>

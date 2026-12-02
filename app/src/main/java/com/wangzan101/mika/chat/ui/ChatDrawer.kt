@@ -118,8 +118,6 @@ fun ChatDrawer(
     containerColor: Color = MikaTheme.colors.bg,
     permanent: Boolean = false,
     onShowScreen: (() -> Unit)? = null,
-    /** 对话列表上方的小应用一行(总开关关着时它自己什么都不画);和三项主要能力一起在搜索、多选、归档视图里收起。 */
-    miniApps: (@Composable () -> Unit)? = null,
 ) {
     val c = MikaTheme.colors
     // 能勾的就是此刻列在侧栏里、已经存过的对话(还没存过的当前草稿没有编号,删不了);归档视图里是归档的那些
@@ -154,7 +152,6 @@ fun ChatDrawer(
             if (permanent) onShowScreen?.let {
                 Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(MikaIcons.Screens, stringResource(R.string.screens_preview), onClick = it) }
             }
-            miniApps?.let { Column(Modifier.padding(horizontal = 12.dp)) { it() } }
         }
         if (canSearch && !selecting && !archivedView) {
             DrawerSearchField(query, onQueryChange, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp))

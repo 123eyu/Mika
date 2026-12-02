@@ -130,6 +130,8 @@ fun SettingsScreen(
     onOpenFiles: () -> Unit = {},
     onOpenPersonal: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
+    /** 小应用列表页;总开关开着时设置里才有这一行。 */
+    onOpenMiniApps: () -> Unit = {},
     /** 任务运行里的「自主模式」:当前值和换它的办法。 */
     autonomous: Boolean = false,
     onAutonomous: (Boolean) -> Unit = {},
@@ -304,6 +306,8 @@ fun SettingsScreen(
             is SettingsDestination.ModelRoute -> onOpenModelRoute?.invoke(d.route)
             SettingsDestination.Plans -> onOpenPlans()
             SettingsDestination.Files -> onOpenFiles()
+            // 总开关关着时没有列表页,回首页让人看到那个开关
+            SettingsDestination.MiniApps -> if (miniApps) onOpenMiniApps() else searchQuery = ""
             SettingsDestination.Personal -> onOpenPersonal()
             SettingsDestination.Personas -> onOpenPersonas?.invoke()
             SettingsDestination.Memory -> onOpenMemory?.invoke()
@@ -362,6 +366,7 @@ fun SettingsScreen(
             onOpenFiles = onOpenFiles,
             onOpenPersonal = onOpenPersonal,
             onOpenPlans = onOpenPlans,
+            onOpenMiniApps = onOpenMiniApps,
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
@@ -604,6 +609,8 @@ internal fun SettingsContent(
     onOpenFiles: () -> Unit = {},
     onOpenPersonal: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
+    /** 小应用列表页;总开关开着时设置里才有这一行。 */
+    onOpenMiniApps: () -> Unit = {},
     versionName: String = "",
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
@@ -678,8 +685,12 @@ internal fun SettingsContent(
                 ListRow(MikaIcons.Apps, label, stringResource(R.string.miniapp_flag_sub)) {
                     MikaSwitch(miniApps, change, Modifier.semantics { contentDescription = label })
                 }
-                // 小应用目录的仓库（设计稿 §12.3），默认空；开关开着才有
-                if (miniApps) com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
+                if (miniApps) {
+                    // 小应用的入口在这里（列表页能新建、导入、管理）
+                    ListRow(MikaIcons.Apps, stringResource(R.string.miniapp_settings_open), onClick = onOpenMiniApps) { RowChevron() }
+                    // 小应用目录的仓库（设计稿 §12.3），默认空
+                    com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
+                }
             }
             if (personalStart) {
                 ListRow(MikaIcons.Message, stringResource(R.string.drawer_personal), onClick = onOpenPersonal) { RowChevron() }

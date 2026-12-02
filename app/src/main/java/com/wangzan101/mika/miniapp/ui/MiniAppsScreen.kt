@@ -112,3 +112,7 @@ private fun AppTile(e: MiniAppEntry, modifier: Modifier, onClick: () -> Unit) {
             textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp))
     }
 }
+
+/** 最近用过的在前(没用过的按建立时间),列表页的顺序。 */
+internal fun recent(apps: List<MiniAppEntry>): List<MiniAppEntry> =
+    apps.sortedWith(compareByDescending<MiniAppEntry> { it.usedMs }.thenByDescending { it.createdMs })

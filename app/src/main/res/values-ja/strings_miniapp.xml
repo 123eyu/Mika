@@ -2,6 +2,7 @@
 <resources>
     <string name="miniapp_flag_title">ミニアプリ</string>
     <string name="miniapp_flag_sub">Mika があなたのために作る、データを記録できる小さなツールです。オフにすると表示されず、Mika も使いません。</string>
+    <string name="miniapp_settings_open">マイミニアプリ</string>
     <string name="dev_miniapp_selftest">ミニアプリのセルフテスト</string>
     <string name="dev_miniapp_selftest_sub">端末のデータベースと画面の試行を確認します</string>
     <string name="dev_miniapp_selftest_running">確認中…</string>
@@ -47,7 +48,6 @@
     <string name="dev_miniapp_samples_sub">家計簿・価格ウォッチ・受け取りコードを追加して家計簿を開きます</string>
     <string name="dev_miniapp_samples_failed">インストールできませんでした：%1$s</string>
     <string name="miniapp_closed">ミニアプリはオフになっています</string>
-    <string name="miniapp_drawer_all">すべて</string>
     <string name="miniapp_new">新規作成</string>
     <string name="miniapp_list_empty">ミニアプリはまだありません。ほしいものを Mika に伝えると作ってくれます。</string>
     <string name="miniapp_new_draft">ミニアプリを作って：</string>

@@ -39,7 +39,7 @@ class MiniAppLookTest {
             "miniapp_suggestion_no", "miniapp_paused", "miniapp_unavailable",
             "dev_miniapp_samples", "dev_miniapp_samples_sub", "dev_miniapp_samples_failed",
             // 入口:侧栏、列表页、对话卡片、桌面快捷方式、胶囊
-            "miniapp_closed", "miniapp_drawer_all", "miniapp_new", "miniapp_list_empty", "miniapp_new_draft",
+            "miniapp_closed", "miniapp_settings_open", "miniapp_new", "miniapp_list_empty", "miniapp_new_draft",
             "miniapp_add_to_home", "miniapp_shortcut_failed", "miniapp_pin_capsule", "miniapp_capsule_pick",
             "miniapp_capsule_pinned", "miniapp_capsule_already", "miniapp_capsule_deleted", "miniapp_chat_wrote",
             "miniapp_chat_undo", "miniapp_chat_undo_failed", "miniapp_chat_open",
