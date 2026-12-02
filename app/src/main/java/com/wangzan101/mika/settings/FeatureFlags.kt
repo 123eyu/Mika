@@ -292,6 +292,22 @@ class FeatureFlags(private val prefs: SharedPreferences) {
             .commit()
     }
 
+    /** 自定义 logo 的版本号(图在 `files/logo/`,见 `ui/theme/LogoImage.kt`);0 是默认 logo。 */
+    fun logoVersion(): Long = prefs.getLong(LOGO_VERSION, 0L)
+
+    fun logoVersionChanges(): Flow<Long> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == LOGO_VERSION) trySend(logoVersion())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        send(logoVersion())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
+
+    fun setLogoVersion(version: Long) {
+        prefs.edit().putLong(LOGO_VERSION, version).commit()
+    }
+
     /**
      * 允许 Mika 改自己的设置(见 core 的 SelfConfig):模型与 Key、删数据不在允许之列。
      * 默认关;开着的时候任务里才有 settings_list、settings_set 这两件工具。
@@ -480,9 +496,20 @@ class FeatureFlags(private val prefs: SharedPreferences) {
      */
     fun quitRequested(): Boolean = prefs.getBoolean(QUIT_REQUESTED, false)
 
-    fun setQuitRequested(on: Boolean) {
-        prefs.edit().putBoolean(QUIT_REQUESTED, on).commit()
+    /** [keepSchedules]:定时任务跑完后的自动退出,定时任务的闹钟照排,到点自己恢复([com.wangzan101.mika.MikaQuit.exitAfterSchedule])。 */
+    fun setQuitRequested(on: Boolean, keepSchedules: Boolean = false) {
+        prefs.edit().putBoolean(QUIT_REQUESTED, on).putBoolean(QUIT_KEEPS_SCHEDULES, on && keepSchedules).commit()
     }
+
+    /** 这次退出保留了定时任务的闹钟(定时任务跑完后自动退的)。 */
+    fun quitKeepsSchedules(): Boolean = prefs.getBoolean(QUIT_KEEPS_SCHEDULES, false)
+
+    /** 定时任务的闹钟此刻该不该撤掉:用户点了「完全退出」才撤,定时任务跑完后的自动退出不撤。 */
+    fun schedulesSuspended(): Boolean = quitRequested() && !quitKeepsSchedules()
+
+    /** 定时任务跑完、手上没别的事时自动退出 Mika;默认关(#962)。 */
+    fun exitAfterScheduled(): Boolean = prefs.getBoolean(EXIT_AFTER_SCHEDULED, false)
+    fun setExitAfterScheduled(on: Boolean) { prefs.edit().putBoolean(EXIT_AFTER_SCHEDULED, on).commit() }
 
     /** 退出标记的当前值,之后每次改动再发一次。 */
     fun quitChanges(): Flow<Boolean> = callbackFlow {
@@ -580,6 +607,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val SKIN_FOCUS = "skin_focus"
         private const val SKIN_ACCENT_FOLLOW = "skin_accent_follow"
         private const val SKIN_HUE = "skin_hue"
+        private const val LOGO_VERSION = "logo_version"
         private val SKIN_KEYS = setOf(SKIN_VERSION, SKIN_SCRIM, SKIN_BLUR, SKIN_FOCUS, SKIN_ACCENT_FOLLOW, SKIN_HUE)
         private const val CAPSULE_MODE = "capsule_mode"
         private const val CAPSULE_RESUME_MODE = "capsule_resume_mode"
@@ -590,6 +618,8 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val CAPSULE_SLOTS = "capsule_slots"
         private const val CAPSULE_HOLD_TO_TALK = "capsule_hold_to_talk"
         private const val QUIT_REQUESTED = "quit_requested"
+        private const val QUIT_KEEPS_SCHEDULES = "quit_keeps_schedules"
+        private const val EXIT_AFTER_SCHEDULED = "exit_after_scheduled"
         private const val CAPSULE_SIDE = "capsule_side"
         private const val CAPSULE_HEIGHT = "capsule_height"
         private const val CAPSULE_CARD_HEIGHT = "capsule_card_height"

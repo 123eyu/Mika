@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Incluir todos os números de origem</string>
     <string name="calls_all_note">Inclui números fora da lista e chamadas de números ocultos</string>
     <string name="calls_allowlist">Números autorizados para atendimento automático</string>
-    <string name="calls_privacy_note">O áudio só é enviado à plataforma de voz selecionada enquanto a IA atende à chamada. Nenhuma gravação é salva. As transcrições ficam criptografadas neste telefone; você pode assumir a chamada a qualquer momento.</string>
+    <string name="calls_privacy_note">O áudio só é enviado à plataforma de voz selecionada enquanto a IA atende à chamada. Nenhuma gravação é salva, a menos que você ative a gravação nas configurações de chamadas. As transcrições ficam criptografadas neste telefone; você pode assumir a chamada a qualquer momento.</string>
     <string name="calls_history_empty">Ainda não há chamadas com IA no histórico</string>
     <string name="calls_collapse">Recolher</string>
     <string name="calls_transcript">Mostrar transcrição</string>

@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">Incluir todos los números entrantes</string>
     <string name="calls_all_note">Incluye números que no están en la lista y llamadas con número oculto</string>
     <string name="calls_allowlist">Números autorizados para la respuesta automática</string>
-    <string name="calls_privacy_note">El audio solo se envía a tu servicio de voz mientras la IA atiende la llamada. No se guardan grabaciones. Las transcripciones se guardan cifradas en este teléfono; puedes tomar el control en cualquier momento.</string>
+    <string name="calls_privacy_note">El audio solo se envía a tu servicio de voz mientras la IA atiende la llamada. No se guardan grabaciones salvo que actives la grabación en los ajustes de llamadas. Las transcripciones se guardan cifradas en este teléfono; puedes tomar el control en cualquier momento.</string>
     <string name="calls_history_empty">Todavía no hay llamadas con IA en el historial</string>
     <string name="calls_collapse">Contraer</string>
     <string name="calls_transcript">Mostrar transcripción</string>
