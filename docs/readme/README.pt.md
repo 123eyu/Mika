@@ -160,7 +160,7 @@ Chat, web e arquivos funcionam a partir do Android 10; usar apps exige Android 1
 
 ## Privacidade e segurança
 
-- **Não existe servidor do Mika**: o que você diz e o que está na sua tela vão apenas para o provedor de modelo que você configurou; chaves de API e memórias ficam guardadas com criptografia no celular, conversas e registros de execução ficam no aparelho, e a verificação de atualizações só fala com o GitHub (e com os espelhos de atualização que você mesmo adicionar).
+- **Não existe servidor do Mika**: o que você diz e o que está na sua tela vão apenas para o provedor de modelo que você configurou; chaves de API e memórias ficam guardadas com criptografia no celular, conversas e registros de execução ficam no aparelho, e a verificação de atualizações só fala com o GitHub (e com os espelhos de atualização listados em Sobre; ligados por padrão, você pode editá-los ou desligá-los).
 - A memória guarda apenas preferências e jeitos de fazer as coisas que você deixou claros, e você pode ver, editar ou apagar tudo; senhas, códigos de verificação e números de cartão nunca são guardados.
 - Operar apps e sites de terceiros automaticamente pode violar os termos de serviço deles, então use o bom senso. Para qualquer coisa importante, use o modo Perguntar e confira os resultados ([aviso legal](../disclaimer.en.md)).
 
