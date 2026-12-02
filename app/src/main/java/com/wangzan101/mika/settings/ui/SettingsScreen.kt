@@ -648,19 +648,6 @@ internal fun SettingsContent(
                 PhoneOpsPill(status)
                 RowChevron()
             }
-            onOpenPause?.let {
-                ListRow(
-                    MikaIcons.Power, stringResource(R.string.pause_title),
-                    stringResource(if (mikaPaused) R.string.pause_row_sub_paused else R.string.pause_row_sub_active),
-                    onClick = it,
-                ) {
-                    RowValue(
-                        stringResource(if (mikaPaused) R.string.pause_helper_paused else R.string.pause_state_active),
-                        if (mikaPaused) ValueTone.Plain else ValueTone.Ok,
-                    )
-                    RowChevron()
-                }
-            }
             ListRow(MikaIcons.Clock, stringResource(R.string.drawer_plans), onClick = onOpenPlans) { RowChevron() }
             ListRow(MikaIcons.Paperclip, stringResource(R.string.file_library_title), onClick = onOpenFiles) { RowChevron() }
             ListRow(MikaIcons.Chats, stringResource(R.string.wechat_title), onClick = onOpenWechat) {
@@ -758,6 +745,20 @@ internal fun SettingsContent(
         GroupLabel(stringResource(R.string.settings_advanced))
         GroupCard {
             ListRow(MikaIcons.Wrench, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
+            // 暂停是少用的总闸,放在首页最下面「高级」这一组
+            onOpenPause?.let {
+                ListRow(
+                    MikaIcons.Power, stringResource(R.string.pause_title),
+                    stringResource(if (mikaPaused) R.string.pause_row_sub_paused else R.string.pause_row_sub_active),
+                    onClick = it,
+                ) {
+                    RowValue(
+                        stringResource(if (mikaPaused) R.string.pause_helper_paused else R.string.pause_state_active),
+                        if (mikaPaused) ValueTone.Plain else ValueTone.Ok,
+                    )
+                    RowChevron()
+                }
+            }
         }
         GroupCard {
             ListRow(MikaIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {
