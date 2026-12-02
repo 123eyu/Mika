@@ -745,11 +745,14 @@ internal fun SettingsContent(
         GroupLabel(stringResource(R.string.settings_advanced))
         GroupCard {
             ListRow(MikaIcons.Wrench, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
-            // 暂停是少用的总闸,放在首页最下面「高级」这一组
-            onOpenPause?.let {
+        }
+        // 暂停是少用的总闸:像「退出 Mika」一样单独一块,放在首页下面
+        onOpenPause?.let {
+            GroupCard {
                 ListRow(
                     MikaIcons.Power, stringResource(R.string.pause_title),
                     stringResource(if (mikaPaused) R.string.pause_row_sub_paused else R.string.pause_row_sub_active),
+                    first = true,
                     onClick = it,
                 ) {
                     RowValue(

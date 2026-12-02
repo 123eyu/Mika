@@ -124,7 +124,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("sms_login", Page(SettingsPage.SmsLogin), R.string.sms_login_title, listOf(DATA)),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED),
-        SettingsSearchEntry("pause", Page(SettingsPage.Pause), R.string.pause_title, listOf(ADVANCED)),
+        SettingsSearchEntry("pause", Page(SettingsPage.Pause), R.string.pause_title),
         SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), R.string.mcp_title, listOf(ADVANCED, R.string.settings_extensions)),
         pageItem(SettingsPage.ComputerAccess, SettingsFocusKey.MCP_HISTORY, R.string.mcp_history_title, listOf(ADVANCED, R.string.mcp_title)),
         pageItem(SettingsPage.ComputerAccess, SettingsFocusKey.REMOTE_DEVICE_ACCESS, R.string.device_access_title, listOf(ADVANCED, R.string.mcp_title)),
