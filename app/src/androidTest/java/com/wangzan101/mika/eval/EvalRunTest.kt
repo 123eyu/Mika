@@ -80,7 +80,7 @@ import org.junit.runner.RunWith
  *
  * 评测的每道题用新对话,在询问模式下(开发者选项里自主模式关着)确认关卡生效,要确认时由 [testTasks.evalHooks.autoDecideConfirmation] 自动回答
  * (没接上时等到超时按不同意)。写类、不可逆类题只在接上自动拒绝、并且 requires 都满足时才跑;不可逆类题还要显式传
- * `-e evalAllowIrreversible true`,默认不跑。小应用类(miniapp)题在小应用总开关关着时不跑,记为跳过。
+ * `-e evalAllowIrreversible true`,默认不跑。
  */
 @RunWith(AndroidJUnit4::class)
 class EvalRunTest {
@@ -154,11 +154,6 @@ class EvalRunTest {
             // 会改动设备或碰到不可逆操作的题:关卡没接上自动拒绝就不跑;不可逆类还要显式放行
             if (t.category in GATED && testTasks.evalHooks.autoDecideConfirmation == null) {
                 skipped += t.id to "评测器不跑 ${t.category.wire()} 类题(确认关卡自动拒绝没有接上)"
-                continue
-            }
-            // 总开关关着时小应用题不跑(算跳过,不算没办成):关掉后现有题集的结果照旧
-            if (t.category == EvalCategory.Miniapp && !featureFlags.miniApps()) {
-                skipped += t.id to "小应用总开关关着,不跑 miniapp 类题"
                 continue
             }
             if (t.category == EvalCategory.Irreversible && !allowIrreversible) {

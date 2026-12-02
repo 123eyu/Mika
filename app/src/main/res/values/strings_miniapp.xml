@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mini apps: the on/off switch in Settings and the developer-menu self-test. -->
+    <!-- Mini apps: the Settings row and the developer-menu self-test. -->
     <string name="miniapp_flag_title">Mini apps</string>
-    <string name="miniapp_flag_sub">Small tools Mika builds for you and keeps data in. When off, they are hidden and Mika does not use them.</string>
-    <string name="miniapp_settings_open">My mini apps</string>
     <string name="dev_miniapp_selftest">Mini app self-test</string>
     <string name="dev_miniapp_selftest_sub">Check the phone database and the page test run</string>
     <string name="dev_miniapp_selftest_running">Checking…</string>
@@ -49,8 +47,7 @@
     <string name="dev_miniapp_samples">Install sample mini apps</string>
     <string name="dev_miniapp_samples_sub">Add the ledger, price watch and parcel codes, then open the ledger</string>
     <string name="dev_miniapp_samples_failed">Couldn\'t install: %1$s</string>
-    <!-- Mini apps: entry points (drawer, list page, chat cards, home-screen shortcut, capsule slot). -->
-    <string name="miniapp_closed">Mini apps are turned off</string>
+    <!-- Mini apps: entry points (list page, chat cards, home-screen shortcut, capsule slot). -->
     <string name="miniapp_new">New</string>
     <string name="miniapp_list_empty">No mini apps yet. Tell Mika what you need and it will build one for you.</string>
     <string name="miniapp_new_draft">"Build me a mini app: "</string>
@@ -65,7 +62,6 @@
     <string name="miniapp_chat_undo">Undo</string>
     <string name="miniapp_chat_undo_failed">Couldn\'t undo</string>
     <string name="miniapp_chat_open">Open %1$s</string>
-    <string name="miniapp_feed_off">Mini apps are turned off</string>
     <string name="miniapp_plan_belongs">Part of %1$s</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <string name="miniapp_menu_feeds">Data sources</string>

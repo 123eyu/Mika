@@ -352,15 +352,15 @@ class NoticeFeedDispatcherTest {
         assertEquals(listOf("8-2-1034"), parcels(bound).map { it.first })
     }
 
-    @Test fun feedAppsAreEmptyWhileMiniAppsAreOff() {
+    @Test fun feedAppsAreEmptyWhileTheListenerIsNotWanted() {
         val on = parcelApp()
         parcelApp(FeedState(enabled = false))
         var listed = 0
         val entries = { listed++; store.list() }
-        // 总开关关着（或退出、没有开着的通知类数据来源）：给空，也不去读登记
+        // 退出了、没有开着的通知类数据来源：给空，也不去读登记
         assertEquals(emptyList<Any>(), NoticeFeedDispatcher.feedApps({ false }, entries, store::manifest))
         assertEquals(0, listed)
-        // 开着：只列有开着的数据来源的小应用
+        // 要连着：只列有开着的数据来源的小应用
         assertEquals(listOf(on), NoticeFeedDispatcher.feedApps({ true }, entries, store::manifest).map { it.first })
         // 一个小应用的清单读不出来不挡别的
         val other = parcelApp()

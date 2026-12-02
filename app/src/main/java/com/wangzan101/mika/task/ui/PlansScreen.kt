@@ -96,7 +96,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
     }
     fun refresh() { snapshot = TriggerRuntime.snapshot(context) }
     // 计划的结果由任务服务在后台写回,列表不会自己知道:有计划的结果还没定下来(「执行中」「结果待确认」)时隔一会儿重读,
-    // 定下来(比如小应用关着时一开始就失败、判完结局送达)就换成结果,不用退出再进
+    // 定下来(比如一开始就失败、判完结局送达)就换成结果,不用退出再进
     LaunchedEffect(Unit) {
         val runs = PlanRunsInFlight()
         while (true) {

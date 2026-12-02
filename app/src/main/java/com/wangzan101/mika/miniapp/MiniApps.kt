@@ -59,7 +59,6 @@ import java.util.UUID
 /**
  * 小应用的运行时，一个进程一份：存储（`files/miniapps/`，系统 SQLite）、唯一的 [MiniAppSaver]、端口。
  * 库连接和动作引擎每次调用现从 [store] 取（回退、存新版本后会换），这里不留。
- * 后面各处接线（能力、索引、入口、数据来源）都先看 [enabled]。
  */
 class MiniApps private constructor(context: Context) {
     private val app = context.applicationContext
@@ -86,9 +85,6 @@ class MiniApps private constructor(context: Context) {
     init {
         store.onChange = { id -> _changes.update { it + (id to store.dataVersion(id)) } }
     }
-
-    /** 总开关（设置里的「小应用」）。 */
-    fun enabled(): Boolean = FeatureFlags.get(app).miniApps()
 
     /**
      * 一次任务用的端口（见 [MiniAppTaskPort]）：和 [port] 一样，存好、写进去之后回调 [onMark]，对话页据此画卡片。
@@ -185,11 +181,10 @@ class MiniApps private constructor(context: Context) {
     }
 
     /**
-     * 开局上下文里的小应用索引（设计稿 §10.2）。关着为 null；[scope] 给了只列那一个；
+     * 开局上下文里的小应用索引（设计稿 §10.2）。[scope] 给了只列那一个；
      * 否则列全部，这次对话绑定了小应用时后面接它的名片。
      */
     fun index(task: String, conversationId: String, scope: String?): String? {
-        if (!enabled()) return null
         val now = store.clock()
         if (scope != null) return ContextBuilder.miniAppIndex(port.list().filter { it.id == scope }, task, now)
         val bound = boundTo(conversationId)
@@ -200,21 +195,18 @@ class MiniApps private constructor(context: Context) {
 
     /**
      * 给前台的小应用清单（[MiniAppIndex.desk]）：名字和 forMika，按用户这句话 [said] 排。前台每次调模型前都要，
-     * 所以只读登记、不开库数行数，清单按版本记住不重读（[DeskApps]）；一个清单读不出照样列名字。关着、没有小应用为 null。读盘，后台调。
+     * 所以只读登记、不开库数行数，清单按版本记住不重读（[DeskApps]）；一个清单读不出照样列名字。没有小应用为 null。读盘，后台调。
      */
-    fun deskIndex(said: String): String? {
-        if (!enabled()) return null
-        return MiniAppIndex.desk(deskApps.list(), said, store.clock())
-    }
+    fun deskIndex(said: String): String? = MiniAppIndex.desk(deskApps.list(), said, store.clock())
 
     private val deskApps by lazy { DeskApps(store) }
 
     /**
-     * 改进信号（设计稿 §11.5）：交出回答之后在后台起草一条建议。暂停着、总开关关着都不做；失败只记日志。
+     * 改进信号（设计稿 §11.5）：交出回答之后在后台起草一条建议。暂停着不做；失败只记日志。
      * 信号里没带用户这次的话，提示里用户的话给空（核心的 [com.wangzan101.mika.core.miniapp.MiniAppPort.signals] 只传 id 和信号）。
      */
     private fun onSignals(id: String, signals: Set<String>) {
-        if (signals.isEmpty() || !enabled() || MikaPause.get(app).paused()) return
+        if (signals.isEmpty() || MikaPause.get(app).paused()) return
         MemoryRuntime.of(app).scope.launch(Dispatchers.IO) {
             try {
                 drafting.withLock { draft(id, signals) }
@@ -440,23 +432,13 @@ class MiniApps private constructor(context: Context) {
 
         /**
          * 这次运行开局要不要小应用索引（设计稿 §10.2）：用户在场的来源（Ui、Channel、Mcp）要，数据来源的 Run（[scope] 不为 null）
-         * 要它自己那一个；普通定时、子任务、条件检查都不要。总开关由 [index] 自己看。
+         * 要它自己那一个；普通定时、子任务、条件检查都不要。
          */
         fun indexWanted(origin: RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
             !conditionCheck && (scope != null || origin in USER_PRESENT)
 
-        /**
-         * 数据来源的 Run（[scope] 不为 null）此刻该不该跑：总开关关着就不跑，以「小应用已关闭」失败。
-         * 进门时和排队后真正开跑时都要问；普通任务不看开关；读不到开关（不该发生）当开着，不因为这一步把计划跑挂。
-         */
-        fun feedRunBlocked(scope: String?, enabled: () -> Boolean): Boolean =
-            scope != null && !runCatching(enabled).getOrDefault(true)
-
-        /**
-         * 这次任务装不装小应用工具（设计稿 §10.1）：条件检查不装、也不去读开关；其余（含子任务、定时）跟着总开关。
-         * 读开关出错由调用处当「没有」处理，不挡任务。
-         */
-        fun toolsWanted(conditionCheck: Boolean, enabled: () -> Boolean): Boolean = !conditionCheck && enabled()
+        /** 这次任务装不装小应用工具（设计稿 §10.1）：条件检查不装，其余（含子任务、定时）都装。 */
+        fun toolsWanted(conditionCheck: Boolean): Boolean = !conditionCheck
 
         /**
          * [delete] 的几步和先后：撤计划 → 停用快捷方式 → 从胶囊拿下 → 删存储。撤计划抛出就到此为止（往外抛、什么都不删）；

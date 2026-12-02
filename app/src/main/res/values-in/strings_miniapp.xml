@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Aplikasi mini</string>
-    <string name="miniapp_flag_sub">Alat kecil yang dibuat Mika untuk Anda dan menyimpan data. Jika dinonaktifkan, alat ini disembunyikan dan Mika tidak menggunakannya.</string>
-    <string name="miniapp_settings_open">Aplikasi mini saya</string>
     <string name="dev_miniapp_selftest">Uji mandiri aplikasi mini</string>
     <string name="dev_miniapp_selftest_sub">Periksa database ponsel dan uji coba halaman</string>
     <string name="dev_miniapp_selftest_running">Memeriksa…</string>
@@ -47,7 +45,6 @@
     <string name="dev_miniapp_samples">Pasang aplikasi mini contoh</string>
     <string name="dev_miniapp_samples_sub">Tambahkan buku pengeluaran, pemantau harga, dan kode paket, lalu buka buku pengeluaran</string>
     <string name="dev_miniapp_samples_failed">Gagal memasang: %1$s</string>
-    <string name="miniapp_closed">Aplikasi mini dinonaktifkan</string>
     <string name="miniapp_new">Baru</string>
     <string name="miniapp_list_empty">Belum ada aplikasi mini. Beri tahu Mika apa yang kamu perlukan, dan Mika akan membuatkannya.</string>
     <string name="miniapp_new_draft">"Buatkan aplikasi mini: "</string>
@@ -62,7 +59,6 @@
     <string name="miniapp_chat_undo">Urungkan</string>
     <string name="miniapp_chat_undo_failed">Tidak dapat diurungkan</string>
     <string name="miniapp_chat_open">Buka %1$s</string>
-    <string name="miniapp_feed_off">Aplikasi mini dinonaktifkan</string>
     <string name="miniapp_plan_belongs">Bagian dari %1$s</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <string name="miniapp_menu_feeds">Sumber data</string>

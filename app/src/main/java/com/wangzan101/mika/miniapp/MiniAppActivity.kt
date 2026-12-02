@@ -88,7 +88,7 @@ import java.io.File
 
 /**
  * 一个小应用的界面（设计稿 §8）：外框是 [MiniAppScaffold]，里面一个 WebView 跑当前版本的页面，页面经 [MiniAppBridge] 用数据。
- * 每个小应用在最近任务里各占一格（intent 按 id 区分）；总开关关着、小应用不在了就提示一句关掉。
+ * 每个小应用在最近任务里各占一格（intent 按 id 区分）；小应用不在了就提示一句关掉。
  * 存了新版本、深浅色或强调色变了、渲染进程没了都换一个新的 WebView；数据变了只通知页面重查。
  */
 class MiniAppActivity : ComponentActivity() {
@@ -112,7 +112,7 @@ class MiniAppActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val entry = intent.getStringExtra(EXTRA_APP)?.takeIf { mini.enabled() }?.let(mini.store::entry)
+        val entry = intent.getStringExtra(EXTRA_APP)?.let(mini.store::entry)
         if (entry == null) {
             gone()
             return
@@ -140,9 +140,9 @@ class MiniAppActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /** 打不开了:总开关关着时说「小应用已关闭」(桌面快捷方式、胶囊那格还在),否则说这个小应用已经不在了。 */
+    /** 打不开了(桌面快捷方式、胶囊那格还在,小应用已经删了):说这个小应用已经不在了。 */
     private fun gone() {
-        Toast.makeText(this, if (mini.enabled()) R.string.miniapp_unavailable else R.string.miniapp_closed, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.miniapp_unavailable, Toast.LENGTH_SHORT).show()
         finishAndRemoveTask()
     }
 
@@ -152,7 +152,7 @@ class MiniAppActivity : ComponentActivity() {
         val version = mini.changes.collectAsState().value[appId]
         LaunchedEffect(version, resumes) {
             val now = withContext(Dispatchers.IO) { mini.store.entry(appId) }
-            if (now == null || !mini.enabled()) gone() else entry = now
+            if (now == null) gone() else entry = now
         }
         LaunchedEffect(entry.name) { setTaskDescription(ActivityManager.TaskDescription(entry.name)) }
         val paused by MikaPause.get(this).state.collectAsState()
@@ -682,15 +682,10 @@ class MiniAppActivity : ComponentActivity() {
         internal fun documentData(appId: String): String = "mika-miniapp://app/$appId"
 
         /**
-         * 从入口（侧栏、列表页、对话卡片、胶囊）打开 [appId]：总开关关着时只提示「小应用已关闭」，不开界面；
-         * 不是从界面里打开（胶囊在服务里）时另起任务。小应用不在了由界面自己提示并关掉。
+         * 从入口（列表页、对话卡片、胶囊）打开 [appId]：不是从界面里打开（胶囊在服务里）时另起任务。
+         * 小应用不在了由界面自己提示并关掉。
          */
         fun open(context: Context, appId: String) {
-            if (!MiniApps.get(context).enabled()) {
-                // 胶囊在服务里:按 App 语言取字
-                Toast.makeText(context, com.wangzan101.mika.i18n.tr(R.string.miniapp_closed), Toast.LENGTH_SHORT).show()
-                return
-            }
             val intent = intent(context, appId)
             if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "open $appId", it) }

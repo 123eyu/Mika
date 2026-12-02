@@ -43,7 +43,7 @@ import java.util.concurrent.TimeoutException
  * 按包名和正则挑出开着的通知类数据来源 → 取参数（命名组；写了 ai、还有列没取到时用轻量模型抽一次，选填的也补）→ 经 then 动作写入，
  * 来源记 `feed:<数据来源 id>`，不许 ask_mika。
  *
- * - [apps]：(小应用 id, 当前清单, 登记)；总开关关着时给空。只看 [FeedState.enabled] 的数据来源。
+ * - [apps]：(小应用 id, 当前清单, 登记)；退出了、没有开着的通知类数据来源时给空。只看 [FeedState.enabled] 的数据来源。
  * - [paused]：「暂停 Mika」期间不写，也不去问模型；这一条不记成办过，恢复后同一条再来照写。
  * - 同一条通知（同一个 key 加同样的正文）只办一次；记最近 [SEEN_MAX] 条，只在内存里。
  * - 通知正文是别的 App 写的：先截到 [MAX_TEXT] 个字；正则按条限时 [matchBudgetMs]（清单里的正则可能灾难性回溯，见 [match]），
@@ -292,12 +292,12 @@ class NoticeFeedDispatcher(
             feedApps({ NoticeFeedListener.keepBound(app) }, { MiniApps.get(app).store.list() }, { MiniApps.get(app).store.manifest(it) })
 
         /**
-         * 通知分发要看的小应用：[on]（总开关开着、没退出、有开着的通知类数据来源）不成立就给空，也不读登记；
+         * 通知分发要看的小应用：[on]（没退出、有开着的通知类数据来源）不成立就给空，也不读登记；
          * 否则列出有开着的数据来源的小应用和清单。
          */
         internal fun feedApps(on: () -> Boolean, entries: () -> List<MiniAppEntry>,
             manifest: (String) -> MiniAppManifest): List<Triple<String, MiniAppManifest, MiniAppEntry>> {
-            // 先看记在内存里的「有没有开着的通知类数据来源」（含总开关）：没有就不为每条通知读一遍登记
+            // 先看记在内存里的「有没有开着的通知类数据来源」（含退出）：没有就不为每条通知读一遍登记
             if (!on()) return emptyList()
             return entries().filter { e -> e.feeds.values.any { it.enabled } }.mapNotNull { e ->
                 // 一个小应用的清单读不出来不挡别的

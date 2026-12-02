@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Ứng dụng mini</string>
-    <string name="miniapp_flag_sub">Công cụ nhỏ Mika làm cho bạn và lưu dữ liệu. Khi tắt, chúng bị ẩn và Mika không dùng chúng.</string>
-    <string name="miniapp_settings_open">Ứng dụng mini của tôi</string>
     <string name="dev_miniapp_selftest">Tự kiểm tra ứng dụng mini</string>
     <string name="dev_miniapp_selftest_sub">Kiểm tra cơ sở dữ liệu trên điện thoại và chạy thử trang</string>
     <string name="dev_miniapp_selftest_running">Đang kiểm tra…</string>
@@ -47,7 +45,6 @@
     <string name="dev_miniapp_samples">Cài các ứng dụng mini mẫu</string>
     <string name="dev_miniapp_samples_sub">Thêm sổ chi tiêu, theo dõi giá và mã nhận hàng, rồi mở sổ chi tiêu</string>
     <string name="dev_miniapp_samples_failed">Không cài được: %1$s</string>
-    <string name="miniapp_closed">Ứng dụng mini đã tắt</string>
     <string name="miniapp_new">Tạo mới</string>
     <string name="miniapp_list_empty">Chưa có ứng dụng mini nào. Hãy nói với Mika bạn cần gì, Mika sẽ làm cho bạn.</string>
     <string name="miniapp_new_draft">"Làm cho tôi một ứng dụng mini: "</string>
@@ -62,7 +59,6 @@
     <string name="miniapp_chat_undo">Hoàn tác</string>
     <string name="miniapp_chat_undo_failed">Không thể hoàn tác</string>
     <string name="miniapp_chat_open">Mở %1$s</string>
-    <string name="miniapp_feed_off">Ứng dụng mini đang tắt</string>
     <string name="miniapp_plan_belongs">Thuộc %1$s</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <string name="miniapp_menu_feeds">Nguồn dữ liệu</string>

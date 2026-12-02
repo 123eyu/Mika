@@ -12,7 +12,7 @@ class PlanFailureReasonTest {
 
     /** 计划页显示失败原因（设计稿 §17 第 2 条）：没成功的那一次记下了原因就带上。 */
     @Test fun failedWindowShowsItsRecordedReason() {
-        assertEquals("小应用已关闭", failedReason(window(TriggerWindowState.Failed, "小应用已关闭")))
+        assertEquals("模型没配好", failedReason(window(TriggerWindowState.Failed, "模型没配好")))
     }
 
     /** 没记原因（或只有空白）的照旧只写「没成功」；原因里的换行压成一行，列表里不撑高。 */

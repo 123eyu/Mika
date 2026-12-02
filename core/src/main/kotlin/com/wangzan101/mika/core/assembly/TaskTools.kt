@@ -197,7 +197,7 @@ fun toolDispatcher(
     pluginArgsDir: File = File(System.getProperty("java.io.tmpdir"), "mika-plugin-args"),
     /** Streams a document from a system-granted folder to this task's workspace. */
     folderFileImporter: FolderFileImporter? = null,
-    /** 小应用;为空(总开关关着、条件检查的 Run)时不装 miniapp 能力。 */
+    /** 小应用;为空(条件检查的 Run、取不到端口)时不装 miniapp 能力。 */
     miniapps: com.wangzan101.mika.core.miniapp.MiniAppPort? = null,
     /** 下载别人分享的技能;给了才提供 skill_import。 */
     skillFetch: com.wangzan101.mika.core.learn.skills.SkillFetch? = null,

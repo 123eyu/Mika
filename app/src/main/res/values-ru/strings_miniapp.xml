@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="miniapp_flag_title">Мини-приложения</string>
-    <string name="miniapp_flag_sub">Небольшие инструменты, которые Mika создаёт для вас и в которых хранятся данные. Если выключить, они скрыты и Mika их не использует.</string>
-    <string name="miniapp_settings_open">Мои мини-приложения</string>
     <string name="dev_miniapp_selftest">Самопроверка мини-приложений</string>
     <string name="dev_miniapp_selftest_sub">Проверка базы данных телефона и пробного запуска страницы</string>
     <string name="dev_miniapp_selftest_running">Проверка…</string>
@@ -47,7 +45,6 @@
     <string name="dev_miniapp_samples">Установить примеры мини-приложений</string>
     <string name="dev_miniapp_samples_sub">Добавить учёт расходов, отслеживание цен и коды посылок и открыть учёт расходов</string>
     <string name="dev_miniapp_samples_failed">Не удалось установить: %1$s</string>
-    <string name="miniapp_closed">Мини-приложения отключены</string>
     <string name="miniapp_new">Создать</string>
     <string name="miniapp_list_empty">Мини-приложений пока нет. Расскажите Mika, что вам нужно, и он его сделает.</string>
     <string name="miniapp_new_draft">"Сделай мне мини-приложение: "</string>
@@ -62,7 +59,6 @@
     <string name="miniapp_chat_undo">Отменить</string>
     <string name="miniapp_chat_undo_failed">Не удалось отменить</string>
     <string name="miniapp_chat_open">Открыть «%1$s»</string>
-    <string name="miniapp_feed_off">Мини-приложения выключены</string>
     <string name="miniapp_plan_belongs">Часть «%1$s»</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <string name="miniapp_menu_feeds">Источники данных</string>

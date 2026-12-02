@@ -249,12 +249,11 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
 }
 
 /**
- * 钉在四格里的小应用:开着总开关时打开它的界面(另起一个任务,和 Mika 主界面分开);关着时只提示「小应用已关闭」。
+ * 钉在四格里的小应用:打开它的界面(另起一个任务,和 Mika 主界面分开)。
  * 小应用已经删了时由界面自己提示「不在了」并关掉。
  */
 private fun CapsuleController.openMiniApp(id: String?) {
     if (id == null) return
-    // 关着总开关时只提示,见 MiniAppActivity.open
     MiniAppActivity.open(context, id)
 }
 

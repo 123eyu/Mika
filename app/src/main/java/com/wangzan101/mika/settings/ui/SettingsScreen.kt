@@ -130,7 +130,7 @@ fun SettingsScreen(
     onOpenFiles: () -> Unit = {},
     onOpenPersonal: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
-    /** 小应用列表页;总开关开着时设置里才有这一行。 */
+    /** 小应用列表页(设置「能力」里「小应用」一行)。 */
     onOpenMiniApps: () -> Unit = {},
     /** 任务运行里的「自主模式」:当前值和换它的办法。 */
     autonomous: Boolean = false,
@@ -210,7 +210,6 @@ fun SettingsScreen(
     val flags = remember { FeatureFlags.get(context) }
     var personalStart by remember { mutableStateOf(flags.personalStart()) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
-    var miniApps by remember { mutableStateOf(flags.miniApps()) }
     var parallelMax by remember { mutableIntStateOf(flags.parallelMax()) }
     var keepScreenOn by remember { mutableStateOf(flags.keepScreenOn()) }
     val pocketPrefs = remember { context.getSharedPreferences(com.wangzan101.mika.pocket.PocketGuardManager.PREFS, 0) }
@@ -306,8 +305,7 @@ fun SettingsScreen(
             is SettingsDestination.ModelRoute -> onOpenModelRoute?.invoke(d.route)
             SettingsDestination.Plans -> onOpenPlans()
             SettingsDestination.Files -> onOpenFiles()
-            // 总开关关着时没有列表页,回首页让人看到那个开关
-            SettingsDestination.MiniApps -> if (miniApps) onOpenMiniApps() else searchQuery = ""
+            SettingsDestination.MiniApps -> onOpenMiniApps()
             SettingsDestination.Personal -> onOpenPersonal()
             SettingsDestination.Personas -> onOpenPersonas?.invoke()
             SettingsDestination.Memory -> onOpenMemory?.invoke()
@@ -347,12 +345,6 @@ fun SettingsScreen(
             onPersonalStart = { flags.setPersonalStart(it); personalStart = it },
             splashSkip = splashSkip,
             onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
-            miniApps = miniApps,
-            onMiniApps = {
-                flags.setMiniApps(it); miniApps = it
-                // 通知数据来源跟着总开关:开着要监听连着,关了不要
-                scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(context) }
-            },
             autoArchiveDays = autoArchiveDays,
             onOpenAutoArchive = { editingAutoArchive = true },
             onOpenMemory = onOpenMemory,
@@ -609,7 +601,7 @@ internal fun SettingsContent(
     onOpenFiles: () -> Unit = {},
     onOpenPersonal: () -> Unit = {},
     onOpenPlans: () -> Unit = {},
-    /** 小应用列表页;总开关开着时设置里才有这一行。 */
+    /** 小应用列表页(设置「能力」里「小应用」一行)。 */
     onOpenMiniApps: () -> Unit = {},
     versionName: String = "",
     updateVersion: String? = null,
@@ -618,9 +610,6 @@ internal fun SettingsContent(
     onPersonalStart: ((Boolean) -> Unit)? = null,
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
-    /** 小应用总开关；[onMiniApps] 为 null 时不显示这一行。 */
-    miniApps: Boolean = true,
-    onMiniApps: ((Boolean) -> Unit)? = null,
     /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭。 */
     autoArchiveDays: Int = 0,
     onOpenAutoArchive: () -> Unit = {},
@@ -679,19 +668,10 @@ internal fun SettingsContent(
                 RowChevron()
             }
             ListRow(MikaIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) { RowChevron() }
-            // 小应用总开关：关掉后入口、索引、能力都不出现（各处看 MiniApps.enabled()）
-            onMiniApps?.let { change ->
-                val label = stringResource(R.string.miniapp_flag_title)
-                ListRow(MikaIcons.Apps, label, stringResource(R.string.miniapp_flag_sub)) {
-                    MikaSwitch(miniApps, change, Modifier.semantics { contentDescription = label })
-                }
-                if (miniApps) {
-                    // 小应用的入口在这里（列表页能新建、导入、管理）
-                    ListRow(MikaIcons.Apps, stringResource(R.string.miniapp_settings_open), onClick = onOpenMiniApps) { RowChevron() }
-                    // 小应用目录的仓库（设计稿 §12.3），默认空
-                    com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
-                }
-            }
+            // 小应用的入口在这里（列表页能新建、导入、管理）
+            ListRow(MikaIcons.Apps, stringResource(R.string.miniapp_flag_title), onClick = onOpenMiniApps) { RowChevron() }
+            // 小应用目录的仓库（设计稿 §12.3），默认空
+            com.wangzan101.mika.miniapp.ui.MiniAppRepoRow()
             if (personalStart) {
                 ListRow(MikaIcons.Message, stringResource(R.string.drawer_personal), onClick = onOpenPersonal) { RowChevron() }
             }

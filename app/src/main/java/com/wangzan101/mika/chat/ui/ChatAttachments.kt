@@ -78,13 +78,10 @@ import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.ui.theme.MikaRadius
 import com.wangzan101.mika.ui.theme.MikaShapes
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.MiniAppPackage
 import com.wangzan101.mika.miniapp.MiniAppImportActivity
 import com.wangzan101.mika.miniapp.MiniAppTransfer
-import com.wangzan101.mika.miniapp.MiniApps
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.MikaButton
@@ -357,15 +354,10 @@ internal fun SentAttachments(parsed: AttachmentMessage.Parsed, conversationId: S
     }
 }
 
-/**
- * 发出的 `.mikaapp` 附件下面的「导入为小应用」（小应用开关开着才有）：读出附件交给导入页，先给人看再装。
- * 开关在后台读，读附件也在后台。
- */
+/** 发出的 `.mikaapp` 附件下面的「导入为小应用」：读出附件（在后台）交给导入页，先给人看再装。 */
 @Composable
 private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
     val context = LocalContext.current
-    val on by produceState(false) { value = withContext(Dispatchers.IO) { MiniApps.get(context).enabled() } }
-    if (!on) return
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     MikaButton(

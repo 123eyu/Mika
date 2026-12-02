@@ -67,31 +67,24 @@ internal fun miniAppChatItems(marks: List<MiniAppMark>): List<MiniAppChatItem> {
 /**
  * 回答下面的小应用卡片(设计稿 §8.4):`miniapp_save` 存好的画成一张卡片(图标、名字,点了打开);`miniapp_run` 写进去的
  * 画成「已记进<名字> · 撤销」一行,点名字打开,点撤销在后台撤掉那一批,撤掉后换成「已撤销」,不能再点。
- * 总开关关着时都只是一行字,点不了、没有撤销。
  */
 @Composable
 fun MiniAppCards(marks: List<MiniAppMark>) {
     val context = LocalContext.current
-    val mini = remember { MiniApps.get(context) }
-    val enabled = remember(marks) { mini.enabled() }
     val items = remember(marks) { miniAppChatItems(marks) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item ->
             when (item) {
-                is MiniAppChatItem.Card -> AppCard(item, enabled) { MiniAppActivity.open(context, item.id) }
-                is MiniAppChatItem.Wrote -> WroteLine(item, enabled)
+                is MiniAppChatItem.Card -> AppCard(item) { MiniAppActivity.open(context, item.id) }
+                is MiniAppChatItem.Wrote -> WroteLine(item)
             }
         }
     }
 }
 
 @Composable
-private fun AppCard(item: MiniAppChatItem.Card, enabled: Boolean, onOpen: () -> Unit) {
+private fun AppCard(item: MiniAppChatItem.Card, onOpen: () -> Unit) {
     val c = MikaTheme.colors
-    if (!enabled) {
-        Text(item.name, style = MikaType.Body, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        return
-    }
     Row(
         Modifier.fillMaxWidth().cardSurface(c, MikaShapes.Card).clip(MikaShapes.Card)
             .clickable(onClickLabel = stringResource(R.string.miniapp_chat_open, item.name), role = Role.Button, onClick = onOpen)
@@ -110,15 +103,11 @@ private fun AppCard(item: MiniAppChatItem.Card, enabled: Boolean, onOpen: () -> 
 }
 
 @Composable
-private fun WroteLine(item: MiniAppChatItem.Wrote, enabled: Boolean) {
+private fun WroteLine(item: MiniAppChatItem.Wrote) {
     val c = MikaTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val text = stringResource(R.string.miniapp_chat_wrote, item.name)
-    if (!enabled) {
-        Text(text, style = MikaType.Hint, color = c.ink2)
-        return
-    }
     // 撤掉了(这次打开对话里点的)就不再给撤销;重开对话后再点,端口回「已经撤销过」时同样换成「已撤销」
     var undone by rememberSaveable(item.id, item.batch) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }

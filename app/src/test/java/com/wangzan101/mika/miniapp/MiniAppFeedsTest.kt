@@ -200,27 +200,9 @@ class MiniAppFeedsTest {
         assertFalse(MiniApps.indexWanted(RunOrigin.Trigger, "ledger-3f9a", conditionCheck = true))
     }
 
-    @Test fun feedRunIsStoppedWheneverItStartsWhileMiniAppsAreOff() {
-        // 进门时、排队后放出来真正开跑时都问这一句：数据来源的 Run 在总开关关着时不跑
-        var asked = 0
-        assertTrue(MiniApps.feedRunBlocked("ledger-3f9a") { asked++; false })
-        assertFalse(MiniApps.feedRunBlocked("ledger-3f9a") { asked++; true })
-        assertEquals(2, asked)
-        // 普通任务不看开关
-        assertFalse(MiniApps.feedRunBlocked(null) { asked++; false })
-        assertEquals(2, asked)
-        // 读不到开关当开着：不因为这一步把计划跑挂
-        assertFalse(MiniApps.feedRunBlocked("ledger-3f9a") { error("prefs gone") })
-    }
-
-    @Test fun taskGetsMiniAppToolsOnlyWhenOnAndNotAConditionCheck() {
-        // 条件检查只读、只看条件，不装小应用工具，也不去读开关
-        var asked = 0
-        assertFalse(MiniApps.toolsWanted(conditionCheck = true) { asked++; true })
-        assertEquals(0, asked)
-        // 其余任务（含子任务、定时）跟着总开关
-        assertTrue(MiniApps.toolsWanted(conditionCheck = false) { asked++; true })
-        assertFalse(MiniApps.toolsWanted(conditionCheck = false) { asked++; false })
-        assertEquals(2, asked)
+    @Test fun taskGetsMiniAppToolsUnlessItIsAConditionCheck() {
+        // 条件检查只读、只看条件，不装小应用工具；其余任务（含子任务、定时）都装
+        assertFalse(MiniApps.toolsWanted(conditionCheck = true))
+        assertTrue(MiniApps.toolsWanted(conditionCheck = false))
     }
 }

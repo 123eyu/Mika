@@ -5,12 +5,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
-import com.wangzan101.mika.R
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.PackageException
 import com.wangzan101.mika.core.miniapp.PackageProblem
@@ -24,7 +22,7 @@ import com.wangzan101.mika.ui.theme.systemBarsFor
 /**
  * 添加小应用（设计稿 §12.2）。三种来路：别的 App 用「打开方式」「分享」给的 `.mikaapp`（只收别的 App 的 content:// 地址，
  * 见 [MiniAppTransfer.acceptsUri]），列表页「导入」选的文件，以及应用内放下的包（对话里的附件、目录下载的，
- * 见 [MiniAppTransfer.handoff]）。都先在导入页给人看，点了添加才装；小应用总开关关着时只提示一句就关掉。
+ * 见 [MiniAppTransfer.handoff]）。都先在导入页给人看，点了添加才装。
  */
 class MiniAppImportActivity : ComponentActivity() {
     private var handoffKey: String? = null
@@ -36,11 +34,6 @@ class MiniAppImportActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (!MiniApps.get(this).enabled()) {
-            Toast.makeText(this, R.string.miniapp_closed, Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
         handoffKey = intent.getStringExtra(EXTRA_HANDOFF)
         val handed = handoffKey?.let(MiniAppTransfer::handed)
         val uri = if (handoffKey == null) incoming(intent) else null

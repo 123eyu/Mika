@@ -63,9 +63,9 @@ class McpRuntime(
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
         paused = com.wangzan101.mika.settings.MikaPause.get(context), log = taskLog,
-        // 小应用的工具跟着总开关走:每次请求现看,关着就不给;取不到端口也只是没有这些工具
+        // 小应用的工具:每次请求现取端口,取不到也只是没有这些工具
         miniapps = {
-            runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).takeIf { it.enabled() }?.port }
+            runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).port }
                 .onFailure { android.util.Log.w("McpRuntime", "mini apps unavailable over MCP", it) }.getOrNull()
         },
         // 电脑交来的 .mikaapp 和导入页走同一条路（清绑定、保存器的检查和试跑、带的数据照样核对后拷进去），来源记导入
