@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.miniapp
 
 import com.wangzan101.mika.core.agent.AgentLoop
+import com.wangzan101.mika.core.agent.ContextBuilder
 import com.wangzan101.mika.core.assembly.toolDispatcher
 import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.ChatModel
@@ -58,11 +59,11 @@ class RequestSizeTest {
 
     private val task = "定个 9 点的闹钟"
 
-    /** 用户在场的任务开局一次请求的大小；[withMiniApps] 时装上小应用工具、给开局索引（和 App 里 MiniApps.index 同一套渲染）。 */
+    /** 用户在场的任务开局一次请求的大小；[withMiniApps] 时装上小应用工具、给开局索引（和 App 里 MiniApps.index 同一个 ContextBuilder.miniAppIndex）。 */
     private fun requestTokens(withMiniApps: Boolean): Int = runBlocking {
         val spec = RunSpec(RunId("r1"), task, "conv-1", provenance = RunProvenance(RunOrigin.Ui))
         val d = if (withMiniApps) toolDispatcher(LocScreen(), runSpec = spec, miniapps = port) else toolDispatcher(LocScreen(), runSpec = spec)
-        val index = if (withMiniApps) MiniAppIndex.render(port.list(), task, store.clock()) else null
+        val index = if (withMiniApps) ContextBuilder.miniAppIndex(port.list(), task, store.clock()) else null
         val model = Recorder()
         AgentLoop(model, d, "B", miniapps = index).run(task)
         model.tokens

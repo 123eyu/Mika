@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.capsule.CapsuleLauncher
+import com.wangzan101.mika.core.agent.ContextBuilder
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.ColType
 import com.wangzan101.mika.core.miniapp.ColumnDecl
@@ -190,9 +191,9 @@ class MiniApps private constructor(context: Context) {
     fun index(task: String, conversationId: String, scope: String?): String? {
         if (!enabled()) return null
         val now = store.clock()
-        if (scope != null) return MiniAppIndex.render(port.list().filter { it.id == scope }, task, now)
+        if (scope != null) return ContextBuilder.miniAppIndex(port.list().filter { it.id == scope }, task, now)
         val bound = boundTo(conversationId)
-        val lines = MiniAppIndex.render(port.list(), task, now, bound = bound) ?: return null
+        val lines = ContextBuilder.miniAppIndex(port.list(), task, now, bound = bound) ?: return null
         val card = bound?.let(port::card) ?: return lines
         return "$lines\n\n$card"
     }

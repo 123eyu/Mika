@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.miniapp
 
+import com.wangzan101.mika.core.agent.ContextBuilder
+import com.wangzan101.mika.core.agent.ContextKind
 import com.wangzan101.mika.core.model.TokenEstimate
 import com.wangzan101.mika.core.prompt.Feedback
 import org.junit.Assert.assertEquals
@@ -7,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class MiniAppIndexTest {
     private val day = 24L * 3600 * 1000
@@ -105,6 +108,24 @@ class MiniAppIndexTest {
         // 最近更新的先放:放进去的正好是更新最晚的那几个
         val kept = text.lines().mapNotNull { Regex("^app(\\d+)-").find(it)?.groupValues?.get(1)?.toInt() }.toSet()
         assertEquals(((40 - shown + 1)..40).toSet(), kept)
+    }
+
+    // 预算管的是这段在请求里的大小：连开局上下文的外壳一起不超过预算。id 带随机尾巴、更新时间相同时按 id 排，
+    // 放进去的组合每次不同，剩下的余量也不同；换多少种 id 都不能因为外壳超出去
+    @Test fun budgetCountsTheEnvelopeItIsSentIn() {
+        val samples = listOf("账本" to "用户说花了多少钱时用「记一笔」", "价格盯梢" to "用户问价格变了没有时用「最新价」",
+            "取件码面板" to "用户问有没有快递没取时用「待取」")
+        repeat(300) { seed ->
+            val rnd = Random(seed)
+            val apps = (1..30).map { i ->
+                val (name, forMika) = samples[i % samples.size]
+                app("app-" + "%04x".format(rnd.nextInt(0x10000)), "$name $i", forMika, mapOf("entries" to rnd.nextInt(1000)), updatedMs = day)
+            }
+            val text = ContextBuilder.miniAppIndex(apps, "定个 9 点的闹钟", now)!!
+            val sent = TokenEstimate.of(ContextBuilder.envelope(ContextKind.MiniApps, ContextBuilder.MINIAPPS_SOURCE, text))
+            assertTrue("seed $seed: $sent", sent <= MiniAppIndex.BUDGET_TOKENS)
+            assertTrue(text, "more" in text.lines().last())
+        }
     }
 
     @Test fun forMikaIsClipped() {

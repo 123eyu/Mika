@@ -1,6 +1,8 @@
 package com.wangzan101.mika.core.agent
 
 import com.wangzan101.mika.core.learn.memory.MemoryContext
+import com.wangzan101.mika.core.miniapp.IndexApp
+import com.wangzan101.mika.core.miniapp.MiniAppIndex
 import com.wangzan101.mika.core.model.TokenEstimate
 import com.wangzan101.mika.core.learn.knowledge.KnowledgeEntry
 import com.wangzan101.mika.core.learn.knowledge.SiteCommandFile
@@ -149,7 +151,7 @@ class ContextBuilder(
         val fresh = knowledge.filter { it.body != null && injected.size < budget.maxKnowledge && injected.add(it.name to it.surface) }
         fresh.forEach { pieces += knowledgePiece(it, knowledgeNote, withLinks) }
         // 不给 clip:索引自己已经限过长(600 token),而且别人写的那段套着不可信标记,从中间截会丢掉结束标记
-        miniapps?.let { pieces += Piece(ContextKind.MiniApps, "mini apps", body = it) }
+        miniapps?.let { pieces += Piece(ContextKind.MiniApps, MINIAPPS_SOURCE, body = it) }
         skillsIndex?.let { pieces += Piece(ContextKind.SkillsIndex, "knowledge and skills index", body = it) }
 
         val kept = fit(pieces)
@@ -298,6 +300,16 @@ class ContextBuilder(
             return if (flat.length <= EXCERPT_CHARS) flat else flat.take(EXCERPT_CHARS).trimEnd() + "…"
         }
         private val WEEKDAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+        /** 开局上下文里小应用索引那段的来源名。 */
+        const val MINIAPPS_SOURCE = "mini apps"
+
+        /**
+         * 开局的小应用索引([MiniAppIndex.render]),预算连这段在请求里的外壳一起算:有了这段,请求最多多出
+         * [MiniAppIndex.BUDGET_TOKENS]。App 侧和测试都从这里拿,和真发出去的是同一个样子。
+         */
+        fun miniAppIndex(apps: List<IndexApp>, task: String, nowMs: Long, bound: String? = null): String? =
+            MiniAppIndex.render(apps, task, nowMs, bound = bound, wrap = { envelope(ContextKind.MiniApps, MINIAPPS_SOURCE, it) })
 
         /** 统一外壳。正文里的结束标签转义掉,外壳不会被正文提前合上。 */
         fun envelope(kind: ContextKind, source: String, body: String): String =

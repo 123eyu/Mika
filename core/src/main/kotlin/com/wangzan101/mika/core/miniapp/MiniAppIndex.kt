@@ -11,7 +11,8 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * 排序：这次的话里提到了名字的 → 最近 7 天用过的（用得越近越前）→ 其余（更新得越近越前），同一档里按 id。
  * 别人写的（导入的）另起一段，段首标明只当参考，整段套不可信标记。整份不超过 [BUDGET_TOKENS]：
- * 按上面的次序一行行放，放不下就停，末尾写还有几个没列。
+ * 按上面的次序一行行放，放不下就停，末尾写还有几个没列。预算按发出去的样子算（套上调用方给的外壳），
+ * 所以有了这段，请求最多多出预算这么多。
  */
 object MiniAppIndex {
     const val BUDGET_TOKENS = 600
@@ -24,7 +25,8 @@ object MiniAppIndex {
 
     /**
      * 没有小应用为 null。[bound] 是这次对话绑定的小应用：它的名片由 App 侧接在索引后面，这里不管
-     * （参数留着，和设计稿 §10.2 的接口一致）。
+     * （参数留着，和设计稿 §10.2 的接口一致）。[wrap] 是这段发给模型时套的外壳（开局上下文的那层标签），
+     * 预算连外壳一起算；开局用的是 `ContextBuilder.miniAppIndex`，已经套好。
      */
     fun render(
         apps: List<IndexApp>,
@@ -32,8 +34,9 @@ object MiniAppIndex {
         nowMs: Long,
         budgetTokens: Int = BUDGET_TOKENS,
         @Suppress("UNUSED_PARAMETER") bound: String? = null,
+        wrap: (String) -> String = { it },
     ): String? {
-        return fit(apps, task, nowMs, budgetTokens) { kept, dropped -> text(kept, dropped, ::line, "miniapp.index_more") }
+        return fit(apps, task, nowMs, budgetTokens, wrap) { kept, dropped -> text(kept, dropped, ::line, "miniapp.index_more") }
     }
 
     /**
@@ -41,9 +44,9 @@ object MiniAppIndex {
      * 放不下写还有几个，都和 [render] 一样，只是不提 miniapp_open。没有小应用为 null。
      */
     fun desk(apps: List<IndexApp>, said: String, nowMs: Long, budgetTokens: Int = DESK_BUDGET_TOKENS): String? =
-        fit(apps, said, nowMs, budgetTokens) { kept, dropped -> text(kept, dropped, ::deskLine, "miniapp.desk_index_more") }
+        fit(apps, said, nowMs, budgetTokens, { it }) { kept, dropped -> text(kept, dropped, ::deskLine, "miniapp.desk_index_more") }
 
-    private fun fit(apps: List<IndexApp>, task: String, nowMs: Long, budgetTokens: Int,
+    private fun fit(apps: List<IndexApp>, task: String, nowMs: Long, budgetTokens: Int, wrap: (String) -> String,
         text: (List<IndexApp>, Int) -> String): String? {
         if (apps.isEmpty()) return null
         val ordered = apps.sortedWith(order(task, nowMs))
@@ -51,7 +54,7 @@ object MiniAppIndex {
         // 超预算就不再加行（不跳过去找更短的）：放进去的始终是排在最前的那几个
         for (app in ordered) {
             val trial = kept + app
-            if (TokenEstimate.of(text(trial, ordered.size - trial.size)) > budgetTokens) break
+            if (TokenEstimate.of(wrap(text(trial, ordered.size - trial.size))) > budgetTokens) break
             kept += app
         }
         return text(kept, ordered.size - kept.size)
