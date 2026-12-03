@@ -211,6 +211,7 @@ fun SettingsScreen(
     val wechatState by wechat.state.collectAsState()
     val telegram = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).telegram }
     val telegramState by telegram.state.collectAsState()
+    val discord = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).discord }
     val mikaPaused by com.wangzan101.mika.settings.MikaPause.get(context).state.collectAsState()
     val flags = remember { FeatureFlags.get(context) }
     var personalStart by remember { mutableStateOf(flags.personalStart()) }
@@ -341,6 +342,8 @@ fun SettingsScreen(
             onOpenWechat = { page = SettingsPage.Wechat },
             telegramState = telegramState, telegramBound = telegram.store.account() != null,
             onOpenTelegram = { page = SettingsPage.Telegram },
+            discord = discord,
+            onOpenDiscord = { page = SettingsPage.Discord },
             onOpenProactive = { page = SettingsPage.Proactive },
             onOpenAppAccess = { page = SettingsPage.AppAccess },
             onOpenSmsLogin = { page = SettingsPage.SmsLogin },
@@ -390,6 +393,7 @@ fun SettingsScreen(
         SettingsPage.SmsLogin -> SmsLoginSettingsScreen(onBack = back)
         SettingsPage.Wechat -> WechatSettingsScreen(wechat, onBack = back)
         SettingsPage.Telegram -> TelegramSettingsScreen(telegram, onBack = back)
+        SettingsPage.Discord -> com.wangzan101.mika.discord.ui.DiscordSettingsScreen(discord, onBack = back)
         SettingsPage.PhoneOps -> PhoneOpsScreen(
             status, androidRelease, onProblem,
             onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) }, onBack = back,
@@ -588,6 +592,8 @@ internal fun SettingsContent(
     telegramState: TelegramConnectionState = TelegramConnectionState.NeedsBinding,
     telegramBound: Boolean = false,
     onOpenTelegram: () -> Unit = {},
+    discord: com.wangzan101.mika.discord.DiscordRuntime? = null,
+    onOpenDiscord: () -> Unit = {},
     /** 「主动能力」的入口,在「微信」和「任务运行」之间。 */
     onOpenProactive: () -> Unit = {},
     onOpenAppAccess: () -> Unit = {},
@@ -668,6 +674,16 @@ internal fun SettingsContent(
             ListRow(MikaIcons.Message, stringResource(R.string.telegram_title), onClick = onOpenTelegram) {
                 TelegramEntryStatus(telegramState, telegramBound)
                 RowChevron()
+            }
+            if (discord != null) {
+                ListRow(MikaIcons.Message, stringResource(R.string.discord_title), onClick = onOpenDiscord) {
+                    Text(
+                        com.wangzan101.mika.discord.ui.DiscordEntryStatus(discord),
+                        style = com.wangzan101.mika.ui.theme.MikaType.Caption,
+                        color = MikaTheme.colors.ink3,
+                    )
+                    RowChevron()
+                }
             }
             ListRow(MikaIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) { RowChevron() }
             // 小应用的入口在这里（列表页能新建、导入、管理）

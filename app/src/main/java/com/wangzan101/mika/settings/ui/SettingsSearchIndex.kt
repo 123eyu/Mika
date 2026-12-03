@@ -60,6 +60,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, R.string.miniapp_flag_title, listOf(CAPABILITIES)),
         SettingsSearchEntry("wechat", Page(SettingsPage.Wechat), R.string.wechat_title, listOf(CAPABILITIES)),
         SettingsSearchEntry("telegram", Page(SettingsPage.Telegram), R.string.telegram_title, listOf(CAPABILITIES)),
+        SettingsSearchEntry("discord", Page(SettingsPage.Discord), R.string.discord_title, listOf(CAPABILITIES)),
         SettingsSearchEntry("proactive", Page(SettingsPage.Proactive), R.string.proactive_title, listOf(CAPABILITIES)),
         SettingsSearchEntry("personal", SettingsDestination.Personal, R.string.drawer_personal, listOf(CAPABILITIES), SettingsRequirement.PersonalStart),
 
