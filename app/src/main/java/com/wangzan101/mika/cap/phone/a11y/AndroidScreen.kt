@@ -84,7 +84,7 @@ class AndroidScreen(
     /** 在这个包名的 App 里打字的节奏(见 [TypingPacing]);默认一次写入全文。 */
     internal val typing: (String?) -> TypingPacing = { TypingPacing.Instant },
     /** 发出启动之前:要开的是 [packageName](装在 [user] 那份用户里的;null 为本来那份)。任务服务据此先静上,开头就没声。 */
-    internal val beforeOpen: (packageName: String, user: Int?) -> Unit = { _, _ -> },
+    internal val onBeforeOpen: (packageName: String, user: Int?) -> Unit = { _, _ -> },
     /** 启动被拒、没开出来:撤回 [beforeOpen] 提前做的。 */
     internal val notOpened: (packageName: String, user: Int?) -> Unit = { _, _ -> },
     override val appAccess: com.wangzan101.mika.core.device.access.AppAccessPolicy = com.wangzan101.mika.core.device.access.AppAccessPolicy.ALLOW,
@@ -114,6 +114,15 @@ class AndroidScreen(
     /** 最近一次 launch_app 成功打开的包,用于判断是否被切走。 */
     @Volatile internal var targetPackage: String? = null
 
+    /** 任务最近一次发出启动的包(启动前就登记,不等开出来):它冒出来时是任务开的,不是用户点开的。 */
+    @Volatile internal var openingPackage: String? = null
+
+    /** 发出启动之前调用:先登记要开的包,再交给任务服务(静音等)。 */
+    internal fun beforeOpen(packageName: String, user: Int?) {
+        openingPackage = packageName
+        onBeforeOpen(packageName, user)
+    }
+
     /** 任务最近一次开始改动屏幕的动作的时刻(uptime 毫秒);用来分清屏上新冒出来的 App 是任务打开的还是用户点开的。 */
     @Volatile var agentActAt = 0L
 
@@ -125,7 +134,8 @@ class AndroidScreen(
         val tap = ScreenAccessibility.lastMainTapAt
         if (tap == 0L || tap < agentActAt || SystemClock.uptimeMillis() - tap > USER_OPEN_WINDOW_MS) return false
         val target = _target.value
-        return t.packageName != a11y.packageName && t.packageName != targetPackage && t.packageName != target?.packageName &&
+        return t.packageName != a11y.packageName && t.packageName != targetPackage && t.packageName != openingPackage &&
+            t.packageName != target?.packageName &&
             t.taskId != target?.taskId && t.taskId !in spill.adopted
     }
 

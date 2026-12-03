@@ -213,7 +213,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.wangzan
         // 打字一段一段出来;限制浏览快慢的 App(设置里像人/覆盖)打得更慢
         typing = { pkg -> pace.of(pkg).typing() },
         // 启动前就静上,开头几秒也没声;启动被拒就还原
-        beforeOpen = muter::beforeOpen,
+        onBeforeOpen = muter::beforeOpen,
         notOpened = muter::notOpened,
         appAccess = appAccess,
         shareAudioFile = { path -> phoneRuntime.shareWorkspaceAudio(path) },
