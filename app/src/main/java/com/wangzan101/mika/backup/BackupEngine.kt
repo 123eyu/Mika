@@ -109,6 +109,7 @@ class BackupEngine(
         "wechat/account.enc" to "mika-wechat-account",
         "telegram/account.enc" to "mika-telegram-account",
         "discord/account.enc" to "mika-discord-account",
+        "slack/account.enc" to "mika-slack-account",
         "workflows-v1.bin" to "mika-workflows",
         "saved-checklists-v1.bin" to "mika-saved-checklists",
         "sms-login-consent.txt" to "mika-sms-login-profiles",

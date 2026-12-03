@@ -212,6 +212,7 @@ fun SettingsScreen(
     val telegram = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).telegram }
     val telegramState by telegram.state.collectAsState()
     val discord = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).discord }
+    val slack = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).slack }
     val mikaPaused by com.wangzan101.mika.settings.MikaPause.get(context).state.collectAsState()
     val flags = remember { FeatureFlags.get(context) }
     var personalStart by remember { mutableStateOf(flags.personalStart()) }
@@ -344,6 +345,8 @@ fun SettingsScreen(
             onOpenTelegram = { page = SettingsPage.Telegram },
             discord = discord,
             onOpenDiscord = { page = SettingsPage.Discord },
+            slack = slack,
+            onOpenSlack = { page = SettingsPage.Slack },
             onOpenProactive = { page = SettingsPage.Proactive },
             onOpenAppAccess = { page = SettingsPage.AppAccess },
             onOpenSmsLogin = { page = SettingsPage.SmsLogin },
@@ -394,6 +397,7 @@ fun SettingsScreen(
         SettingsPage.Wechat -> WechatSettingsScreen(wechat, onBack = back)
         SettingsPage.Telegram -> TelegramSettingsScreen(telegram, onBack = back)
         SettingsPage.Discord -> com.wangzan101.mika.discord.ui.DiscordSettingsScreen(discord, onBack = back)
+        SettingsPage.Slack -> com.wangzan101.mika.slack.ui.SlackSettingsScreen(slack, onBack = back)
         SettingsPage.PhoneOps -> PhoneOpsScreen(
             status, androidRelease, onProblem,
             onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) }, onBack = back,
@@ -594,6 +598,8 @@ internal fun SettingsContent(
     onOpenTelegram: () -> Unit = {},
     discord: com.wangzan101.mika.discord.DiscordRuntime? = null,
     onOpenDiscord: () -> Unit = {},
+    slack: com.wangzan101.mika.slack.SlackRuntime? = null,
+    onOpenSlack: () -> Unit = {},
     /** 「主动能力」的入口,在「微信」和「任务运行」之间。 */
     onOpenProactive: () -> Unit = {},
     onOpenAppAccess: () -> Unit = {},
@@ -679,6 +685,16 @@ internal fun SettingsContent(
                 ListRow(MikaIcons.Message, stringResource(R.string.discord_title), onClick = onOpenDiscord) {
                     Text(
                         com.wangzan101.mika.discord.ui.DiscordEntryStatus(discord),
+                        style = com.wangzan101.mika.ui.theme.MikaType.Caption,
+                        color = MikaTheme.colors.ink3,
+                    )
+                    RowChevron()
+                }
+            }
+            if (slack != null) {
+                ListRow(MikaIcons.Message, stringResource(R.string.slack_title), onClick = onOpenSlack) {
+                    Text(
+                        com.wangzan101.mika.slack.ui.SlackEntryStatus(slack),
                         style = com.wangzan101.mika.ui.theme.MikaType.Caption,
                         color = MikaTheme.colors.ink3,
                     )

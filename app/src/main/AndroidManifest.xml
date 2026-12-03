@@ -457,6 +457,15 @@
         </service>
 
         <service
+            android:name=".slack.SlackService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user-enabled Slack Socket Mode connection available so private DMs can be handed to the app's existing task service" />
+        </service>
+
+        <service
             android:name=".telegram.TelegramService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
