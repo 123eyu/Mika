@@ -249,6 +249,37 @@ internal fun CapsuleController.onArcItem(item: ArcItem) {
 }
 
 /**
+ * 长按扇形「问这一屏」:先立刻收起扇形并让胶囊接着让开,再走和相机长按同一套框选。
+ * 完成才打开 [launchTarget] 那张卡片并挂上选区,不自动发出;取消不打开卡片、不重开扇形。
+ * 先立 [capturing],避免 [launchCard] 在框选开始前就把胶囊放回来。
+ */
+internal fun CapsuleController.onArcItemLong(item: ArcItem) {
+    if (!item.isAskScreen()) return
+    startAskScreenRegionCapture()
+}
+
+internal fun CapsuleController.startAskScreenRegionCapture() {
+    if (!arcOpen || arcClosing || capturing) return
+    // 先让开再收扇形:收起时同步窗口可见性不会把胶囊放回来;随后立 capturing,框选期间胶囊的点按不算
+    launching = true
+    closeArc(instant = true)
+    capturing = true
+    launchCard {
+        try {
+            val target = launchTarget() ?: return@launchCard
+            runRegionCapture(inputUi, into = target)
+        } finally {
+            // launchTarget 失败或中途取消时,不要把 capturing 留在 true、点不了胶囊
+            if (capturing) {
+                capturing = false
+                syncWindowVisibility()
+                syncPanelWindow()
+            }
+        }
+    }
+}
+
+/**
  * 钉在四格里的小应用:打开它的界面(另起一个任务,和 Mika 主界面分开)。
  * 小应用已经删了时由界面自己提示「不在了」并关掉。
  */
