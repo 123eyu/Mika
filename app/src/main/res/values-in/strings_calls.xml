@@ -156,4 +156,5 @@
     <string name="calls_turned_off_dialer_works">Panggilan AI dimatikan; aplikasi telepon sistem tetap berfungsi seperti biasa</string>
     <string name="calls_audio_conflict_hint">Jika saat panggilan hanya satu pihak yang terdengar, fitur lain di ponsel ini mungkin sedang memakai audio panggilan, seperti perekaman panggilan otomatis atau asisten panggilan AI. Matikan lalu coba lagi.</string>
     <string name="calls_audio_conflict_hint_xiaomi">Di ponsel Xiaomi, Redmi, dan POCO: di setelan aplikasi Telepon, matikan perekaman panggilan otomatis dan asisten panggilan AI (panggilan Xiao Ai).</string>
+    <string name="calls_voice_openai_key">Kunci API OpenAI</string>
 </resources>
