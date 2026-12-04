@@ -6,6 +6,10 @@ import com.wangzan101.mika.cap.sandbox.AndroidSandbox
 import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxState
+import com.wangzan101.mika.channel.PreparedInboundImage
+import com.wangzan101.mika.channel.inboundImageExtension
+import com.wangzan101.mika.channel.prepareInboundImage
+import com.wangzan101.mika.channel.withInboundExtension
 import com.wangzan101.mika.chat.WorkspaceResolver
 import com.wangzan101.mika.core.cap.discord.DiscordApi
 import com.wangzan101.mika.core.cap.discord.DiscordMessage
@@ -44,6 +48,8 @@ class StoredDiscordImages(
     private val maxDownloadBytes: () -> Long,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
+    /** 入库前缩到 read_file 的图片预算内(5 MiB),GIF 取首帧。 */
+    private val prepare: (ByteArray, String) -> PreparedInboundImage = ::prepareInboundImage,
 ) : DiscordImages {
 
     override suspend fun saveIncoming(
@@ -65,8 +71,10 @@ class StoredDiscordImages(
                 if (url.isBlank()) continue
                 val bytes = download(url, limit)
                 if (bytes.isEmpty() || bytes.size.toLong() > limit) continue
-                val safeName = "discord_${message.id}_${sanitizeFilename(att.filename, index)}"
-                val staged = File(batch, safeName).apply { writeBytes(bytes) }
+                val prepared = prepare(bytes, inboundImageExtension(att.contentType, att.filename))
+                currentCoroutineContext().ensureActive()
+                val safeName = "discord_${message.id}_${withInboundExtension(sanitizeFilename(att.filename, index), prepared.extension)}"
+                val staged = File(batch, safeName).apply { writeBytes(prepared.bytes) }
                 sources += safeName to staged
             }
             if (sources.isEmpty()) return@withContext emptyList()

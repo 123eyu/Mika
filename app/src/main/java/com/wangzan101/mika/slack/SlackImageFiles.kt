@@ -6,6 +6,10 @@ import com.wangzan101.mika.cap.sandbox.AndroidSandbox
 import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxState
+import com.wangzan101.mika.channel.PreparedInboundImage
+import com.wangzan101.mika.channel.inboundImageExtension
+import com.wangzan101.mika.channel.prepareInboundImage
+import com.wangzan101.mika.channel.withInboundExtension
 import com.wangzan101.mika.chat.WorkspaceResolver
 import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackMessage
@@ -44,6 +48,8 @@ class StoredSlackImages(
     private val maxDownloadBytes: () -> Long,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
+    /** 入库前缩到 read_file 的图片预算内(5 MiB),GIF 取首帧。 */
+    private val prepare: (ByteArray, String) -> PreparedInboundImage = ::prepareInboundImage,
 ) : SlackImages {
 
     override suspend fun saveIncoming(
@@ -66,8 +72,10 @@ class StoredSlackImages(
                 if (url.isBlank()) continue
                 val bytes = download(botToken, url, limit)
                 if (bytes.isEmpty() || bytes.size.toLong() > limit) continue
-                val safeName = "slack_${sanitizeFilename(f.id.ifBlank { index.toString() }, f.name)}"
-                val staged = File(batch, safeName).apply { writeBytes(bytes) }
+                val prepared = prepare(bytes, inboundImageExtension(f.mimetype, f.name))
+                currentCoroutineContext().ensureActive()
+                val safeName = "slack_${withInboundExtension(sanitizeFilename(f.id.ifBlank { index.toString() }, f.name), prepared.extension)}"
+                val staged = File(batch, safeName).apply { writeBytes(prepared.bytes) }
                 sources += safeName to staged
             }
             if (sources.isEmpty()) return@withContext emptyList()

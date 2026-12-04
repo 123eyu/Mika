@@ -6,6 +6,8 @@ import com.wangzan101.mika.cap.sandbox.AndroidSandbox
 import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxState
+import com.wangzan101.mika.channel.PreparedInboundImage
+import com.wangzan101.mika.channel.prepareInboundImage
 import com.wangzan101.mika.chat.WorkspaceResolver
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
 import com.wangzan101.mika.core.run.ChannelPeer
@@ -63,6 +65,8 @@ internal class StoredTelegramImages(
     private val tree: SandboxTree,
     private val room: (String) -> Boolean,
     private val openExport: (String) -> InputStream?,
+    /** 入库前缩到 read_file 的图片预算内(5 MiB),GIF 取首帧。 */
+    private val prepare: (ByteArray, String) -> PreparedInboundImage = ::prepareInboundImage,
 ) : TelegramImageFiles {
 
     override suspend fun receive(
@@ -88,10 +92,11 @@ internal class StoredTelegramImages(
                 if (!room(peer.threadId)) throw IOException("Not enough space for images")
                 val bytes = download(botToken, source.fileId)
                 currentCoroutineContext().ensureActive()
-                val ext = detectImageExt(bytes, source.extensionHint)
-                hashes += sha256(bytes)
-                val name = "telegram-${index + 1}.$ext"
-                name to File(batch, name).apply { writeBytes(bytes) }
+                val prepared = prepare(bytes, detectImageExt(bytes, source.extensionHint))
+                currentCoroutineContext().ensureActive()
+                hashes += sha256(prepared.bytes)
+                val name = "telegram-${index + 1}.${prepared.extension}"
+                name to File(batch, name).apply { writeBytes(prepared.bytes) }
             }
             val taskContext = currentCoroutineContext()
             Attachments.withTaskFiles(sources, workspace(peer.threadId), gate, tree, { room(peer.threadId) }) { stored ->
