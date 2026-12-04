@@ -188,7 +188,8 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
      * (见 [DeskChatOps.sendFiles]);没接前台时照旧在这条会话里开始任务。
      * 有附件没收下时保留草稿并列出失败项,由用户重试或移除后再发送。
      * 复制期间换了对话或开始了别的任务就不发了(复制进去的文件留在原对话的工作区里)。
-     * 编辑后重发([fromDraft] 为 false)走同一条路:附件是这条会话工作区里已有的文件,不动输入框里的草稿。
+     * 编辑后重发([fromDraft] 为 false)走同一条路:附件是这条会话工作区里已有的文件,不动输入框里的草稿;
+     * 它把截掉旧轮次的 [commit] 留给这里:确定要发了(附件都收下了、还在这个对话里)才做,返回 false 就不发。
      */
     private fun sendWithAttachments(
         text: String,
@@ -196,6 +197,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         check: Prerequisites.Check,
         fromDraft: Boolean = true,
         editHistory: List<String> = emptyList(),
+        commit: () -> Boolean = { true },
     ): Boolean {
         if (!check.canStartTask) {
             _ui.update { it.copy(blocked = check.blockers) }
@@ -256,11 +258,13 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             val goal = withAttachments(text, r.added)
             val now = _ui.value
             if (goal.isEmpty() || now.conversationId != id || id in _deleted.value) return@launch
-            val currentAttachments = now.attachments
-            val draftReplaced = !fromDraft || sharedDraftSerial != serialBefore
-            val keepNewerAttachments = draftReplaced || currentAttachments != submitted.attachments
             // 交给前台时不看有没有任务在跑;不走前台时照旧:复制期间开始了别的任务就不发了,草稿和附件留着
             val accepted = desk != null || now.composer == ComposerMode.Idle
+            // 编辑后重发到这里才截掉旧轮次,编辑前输入框里的草稿也在那一步放回来:当前的附件等它做完再读
+            if (accepted && !commit()) return@launch
+            val currentAttachments = _ui.value.attachments
+            val draftReplaced = !fromDraft || sharedDraftSerial != serialBefore
+            val keepNewerAttachments = draftReplaced || currentAttachments != submitted.attachments
             if (accepted && desk != null) {
                 if (!keepNewerAttachments) vm.drafting.discardSharedDraft()
                 claim(id)
@@ -500,6 +504,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
 
     /**
      * 两个重发入口共用:截掉第 [turnIndex] 轮及以后,再把 [goal] 交给和输入框发送同一套分发([dispatchResend])。
+     * 截断跟着分发走:带附件时要等文件核对过、确定要发了才截,不然附件已经不在工作区时这一轮和后面的轮次就白删了。
      * 重发后这一轮不再是「编辑过还没重发」,改前的版本 [history] 跟着新的一轮留下。[restore] 放回编辑前的输入框草稿。
      */
     private fun resend(turnIndex: Int, goal: String, history: List<String>, check: Prerequisites.Check, restore: (ChatUi) -> ChatUi): Boolean {
@@ -520,26 +525,31 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             _ui.update { it.copy(blocked = effectiveCheck.blockers) }
             return false
         }
-        if (!store.truncateFrom(id, turnIndex)) return false
-        store.carryEditHistory(id, goal, history)
-        _ui.update { now ->
-            restore(now).copy(exchanges = now.exchanges.take(turnIndex), editing = null, blocked = null)
+        fun commit(): Boolean {
+            if (!store.truncateFrom(id, turnIndex)) return false
+            store.carryEditHistory(id, goal, history)
+            _ui.update { now ->
+                restore(now).copy(exchanges = now.exchanges.take(turnIndex), editing = null, blocked = null)
+            }
+            vm.flushPendingMainModel(id)
+            return true
         }
-        vm.flushPendingMainModel(id)
-        return dispatchResend(id, goal, history, effectiveCheck)
+        return dispatchResend(id, goal, history, effectiveCheck, commit = ::commit)
     }
 
     /**
      * 重发和输入框发送走同一条分发:原话带着这条会话工作区里的附件时照带附件发送([sendWithAttachments]:
      * 接了前台时派成带文件的后台任务,文件复制进子会话),否则照普通一句([deliver])。
+     * 带附件时文件要先核对,截掉旧轮次的 [commit] 跟着交给 [sendWithAttachments]:附件已经不在工作区时
+     * 这一轮和后面的轮次都留着,不发,停在编辑状态并列出没收下的文件。
      */
-    private fun dispatchResend(id: String, goal: String, history: List<String>, check: Prerequisites.Check): Boolean {
+    private fun dispatchResend(id: String, goal: String, history: List<String>, check: Prerequisites.Check, commit: () -> Boolean): Boolean {
         val parts = EditableMessageParts.parse(goal)
-        if (parts.files.isEmpty()) return deliver(id, goal, _ui.value.composer, history)
+        if (parts.files.isEmpty()) return commit() && deliver(id, goal, _ui.value.composer, history)
         val items = parts.files.map { (path, _) ->
             PendingAttachment("workspace:$id:$path", path.substringAfterLast('/'), 0L, workspaceConversationId = id, workspacePath = path)
         }
-        return sendWithAttachments(parts.withoutFiles(), items, check, fromDraft = false, editHistory = history)
+        return sendWithAttachments(parts.withoutFiles(), items, check, fromDraft = false, editHistory = history, commit = commit)
     }
 
     fun dismissBlocked() = _ui.update { it.copy(blocked = null) }

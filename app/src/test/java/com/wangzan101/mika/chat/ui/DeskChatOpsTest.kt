@@ -1008,6 +1008,107 @@ class DeskChatOpsTest {
         assertFalse(h.store.turns("c").single().edited)
     }
 
+    // 编辑后重发:原话带的附件已经不在工作区 → 不派任务,这一轮和之后的轮次都还在,前台模型也没回,停在编辑状态、点名文件
+    @Test fun resendingAnEditedMessageWhoseAttachmentIsGoneKeepsTheLaterTurns() = runTest {
+        val brain = ScriptBrain({ _, ctx -> ctx.say("好。") })
+        val inbox = "/workspace/inbox/合同.pdf"
+        val original = ChatReduce.withAttachments("看看合同", listOf(inbox to 12L))
+        val workspace = object : BranchWorkspace {
+            override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long): BranchCopyResult? = null
+            override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long): List<RetryAttachmentResult> =
+                paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.COPIED, 12L) }
+            override suspend fun checkInboxAttachments(targetId: String, paths: List<String>) =
+                paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.MISSING) }
+        }
+        val store = ConversationStore(tmp.newFolder())
+        store.append("c", Turn(original, "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        store.append("c", Turn("后来的一句", "好。", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "2", atMs = 2L))
+        val h = harness(brain, store = store, branchWorkspace = workspace)
+        h.vm.openConversation("c")
+        runCurrent()
+
+        assertTrue(h.vm.startEditMessage(0))
+        h.vm.input("把付款条款找出来")
+        assertTrue(h.vm.saveEditAndResend(ok))
+        runCurrent()
+
+        // 存档和界面都还是原来的两轮;没有派出子任务,前台模型也没回
+        assertEquals(listOf(original, "后来的一句"), h.store.turns("c").map { it.userText })
+        assertEquals(listOf(original, "后来的一句"), h.vm.ui.value.exchanges.map { it.goal })
+        assertTrue(h.port.dispatched.isEmpty())
+        assertTrue(brain.replies.isEmpty())
+        // 还停在编辑状态,输入框上方点名没能添加的文件
+        assertEquals(0, h.vm.ui.value.editing?.turnIndex)
+        assertEquals("把付款条款找出来", h.vm.ui.value.input)
+        assertEquals(listOf("合同.pdf"), h.vm.ui.value.rejectedAttachments.map { it.name })
+    }
+
+    // 只保存后从气泡下点「重发」是同一个入口:附件不在了同样不发,改过的字和后面的轮次都留着
+    @Test fun resendingFromTheBubbleWhoseAttachmentIsGoneKeepsTheSavedEdit() = runTest {
+        val brain = ScriptBrain({ _, ctx -> ctx.say("好。") })
+        val inbox = "/workspace/inbox/合同.pdf"
+        val workspace = object : BranchWorkspace {
+            override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long): BranchCopyResult? = null
+            override suspend fun checkInboxAttachments(targetId: String, paths: List<String>) =
+                paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.MISSING) }
+        }
+        val store = ConversationStore(tmp.newFolder())
+        store.append("c", Turn(ChatReduce.withAttachments("看看合同", listOf(inbox to 12L)), "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        store.append("c", Turn("后来的一句", "好。", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "2", atMs = 2L))
+        val h = harness(brain, store = store, branchWorkspace = workspace)
+        h.vm.openConversation("c")
+        runCurrent()
+
+        assertTrue(h.vm.startEditMessage(0))
+        h.vm.input("把付款条款找出来")
+        assertTrue(h.vm.saveEditOnly())
+        assertTrue(h.vm.resendEditedTurn(0, ok))
+        runCurrent()
+
+        val edited = ChatReduce.withAttachments("把付款条款找出来", listOf(inbox to 12L))
+        assertEquals(listOf(edited, "后来的一句"), h.store.turns("c").map { it.userText })
+        assertEquals(listOf(edited, "后来的一句"), h.vm.ui.value.exchanges.map { it.goal })
+        assertTrue(h.port.dispatched.isEmpty())
+        assertTrue(brain.replies.isEmpty())
+        assertEquals(listOf("合同.pdf"), h.vm.ui.value.rejectedAttachments.map { it.name })
+    }
+
+    // 编辑前输入框里已经有一个附件:带附件的一轮重发成功后,编辑前的字和附件原样放回
+    @Test fun resendingAnEditedMessageKeepsTheAttachmentTypedBeforeTheEdit() = runTest {
+        val brain = ScriptBrain({ _, ctx -> ctx.say("好。") })
+        val inbox = "/workspace/inbox/合同.pdf"
+        val typed = "/workspace/inbox/草稿.txt"
+        val workspace = object : BranchWorkspace {
+            override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long): BranchCopyResult? = null
+            override suspend fun copyInboxForRetry(sourceId: String, targetId: String, paths: List<String>, maxBytes: Long): List<RetryAttachmentResult> =
+                paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.COPIED, 12L) }
+            override suspend fun checkInboxAttachments(targetId: String, paths: List<String>) =
+                paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.COPIED, 12L) }
+        }
+        val store = ConversationStore(tmp.newFolder())
+        store.append("c", Turn(ChatReduce.withAttachments("看看合同", listOf(inbox to 12L)), "", DeskTurn.STATUS, runId = DeskTurn.RUN_PREFIX + "1", atMs = 1L))
+        val h = harness(brain, store = store, branchWorkspace = workspace,
+            importAttachments = { _, _ -> ImportResult(listOf(typed to 3L), emptyList()) })
+        h.vm.openConversation("c")
+        runCurrent()
+        h.vm.attach(listOf("content://x/草稿.txt"))
+        runCurrent()
+        val typedAttachments = h.vm.ui.value.attachments
+        assertEquals(1, typedAttachments.size)
+        h.vm.input("草稿里别的话")
+
+        assertTrue(h.vm.startEditMessage(0))
+        assertTrue(h.vm.ui.value.attachments.isEmpty())
+        h.vm.input("把这份合同的付款条款找出来")
+        assertTrue(h.vm.saveEditAndResend(ok))
+        runCurrent()
+
+        assertEquals(1, h.port.dispatched.size)
+        assertEquals("草稿里别的话", h.vm.ui.value.input)
+        assertEquals(typedAttachments, h.vm.ui.value.attachments)
+        assertNull(h.vm.ui.value.editing)
+    }
+
     // 前台摘了一段(去掉了「不要」):交给后台的还是用户打的整句,不是那段
     @Test fun aFragmentReachesTheBackendAsTheWholeMessage() = runTest {
         val brain = ScriptBrain({ _, ctx ->
