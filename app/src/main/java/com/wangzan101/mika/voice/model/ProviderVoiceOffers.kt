@@ -65,9 +65,9 @@ object ProviderVoiceOffers {
     private const val OPENAI_HOST = "api.openai.com"
     private const val GEMINI_HOST = "generativelanguage.googleapis.com"
     private val OPENAI_KINDS = setOf(ProviderConfig.Kind.OpenAiCompat, ProviderConfig.Kind.OpenAiResponses)
-    private const val OPENAI_STT = "gpt-4o-transcribe"
+    private const val OPENAI_STT = "gpt-transcribe"
     private const val OPENAI_TTS = "gpt-4o-mini-tts"
-    private const val OPENAI_REALTIME = "gpt-realtime"
+    private const val OPENAI_REALTIME = "gpt-realtime-2.1"
     private const val GEMINI_STT = "gemini-2.5-flash"
     private const val GEMINI_TTS = "gemini-2.5-flash-preview-tts"
 }

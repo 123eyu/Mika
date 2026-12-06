@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">Khóa truy cập</string>
     <string name="voice_catalog_service_name">Tên dịch vụ</string>
     <string name="voice_catalog_model_id">ID mô hình</string>
-    <string name="voice_catalog_model_id_hint">vd. gpt-4o-transcribe, hoặc một định danh tùy chỉnh</string>
+    <string name="voice_catalog_model_id_hint">vd. gpt-transcribe, hoặc một định danh tùy chỉnh</string>
     <string name="voice_catalog_display_name">Tên hiển thị</string>
     <string name="voice_catalog_capabilities">Khả năng</string>
     <string name="voice_catalog_cap_stt">Chuyển lời nói thành văn bản</string>

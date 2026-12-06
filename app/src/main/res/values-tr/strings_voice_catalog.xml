@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">Erişim anahtarı</string>
     <string name="voice_catalog_service_name">Hizmet adı</string>
     <string name="voice_catalog_model_id">Model kimliği</string>
-    <string name="voice_catalog_model_id_hint">Örn. gpt-4o-transcribe veya özel bir tanımlayıcı</string>
+    <string name="voice_catalog_model_id_hint">Örn. gpt-transcribe veya özel bir tanımlayıcı</string>
     <string name="voice_catalog_display_name">Görünen ad</string>
     <string name="voice_catalog_capabilities">Yetenekler</string>
     <string name="voice_catalog_cap_stt">Konuşmadan metne</string>

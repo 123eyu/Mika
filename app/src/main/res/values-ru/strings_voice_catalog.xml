@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">Ключ доступа</string>
     <string name="voice_catalog_service_name">Название сервиса</string>
     <string name="voice_catalog_model_id">ID модели</string>
-    <string name="voice_catalog_model_id_hint">Например gpt-4o-transcribe или свой идентификатор</string>
+    <string name="voice_catalog_model_id_hint">Например gpt-transcribe или свой идентификатор</string>
     <string name="voice_catalog_display_name">Отображаемое имя</string>
     <string name="voice_catalog_capabilities">Возможности</string>
     <string name="voice_catalog_cap_stt">Речь в текст</string>

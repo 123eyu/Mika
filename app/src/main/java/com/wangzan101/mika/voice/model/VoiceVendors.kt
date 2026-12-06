@@ -202,11 +202,11 @@ object VoiceVendors {
 
     private val openAi = keyOnly("openai", "OpenAI", VendorModelLists.openAi(OPENAI_BASE)) { s ->
         val voices = VoiceVoices.tts(TtsProtocol.OpenAiSpeech)
-        listOf("gpt-4o-transcribe", "gpt-4o-mini-transcribe", "whisper-1").map {
+        listOf("gpt-transcribe").map {
             stt(s, it, it, SttBinding(SttProtocol.AudioTranscriptions, endpoint = OPENAI_BASE))
         } + listOf("gpt-4o-mini-tts", "tts-1").map {
             tts(s, it, it, TtsBinding(TtsProtocol.OpenAiSpeech, OPENAI_BASE, voice = "alloy", voices = voices))
-        } + VoiceModel(s, "gpt-realtime", "gpt-realtime",
+        } + VoiceModel(s, "gpt-realtime-2.1", "gpt-realtime-2.1",
             realtime = RealtimeBinding(RealtimeProtocol.OpenAiRealtime, OpenAiCallProtocol.ENDPOINT, OpenAiCallProtocol.VOICE))
     }
 

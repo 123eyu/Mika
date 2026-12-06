@@ -27,8 +27,8 @@ class OpenAiCallProtocolTest {
     }
 
     @Test fun connectUrlFollowsTheConfiguredEndpoint() {
-        assertEquals("https://api.openai.com/v1/realtime?model=gpt-realtime",
-            OpenAiCallProtocol.url(OpenAiCallProtocol.ENDPOINT, "gpt-realtime").toString())
+        assertEquals("https://api.openai.com/v1/realtime?model=gpt-realtime-2.1",
+            OpenAiCallProtocol.url(OpenAiCallProtocol.ENDPOINT, "gpt-realtime-2.1").toString())
         // 地址自带 model 的照用,不再追加
         assertEquals("https://token-plan.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.0-realtime-plus",
             OpenAiCallProtocol.url("wss://token-plan.cn-beijing.maas.aliyuncs.com/api-ws/v1/realtime?model=qwen-audio-3.0-realtime-plus", "gpt-realtime").toString())
@@ -81,7 +81,7 @@ class OpenAiCallProtocolTest {
                 peer.send("""{"type":"session.updated"}""")
                 val session = connection.await()
                 val request = server.takeRequest(1, TimeUnit.SECONDS)!!
-                assertEquals("/v1/realtime?model=gpt-realtime", request.path)
+                assertEquals("/v1/realtime?model=gpt-realtime-2.1", request.path)
                 assertEquals("Bearer test-only", request.getHeader("Authorization"))
                 assertNull(request.getHeader("X-Api-Key"))
                 assertTrue(session.setMuted(true))

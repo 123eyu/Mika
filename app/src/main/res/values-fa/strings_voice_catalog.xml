@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">کلید دسترسی</string>
     <string name="voice_catalog_service_name">نام سرویس</string>
     <string name="voice_catalog_model_id">شناسه مدل</string>
-    <string name="voice_catalog_model_id_hint">مثلاً gpt-4o-transcribe یا یک شناسه سفارشی</string>
+    <string name="voice_catalog_model_id_hint">مثلاً gpt-transcribe یا یک شناسه سفارشی</string>
     <string name="voice_catalog_display_name">نام نمایشی</string>
     <string name="voice_catalog_capabilities">قابلیت‌ها</string>
     <string name="voice_catalog_cap_stt">گفتار به متن</string>

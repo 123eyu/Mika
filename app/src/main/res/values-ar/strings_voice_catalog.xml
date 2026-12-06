@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">مفتاح الوصول</string>
     <string name="voice_catalog_service_name">اسم الخدمة</string>
     <string name="voice_catalog_model_id">معرّف النموذج</string>
-    <string name="voice_catalog_model_id_hint">مثل gpt-4o-transcribe أو معرّف مخصّص</string>
+    <string name="voice_catalog_model_id_hint">مثل gpt-transcribe أو معرّف مخصّص</string>
     <string name="voice_catalog_display_name">الاسم المعروض</string>
     <string name="voice_catalog_capabilities">القدرات</string>
     <string name="voice_catalog_cap_stt">تحويل الكلام إلى نص</string>

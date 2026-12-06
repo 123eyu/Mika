@@ -1,5 +1,6 @@
 package com.wangzan101.mika.voice.model
 
+import com.wangzan101.mika.voice.model.adapters.defaultEndpoint
 import com.wangzan101.mika.voice.ondevice.OnDeviceCatalog
 import com.wangzan101.mika.voice.ondevice.VoicePackEntry
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -372,6 +373,66 @@ class VoiceCatalogStore(
         requireNotNull(model) { "Voice model is not registered" }
         require(model.binding(ref.capability) != null) { "Voice model does not support ${ref.capability}" }
         return model
+    }
+
+    /**
+     * 把目录里服务商已下线的模型 id 换成替代 id(表见 [RetiredVoiceModels]),选择、备援链、验证记录跟着换。
+     * 请求发往哪台主机:绑定里填的接口地址;没填时借用聊天账号的([providerBaseUrl] 按账号 id 查),
+     * 实时模型退回协议默认地址。同一服务里已有替代 id 时并进那一条。没有要换的不写。
+     */
+    @Synchronized
+    fun retireModels(providerBaseUrl: (String) -> String?) {
+        val current = mutable.value
+        if (current.error != null) return
+        val services = current.services.associateBy { it.id }
+        val renames = HashMap<Pair<String, String>, String>()
+        current.models.forEach { model ->
+            val service = services[model.serviceId] ?: return@forEach
+            val next = model.capabilities.firstNotNullOfOrNull { capability ->
+                if (!RetiredVoiceModels.listed(capability, model.id)) return@firstNotNullOfOrNull null
+                RetiredVoiceModels.replacement(requestHost(service, model, capability, providerBaseUrl), capability, model.id)
+            } ?: return@forEach
+            renames[model.serviceId to model.id] = next
+        }
+        if (renames.isEmpty()) return
+        fun VoiceModelRef.renamed() = renames[serviceId to modelId]?.let { copy(modelId = it) } ?: this
+        commit { snapshot ->
+            val models = snapshot.models.mapNotNull { model ->
+                val next = renames[model.serviceId to model.id] ?: return@mapNotNull model
+                if (snapshot.models.any { it.serviceId == model.serviceId && it.id == next }) null
+                else model.copy(id = next, displayName = if (model.displayName == model.id) next else model.displayName)
+            }
+            val s = snapshot.selections
+            val selections = s.copy(
+                stt = (s.stt as? SttSelection.Model)?.let { SttSelection.Model(it.ref.renamed()) } ?: s.stt,
+                tts = s.tts?.renamed(),
+                realtime = s.realtime?.renamed(),
+                callRealtime = s.callRealtime?.renamed(),
+                callStt = s.callStt?.renamed(),
+                callTts = s.callTts?.renamed(),
+                sttFallbacks = s.sttFallbacks.map { it.renamed() },
+                ttsFallbacks = s.ttsFallbacks.map { it.renamed() },
+            )
+            snapshot.copy(
+                models = models,
+                selections = pruneSelections(selections, models),
+                verifications = snapshot.verifications.mapNotNull { record ->
+                    val ref = record.ref.renamed()
+                    if (ref == record.ref) record else record.copy(ref = ref).takeIf { ref.selectable(models) }
+                }.distinctBy { it.ref to it.scope },
+            )
+        }
+    }
+
+    private fun requestHost(
+        service: VoiceService, model: VoiceModel, capability: VoiceCapability, providerBaseUrl: (String) -> String?,
+    ): String? {
+        val endpoint = when (capability) {
+            VoiceCapability.STT -> model.stt?.endpoint
+            VoiceCapability.TTS -> model.tts?.endpoint
+            VoiceCapability.REALTIME -> model.realtime?.let { it.endpoint.ifBlank { it.defaultEndpoint() } }
+        }.orEmpty().ifBlank { (service.account as? VoiceAccount.ExistingProvider)?.let { providerBaseUrl(it.providerId) }.orEmpty() }
+        return RetiredVoiceModels.hostOf(endpoint)
     }
 
     @Synchronized

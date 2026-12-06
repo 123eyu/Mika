@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">アクセスキー</string>
     <string name="voice_catalog_service_name">サービス名</string>
     <string name="voice_catalog_model_id">モデル ID</string>
-    <string name="voice_catalog_model_id_hint">例：gpt-4o-transcribe または任意の識別子</string>
+    <string name="voice_catalog_model_id_hint">例：gpt-transcribe または任意の識別子</string>
     <string name="voice_catalog_display_name">表示名</string>
     <string name="voice_catalog_capabilities">能力</string>
     <string name="voice_catalog_cap_stt">音声認識</string>

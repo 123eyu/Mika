@@ -1,25 +1,30 @@
 package com.wangzan101.mika.calls
 
 import com.wangzan101.mika.calls.VolcRealtimeProtocol.string
+import com.wangzan101.mika.voice.model.RetiredVoiceModels
+import com.wangzan101.mika.voice.model.VoiceCapability
 import kotlinx.serialization.json.*
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** OpenAI GA Realtime WebSocket messages. The phone audio bridge supplies 16 kHz PCM. */
 internal object OpenAiCallProtocol {
     const val ENDPOINT = "wss://api.openai.com/v1/realtime"
-    const val MODEL = "gpt-realtime"
+    const val MODEL = "gpt-realtime-2.1"
+    /** 把对方说的话转成文字用的模型(会话里的输入转写)。 */
+    const val TRANSCRIBE_MODEL = "gpt-transcribe"
     const val VOICE = "marin"
 
     /**
      * 连接地址:用配置里填的 wss 地址(兼容 OpenAI Realtime 事件协议的服务也能接,如阿里云百炼),
-     * 地址里没带 `model` 参数时补上配置的模型。
+     * 地址里没带 `model` 参数时补上配置的模型;服务商已下线的模型换成替代(见 [RetiredVoiceModels])。
      */
     fun url(endpoint: String, model: String): okhttp3.HttpUrl {
         val base = endpoint.trim().ifEmpty { ENDPOINT }
         require(base.startsWith("wss://")) { "接口地址必须是有效的 wss 地址" }
         val parsed = requireNotNull(("https://" + base.removePrefix("wss://")).toHttpUrlOrNull()) { "接口地址必须是有效的 wss 地址" }
         return if (parsed.queryParameter("model") != null) parsed
-        else parsed.newBuilder().addQueryParameter("model", model).build()
+        else parsed.newBuilder()
+            .addQueryParameter("model", RetiredVoiceModels.current(parsed.host, VoiceCapability.REALTIME, model)).build()
     }
 
     fun configure(config: VolcRealtimeConfig) = buildJsonObject {
@@ -31,7 +36,7 @@ internal object OpenAiCallProtocol {
             putJsonObject("audio") {
                 putJsonObject("input") {
                     put("format", format)
-                    putJsonObject("transcription") { put("model", "gpt-4o-mini-transcribe") }
+                    putJsonObject("transcription") { put("model", TRANSCRIBE_MODEL) }
                     putJsonObject("turn_detection") { put("type", "server_vad") }
                 }
                 putJsonObject("output") { put("format", format); put("voice", config.speaker) }

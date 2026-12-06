@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">Access Key</string>
     <string name="voice_catalog_service_name">服務名稱</string>
     <string name="voice_catalog_model_id">模型 ID</string>
-    <string name="voice_catalog_model_id_hint">例如 gpt-4o-transcribe，或自訂識別</string>
+    <string name="voice_catalog_model_id_hint">例如 gpt-transcribe，或自訂識別</string>
     <string name="voice_catalog_display_name">顯示名稱</string>
     <string name="voice_catalog_capabilities">能力</string>
     <string name="voice_catalog_cap_stt">語音轉文字</string>

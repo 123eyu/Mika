@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">Kunci akses</string>
     <string name="voice_catalog_service_name">Nama layanan</string>
     <string name="voice_catalog_model_id">ID model</string>
-    <string name="voice_catalog_model_id_hint">Misalnya gpt-4o-transcribe atau pengenal khusus</string>
+    <string name="voice_catalog_model_id_hint">Misalnya gpt-transcribe atau pengenal khusus</string>
     <string name="voice_catalog_display_name">Nama tampilan</string>
     <string name="voice_catalog_capabilities">Kemampuan</string>
     <string name="voice_catalog_cap_stt">Ucapan ke teks</string>

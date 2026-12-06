@@ -20,7 +20,7 @@
     <string name="voice_catalog_access_key">Chave de acesso</string>
     <string name="voice_catalog_service_name">Nome do serviço</string>
     <string name="voice_catalog_model_id">ID do modelo</string>
-    <string name="voice_catalog_model_id_hint">Por exemplo, gpt-4o-transcribe ou um identificador personalizado</string>
+    <string name="voice_catalog_model_id_hint">Por exemplo, gpt-transcribe ou um identificador personalizado</string>
     <string name="voice_catalog_display_name">Nome de exibição</string>
     <string name="voice_catalog_capabilities">Capacidades</string>
     <string name="voice_catalog_cap_stt">Fala para texto</string>

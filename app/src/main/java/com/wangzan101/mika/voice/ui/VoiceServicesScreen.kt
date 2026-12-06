@@ -576,7 +576,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                 val voiceLabel = stringResource(R.string.voice_voice)
                 GroupLabel(stringResource(R.string.voice_cap_stt))
                 GroupCard {
-                    InputRow(modelLabel, sttModel, { sttModel = it }, "gpt-4o-transcribe", first = true, modifier = Modifier.testTag("preset-stt-model"))
+                    InputRow(modelLabel, sttModel, { sttModel = it }, "gpt-transcribe", first = true, modifier = Modifier.testTag("preset-stt-model"))
                 }
                 GroupLabel(stringResource(R.string.voice_cap_tts))
                 GroupCard {
@@ -585,7 +585,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                 }
                 GroupLabel(stringResource(R.string.voice_cap_realtime))
                 GroupCard(note = stringResource(R.string.voice_compat_models_note)) {
-                    InputRow(modelLabel, rtModel, { rtModel = it }, "gpt-realtime", first = true, modifier = Modifier.testTag("preset-rt-model"))
+                    InputRow(modelLabel, rtModel, { rtModel = it }, "gpt-realtime-2.1", first = true, modifier = Modifier.testTag("preset-rt-model"))
                     InputRow(voiceLabel, rtVoice, { rtVoice = it }, optional, modifier = Modifier.testTag("preset-rt-voice"))
                 }
             }

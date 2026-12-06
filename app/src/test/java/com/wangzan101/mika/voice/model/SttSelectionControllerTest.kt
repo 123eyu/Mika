@@ -114,11 +114,12 @@ class SttSelectionControllerTest {
         catalog.upsertModel(VoiceModel("provider:p1", "whisper-1", "Whisper", stt = SttBinding(SttProtocol.AudioTranscriptions)))
         val ref = VoiceModelRef("provider:p1", "whisper-1", VoiceCapability.STT)
         val controller = voiceTestEnvironment(catalog, source).stt
+        val resolved = source.resolveCount
 
         controller.select(ref)
 
         assertEquals(SttSelection.Model(ref), controller.current())
-        assertEquals(0, source.resolveCount)
+        assertEquals(resolved, source.resolveCount)
     }
 
     @Test fun `only batch protocols expose a file transcription model`() {
