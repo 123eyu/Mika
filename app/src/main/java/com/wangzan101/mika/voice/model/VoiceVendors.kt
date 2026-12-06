@@ -68,6 +68,11 @@ object VoiceVendors {
     const val SILICONFLOW_BASE = "https://api.siliconflow.cn/v1"
     const val ZHIPU_BASE = "https://open.bigmodel.cn/api/paas/v4"
     const val GROQ_BASE = "https://api.groq.com/openai/v1"
+    const val MIMO_BASE = "https://api.xiaomimimo.com/v1"
+    const val MIMO_TTS = "mimo-v2.5-tts"
+
+    /** MiMo TTS built-in voices; `mimo_default` is 冰糖 on the China cluster and Mia elsewhere. */
+    val MIMO_VOICES = listOf("mimo_default", "冰糖", "茉莉", "苏打", "白桦", "Mia", "Chloe", "Milo", "Dean")
     const val MINIMAX_CN = "https://api.minimaxi.com/v1/t2a_v2"
     const val MINIMAX_INTL = "https://api.minimax.io/v1/t2a_v2"
     const val QWEN_TTS_BEIJING = "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
@@ -249,6 +254,12 @@ object VoiceVendors {
             TtsBinding(TtsProtocol.OpenAiSpeech, GROQ_BASE, voice = voices.first(), voices = voices))
     }
 
+    // 小米 MiMo 的合成走 chat/completions:要读的字放在 assistant 消息里,回复里带 base64 的 wav
+    private val mimo = keyOnly("mimo", "Xiaomi MiMo") { s ->
+        listOf(tts(s, MIMO_TTS, "MiMo V2.5 TTS",
+            TtsBinding(TtsProtocol.ChatCompletionsAudio, MIMO_BASE, voice = MIMO_VOICES.first(), voices = MIMO_VOICES)))
+    }
+
     // ---- Vendors with their own protocols ----
 
     private val elevenLabs = keyOnly("elevenlabs", "ElevenLabs", VendorModelLists.elevenLabs()) { s ->
@@ -331,7 +342,7 @@ object VoiceVendors {
 
     /** Display order: domestic first, then global. */
     val all: List<VoiceVendor> = listOf(
-        bailian, volc, miniMax, siliconFlow, zhipu, tencent, xfyun,
+        bailian, volc, miniMax, siliconFlow, zhipu, mimo, tencent, xfyun,
         openAi, gemini, azure, elevenLabs, deepgram, groq,
     )
 

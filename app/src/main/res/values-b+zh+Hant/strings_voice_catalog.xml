@@ -56,6 +56,7 @@
     <string name="voice_catalog_system_tts_name">Android 系統語音合成</string>
     <string name="voice_catalog_protocol_tts_openai_speech">OpenAI 語音</string>
     <string name="voice_catalog_protocol_tts_gemini_tts">Gemini 語音合成</string>
+    <string name="voice_catalog_protocol_tts_chat_completions_audio">Chat Completions 語音</string>
     <string name="voice_catalog_protocol_realtime_volc_duplex">火山雙工</string>
     <string name="voice_catalog_protocol_realtime_openai_realtime">OpenAI 即時</string>
     <string name="voice_catalog_tts_sample">你好，這是一次語音測試。</string>
