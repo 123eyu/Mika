@@ -16,6 +16,15 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 
+/** 系统/本机服务与聊天服务商账号不属于可删除的自有语音服务。账号类型绝不参与前两项判断。 */
+internal fun canDeleteVoiceService(snapshot: VoiceCatalogSnapshot, serviceId: String): Boolean {
+    if (serviceId == SttSelectionController.SYSTEM_STT_SERVICE.id || serviceId == OnDeviceCatalog.SERVICE_ID) {
+        return false
+    }
+    val account = snapshot.services.firstOrNull { it.id == serviceId }?.account
+    return account !is VoiceAccount.ExistingProvider
+}
+
 interface VoiceCatalogBackend {
     fun read(): String?
     fun write(value: String): Boolean
@@ -92,6 +101,7 @@ class VoiceCatalogStore(
     @Synchronized
     fun deleteModel(ref: VoiceModelRef) {
         commit { current ->
+            // 只删模型：即使是服务的最后一个模型，服务和它的密钥也保留，删服务走显式的「删除服务」。
             val models = current.models.filterNot { it.sameIdentity(ref.serviceId, ref.modelId) }
             current.copy(
                 models = models,
@@ -167,18 +177,29 @@ class VoiceCatalogStore(
 
     /** Deletes several services atomically; each dependent model, selection and verification goes in the same snapshot. */
     @Synchronized
-    fun deleteServices(serviceIds: Set<String>) {
+    fun deleteServices(serviceIds: Set<String>): Boolean {
+        val removable = serviceIds.filterTo(mutableSetOf()) { canDeleteVoiceService(mutable.value, it) }
+        if (removable.isEmpty()) return false
+        commit { current -> current.withoutVoiceServices(removable) }
+        return true
+    }
+
+    /** 聊天服务商删除时的内部清理：不走“用户删自有服务”的资格限制，也不触碰任何凭据。 */
+    @Synchronized
+    internal fun deleteProviderVoiceServices(serviceIds: Set<String>) {
         if (serviceIds.isEmpty()) return
-        commit { current ->
-            val services = current.services.filterNot { it.id in serviceIds }
-            val models = current.models.filterNot { it.serviceId in serviceIds }
-            current.copy(
-                services = services,
-                models = models,
-                selections = pruneSelections(current.selections, models),
-                verifications = current.verifications.filterNot { it.ref.serviceId in serviceIds },
-            )
-        }
+        commit { current -> current.withoutVoiceServices(serviceIds) }
+    }
+
+    /** 显式删除服务（用户删除、服务商联动删除）共用的清壳逻辑；凭据不进入目录快照。 */
+    private fun VoiceCatalogSnapshot.withoutVoiceServices(serviceIds: Set<String>): VoiceCatalogSnapshot {
+        val models = models.filterNot { it.serviceId in serviceIds }
+        return copy(
+            services = services.filterNot { it.id in serviceIds },
+            models = models,
+            selections = pruneSelections(selections, models),
+            verifications = verifications.filterNot { it.ref.serviceId in serviceIds },
+        )
     }
 
     /** Drops every verification under a service without touching its models; used when account configuration changes. */
