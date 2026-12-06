@@ -18,6 +18,7 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import android.os.Process
+import android.os.SystemClock
 import android.os.UserHandle
 import android.util.Log
 import android.view.Display
@@ -26,6 +27,7 @@ import android.view.Surface
 import com.wangzan101.mika.core.device.shell.DevtoolsSocket
 import com.wangzan101.mika.core.device.shell.HelperHandoff
 import com.wangzan101.mika.core.screen.uistate.AppCopies
+import com.wangzan101.mika.device.MainScreen
 import java.io.File
 import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
@@ -128,20 +130,43 @@ class ShellService(
     /** 自成一组的虚拟屏一直不睡,见 [DisplayAwake]。 */
     internal val awake by lazy {
         val timer = Executors.newSingleThreadScheduledExecutor { Thread(it, "mika-display-awake").apply { isDaemon = true } }
-        DisplayAwake(::pokeDisplay) { r ->
+        DisplayAwake(::pokeDisplay, { r ->
             val f = timer.scheduleWithFixedDelay(r, 0, DisplayAwake.PERIOD_MS, TimeUnit.MILLISECONDS)
             return@DisplayAwake { f.cancel(false) }
-        }
+        }, wake = ::wakeOwnDisplay, mainOn = { mainScreen.on }, now = SystemClock::uptimeMillis, pause = SystemClock::sleep)
+    }
+
+    /** 用户的主屏亮没亮(不看 Mika 虚拟屏那一组),见 [MainScreen]。 */
+    internal val mainScreen by lazy { MainScreen(context) }
+
+    /**
+     * 只唤醒 Mika 自己这块虚拟屏所在的组,主屏不动,见 [DisplayWake]。主屏和别人的屏不碰;
+     * 系统没有按屏号唤醒的接口时返回 false,不退回会点亮主屏的全局唤醒。
+     */
+    internal fun wakeOwnDisplay(displayId: Int): Boolean =
+        displayId > Display.DEFAULT_DISPLAY && ownDisplay(displayId) &&
+            DisplayWake.wake(powerService, wakeWithDisplay, context.opPackageName, SystemClock.uptimeMillis(), displayId)
+
+    /** 系统的 IPowerManager;拿不到为 null。 */
+    @get:SuppressLint("PrivateApi")
+    private val powerService: Any? by lazy {
+        runCatching {
+            val binder = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java).invoke(null, "power")
+            Class.forName("android.os.IPowerManager\$Stub").getMethod("asInterface", android.os.IBinder::class.java).invoke(null, binder)!!
+        }.onFailure { Log.w(TAG, "IPowerManager unavailable: ${it.message}") }.getOrNull()
     }
 
     /** IPowerManager 和它按屏报用户操作的方法;拿不到为 null(只记一次,屏照常用,只是没人替它续亮)。 */
-    @get:SuppressLint("PrivateApi")
     internal val userActivity: Pair<Any, Method>? by lazy {
         runCatching {
-            val binder = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java).invoke(null, "power")
-            val power = Class.forName("android.os.IPowerManager\$Stub").getMethod("asInterface", android.os.IBinder::class.java).invoke(null, binder)!!
+            val power = powerService ?: error("no IPowerManager")
             power to (DisplayAwake.userActivityMethod(power.javaClass) ?: error("no per-display userActivity"))
         }.onFailure { Log.w(TAG, "display keep-awake unavailable: ${it.message}") }.getOrNull()
+    }
+
+    /** IPowerManager 上按屏号唤醒的方法,见 [DisplayWake];没有为 null。 */
+    private val wakeWithDisplay: Method? by lazy {
+        powerService?.let { DisplayWake.method(it.javaClass) }.also { if (it == null) Log.i(TAG, "no wakeUpWithDisplayId: legacy main-screen wake, no per-display wake") }
     }
 
     override fun releaseDisplay(displayId: Int) {
@@ -590,7 +615,8 @@ class ShellService(
     internal val deviceUnlock by lazy { DeviceUnlockInput(context,
         inject = { inject(it, Display.DEFAULT_DISPLAY, waitForFinish = true) },
         injectTo = { event, uid -> injectTo(event, Display.DEFAULT_DISPLAY, uid) },
-        command = { exec(*it.toTypedArray()) == 0 }) }
+        command = { exec(*it.toTypedArray()) == 0 },
+        wakeMain = { DisplayWake.wake(powerService, wakeWithDisplay, context.opPackageName, SystemClock.uptimeMillis(), Display.DEFAULT_DISPLAY) }) }
 
     override fun wakeDevice(): Boolean = deviceUnlock.wake()
     override fun dismissDeviceKeyguard(): Boolean = deviceUnlock.dismiss()

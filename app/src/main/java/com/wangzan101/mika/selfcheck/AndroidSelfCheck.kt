@@ -39,6 +39,7 @@ import com.wangzan101.mika.cap.web.WebHost
 import com.wangzan101.mika.cap.web.WebScreen
 import com.wangzan101.mika.cap.web.WebTabPool
 import com.wangzan101.mika.core.cap.sandbox.CommandResult
+import com.wangzan101.mika.device.MainScreen
 import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
 import com.wangzan101.mika.core.selfcheck.Advice
 import com.wangzan101.mika.core.selfcheck.CheckOutcome
@@ -139,7 +140,8 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         val displays = app.getSystemService(DisplayManager::class.java)
         val power = app.getSystemService(PowerManager::class.java)
         val keyguard = app.getSystemService(KeyguardManager::class.java)
-        fun screenOff() = displays.getDisplay(Display.DEFAULT_DISPLAY)?.state == Display.STATE_OFF
+        val mainScreen = MainScreen(app)
+        fun screenOff() = !mainScreen.on
         fun lockedAndOff() = screenOff() && keyguard.isDeviceLocked
         val armed = AtomicBoolean()
         val invalidated = AtomicBoolean()
