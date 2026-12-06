@@ -259,7 +259,7 @@
 能力由 `CapabilityProvider` 按 `RunSpec` 装配(`core/assembly/RunAssembler.kt`、`TaskTools.kt`),每个 Run 开局装一次:
 
 - 按 `spec.capabilities` 选能力;无人在场的运行去掉追问、确认、接管、建定时、改画像这几个工具;只读运行只留只读工具(外加网页打开地址)。
-- 通用工具(`core/general/`)一直都在:`ask_user`、`hand_to_user`、`handle_obstacle`、`end_not_done`、`wait`、`view_past_screens` 等。条件满足才提供的:`request_confirmation`(花钱前请用户同意;有确认关卡才有:询问模式、有人在场时)、记忆工具(「使用记忆」打开才有)、知识与技能查阅(有知识目录才有,`LookupTools`)、`schedule_task`、`spawn_agent`、`history_read`(有运行记录、之前有记过运行的轮次才有)、`notices_read`(读这两天的通知原文,和存着的各天、各周、各月的归纳;主动能力的「当日消息归纳」开着、激进程度不是最保守的一档、任务是用户在手机上发起的才有)、`web_search`(用户在设置里配好网页搜索服务才有;没配时走浏览器)。
+- 通用工具(`core/general/`)一直都在:`ask_user`、`hand_to_user`、`handle_obstacle`、`end_not_done`、`wait`、`view_past_screens` 等。条件满足才提供的:`request_confirmation`(花钱前请用户同意;有确认关卡才有:询问模式、有人在场时)、记忆工具(「使用记忆」打开才有)、知识与技能查阅(有知识目录才有,`LookupTools`)、`schedule_task`、`spawn_agent`、`history_read`(有运行记录、之前有记过运行的轮次才有)、`notices_read`(读这两天的通知原文,和存着的各天、各周、各月的归纳;主动能力的「当日消息归纳」开着、激进程度不是最保守的一档、任务是用户在手机上发起的才有)、`web_search`(用户在设置里配好网页搜索服务才有;没配时走浏览器)、`web_fetch`(不开浏览器直接取一页的文字;网页搜索选了 Ollama 时先经 Ollama 取,没取到再直接取;取不到正文时让模型改用浏览器)。
 
 除下面几节的 phone、web、sandbox 外,`core/cap/` 下还有:`audio/`(文字合成成音频、存进音乐库;没配声音模型不装)、`image/`(生成、改图、存相册;没配图片模型不装)、`video/`(见「视频」)、`transcribe/`(把工作区里的音频文件转成文字)、`phonedata/`(不经界面直接读写短信、通话记录、联系人、日历、媒体、剪贴板、系统设置等,权限由内置助手一次授好)、`devicefiles/`(列出手机上的文件、记目录用途)、`root/`(已 root 且用户打开时的 root 命令)、`wechat/`(把结果发到机主微信)、`mcp/`(MCP 客户端,接用户在「MCP 服务器」里加的服务)。AI 电话能力在 `core/calls/`(§19)。
 

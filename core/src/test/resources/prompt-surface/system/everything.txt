@@ -596,7 +596,7 @@ web_back #3eeb1b48a03d
 web_press_key #2137e3e907bf
 web_diagnose #c78552f60aa3
 web_navigate #bded1feeaa37
-web_read_page #c71d21b5826b
+web_read_page #e9156624395a
 web_evaluate_js #a2ffea873caf
 web_tabs #c89f283c1c08
 web_downloads #10f44fbffef7
