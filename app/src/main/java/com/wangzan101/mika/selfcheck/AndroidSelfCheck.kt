@@ -390,7 +390,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             runCatching { AgentDisplay(sh, m.widthPixels, m.heightPixels, m.densityDpi, app.getSystemService(DisplayManager::class.java)) }.onSuccess { display = it }
         }
         val d = made.getOrElse {
-            // 经 Shizuku 的 root 模式起的助手是 uid 0:安卓建虚拟屏要核对「包名属于调用方 uid」,root 名下没有包,一定建不成
+            // 助手还是 uid 0(root 起的助手降成 shell 没成,见 HelperHandoff.mustDropRoot):安卓建虚拟屏要核对「包名属于调用方 uid」,root 名下没有包,一定建不成
             if (helperUid == ROOT_UID) return CheckOutcome.fail("could not be created: Android does not allow a root (uid 0) helper to create virtual displays", Advice.RootHelper)
             return CheckOutcome.fail("could not be created (${it.javaClass.simpleName})", Advice.DisplayFailed)
         }
