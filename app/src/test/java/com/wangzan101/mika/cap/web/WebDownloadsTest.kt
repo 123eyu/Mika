@@ -157,6 +157,20 @@ class WebDownloadsTest {
         assertFalse(File(ws, "downloads/missing.pdf").exists())
     }
 
+    /**
+     * 后台下载的出错分支会记一行 android.util.Log:单元测试里它不能抛(见测试源码里的 android/util/Log.java),
+     * 否则异常漏出协程,这条下载永远停在 running,还会算到同进程后面某个测试头上。
+     */
+    @Test
+    fun unexpectedErrorInBackgroundDownloadIsRecordedAsFailed() {
+        server.enqueue(MockResponse().setBody("x"))
+        val d = WebDownloads(ws, JVM_GATE, SandboxTree(), OkHttpClient(), cookies = { throw IllegalStateException("boom") },
+            scope = scope, addressRefusal = ::allowServer, dns = Dns.SYSTEM)
+        val info = d.awaitDone(d.start(server.url("/a.pdf").toString(), "UA", null, null, null))
+        assertEquals("failed", info.status)
+        assertTrue(info.error, info.error.orEmpty().contains("IllegalStateException"))
+    }
+
     /** 只有 TLS / 握手一类的错误才改由页面去取,而且换路前地址规则照样过;普通连不上不换。 */
     @Test
     fun pageFallbackOnlyForTlsFailures() {
