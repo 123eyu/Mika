@@ -339,7 +339,10 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             AccessibilityState.EnabledNotRunning -> "enabled, not bound"
             AccessibilityState.Off -> "off"
         } + ", notifications " + (if (s.notificationsAllowed) "allowed" else "blocked") +
-            ", battery " + when (battery) { true -> "unrestricted"; false -> "restricted"; null -> "unreadable" }
+            ", battery " + when (battery) { true -> "unrestricted"; false -> "restricted"; null -> "unreadable" } +
+            // 无障碍没在运行、上次自动重启又是写系统设置失败的:带上系统给的原因
+            (phone.recovery.accessibilityRepair.last.value?.takeIf { s.accessibility != AccessibilityState.On && !it.restarted }?.error
+                ?.let { ", auto restart failed: $it" }.orEmpty())
         return when {
             s.accessibility == AccessibilityState.Off -> CheckOutcome.fail(detail, Advice.TurnOnAccessibility)
             s.accessibility == AccessibilityState.EnabledNotRunning -> CheckOutcome.fail(detail, Advice.RestartAccessibility)
