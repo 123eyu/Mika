@@ -300,9 +300,10 @@ class WebDownloadsTest {
         server.enqueue(MockResponse().setResponseCode(301).setHeader("Location", "http://127.0.0.1:1/x"))
         val d = downloads()
         val a = d.awaitDone(d.start(server.url("/a.bin").toString(), "UA", null, null, null))
-        assertEquals("blocked_redirect", a.error)
+        // 错误里写明被拦的是哪个地址
+        assertTrue(a.error, a.error.orEmpty().startsWith("blocked_redirect") && "192.168.1.1" in a.error.orEmpty())
         val b = d.awaitDone(d.start(server.url("/b.bin").toString(), "UA", null, null, null))
-        assertEquals("blocked_redirect", b.error)
+        assertTrue(b.error, b.error.orEmpty().startsWith("blocked_redirect") && "127.0.0.1" in b.error.orEmpty())
         assertTrue(File(ws, "downloads").list()!!.isEmpty())
         // 同一服务器上的跳转照常跟,并按跳转后的地址带 Cookie
         server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/final/c.txt"))
@@ -317,7 +318,8 @@ class WebDownloadsTest {
         val d = WebDownloads(ws, JVM_GATE, SandboxTree(), OkHttpClient(), { null }, scope)
         for (u in listOf("http://127.0.0.1:${server.port}/x", "http://localhost:${server.port}/x", "http://10.0.0.2/x", "http://[::1]/x")) {
             d.start(u, "UA", null, null, null)
-            assertEquals(u, "blocked_address", d.list().last().error)
+            val error = d.list().last().error.orEmpty()
+            assertTrue(error, error.startsWith("blocked_address (") && u.toHttpUrlOrNull()!!.host in error)
         }
         assertEquals(0, server.requestCount)
     }
