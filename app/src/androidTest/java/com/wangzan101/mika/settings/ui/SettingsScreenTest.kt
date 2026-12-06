@@ -360,9 +360,12 @@ class SettingsScreenTest {
     /** 「全部清除」先问一句;确认后清空,条数变成 0、按钮消失;取消则不动。 */
     @Test
     fun clearRoutesAsksThenEmpties() {
-        var routes by mutableStateOf(3)
+        val route = com.wangzan101.mika.core.learn.replay.Route(
+            id = "r", template = "去京东签到", slots = 0, packages = emptyList(), appVersions = emptyMap(), steps = emptyList(), lastUsedMs = 0L,
+        )
+        var routes by mutableStateOf(List(3) { route.copy(id = "r$it") })
         var cleared = 0
-        compose.setContent { RoutesScreen(routes, onClear = { cleared++; routes = 0 }, onBack = {}) }
+        compose.setContent { RoutesScreen(routes, onClear = { cleared++; routes = emptyList() }, onBack = {}) }
         compose.onNodeWithText("已记住的操作路线").assertIsDisplayed()
         compose.onNodeWithText("3 条", substring = true).assertIsDisplayed()
         compose.onNodeWithText("全部清除").performClick()
