@@ -381,6 +381,34 @@ class BackupEngineTest {
         assertTrue(dstFiles.listFiles().isNullOrEmpty())
     }
 
+    @Test fun backupFromNewerAppIsRefusedAndSameOrOlderIsAccepted() {
+        val srcFiles = tmp.newFolder("newer-src-files")
+        val srcPrefs = tmp.newFolder("newer-src-prefs")
+        buildSource(srcFiles, srcPrefs)
+        val out = ByteArrayOutputStream()
+        BackupEngine(srcFiles, srcPrefs, { exportCipher }, appVersionCode = 60).export(out)
+        val zip = out.toByteArray()
+
+        val dstFiles = tmp.newFolder("newer-dst-files")
+        val dstPrefs = tmp.newFolder("newer-dst-prefs")
+        val older = BackupEngine(dstFiles, dstPrefs, { importCipher }, appVersionCode = 59)
+        try {
+            older.inspect(ByteArrayInputStream(zip))
+            fail("inspect must refuse a backup from a newer app")
+        } catch (e: BackupFromNewerAppException) {
+            assertEquals(60L, e.backupVersionCode)
+        }
+        try {
+            older.import(ByteArrayInputStream(zip), replace = true)
+            fail("import must refuse a backup from a newer app")
+        } catch (_: BackupFromNewerAppException) {
+        }
+        assertTrue(dstFiles.listFiles().isNullOrEmpty())
+
+        BackupEngine(dstFiles, dstPrefs, { importCipher }, appVersionCode = 60).import(ByteArrayInputStream(zip), replace = true)
+        assertTrue(File(dstFiles, "settings/providers.json").isFile)
+    }
+
     @Test fun existingDataIsRefusedWithoutReplace() {
         val srcFiles = tmp.newFolder("src-files")
         val srcPrefs = tmp.newFolder("src-prefs")

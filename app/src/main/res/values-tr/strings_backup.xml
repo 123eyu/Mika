@@ -12,6 +12,7 @@
     <string name="backup_exported_skipped">Yedek kaydedildi: %1$d dosya. %2$d anahtarın şifresi çözülemedi ve dışarıda bırakıldı.</string>
     <string name="backup_export_failed">Yedek kaydedilemedi.</string>
     <string name="backup_import_failed">Bu yedek içe aktarılamadı.</string>
+    <string name="backup_from_newer_app">Bu yedek Mika\'nın daha yeni bir sürümünden geliyor. İçe aktarmadan önce Mika\'yı güncelleyin.</string>
     <string name="backup_import_confirm_title">Mevcut veriler değiştirilsin mi?</string>
     <string name="backup_import_confirm_body">Bu telefonda zaten sohbetler ve sağlayıcılar var. İçe aktarma bunları değiştirecek.</string>
     <string name="backup_replace">Tümünü değiştir</string>

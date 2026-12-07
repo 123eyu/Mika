@@ -35,7 +35,11 @@ import java.util.zip.ZipOutputStream
  * This class is pure JVM (no Android APIs) so unit tests can run it with a fake [KeyCipher].
  * The only Android-specific part is [create], which wires the real KeyStore ciphers.
  */
-class BackupException(message: String) : Exception(message)
+open class BackupException(message: String) : Exception(message)
+
+/** 备份由比当前安装更新的 Mika 导出：旧版本不认识新版本的数据格式，界面提示先升级。 */
+class BackupFromNewerAppException(val backupVersionCode: Long, val currentVersionCode: Long) :
+    BackupException("This backup comes from a newer Mika (version $backupVersionCode, this install is $currentVersionCode); update Mika before importing")
 
 @Serializable
 data class BackupEntryInfo(
@@ -482,6 +486,10 @@ class BackupEngine(
             throw BackupException(
                 "This backup is format version ${manifest.formatVersion}, this build only understands version ${BackupManifest.CURRENT_FORMAT_VERSION}",
             )
+        }
+        // appVersionCode 为 0 表示调用方没给当前版本（测试里的引擎），不比
+        if (appVersionCode > 0 && manifest.appVersionCode > appVersionCode) {
+            throw BackupFromNewerAppException(manifest.appVersionCode, appVersionCode)
         }
         if (manifest.entries.any { it.path == MANIFEST_PATH }) {
             throw BackupException("Backup manifest lists manifest.json as data")

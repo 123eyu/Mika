@@ -24,6 +24,7 @@ import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
 import com.wangzan101.mika.backup.BackupEngine
 import com.wangzan101.mika.backup.BackupException
+import com.wangzan101.mika.backup.BackupFromNewerAppException
 import com.wangzan101.mika.backup.BackupManifest
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
@@ -72,7 +73,7 @@ fun BackupScreen(onBack: () -> Unit) {
                 engine.import(ByteArrayInputStream(bytes), replace)
             }
         } catch (e: BackupException) {
-            status = e.message ?: context.getString(R.string.backup_import_failed)
+            status = backupErrorText(context, e)
         } catch (_: Exception) {
             status = context.getString(R.string.backup_import_failed)
         }
@@ -133,7 +134,7 @@ fun BackupScreen(onBack: () -> Unit) {
                     doImport(uri, replace = false)
                 }
             } catch (e: BackupException) {
-                status = e.message ?: context.getString(R.string.backup_import_failed)
+                status = backupErrorText(context, e)
             } catch (_: Exception) {
                 status = context.getString(R.string.backup_import_failed)
             } finally {
@@ -231,4 +232,10 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
             TextButton(onCloseApp) { Text(stringResource(R.string.backup_close_app)) }
         },
     )
+}
+
+/** 导入出错时给用户看的一句话：备份来自更新的 Mika 时给本地化提示，其余沿用引擎的说明。 */
+private fun backupErrorText(context: android.content.Context, e: BackupException): String = when (e) {
+    is BackupFromNewerAppException -> context.getString(R.string.backup_from_newer_app)
+    else -> e.message ?: context.getString(R.string.backup_import_failed)
 }

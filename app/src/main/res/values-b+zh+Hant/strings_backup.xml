@@ -12,6 +12,7 @@
     <string name="backup_exported_skipped">備份已儲存：%1$d 個檔案。有 %2$d 個金鑰無法解密，已略過。</string>
     <string name="backup_export_failed">無法儲存備份。</string>
     <string name="backup_import_failed">無法匯入這份備份。</string>
+    <string name="backup_from_newer_app">這份備份來自較新的 Mika，請先升級再匯入。</string>
     <string name="backup_import_confirm_title">取代目前資料？</string>
     <string name="backup_import_confirm_body">這台手機已有聊天和服務商。匯入後會取代掉它們。</string>
     <string name="backup_replace">全部取代</string>
