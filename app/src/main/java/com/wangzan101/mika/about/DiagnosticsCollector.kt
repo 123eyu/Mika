@@ -72,6 +72,7 @@ object DiagnosticsCollector {
             device = DiagnosticsSnapshot.Device(
                 Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS.toList(),
                 sandbox(SandboxState.get(app).status.value),
+                rom = com.wangzan101.mika.device.DeviceProfiles.current.rom,
             ),
             setup = inputs,
             phone = DiagnosticsSnapshot.Phone(

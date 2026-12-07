@@ -50,7 +50,7 @@ class DiagnosticsTest {
     ) = DiagnosticsSnapshot(
         generatedAtMs = now,
         app = DiagnosticsSnapshot.App("0.1.7", "cfa4380", installer, "System (zh-Hans)"),
-        device = DiagnosticsSnapshot.Device("Google", "Pixel 8", "14", 34, listOf("arm64-v8a", "armeabi-v7a"), "Ready"),
+        device = DiagnosticsSnapshot.Device("Google", "Pixel 8", "14", 34, listOf("arm64-v8a", "armeabi-v7a"), "Ready", rom = "Google, skin unknown"),
         setup = status.copy(builtinShell = shell).setupInputs(discovery, repair = false, confirmed = confirmed),
         phone = DiagnosticsSnapshot.Phone(
             accessibility = status.accessibility, wirelessDebuggingSetting = wirelessSetting,
@@ -82,6 +82,7 @@ class DiagnosticsTest {
         assertTrue(t.contains("installer: com.android.packageinstaller"))
         assertTrue(t.contains("model: Google Pixel 8"))
         assertTrue(t.contains("android: 14 (SDK 34)"))
+        assertTrue(t.contains("rom: Google, skin unknown"))
         assertTrue(t.contains("abi: arm64-v8a, armeabi-v7a"))
         assertTrue(t.contains("arm64 sandbox: supported (Ready)"))
         assertTrue(t.contains("update available: 0.1.8"))

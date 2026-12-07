@@ -45,6 +45,8 @@ data class DiagnosticsSnapshot(
         val abis: List<String>,
         /** 沙箱(运行环境)的状态:不支持时写原因。 */
         val sandbox: String,
+        /** 系统皮肤与版本,见 [com.wangzan101.mika.core.device.DeviceProfile.rom]。 */
+        val rom: String? = null,
     )
 
     data class Phone(
@@ -146,6 +148,7 @@ object Diagnostics {
         val d = s.device
         line("model", if (d.model.startsWith(d.manufacturer, ignoreCase = true)) d.model else "${d.manufacturer} ${d.model}")
         line("android", "${d.androidRelease} (SDK ${d.sdk})")
+        d.rom?.let { line("rom", it) }
         line("abi", d.abis.joinToString(", ").ifEmpty { "unknown" })
         line("arm64 sandbox", if ("arm64-v8a" in d.abis) "supported (${d.sandbox})" else "not supported (${d.sandbox})")
 
