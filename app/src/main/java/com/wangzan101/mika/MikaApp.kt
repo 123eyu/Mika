@@ -796,6 +796,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         // core 的任务失败、停止原因按失败码取当前语言的文案
         com.wangzan101.mika.core.agent.FailureTexts.localized = { com.wangzan101.mika.task.failureText(it) }
+        com.wangzan101.mika.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         teach = TeachRuntime(this, taskState)
         teach.recover()
         registerActivityLifecycleCallbacks(foreground)
