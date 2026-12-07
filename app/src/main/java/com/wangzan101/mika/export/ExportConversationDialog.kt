@@ -371,12 +371,7 @@ internal fun ExportConversationDialog(
                             Text(stringResource(R.string.export_format), style = MikaType.Label, color = c.ink3)
                             Spacer(Modifier.height(6.dp))
                             SegmentedControl(
-                                options = listOf(
-                                    stringResource(R.string.export_format_markdown),
-                                    stringResource(R.string.export_format_json),
-                                    stringResource(R.string.export_format_html),
-                                    stringResource(R.string.export_format_pdf),
-                                ),
+                                options = EXPORT_FORMATS.map { exportFormatLabel(it) },
                                 selected = EXPORT_FORMATS.indexOf(format).coerceAtLeast(0),
                                 onSelect = { format = EXPORT_FORMATS[it] },
                                 tags = listOf("export-format-markdown", "export-format-json", "export-format-html", "export-format-pdf"),
@@ -565,7 +560,7 @@ internal fun ExportConversationDialog(
     )
 
     previewResult?.let { result ->
-        ExportPreviewDialog(result) { previewResult = null }
+        ExportPreviewDialog(result, format) { previewResult = null }
     }
     DisposableEffect(previewResult) {
         val current = previewResult
@@ -577,15 +572,27 @@ internal fun ExportConversationDialog(
 }
 
 @Composable
-internal fun ExportPreviewDialog(preview: ExportPreview, onDismiss: () -> Unit) {
+private fun exportFormatLabel(id: String): String = stringResource(
+    when (id) {
+        "json" -> R.string.export_format_json
+        "html" -> R.string.export_format_html
+        "pdf" -> R.string.export_format_pdf
+        else -> R.string.export_format_markdown
+    },
+)
+
+@Composable
+internal fun ExportPreviewDialog(
+    preview: ExportPreview,
+    // 标签跟用户选的格式走，不按预览的内容类型猜：PDF 也用 HTML 预览。
+    formatId: String = when (preview) {
+        is ExportPreview.Html -> "html"
+        is ExportPreview.Text -> preview.formatId
+    },
+    onDismiss: () -> Unit,
+) {
     val c = MikaTheme.colors
-    val formatLabel = when (preview) {
-        is ExportPreview.Html -> stringResource(R.string.export_format_html)
-        is ExportPreview.Text -> when (preview.formatId) {
-            "json" -> stringResource(R.string.export_format_json)
-            else -> stringResource(R.string.export_format_markdown)
-        }
-    }
+    val formatLabel = exportFormatLabel(formatId)
     ActivitySizedDialog(onDismiss = onDismiss, dismissOnClickOutside = false) { safeArea ->
         Column(Modifier.fillMaxSize().background(c.bg).then(safeArea)) {
             Row(
