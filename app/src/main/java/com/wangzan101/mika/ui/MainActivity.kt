@@ -70,6 +70,7 @@ import com.wangzan101.mika.chat.SharedDraftImporter
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
 import com.wangzan101.mika.core.learn.replay.RouteImport
+import com.wangzan101.mika.core.learn.replay.restored
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.memory.MemoryRuntime
@@ -1015,6 +1016,17 @@ private fun MikaRoot(
                         vmScope.launch {
                             routeList = withContext(Dispatchers.IO) {
                                 RouteImport.save(routeStore, r, overwrite = replace)
+                                routeStore.all()
+                            }
+                        }
+                    },
+                    onDeleteRoute = { r ->
+                        vmScope.launch { routeList = withContext(Dispatchers.IO) { routeStore.remove(r.id); routeStore.all() } }
+                    },
+                    onRestoreRoute = { r ->
+                        vmScope.launch {
+                            routeList = withContext(Dispatchers.IO) {
+                                routeStore.update(r.id) { it.restored() }
                                 routeStore.all()
                             }
                         }
