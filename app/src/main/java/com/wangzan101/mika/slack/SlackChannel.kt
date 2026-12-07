@@ -12,6 +12,7 @@ import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.core.run.sendOutcomeOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -65,7 +66,12 @@ class SlackChannel(
                             Log.w(TAG, "Skipping unverified outbound Slack image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
-                        val bytes = images.read(peer, delivery)
+                        // 本地读图出错:肯定没发出去
+                        val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
+                        catch (e: Exception) {
+                            Log.w(TAG, "Failed to read outbound Slack image", e)
+                            return@withContext SendOutcome.Failed
+                        }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
                         api.uploadImage(account.botToken, peer.threadId, bytes, fileName)
                     }
@@ -77,11 +83,8 @@ class SlackChannel(
                 }
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, peer.threadId, it) }
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Failed to send Slack delivery", e)
-                SendOutcome.Failed
+                sendOutcomeOf(e).also { Log.w(TAG, "Slack delivery send $it", e) }
             }
         }
     }

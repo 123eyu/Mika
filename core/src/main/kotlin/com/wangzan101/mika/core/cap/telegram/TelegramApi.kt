@@ -159,7 +159,7 @@ private data class SendChatActionRequest(
     val action: String,
 )
 
-class TelegramApiException(val code: Int, message: String) : IOException(message)
+class TelegramApiException(val code: Int, message: String) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 class TelegramHttpException(val httpCode: Int) : IOException("Telegram HTTP $httpCode")
 
 /**

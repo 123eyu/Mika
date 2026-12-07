@@ -6,7 +6,6 @@ import com.wangzan101.mika.channel.ChannelPlaceholders
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.telegram.TelegramAccount
 import com.wangzan101.mika.core.cap.telegram.TelegramApi
-import com.wangzan101.mika.core.cap.telegram.TelegramApiException
 import com.wangzan101.mika.core.cap.telegram.TelegramMessage
 import com.wangzan101.mika.core.cap.telegram.TelegramUpdate
 import com.wangzan101.mika.core.run.Channel
@@ -14,6 +13,7 @@ import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.core.run.sendOutcomeOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -76,12 +76,8 @@ class TelegramChannel(
                 placeholders.sent(delivery, sentId)
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, account.ownerChatId, it) }
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: TelegramApiException) {
-                SendOutcome.Failed
-            } catch (_: IOException) {
-                SendOutcome.Uncertain
+            } catch (e: Exception) {
+                sendOutcomeOf(e)
             }
             log("${delivery::class.simpleName} send $outcome in ${(System.nanoTime() - started) / 1_000_000} ms")
             outcome
@@ -103,12 +99,8 @@ class TelegramChannel(
             try {
                 api.sendPhoto(account.botToken, account.ownerChatId, bytes, "mika-image.png")
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: TelegramApiException) {
-                SendOutcome.Failed
-            } catch (_: IOException) {
-                SendOutcome.Uncertain
+            } catch (e: Exception) {
+                sendOutcomeOf(e)
             }
         }
 

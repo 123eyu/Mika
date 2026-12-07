@@ -8,8 +8,8 @@ import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.core.run.sendOutcomeOf
 import com.wangzan101.mika.core.cap.wechat.WechatApi
-import com.wangzan101.mika.core.cap.wechat.WechatApiException
 import com.wangzan101.mika.core.cap.wechat.WechatAccount
 import com.wangzan101.mika.core.cap.wechat.WechatUserContent
 import com.wangzan101.mika.core.cap.wechat.WechatUpdates
@@ -68,12 +68,8 @@ class WechatChannel(
                 if (!store.accepts(peer, account)) return@withContext SendOutcome.Failed
                 api.sendText(account, peer.peerId, delivery.id, text, store.contextToken(peer.peerId))
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: WechatApiException) {
-                SendOutcome.Failed
-            } catch (_: IOException) {
-                SendOutcome.Uncertain
+            } catch (e: Exception) {
+                sendOutcomeOf(e)
             }
             log("${delivery::class.simpleName} send $outcome in ${(System.nanoTime() - started) / 1_000_000} ms")
             outcome
@@ -95,9 +91,7 @@ class WechatChannel(
             try {
                 api.sendImage(account, peer.peerId, delivery.id, uploaded, store.contextToken(peer.peerId))
                 SendOutcome.Delivered
-            } catch (e: CancellationException) { throw e }
-            catch (_: WechatApiException) { SendOutcome.Failed }
-            catch (_: IOException) { SendOutcome.Uncertain }
+            } catch (e: Exception) { sendOutcomeOf(e) }
         }
 
     /** 先补交上次未登记的消息，再取新消息；任务登记处做最终幂等。 */

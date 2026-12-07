@@ -165,7 +165,7 @@ private data class SendRequest(
     @SerialName("base_info") val baseInfo: WechatBaseInfo,
 )
 
-class WechatApiException(val code: Int, message: String) : IOException(message)
+class WechatApiException(val code: Int, message: String) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 class WechatHttpException(val httpCode: Int) : IOException("WeChat HTTP $httpCode")
 
 /** 微信 Bot 的 HTTPS JSON 客户端。只负责协议，不持有任务或安卓生命周期。 */
