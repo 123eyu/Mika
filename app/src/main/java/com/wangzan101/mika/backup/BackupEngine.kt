@@ -96,32 +96,6 @@ class BackupEngine(
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    /** Files under [filesDir] whose whole content is one [KeyCipher] ciphertext (IV + data). */
-    private val encryptedFiles: Map<String, String> = mapOf(
-        "settings/net-proxy.bin" to "mika-net-proxy",
-        "settings/container-proxy.bin" to "mika-container-proxy",
-        "settings/mcp-token.bin" to "mika-mcp-token",
-        "settings/remote-relay.bin" to "mika-remote-relay",
-        "settings/device-access.bin" to "mika-device-access",
-        "settings/mcp-server-secrets.bin" to "mika-mcp-servers",
-        "settings/decision-model.bin" to "mika-decision-key",
-        "memory/memory.bin" to "mika-memory",
-        "memory/profile.bin" to "mika-memory",
-        "task_memory/task_memory.bin" to "mika-memory",
-        "proactive/topics.bin" to "mika-proactive-topics",
-        "proactive/contacts.bin" to "mika-proactive-contacts",
-        "proactive/digest.bin" to "mika-proactive-digest",
-        "proactive/journal.bin" to "mika-proactive-journal",
-        "call-history-v2.enc" to "mika-call-history",
-        "wechat/account.enc" to "mika-wechat-account",
-        "telegram/account.enc" to "mika-telegram-account",
-        "discord/account.enc" to "mika-discord-account",
-        "slack/account.enc" to "mika-slack-account",
-        "workflows-v1.bin" to "mika-workflows",
-        "saved-checklists-v1.bin" to "mika-saved-checklists",
-        "sms-login-consent.txt" to "mika-sms-login-profiles",
-    )
-
     /**
      * Directories under [filesDir] that are deliberately not backed up (large or not transferable; voice packs are
      * re-downloaded after restore; run screenshots and personal replays are bulky media that only serve the local device).
@@ -144,7 +118,40 @@ class BackupEngine(
         const val MAX_BACKUP_BYTES: Long = 128L * 1024 * 1024
         private const val MANIFEST_PATH = "manifest.json"
         private const val PROVIDER_KEYS_PATH = "settings/provider-keys.json"
-        private const val PROVIDER_KEYS_ALIAS = "mika-provider-keys"
+        internal const val PROVIDER_KEYS_ALIAS = "mika-provider-keys"
+
+        /** Files under [filesDir] whose whole content is one [KeyCipher] ciphertext (IV + data). */
+        internal val ENCRYPTED_FILES: Map<String, String> = mapOf(
+            "settings/net-proxy.bin" to "mika-net-proxy",
+            "settings/container-proxy.bin" to "mika-container-proxy",
+            "settings/mcp-token.bin" to "mika-mcp-token",
+            "settings/remote-relay.bin" to "mika-remote-relay",
+            "settings/device-access.bin" to "mika-device-access",
+            "settings/mcp-server-secrets.bin" to "mika-mcp-servers",
+            "settings/decision-model.bin" to "mika-decision-key",
+            "memory/memory.bin" to "mika-memory",
+            "memory/profile.bin" to "mika-memory",
+            "task_memory/task_memory.bin" to "mika-memory",
+            "proactive/topics.bin" to "mika-proactive-topics",
+            "proactive/contacts.bin" to "mika-proactive-contacts",
+            "proactive/digest.bin" to "mika-proactive-digest",
+            "proactive/journal.bin" to "mika-proactive-journal",
+            "call-history-v2.enc" to "mika-call-history",
+            "wechat/account.enc" to "mika-wechat-account",
+            "telegram/account.enc" to "mika-telegram-account",
+            "discord/account.enc" to "mika-discord-account",
+            "slack/account.enc" to "mika-slack-account",
+            "workflows-v1.bin" to "mika-workflows",
+            "saved-checklists-v1.bin" to "mika-saved-checklists",
+            "sms-login-consent.txt" to "mika-sms-login-profiles",
+        )
+
+        /**
+         * 每一个会进备份的 Keystore 别名：上面整份加密的文件、provider-keys.json、项目环境变量。
+         * 加密的 shared_prefs 值登记在 [BackupPrefs.encryptedKeys]。新增加密存储漏登记时 BackupAliasRegistryTest 会失败。
+         */
+        internal val FILE_ALIASES: Set<String>
+            get() = ENCRYPTED_FILES.values.toSet() + PROVIDER_KEYS_ALIAS + ProjectEnvStore.KEY_ALIAS
 
         fun create(context: android.content.Context): BackupEngine {
             val app = context.applicationContext
@@ -208,7 +215,7 @@ class BackupEngine(
 
         collectFiles().forEach { (zipPath, file) ->
             val rel = zipPath.removePrefix("files/")
-            val alias = if (ProjectEnvStore.isEnvironmentFile(rel)) ProjectEnvStore.KEY_ALIAS else encryptedFiles[rel]
+            val alias = if (ProjectEnvStore.isEnvironmentFile(rel)) ProjectEnvStore.KEY_ALIAS else ENCRYPTED_FILES[rel]
             refuseOversize(file, zipPath)
             val bytes = try {
                 file.readBytes()
