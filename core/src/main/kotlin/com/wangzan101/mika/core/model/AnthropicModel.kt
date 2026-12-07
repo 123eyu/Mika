@@ -37,7 +37,10 @@ class AnthropicModel(
     private val model: String,
     override val capabilities: Capabilities,
     private val http: OkHttpClient,
-    /** 回复上限(`max_tokens`,必填);null 按默认:开了思考的 [THINKING_MAX_TOKENS],否则 [DEFAULT_MAX_TOKENS]。 */
+    /**
+     * 回复上限(`max_tokens`,必填);null 按 [OutputLimit.of]:模型资料写明的上限或默认值,和上下文预留同一个数。
+     * 开了思考时思考也占这份额度,所以不按开没开思考另给小数。
+     */
     maxTokens: Int? = null,
     /** 每个请求都带的头(见 [ClientHeaders]);Key 的头由适配器自己加。 */
     private val headers: Map<String, String> = emptyMap(),
@@ -61,7 +64,7 @@ class AnthropicModel(
         "none" -> "disabled"
         else -> "adaptive"
     }?.takeIf { thinkingTypes == null || it in thinkingTypes }
-    private val maxTokens = maxTokens ?: if (thinkingType == "adaptive") THINKING_MAX_TOKENS else DEFAULT_MAX_TOKENS
+    private val maxTokens = maxTokens ?: OutputLimit.of(capabilities)
     private val json = Json { ignoreUnknownKeys = true }
     private val ephemeral = buildJsonObject { put("type", "ephemeral") }
     /**
@@ -306,7 +309,7 @@ private class AnthropicStream(
 
     fun accept(data: String): Boolean {
         val root = try { json.parseToJsonElement(data).jsonObject }
-        catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e) }
+        catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e, inStream = true) }
         when ((root["type"] as? JsonPrimitive)?.contentOrNull) {
             "message_start" -> usage = (root["message"] as? JsonObject)?.get("usage") as? JsonObject
             "content_block_start" -> {
@@ -364,7 +367,7 @@ private class AnthropicStream(
                 }
                 "redacted_thinking" -> block.data.takeIf(String::isNotEmpty)?.let { Part.Thinking("", SignedThinking.redacted(endpoint, it)) }
                 "tool_use" -> {
-                    if (block.id.isEmpty() || block.name.isEmpty()) throw ModelError.BadResponse("工具调用流缺少名称或编号")
+                    if (block.id.isEmpty() || block.name.isEmpty()) throw ModelError.BadResponse("工具调用流缺少名称或编号", inStream = true)
                     Part.ToolCall(block.id, block.name, block.input.toString().ifEmpty { block.initialInput })
                 }
                 else -> null
@@ -379,10 +382,6 @@ private class AnthropicStream(
         return ModelReply(parts, stop, usageOf(usage))
     }
 }
-
-/** 默认回复上限;开了思考时思考也占这个额度,4K 往往在出答案前就用完,给 [THINKING_MAX_TOKENS]。 */
-private const val DEFAULT_MAX_TOKENS = 4096
-private const val THINKING_MAX_TOKENS = 16_000
 
 /**
  * 回传的思考块前缀对不上时报错里的一句(Anthropic 文档 Preserved thinking 一节的原文)。

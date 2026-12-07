@@ -36,8 +36,11 @@ class GeminiModel(
     private val http: OkHttpClient,
     /** 每个请求都带的头(见 [ClientHeaders]);Key 的头由适配器自己加。 */
     private val headers: Map<String, String> = emptyMap(),
-    /** 回复最多多少 token(`generationConfig.maxOutputTokens`);null 不限,按服务端默认。 */
-    private val maxOutputTokens: Int? = null,
+    /**
+     * 回复最多多少 token(`generationConfig.maxOutputTokens`);null 按 [OutputLimit.known]:模型资料写明了上限才发,
+     * 没写明的按服务端默认。
+     */
+    maxOutputTokens: Int? = null,
     /** 用户选的思考档位;null 不发,`none` 尽量关掉思考,其余作为 `thinkingConfig.thinkingLevel` 发出。 */
     private val reasoningEffort: String? = null,
     private val keySupplier: (() -> String?)? = null,
@@ -50,6 +53,7 @@ class GeminiModel(
     private val endpoint = "$base/v1beta/models/$model:generateContent"
     private val streamEndpoint = "$base/v1beta/models/$model:streamGenerateContent?alt=sse"
     private val json = Json { ignoreUnknownKeys = true }
+    private val maxOutputTokens = maxOutputTokens ?: OutputLimit.known(capabilities)
 
     private fun resolveKey(): String = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey
 
@@ -375,7 +379,7 @@ private class GeminiStream(
 
     fun accept(data: String): Boolean {
         val root = try { json.parseToJsonElement(data).jsonObject }
-        catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e) }
+        catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e, inStream = true) }
         var usageInEvent = false
         usageOf(root["usageMetadata"])?.let { usage = it; usageInEvent = true }
         val candidate = (root["candidates"] as? JsonArray)?.firstOrNull() as? JsonObject
@@ -384,7 +388,8 @@ private class GeminiStream(
             return finishReason != null && usageInEvent
         }
         (candidate["finishReason"] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotEmpty)?.let { finishReason = it }
-        val reply = parseChunk(data)
+        // 一帧里的内容缺东少西(如函数调用没有名称)和坏帧一样,是这一次流的问题
+        val reply = try { parseChunk(data) } catch (e: ModelError.BadResponse) { throw e.inStream() }
         var chunkCalls = 0
         reply.parts.forEach { part ->
             when (part) {

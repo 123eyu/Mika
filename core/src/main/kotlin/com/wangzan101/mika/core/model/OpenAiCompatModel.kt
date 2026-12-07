@@ -29,6 +29,10 @@ import okhttp3.Request
  * (不认这个字段的服务商不会收到它)。[reasoningField] 是模型列表里写明的思考字段(`reasoning_content` 或
  * `reasoning`):写明了的,来历不明的思考(旧版本存下的历史)也按它回传。
  * 选了思考强度时另发 `reasoning_effort`;服务商没在列表里写档位的,这里不会收到值。
+ *
+ * 回复上限只在模型资料写明了上限时发 `max_tokens`([OutputLimit.known]),没写明的按服务端默认。各家对它认法不一
+ * (o 系列只认 `max_completion_tokens`,有的服务商有自己的上限),服务端回 400 点了它的名时去掉再发一次,这个模型之后都不带
+ * (见 [withoutRejectedLimit]),不会因为它让请求失败。
  */
 class OpenAiCompatModel(
     baseUrl: String,
@@ -49,6 +53,9 @@ class OpenAiCompatModel(
     private val endpoint = baseUrl.trimEnd('/') + "/chat/completions"
     private val declaredVia = ReasoningVia.ofField(reasoningField)
     private val json = Json { ignoreUnknownKeys = true }
+    private val maxTokens = OutputLimit.known(capabilities)
+    /** 还发不发 `max_tokens`:服务端拒过一次就不再发。每个任务建一个模型,可能几个协程同时用。 */
+    @Volatile private var sendMaxTokens = maxTokens != null
 
     private fun resolveKey(): String? = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey
 
@@ -61,7 +68,7 @@ class OpenAiCompatModel(
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
         val response = requestWithKeyRotation(::resolveKey, onKeyRejected, ::mapError) { key ->
-            HttpSupport.execute(http, request(system, messages, tools, stream = false, key = key))
+            withoutRejectedLimit { limit -> HttpSupport.execute(http, request(system, messages, tools, stream = false, limit = limit, key = key)) }
         }
         val (status, retryAfter, text) = response
         if (status !in 200..299) throw mapError(status, retryAfter, text)
@@ -77,14 +84,16 @@ class OpenAiCompatModel(
     ): ModelReply {
         var stream = OpenAiStream(onText, ::parseUsage, ::thinking)
         val response = requestWithKeyRotation(::resolveKey, onKeyRejected, ::mapError) { key ->
-            stream = OpenAiStream(onText, ::parseUsage, ::thinking)
-            var raw = HttpSupport.stream(http, request(system, messages, tools, stream = true, key = key), stream::accept)
-            if (raw.status == 400 && raw.body.contains("stream_options")) {
-                // 一些兼容端点能流式生成，却没有用量选项。
+            withoutRejectedLimit { limit ->
                 stream = OpenAiStream(onText, ::parseUsage, ::thinking)
-                raw = HttpSupport.stream(http, request(system, messages, tools, stream = true, includeUsage = false, key = key), stream::accept)
+                var raw = HttpSupport.stream(http, request(system, messages, tools, stream = true, limit = limit, key = key), stream::accept)
+                if (raw.status == 400 && raw.body.contains("stream_options")) {
+                    // 一些兼容端点能流式生成，却没有用量选项。
+                    stream = OpenAiStream(onText, ::parseUsage, ::thinking)
+                    raw = HttpSupport.stream(http, request(system, messages, tools, stream = true, includeUsage = false, limit = limit, key = key), stream::accept)
+                }
+                raw
             }
-            raw
         }
         val (status, retryAfter, text) = response
         if (status !in 200..299) {
@@ -100,9 +109,25 @@ class OpenAiCompatModel(
         return stream.finish()
     }
 
-    private suspend fun request(system: String, messages: List<Message>, tools: List<ToolSpec>, stream: Boolean, includeUsage: Boolean = true, key: String? = resolveKey()): Request {
+    /**
+     * 发一次;带了 `max_tokens` 而服务端回 400 点了它的名(不认这个字段,或数超过这个模型的上限)时,去掉它再发一次,
+     * 之后的请求都不带,按服务端默认。
+     */
+    private suspend fun withoutRejectedLimit(send: suspend (limit: Boolean) -> RawResponse): RawResponse {
+        val limit = sendMaxTokens
+        val first = send(limit)
+        if (!limit || first.status != 400 || !first.body.contains("max_tokens")) return first
+        sendMaxTokens = false
+        return send(false)
+    }
+
+    private suspend fun request(
+        system: String, messages: List<Message>, tools: List<ToolSpec>, stream: Boolean, includeUsage: Boolean = true,
+        limit: Boolean = sendMaxTokens, key: String? = resolveKey(),
+    ): Request {
         val payload = buildJsonObject {
             put("model", model)
+            if (limit) maxTokens?.let { put("max_tokens", it) }
             reasoningEffort?.let { put("reasoning_effort", it) }
             // 思考只在带工具的请求里回传(工具调用一步接一步时要接着想);不带工具的旁路调用不需要
             val replayReasoning = tools.isNotEmpty()
@@ -346,7 +371,7 @@ private class OpenAiStream(
     fun accept(data: String): Boolean {
         if (data == "[DONE]") { done = true; return true }
         val root = try { json.parseToJsonElement(data).jsonObject }
-        catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e) }
+        catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e, inStream = true) }
         // 有的服务流式请求一开头就出错时回 200,也要按错误类型接入重试与备援
         ModelHttp.streamError(root)?.let { throw it }
         chunks++
@@ -395,12 +420,12 @@ private class OpenAiStream(
     fun finish(): ModelReply {
         // 收到 finish_reason 就算回复完整:有的兼容端点不发 [DONE]。两样都没有是连接中途被断开
         if (!done && reason == null) throw ModelError.StreamCut()
-        if (chunks == 0) throw ModelError.BadResponse("流式响应没有内容")
+        if (chunks == 0) throw ModelError.BadResponse("流式响应没有内容", inStream = true)
         val parts = buildList<Part> {
             thinkingVia?.takeIf { thinking.isNotEmpty() }?.let { add(thinkingOf(thinking.toString(), it)) }
             if (visible.isNotEmpty()) add(Part.Text(visible.toString()))
             calls.values.forEach { c ->
-                if (c.name.isEmpty() || c.id.isEmpty()) throw ModelError.BadResponse("工具调用流缺少名称或编号")
+                if (c.name.isEmpty() || c.id.isEmpty()) throw ModelError.BadResponse("工具调用流缺少名称或编号", inStream = true)
                 add(Part.ToolCall(c.id.toString(), c.name.toString(), c.args.toString().ifEmpty { "{}" }))
             }
         }

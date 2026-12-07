@@ -48,6 +48,8 @@ class ContextCompressor(
     private val triggerOverride: Int? = null,
     /** 按轮数触发:活着的工具往返超过 [keepRecent] + [foldEvery] 时把最早的折进摘要(null=不按轮数,只按大小,即现状)。 */
     private val foldEvery: Int? = null,
+    /** 模型资料写明的回复上限([Capabilities.maxOutputTokens]);上下文给输出的预留按它算,见 [ContextLimits.of]。 */
+    private val maxOutput: Int? = null,
 ) {
     /** 「真实 / 粗估」比值:每次用量回来就平滑更新([TokenEstimate.calibrated]);只决定什么时候压缩、压到哪一级,不改发过的内容。 */
     private var observed: Double? = null
@@ -92,7 +94,7 @@ class ContextCompressor(
         fixedOverhead: Int = 0,
         maxImages: Int = Int.MAX_VALUE,
     ): Compressed {
-        val limits = ContextLimits.of(contextTokens, triggerOverride)
+        val limits = ContextLimits.of(contextTokens, triggerOverride, maxOutput)
         val last = views[contextTokens]
         val view = valid(last, history)
         val sent = sent(view, history)
@@ -117,7 +119,7 @@ class ContextCompressor(
      */
     fun overflow(history: List<Message>, contextTokens: Int, fixedOverhead: Int = 0): Boolean {
         val current = sent(valid(views[contextTokens], history), history)
-        val next = compact(history, ContextLimits.of(contextTokens, triggerOverride), fixedOverhead, aggressive = true)
+        val next = compact(history, ContextLimits.of(contextTokens, triggerOverride, maxOutput), fixedOverhead, aggressive = true)
         if (next.estimate >= TokenEstimate.of(current)) return false
         views[contextTokens] = next
         return true

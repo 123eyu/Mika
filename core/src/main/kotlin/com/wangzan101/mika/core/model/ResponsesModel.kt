@@ -45,7 +45,8 @@ enum class OpenAiServiceTier(val requestValue: String) {
  * OpenAI Responses 接口(`POST {base}/responses`),一律流式、不在服务端存对话(`store:false`):每次把要用的上下文都放在
  * `input` 数组里发,系统提示词放 `instructions`,对话里的系统消息改成 developer 消息(system 消息条目有的服务端不收)。
  * 工具是 function 工具(`strict:false`,Mika 的参数 schema 不按严格模式写);结果按 `function_call_output` 回给模型。
- * 思考强度和速度仅在用户选择时分别发 `reasoning.effort`、`service_tier`。温度、输出上限不发(套餐接口不收)。
+ * 思考强度和速度仅在用户选择时分别发 `reasoning.effort`、`service_tier`。温度不发;回复上限(`max_output_tokens`)
+ * 只在模型资料写明了上限时发([OutputLimit.known]),ChatGPT 套餐那条路不收,不发。
  *
  * 推理模型的思考:请求加密后的思考内容(`include: reasoning.encrypted_content`),原样存在这一回合第一个工具调用的
  * [Part.ToolCall.opaque] 里,回放时放回工具调用前面,模型接着上一步的思路做;只给文字回答的回合不需要接着想,不存。
@@ -62,7 +63,7 @@ class ResponsesModel(
     override val capabilities: Capabilities,
     private val http: OkHttpClient,
     private val chatGptPlan: Boolean = false,
-    /** 每个请求都带的头(见 [ClientHeaders]);令牌的头由适配器自己加。这个接口不给回复上限(套餐那条路不收)。 */
+    /** 每个请求都带的头(见 [ClientHeaders]);令牌的头由适配器自己加。 */
     private val headers: Map<String, String> = emptyMap(),
     /** null 使用服务端默认;服务端拒绝所选档位时照常报错,不悄悄换档重试。 */
     private val reasoningEffort: String? = null,
@@ -76,6 +77,7 @@ class ResponsesModel(
     override val name: String get() = model
     private val endpoint = baseUrl.trim().trimEnd('/') + "/responses"
     private val json = Json { ignoreUnknownKeys = true }
+    private val maxOutputTokens = if (chatGptPlan) null else OutputLimit.known(capabilities)
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
         completeStreaming(system, messages, tools) {}
@@ -125,6 +127,7 @@ class ResponsesModel(
             if (tools.isNotEmpty()) putJsonArray("tools") { tools.forEach { add(toolJson(it)) } }
             put("store", false)
             put("stream", true)
+            maxOutputTokens?.let { put("max_output_tokens", it) }
             reasoningEffort?.let { effort -> putJsonObject("reasoning") { put("effort", effort) } }
             serviceTier?.let { put("service_tier", it.requestValue) }
             if (includeReasoning) putJsonArray("include") { add(ENCRYPTED_REASONING) }
@@ -265,7 +268,7 @@ private class ResponsesStream(
     fun accept(data: String): Boolean {
         if (data == "[DONE]") return false
         val root = json.jsonObjectOrNull(data)
-            ?: throw ModelError.BadResponse("流式响应不是合法 JSON")
+            ?: throw ModelError.BadResponse("流式响应不是合法 JSON", inStream = true)
         when (root.str("type")) {
             "response.output_text.delta" -> root.str("delta")?.takeIf { it.isNotEmpty() }?.let {
                 visible.append(it)
@@ -296,10 +299,11 @@ private class ResponsesStream(
         (root["error"] as? JsonObject)?.let { throw failure(it) }
         final = root
         incomplete = root.str("status") == "incomplete"
-        return finish()
+        return finish(streamed = false)
     }
 
-    fun finish(): ModelReply {
+    /** [streamed]:内容是从事件流里攒的(读不懂算流里的问题,见 [ModelError.BadResponse.inStream]),不是整份给的。 */
+    fun finish(streamed: Boolean = true): ModelReply {
         // 没等到 response.completed / response.incomplete 是连接中途被断开
         val response = final ?: throw ModelError.StreamCut()
         val output = items.ifEmpty { (response["output"] as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty() }
@@ -323,8 +327,8 @@ private class ResponsesStream(
                     }
                 }
                 "function_call" -> {
-                    val id = item.str("call_id") ?: throw ModelError.BadResponse("工具调用缺少编号")
-                    val name = item.str("name") ?: throw ModelError.BadResponse("工具调用缺少名称")
+                    val id = item.str("call_id") ?: throw ModelError.BadResponse("工具调用缺少编号", inStream = streamed)
+                    val name = item.str("name") ?: throw ModelError.BadResponse("工具调用缺少名称", inStream = streamed)
                     calls += Part.ToolCall(id, name, item.str("arguments")?.ifEmpty { null } ?: "{}")
                 }
             }

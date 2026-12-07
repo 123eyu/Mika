@@ -11,6 +11,8 @@ import com.wangzan101.mika.core.model.ClientHeaders
 import com.wangzan101.mika.core.model.GeminiModel
 import com.wangzan101.mika.core.model.ModelEndpoint
 import com.wangzan101.mika.core.model.ModelError
+import com.wangzan101.mika.core.model.ModelFacts
+import com.wangzan101.mika.core.model.OutputLimit
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.model.OpenAiCompatModel
@@ -264,9 +266,9 @@ fun ProviderStore.clientHeaders(p: Provider): Map<String, String> = headers(p.se
 
 /** 模型单独指定了接口的,按它的协议选适配器、用它的地址;否则按配置的接口类型和地址。Key 都用服务商的。 */
 /**
- * 请求头四种协议一样带。回复上限([ClientSetup.maxOutputTokens])只给 Messages(本来就必填)和 generateContent;
- * Chat Completions 不给(有的模型只认 `max_tokens`、有的只认 `max_completion_tokens`,给错了整个请求被拒,
- * 连接测试就会误报),Responses 也不给(ChatGPT 套餐那条路不收 `max_output_tokens`)。
+ * 请求头四种协议一样带。回复上限([ClientSetup.maxOutputTokens],连接测试、主动能力的短回复用)只给 Messages(本来就必填)
+ * 和 generateContent;没给的按适配器自己的取法([OutputLimit]):模型的回复上限从内置模型资料([ModelFacts.outputTokens],
+ * 按服务商地址查)补进能力里,四个适配器和上下文预留都用它。
  * 读超时([ClientSetup.readTimeoutSeconds])配置了的按它派生 client(共享连接池与代理),慢速本地推理可调大(#295);
  * 没配置用全局默认(120 秒)。派生只在建模型时发生一次,不影响别的模型。
  * 每个适配器外面套 [PageValues.rendering]:小应用页面填进目标的值存的是带不可见标记的原字,发给服务商前才在这一处包成不可信数据。
@@ -286,16 +288,20 @@ private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint
         ?.let { seconds -> defaultHttp.newBuilder().readTimeout(seconds.toLong(), TimeUnit.SECONDS).build() }
         ?: defaultHttp
     val pool = keyRotation(cfg.providerId)
+    val caps = cfg.capabilities.let { c ->
+        if (c.maxOutputTokens != null) c
+        else c.copy(maxOutputTokens = provider(cfg.providerId)?.baseUrl?.let { ModelFacts.outputTokens(it, cfg.model) })
+    }
     return when (kind) {
         ProviderConfig.Kind.OpenAiCompat ->
             OpenAiCompatModel(
-                baseUrl, apiKey, cfg.model, cfg.capabilities, http, endpoint?.reasoningField, setup.headers,
+                baseUrl, apiKey, cfg.model, caps, http, endpoint?.reasoningField, setup.headers,
                 reasoningEffort = setup.reasoningEffort,
                 keySupplier = pool?.nextKey,
                 onKeyRejected = pool?.onKeyRejected,
             )
         ProviderConfig.Kind.Anthropic -> AnthropicModel(
-            baseUrl, apiKey.orEmpty(), cfg.model, cfg.capabilities, http,
+            baseUrl, apiKey.orEmpty(), cfg.model, caps, http,
             maxTokens = setup.maxOutputTokens,
             headers = setup.headers, reasoningEffort = setup.reasoningEffort, thinkingTypes = setup.thinkingTypes,
             keySupplier = pool?.nextKey,
@@ -303,21 +309,21 @@ private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint
         )
         ProviderConfig.Kind.Gemini ->
             GeminiModel(
-                baseUrl, apiKey.orEmpty(), cfg.model, cfg.capabilities, http, setup.headers, setup.maxOutputTokens,
+                baseUrl, apiKey.orEmpty(), cfg.model, caps, http, setup.headers, setup.maxOutputTokens,
                 reasoningEffort = setup.reasoningEffort,
                 keySupplier = pool?.nextKey,
                 onKeyRejected = pool?.onKeyRejected,
             )
         ProviderConfig.Kind.OpenAiResponses ->
-            ResponsesModel(baseUrl, BearerToken.fixed(apiKey), cfg.model, cfg.capabilities, http, headers = setup.headers,
+            ResponsesModel(baseUrl, BearerToken.fixed(apiKey), cfg.model, caps, http, headers = setup.headers,
                 reasoningEffort = setup.reasoningEffort, serviceTier = setup.serviceTier,
                 keySupplier = pool?.nextKey,
                 onKeyRejected = pool?.onKeyRejected)
         ProviderConfig.Kind.ChatGpt ->
-            ResponsesModel(baseUrl, tokensFor(cfg.providerId), cfg.model, cfg.capabilities, http, chatGptPlan = true, headers = setup.headers,
+            ResponsesModel(baseUrl, tokensFor(cfg.providerId), cfg.model, caps, http, chatGptPlan = true, headers = setup.headers,
                 reasoningEffort = setup.reasoningEffort, serviceTier = setup.serviceTier)
         ProviderConfig.Kind.Xai ->
-            ResponsesModel(baseUrl, accountTokensFor(cfg.providerId), cfg.model, cfg.capabilities, http, headers = setup.headers,
+            ResponsesModel(baseUrl, accountTokensFor(cfg.providerId), cfg.model, caps, http, headers = setup.headers,
                 reasoningEffort = setup.reasoningEffort, accountLogin = XAI_ACCOUNT)
     }
 }
