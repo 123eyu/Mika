@@ -285,7 +285,7 @@ class OpenAiCompatModel(
                 calls.forEach { c ->
                     add(buildJsonObject {
                         put("id", c.id); put("type", "function")
-                        putJsonObject("function") { put("name", c.name); put("arguments", c.argsJson) }
+                        putJsonObject("function") { put("name", c.name); put("arguments", ToolArgs.wire(c.argsJson)) }
                     })
                 }
             }

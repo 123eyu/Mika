@@ -262,7 +262,7 @@ class AnthropicModel(
             is Part.Text -> if (p.text.isEmpty()) null else buildJsonObject { put("type", "text"); put("text", p.text) }
             is Part.ToolCall -> buildJsonObject {
                 put("type", "tool_use"); put("id", p.id); put("name", p.name)
-                put("input", try { json.parseToJsonElement(p.argsJson).jsonObject } catch (e: Exception) { JsonObject(emptyMap()) })
+                put("input", ToolArgs.obj(p.argsJson))
             }
             else -> null
         }

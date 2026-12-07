@@ -205,7 +205,7 @@ class ResponsesModel(
                 putJsonArray("content") { addJsonObject { put("type", "output_text"); put("text", text) } }
             })
             calls.forEach { c ->
-                add(buildJsonObject { put("type", "function_call"); put("call_id", c.id); put("name", c.name); put("arguments", c.argsJson) })
+                add(buildJsonObject { put("type", "function_call"); put("call_id", c.id); put("name", c.name); put("arguments", ToolArgs.wire(c.argsJson)) })
             }
         }
     }

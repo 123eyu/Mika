@@ -305,7 +305,7 @@ class GeminiModel(
                 (p.opaque ?: SKIP_SIGNATURE.takeIf { first })?.let { put("thoughtSignature", it) }
                 putJsonObject("functionCall") {
                     put("name", p.name)
-                    put("args", try { json.parseToJsonElement(p.argsJson).jsonObject } catch (e: Exception) { JsonObject(emptyMap()) })
+                    put("args", ToolArgs.obj(p.argsJson))
                 }
             }
             else -> null
