@@ -58,7 +58,6 @@
     <string name="about_current">Mevcut %1$s</string>
     <string name="about_released_on">" · %1$s tarihinde yayımlandı"</string>
     <string name="about_released_under">%1$s altında yayımlandı</string>
-    <string name="issue_body">- Cihaz: %1$s\n- Android sürümü: %2$s (SDK %3$d)\n- Mika sürümü: %4$s (derleme %5$s)\n\n### Ne ters gitti\n\n\n### Attığınız adımlar\n\n\n### Beklediğiniz\n\n\n### Tanılamalar\n(İsteğe bağlı) Mika\'da Hakkında › Geri bildirim gönder › Tanılamaları kopyala\'yı açın, sonra buraya yapıştırın\n\n</string>
     <string name="licenses_third_party">Üçüncü taraf bileşenler · %1$d</string>
     <string name="licenses_footer">Tam lisans metinleri ve telif hakkı bildirimleri, kaynak deposunun LICENSE dosyasında ve licenses/ klasöründe (THIRD_PARTY_NOTICES.md dahil) bulunur.</string>
     <string name="diagnostics_copy">Tanılamaları kopyala</string>
