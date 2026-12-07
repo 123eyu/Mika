@@ -66,12 +66,12 @@ data class SlackMessage(
 class SlackApiException(
     val errorCode: String,
     override val message: String,
-) : IOException(message)
+) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 
 class SlackAuthException(
     val errorCode: String,
     message: String,
-) : IOException(message)
+) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 
 class SlackSocketDisabledException(message: String) : IOException(message)
 

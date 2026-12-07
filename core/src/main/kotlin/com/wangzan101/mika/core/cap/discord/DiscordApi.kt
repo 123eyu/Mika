@@ -97,9 +97,9 @@ class DiscordApiException(
     val httpCode: Int,
     val apiCode: Int? = null,
     override val message: String,
-) : IOException(message)
+) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 
-class DiscordAuthException(message: String) : IOException(message)
+class DiscordAuthException(message: String) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 
 data class DiscordBotIdentity(
     val user: DiscordUser,

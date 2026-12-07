@@ -12,6 +12,7 @@ import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.SendOutcome
+import com.wangzan101.mika.core.run.sendOutcomeOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -62,7 +63,12 @@ class DiscordChannel(
                             Log.w(TAG, "Skipping unverified outbound Discord image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
-                        val bytes = images.read(peer, delivery)
+                        // 本地读图出错:肯定没发出去
+                        val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
+                        catch (e: Exception) {
+                            Log.w(TAG, "Failed to read outbound Discord image", e)
+                            return@withContext SendOutcome.Failed
+                        }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
                         api.sendPhoto(account.botToken, peer.threadId, bytes, fileName)
                     }
@@ -78,11 +84,8 @@ class DiscordChannel(
                 }
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, peer.threadId, it) }
                 SendOutcome.Delivered
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
-                Log.w(TAG, "Failed to send Discord delivery", e)
-                SendOutcome.Failed
+                sendOutcomeOf(e).also { Log.w(TAG, "Discord delivery send $it", e) }
             }
         }
     }
@@ -104,14 +107,16 @@ class DiscordChannel(
         val body = message.content.trim()
         val text = composePromptText(message)
         val hasImages = message.attachments.any { it.isImage() }
-        if (isPairingCommand(body) || (text.isBlank() && !hasImages)) {
+        if (isPairingCommand(body)) {
             store.acknowledge(message.id)
             return
         }
         store.rememberSource(peer, message.id)
 
         val askId = inbox.inputAskId(peer.threadId)
-        val pending = if (!hasImages) {
+        val pending = (if (inbox.isUnsupported(text, hasImages, otherAttachments = message.attachments.any { !it.isImage() })) {
+            store.journal(message.id, peer, inbox.unsupportedText(), noticeOnly = true)
+        } else if (!hasImages) {
             store.journal(
                 message.id, peer, text,
                 replyToAskId = inbox.textReplyTo(askId, text, quotesMessage = message.referencedMessage != null),
@@ -134,9 +139,9 @@ class DiscordChannel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                store.journal(message.id, peer, imageFailureText(), imageFailure = true)
+                store.journal(message.id, peer, imageFailureText(), noticeOnly = true)
             }
-        } ?: return
+        }) ?: return
         dispatch(pending, input)
     }
 

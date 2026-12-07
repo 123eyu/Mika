@@ -58,7 +58,6 @@
     <string name="about_current">Hiện tại %1$s</string>
     <string name="about_released_on">" · phát hành %1$s"</string>
     <string name="about_released_under">Phát hành theo %1$s</string>
-    <string name="issue_body">- Thiết bị: %1$s\n- Phiên bản Android: %2$s (SDK %3$d)\n- Phiên bản Mika: %4$s (bản dựng %5$s)\n\n### Điều gì đã xảy ra\n\n\n### Các bước bạn đã thực hiện\n\n\n### Điều bạn mong đợi\n\n\n### Thông tin chẩn đoán\n(Tùy chọn) Trong Mika, mở Giới thiệu › Gửi phản hồi › Sao chép thông tin chẩn đoán, rồi dán vào đây\n\n</string>
     <string name="licenses_third_party">Thành phần bên thứ ba · %1$d</string>
     <string name="licenses_footer">Toàn văn giấy phép và thông báo bản quyền nằm trong LICENSE và thư mục licenses/ (bao gồm THIRD_PARTY_NOTICES.md) của kho mã nguồn.</string>
     <string name="diagnostics_copy">Sao chép thông tin chẩn đoán</string>

@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
@@ -91,8 +92,20 @@ data class TelegramMessage(
     val photo: List<TelegramPhotoSize>? = null,
     val document: TelegramDocument? = null,
     @SerialName("reply_to_message") val replyToMessage: TelegramMessage? = null,
+    // 下面几种 Mika 收不了,只看有没有,内容不解析
+    val voice: JsonElement? = null,
+    val audio: JsonElement? = null,
+    val video: JsonElement? = null,
+    @SerialName("video_note") val videoNote: JsonElement? = null,
+    val animation: JsonElement? = null,
+    val sticker: JsonElement? = null,
 ) {
     fun userText(): String = (text ?: caption).orEmpty().trim()
+
+    /** 带了图片以外的附件(语音、音频、视频、动图、贴纸、不是图片的文件)。 */
+    fun hasNonImageAttachment(): Boolean =
+        voice != null || audio != null || video != null || videoNote != null || animation != null || sticker != null ||
+            (document != null && !document.mimeType.orEmpty().lowercase().startsWith("image/"))
 }
 
 @Serializable
@@ -146,7 +159,7 @@ private data class SendChatActionRequest(
     val action: String,
 )
 
-class TelegramApiException(val code: Int, message: String) : IOException(message)
+class TelegramApiException(val code: Int, message: String) : IOException(message), com.wangzan101.mika.core.run.ChannelRejection
 class TelegramHttpException(val httpCode: Int) : IOException("Telegram HTTP $httpCode")
 
 /**
