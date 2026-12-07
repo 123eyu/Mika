@@ -71,6 +71,17 @@ object VoiceVendors {
     const val MIMO_BASE = "https://api.xiaomimimo.com/v1"
     const val MIMO_TTS = "mimo-v2.5-tts"
 
+    // 预设和聊天账号派生([ProviderVoiceOffers])共用的默认模型,只在这里定义
+    const val OPENAI_STT = "gpt-transcribe"
+    val OPENAI_TTS = listOf("gpt-4o-mini-tts", "tts-1")
+    const val OPENAI_REALTIME = "gpt-realtime-2.1"
+    const val GEMINI_STT = "gemini-2.5-flash"
+    val GEMINI_TTS = listOf("gemini-3.8-flash-tts" to "Gemini 3.8 Flash TTS", "gemini-3.8-flash-lite-tts" to "Gemini 3.8 Flash Lite TTS")
+
+    /** OpenAI 朗读里到今天还没停用的(见 [RetiredVoiceModels.shutdowns])。 */
+    fun openAiTts(): List<String> =
+        RetiredVoiceModels.available(RetiredVoiceModels.OPENAI_HOST, VoiceCapability.TTS, OPENAI_TTS)
+
     /** MiMo TTS built-in voices; `mimo_default` is 冰糖 on the China cluster and Mia elsewhere. */
     val MIMO_VOICES = listOf("mimo_default", "冰糖", "茉莉", "苏打", "白桦", "Mia", "Chloe", "Milo", "Dean")
     const val MINIMAX_CN = "https://api.minimaxi.com/v1/t2a_v2"
@@ -207,17 +218,17 @@ object VoiceVendors {
 
     private val openAi = keyOnly("openai", "OpenAI", VendorModelLists.openAi(OPENAI_BASE)) { s ->
         val voices = VoiceVoices.tts(TtsProtocol.OpenAiSpeech)
-        listOf("gpt-transcribe").map {
+        listOf(OPENAI_STT).map {
             stt(s, it, it, SttBinding(SttProtocol.AudioTranscriptions, endpoint = OPENAI_BASE))
-        } + listOf("gpt-4o-mini-tts", "tts-1").map {
+        } + openAiTts().map {
             tts(s, it, it, TtsBinding(TtsProtocol.OpenAiSpeech, OPENAI_BASE, voice = "alloy", voices = voices))
-        } + VoiceModel(s, "gpt-realtime-2.1", "gpt-realtime-2.1",
+        } + VoiceModel(s, OPENAI_REALTIME, OPENAI_REALTIME,
             realtime = RealtimeBinding(RealtimeProtocol.OpenAiRealtime, OpenAiCallProtocol.ENDPOINT, OpenAiCallProtocol.VOICE))
     }
 
     private val gemini = keyOnly("gemini", "Google Gemini", VendorModelLists.gemini(GEMINI_BASE)) { s ->
-        listOf(stt(s, "gemini-2.5-flash", "Gemini 2.5 Flash", SttBinding(SttProtocol.GeminiInline, endpoint = GEMINI_BASE))) +
-            listOf("gemini-3.8-flash-tts" to "Gemini 3.8 Flash TTS", "gemini-3.8-flash-lite-tts" to "Gemini 3.8 Flash Lite TTS").map { (id, name) ->
+        listOf(stt(s, GEMINI_STT, "Gemini 2.5 Flash", SttBinding(SttProtocol.GeminiInline, endpoint = GEMINI_BASE))) +
+            GEMINI_TTS.map { (id, name) ->
                 tts(s, id, name, TtsBinding(TtsProtocol.GeminiTts, GEMINI_BASE, voice = "Kore"))
             }
     }
