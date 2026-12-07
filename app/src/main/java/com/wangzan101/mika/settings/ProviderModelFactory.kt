@@ -5,7 +5,6 @@ import com.wangzan101.mika.core.agent.PoolMember
 import com.wangzan101.mika.core.model.MemberKey
 import com.wangzan101.mika.core.model.ModelGroup
 import com.wangzan101.mika.core.model.AnthropicModel
-import com.wangzan101.mika.core.model.KeyPoolManager
 import com.wangzan101.mika.core.model.BearerToken
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.ClientHeaders
@@ -286,33 +285,34 @@ private fun ProviderStore.adapter(cfg: ProviderConfig, apiKey: String?, endpoint
         ?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
         ?.let { seconds -> defaultHttp.newBuilder().readTimeout(seconds.toLong(), TimeUnit.SECONDS).build() }
         ?: defaultHttp
+    val pool = keyRotation(cfg.providerId)
     return when (kind) {
         ProviderConfig.Kind.OpenAiCompat ->
             OpenAiCompatModel(
                 baseUrl, apiKey, cfg.model, cfg.capabilities, http, endpoint?.reasoningField, setup.headers,
                 reasoningEffort = setup.reasoningEffort,
-                keySupplier = { activeApiKey(cfg.providerId) },
-                onKeyRejected = { key, retryMs, status ->
-                    KeyPoolManager.shared.markRejected(cfg.providerId, key, status, retryMs)
-                }
+                keySupplier = pool?.nextKey,
+                onKeyRejected = pool?.onKeyRejected,
             )
         ProviderConfig.Kind.Anthropic -> AnthropicModel(
             baseUrl, apiKey.orEmpty(), cfg.model, cfg.capabilities, http,
             maxTokens = setup.maxOutputTokens,
             headers = setup.headers, reasoningEffort = setup.reasoningEffort, thinkingTypes = setup.thinkingTypes,
+            keySupplier = pool?.nextKey,
+            onKeyRejected = pool?.onKeyRejected,
         )
         ProviderConfig.Kind.Gemini ->
             GeminiModel(
                 baseUrl, apiKey.orEmpty(), cfg.model, cfg.capabilities, http, setup.headers, setup.maxOutputTokens,
                 reasoningEffort = setup.reasoningEffort,
-                keySupplier = { activeApiKey(cfg.providerId) },
-                onKeyRejected = { key, retryMs, status ->
-                    KeyPoolManager.shared.markRejected(cfg.providerId, key, status, retryMs)
-                }
+                keySupplier = pool?.nextKey,
+                onKeyRejected = pool?.onKeyRejected,
             )
         ProviderConfig.Kind.OpenAiResponses ->
             ResponsesModel(baseUrl, BearerToken.fixed(apiKey), cfg.model, cfg.capabilities, http, headers = setup.headers,
-                reasoningEffort = setup.reasoningEffort, serviceTier = setup.serviceTier)
+                reasoningEffort = setup.reasoningEffort, serviceTier = setup.serviceTier,
+                keySupplier = pool?.nextKey,
+                onKeyRejected = pool?.onKeyRejected)
         ProviderConfig.Kind.ChatGpt ->
             ResponsesModel(baseUrl, tokensFor(cfg.providerId), cfg.model, cfg.capabilities, http, chatGptPlan = true, headers = setup.headers,
                 reasoningEffort = setup.reasoningEffort, serviceTier = setup.serviceTier)
