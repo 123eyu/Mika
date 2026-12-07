@@ -224,6 +224,7 @@ class ResponsesModel(
             "insufficient_quota" -> ModelError.QuotaExceeded()
             "rate_limit_exceeded" -> if (chatGptPlan) ModelError.ChatGptLimitReached() else ModelError.RateLimited(null)
             "model_not_found" -> ModelError.ModelNotFound(model, ModelAccessErrors.clip(message))
+            in Refusal.ERROR_CODES -> ModelError.ContentRefused()
             "server_error" -> ModelError.Server(500)
             else -> null
         }
@@ -335,8 +336,7 @@ private class ResponsesStream(
         }
         if (text.isEmpty() && visible.isNotEmpty()) text.append(visible)
         val reason = (response["incomplete_details"] as? JsonObject)?.str("reason")
-        if (refusal && text.isEmpty() && calls.isEmpty()) throw ModelError.ContentRefused()
-        if (incomplete && reason == "content_filter" && text.isEmpty() && calls.isEmpty()) throw ModelError.ContentRefused()
+        Refusal.check(refusal || (incomplete && reason == Refusal.CHAT_FINISH))
         val withReasoning = if (reasoning.isNotEmpty() && calls.isNotEmpty()) {
             listOf(calls.first().copy(opaque = JsonArray(reasoning).toString())) + calls.drop(1)
         } else calls

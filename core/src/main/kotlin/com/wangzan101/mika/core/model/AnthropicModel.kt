@@ -265,7 +265,9 @@ class AnthropicModel(
                     )
                 }
             }
-            val stop = when ((root["stop_reason"] as? JsonPrimitive)?.contentOrNull) {
+            val reason = (root["stop_reason"] as? JsonPrimitive)?.contentOrNull
+            Refusal.check(reason == Refusal.ANTHROPIC_STOP)
+            val stop = when (reason) {
                 "end_turn", "stop_sequence" -> StopReason.EndTurn
                 "tool_use" -> StopReason.ToolUse
                 "max_tokens" -> StopReason.MaxTokens
@@ -357,6 +359,7 @@ private class AnthropicStream(
     fun finish(): ModelReply {
         // message_delta 带来 stop_reason 时内容块都已收齐,只差 message_stop 也算完整;两样都没有是连接中途被断开
         if (!stopped && reason == null) throw ModelError.StreamCut()
+        Refusal.check(reason == Refusal.ANTHROPIC_STOP)
         val parts = blocks.values.mapNotNull { block ->
             when (block.type) {
                 "text" -> block.text.toString().takeIf(String::isNotEmpty)?.let(Part::Text)

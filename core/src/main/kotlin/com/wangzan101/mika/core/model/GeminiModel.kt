@@ -314,8 +314,7 @@ class GeminiModel(
     private fun parse(text: String): ModelReply {
         try {
             val root = json.parseToJsonElement(text).jsonObject
-            val blockReason = ((root["promptFeedback"] as? JsonObject)?.get("blockReason") as? JsonPrimitive)?.contentOrNull
-            if (blockReason != null) throw ModelError.ContentRefused()
+            Refusal.check(Refusal.geminiBlocked(root))
             val cand = root["candidates"]?.jsonArray?.firstOrNull()?.jsonObject
                 ?: throw ModelError.BadResponse("缺少 candidates")
             val parts = mutableListOf<Part>()
@@ -338,12 +337,11 @@ class GeminiModel(
                     else -> parts += Part.Text(t)
                 }
             }
-            val usable = parts.any { it !is Part.Thinking }
-            val stop = when (val fr = (cand["finishReason"] as? JsonPrimitive)?.contentOrNull) {
+            val fr = (cand["finishReason"] as? JsonPrimitive)?.contentOrNull
+            Refusal.check(fr in Refusal.GEMINI_FINISHES)
+            val stop = when (fr) {
                 null, "STOP" -> if (calls > 0) StopReason.ToolUse else StopReason.EndTurn
                 "MAX_TOKENS" -> StopReason.MaxTokens
-                "SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII" ->
-                    if (usable) StopReason.Other else throw ModelError.ContentRefused()
                 else -> if (calls > 0 && fr.isNotEmpty()) StopReason.ToolUse else StopReason.Other
             }
             return ModelReply(parts, stop, parseUsage(root["usageMetadata"]))
@@ -380,6 +378,8 @@ private class GeminiStream(
     fun accept(data: String): Boolean {
         val root = try { json.parseToJsonElement(data).jsonObject }
         catch (e: Exception) { throw ModelError.BadResponse("流式响应不是合法 JSON", e, inStream = true) }
+        // 提示词被拦的那一帧只有 promptFeedback、没有候选:不能当成没收尾的流去重试
+        Refusal.check(Refusal.geminiBlocked(root))
         var usageInEvent = false
         usageOf(root["usageMetadata"])?.let { usage = it; usageInEvent = true }
         val candidate = (root["candidates"] as? JsonArray)?.firstOrNull() as? JsonObject
@@ -409,6 +409,7 @@ private class GeminiStream(
     fun finish(): ModelReply {
         // Gemini 的流没有单独的结束标记,带 finishReason 的那一帧就是收尾;没等到它是连接中途被断开
         if (finishReason == null) throw ModelError.StreamCut()
+        Refusal.check(finishReason in Refusal.GEMINI_FINISHES)
         val parts = buildList<Part> {
             if (thinking.isNotEmpty()) add(Part.Thinking(thinking.toString()))
             if (visible.isNotEmpty()) add(Part.Text(visible.toString()))

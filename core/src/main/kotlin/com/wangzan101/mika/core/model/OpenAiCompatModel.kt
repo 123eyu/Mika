@@ -318,7 +318,9 @@ class OpenAiCompatModel(
                     fn["arguments"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: "{}",
                 )
             }
-            val stop = when ((choice["finish_reason"] as? JsonPrimitive)?.contentOrNull) {
+            val finish = (choice["finish_reason"] as? JsonPrimitive)?.contentOrNull
+            Refusal.check(finish == Refusal.CHAT_FINISH || !(msg["refusal"] as? JsonPrimitive)?.contentOrNull.isNullOrEmpty())
+            val stop = when (finish) {
                 "stop" -> StopReason.EndTurn
                 "tool_calls", "function_call" -> StopReason.ToolUse
                 "length" -> StopReason.MaxTokens
@@ -367,6 +369,7 @@ private class OpenAiStream(
     private var reason: String? = null
     private var done = false
     private var chunks = 0
+    private var refused = false
 
     fun accept(data: String): Boolean {
         if (data == "[DONE]") { done = true; return true }
@@ -379,6 +382,7 @@ private class OpenAiStream(
         val choice = (root["choices"] as? JsonArray)?.firstOrNull() as? JsonObject ?: return false
         (choice["finish_reason"] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotEmpty)?.let { reason = it }
         val delta = choice["delta"] as? JsonObject ?: return false
+        if (!(delta["refusal"] as? JsonPrimitive)?.contentOrNull.isNullOrEmpty()) refused = true
         ReasoningVia.fields.forEach { via ->
             (delta[via.field!!] as? JsonPrimitive)?.contentOrNull?.let { appendThinking(it, via) }
         }
@@ -421,6 +425,7 @@ private class OpenAiStream(
         // 收到 finish_reason 就算回复完整:有的兼容端点不发 [DONE]。两样都没有是连接中途被断开
         if (!done && reason == null) throw ModelError.StreamCut()
         if (chunks == 0) throw ModelError.BadResponse("流式响应没有内容", inStream = true)
+        Refusal.check(refused || reason == Refusal.CHAT_FINISH)
         val parts = buildList<Part> {
             thinkingVia?.takeIf { thinking.isNotEmpty() }?.let { add(thinkingOf(thinking.toString(), it)) }
             if (visible.isNotEmpty()) add(Part.Text(visible.toString()))
