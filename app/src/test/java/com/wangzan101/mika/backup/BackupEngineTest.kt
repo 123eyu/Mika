@@ -424,6 +424,30 @@ class BackupEngineTest {
         assertEquals("keep", File(dstFiles, "voice-models/sensevoice-small-int8/1/tokens.txt").readText())
     }
 
+    /** 运行截图和个人回放是只在本机有用的大块媒体:按相对路径排除,同名目录在别处照常备份;覆盖导入不清本机的。 */
+    @Test fun bulkyMediaDirsNotBackedUpByPath() {
+        val srcFiles = tmp.newFolder("media-source")
+        val srcPrefs = tmp.newFolder("media-source-prefs")
+        buildSource(srcFiles, srcPrefs)
+        srcFiles.write("runs/r1/screens/0001.jpg", ByteArray(16))
+        srcFiles.write("runs/r1/run.json", "{}")
+        srcFiles.write("personal/replays/a/0001.jpg", ByteArray(16))
+        srcFiles.write("notes/screens/keep.txt", "keep")
+        val out = ByteArrayOutputStream()
+        val exported = engine(srcFiles, srcPrefs, exportCipher).export(out)
+        val keys = readZip(out.toByteArray()).keys
+        assertTrue(keys.none { it.contains("runs/r1/screens") || it.contains("personal/replays") })
+        assertTrue("files/runs/r1/run.json" in keys)
+        assertTrue("files/notes/screens/keep.txt" in keys)
+        assertTrue(exported.excluded.any { it.startsWith("runs/*/screens/") })
+
+        val dstFiles = tmp.newFolder("media-target")
+        val dstPrefs = tmp.newFolder("media-target-prefs")
+        dstFiles.write("runs/r9/screens/0001.jpg", "local")
+        engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(out.toByteArray()), replace = true)
+        assertEquals("local", File(dstFiles, "runs/r9/screens/0001.jpg").readText())
+    }
+
     /** 录音是分块加密、换机后解不开,而且体积大;整目录不进备份,覆盖导入时也不清掉本机已有的录音。 */
     @Test fun callRecordingsNotBackedUp() {
         val srcFiles = tmp.newFolder("recording-source")

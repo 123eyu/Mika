@@ -118,8 +118,22 @@ class BackupEngine(
         "sms-login-consent.txt" to "mika-sms-login-profiles",
     )
 
-    /** Directories under [filesDir] that are deliberately not backed up (large or not transferable; voice packs are re-downloaded after restore). */
-    private val excludedDirs = listOf("sandbox", "library-attachments", "voice-models", "call-recordings")
+    /**
+     * Directories under [filesDir] that are deliberately not backed up (large or not transferable; voice packs are
+     * re-downloaded after restore; run screenshots and personal replays are bulky media that only serve the local device).
+     * Paths are relative to [filesDir]; `*` matches one directory name. Replace-on-import also leaves these alone.
+     */
+    private val excludedDirs = listOf(
+        "sandbox", "library-attachments", "voice-models", "call-recordings", "runs/*/screens", "personal/replays",
+    )
+
+    private fun excluded(dir: File): Boolean {
+        val parts = dir.relativeTo(filesDir).invariantSeparatorsPath.split('/')
+        return excludedDirs.any { pattern ->
+            val want = pattern.split('/')
+            want.size == parts.size && want.zip(parts).all { (w, p) -> w == "*" || w == p }
+        }
+    }
 
     companion object {
         /** Largest backup the import will read into memory. */
@@ -361,7 +375,7 @@ class BackupEngine(
     private fun collectFiles(): List<Pair<String, File>> {
         if (!filesDir.isDirectory) return emptyList()
         return filesDir.walkTopDown()
-            .onEnter { dir -> dir == filesDir || dir.name !in excludedDirs }
+            .onEnter { dir -> dir == filesDir || !excluded(dir) }
             .filter { it.isFile && !it.name.endsWith(".tmp") }
             .map { file -> "files/${file.relativeTo(filesDir).invariantSeparatorsPath}" to file }
             .sortedBy { it.first }
