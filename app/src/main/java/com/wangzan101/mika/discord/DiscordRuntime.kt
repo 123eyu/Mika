@@ -96,6 +96,7 @@ class DiscordRuntime(
 
     override val service = DiscordService::class.java
     override val remoteUnlock = true
+    override val titleRes = com.wangzan101.mika.R.string.discord_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
 
     @Synchronized override fun sync(): Boolean {

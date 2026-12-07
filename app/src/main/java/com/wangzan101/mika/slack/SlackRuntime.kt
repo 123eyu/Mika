@@ -98,6 +98,7 @@ class SlackRuntime(
 
     override val service = SlackService::class.java
     override val remoteUnlock = true
+    override val titleRes = com.wangzan101.mika.R.string.slack_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
 
     @Synchronized override fun sync(): Boolean {

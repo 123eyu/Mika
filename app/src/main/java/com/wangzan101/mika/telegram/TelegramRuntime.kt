@@ -92,6 +92,7 @@ class TelegramRuntime(
 
     override val service = TelegramService::class.java
     override val remoteUnlock = true
+    override val titleRes = com.wangzan101.mika.R.string.telegram_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     fun acknowledge(messageId: String) = store.acknowledge(messageId)
 
