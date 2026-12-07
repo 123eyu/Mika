@@ -62,6 +62,7 @@ fun SystemStatus.setupInputs(
 object DiagnosticsCollector {
     private const val RECENT_RUNS = 3
     private const val RECENT_CRASHES = 5
+    private const val RECENT_LOG = 20
 
     fun collect(context: Context, status: SystemStatus, setup: SetupInputs? = null): DiagnosticsSnapshot {
         val app = context.applicationContext as MikaApp
@@ -114,6 +115,8 @@ object DiagnosticsCollector {
             speech = speech(app),
             crashes = crashes(app),
             crashLoop = com.wangzan101.mika.diag.CrashGuard.crashLoop,
+            // 收诊断的同时落一次盘,导出记录时带得上同一份
+            recentLog = com.wangzan101.mika.diag.MikaLog.recent().takeLast(RECENT_LOG).also { com.wangzan101.mika.diag.MikaLog.flush() },
         )
     }
 

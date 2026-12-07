@@ -77,7 +77,7 @@ class DiagnosticsTest {
         val t = Diagnostics.render(snapshot())
         assertTrue(t.startsWith(Diagnostics.HEADER + "\n"))
         val sections = t.lines().filter { it.startsWith("[") }
-        assertEquals(listOf("[App]", "[Device]", "[Phone control]", "[Recovery]", "[Models]", "[Recent runs]", "[Crashes]", "[Update]"), sections)
+        assertEquals(listOf("[App]", "[Device]", "[Phone control]", "[Recovery]", "[Models]", "[Recent runs]", "[Crashes]", "[Recent warnings]", "[Update]"), sections)
         assertTrue(t.contains("version: 0.1.7 (build cfa4380)"))
         assertTrue(t.contains("installer: com.android.packageinstaller"))
         assertTrue(t.contains("model: Google Pixel 8"))
@@ -96,7 +96,7 @@ class DiagnosticsTest {
         )
         val t = Diagnostics.render(snapshot().copy(speech = speech))
         val sections = t.lines().filter { it.startsWith("[") }
-        assertEquals(listOf("[App]", "[Device]", "[Phone control]", "[Recovery]", "[Models]", "[Speech]", "[Recent runs]", "[Crashes]", "[Update]"), sections)
+        assertEquals(listOf("[App]", "[Device]", "[Phone control]", "[Recovery]", "[Models]", "[Speech]", "[Recent runs]", "[Crashes]", "[Recent warnings]", "[Update]"), sections)
         assertTrue(t, t.contains("speech to text: auto"))
         assertTrue(t, t.contains("built-in recognition: present, marked no response"))
         assertTrue(t, t.contains("recognition services: 1\n- com.example.voice/.Recognizer (not exported) needs android.permission.BIND_VOICE_INTERACTION"))
