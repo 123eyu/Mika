@@ -1,5 +1,6 @@
 package com.wangzan101.mika.record
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -133,7 +134,7 @@ class RunStore internal constructor(
             val text = RunEvent.json.encodeToString(RunSummary.serializer(), summary)
             if (!AtomicFiles.write(summaryFile, text, durable = false, move = AtomicFiles.Move.Rename)) error("rename failed")
             if (e is RunEvent.OutcomeJudged) metrics.update(runId) { it.copy(judged = e.outcome) }
-        }.onFailure { runCatching { Log.w(TAG, "could not append to run $runId", it) } }
+        }.onFailure { runCatching { MikaLog.w(TAG, "could not append to run $runId", it) } }
     }
 
     fun screen(runId: String, id: Int): File? = dirOf(runId)?.let { File(it, screenPath(id)) }?.takeIf { it.isFile }
@@ -148,7 +149,7 @@ class RunStore internal constructor(
     fun copyTo(runId: String, dest: File): Boolean {
         val src = dirOf(runId) ?: return false
         return runCatching { src.copyRecursively(dest, overwrite = true) }
-            .onFailure { runCatching { Log.w(TAG, "could not copy run $runId", it) } }
+            .onFailure { runCatching { MikaLog.w(TAG, "could not copy run $runId", it) } }
             .getOrDefault(false)
     }
 
@@ -299,7 +300,7 @@ class RunHandle internal constructor(
     private inline fun <T> safely(what: String, block: () -> T): T? = try {
         block()
     } catch (e: Throwable) {
-        runCatching { Log.w(TAG, "could not write run $what", e) }
+        runCatching { MikaLog.w(TAG, "could not write run $what", e) }
         null
     }
 

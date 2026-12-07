@@ -1,5 +1,6 @@
 package com.wangzan101.mika
 
+import com.wangzan101.mika.diag.MikaLog
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.net.Uri
@@ -220,7 +221,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 已安装的插件:zip 安装、启停与只读技能;任务开始时给技能目录一份固定快照。 */
     val plugins by lazy {
         com.wangzan101.mika.plugin.PluginRegistry(filesDir, scope,
-            log = { msg, e -> Log.w("MikaPlugin", msg, e) })
+            log = { msg, e -> MikaLog.w("MikaPlugin", msg, e) })
     }
 
     /** 人格:命名的自定义提示词层,存在 settings 目录;不加密,不含密钥。 */
@@ -234,7 +235,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 p.runId?.let { runId ->
                     scope.launch(Dispatchers.IO) {
                         runCatching { conversations.updateTurn(p.conversationId, runId) { it.copy(keptPageClosed = reason.wire) } }
-                            .onFailure { android.util.Log.w("MikaApp", "could not note the kept page closing", it) }
+                            .onFailure { MikaLog.w("MikaApp", "could not note the kept page closing", it) }
                     }
                 }
             }
@@ -274,7 +275,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val chatGptSignIn by lazy {
         com.wangzan101.mika.settings.ChatGptSignIns(scope,
             keepAlive = { com.wangzan101.mika.settings.ChatGptSignInService.start(this) },
-            log = { msg, e -> Log.w("MikaChatGpt", msg, e) })
+            log = { msg, e -> MikaLog.w("MikaChatGpt", msg, e) })
     }
 
     /** 经验路线。 */
@@ -727,7 +728,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                             com.wangzan101.mika.core.frontdesk.DeskTools.specs(com.wangzan101.mika.core.frontdesk.DeskToolSet.User)
                                 .map(com.wangzan101.mika.core.frontdesk.LlmBrain::toolSpec),
                             background = desks.background(id),
-                            log = { Log.w("MikaDesk", it) },
+                            log = { MikaLog.w("MikaDesk", it) },
                         )
                     }
                 },
@@ -759,6 +760,16 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
+        // 最先装上:之后的启动工作出错也有记录;顺带补记系统记下的上次退出(ANR、native 崩溃、低内存),数一下是不是连着崩
+        MikaLog.init(filesDir)
+        com.wangzan101.mika.diag.CrashGuard.install(this)
+        // 环形日志定期落盘(没有新的就不写)
+        scope.launch(Dispatchers.IO) {
+            while (true) {
+                kotlinx.coroutines.delay(LOG_FLUSH_MS)
+                MikaLog.flush()
+            }
+        }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         runCatching { migrateLegacyVoice() }
         // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。
@@ -766,7 +777,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         scope.launch(Dispatchers.IO) {
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this@MikaApp)) }
-                .onFailure { Log.w("MikaImport", "Could not clean device import staging", it) }
+                .onFailure { MikaLog.w("MikaImport", "Could not clean device import staging", it) }
             // 离线语音包:上次没下完的 staging、旧版本、清单里已没有的包
             runCatching {
                 // 和语音目录用同一份存放和清单(见 VoiceModelEnvironment)
@@ -778,7 +789,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     // 上次在提交和写进语音目录之间被杀:文件装着、目录里没有模型,补上
                     com.wangzan101.mika.voice.ondevice.VoicePackInstaller.restoreInstalled(catalog, packs, voice.catalog)
                 }
-            }.onFailure { Log.w("MikaVoice", "Could not clean voice packs", it) }
+            }.onFailure { MikaLog.w("MikaVoice", "Could not clean voice packs", it) }
         }
         // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
         AppLanguage.applyDefaultLocale(this)
@@ -810,10 +821,14 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 上次异常退出时留下的改动(App 被静音)在这里恢复
         scope.launch { taskRecovery.recover() }
         // 上次进程被杀时没结束的运行:现在就标为中断并告知,不等任务服务起来
-        if (!quit) runRecovery.recover().let { if (it.isNotEmpty()) Log.w("MikaTask", "${it.size} runs interrupted by process restart") }
+        if (!quit) runRecovery.recover().let { if (it.isNotEmpty()) MikaLog.w("MikaTask", "${it.size} runs interrupted by process restart") }
         // 用户已绑定并打开微信渠道时恢复监听；完全退出期间由各运行入口统一拒绝补起
-        channels.ensureRunning()
-        if (flags.proactive()) proactive.start(paused = quit)
+        // 短时间里连着崩:先不自动拉起渠道和主动能力(它们常是被拉起后又崩的那一环);用户亲手打开 Mika 时再补上(见 [resumeSkippedAutoStart])
+        if (com.wangzan101.mika.diag.CrashGuard.crashLoop) skippedAutoStart = true
+        else {
+            channels.ensureRunning()
+            if (flags.proactive()) proactive.start(paused = quit)
+        }
         // 小应用的通知数据来源开着时启用监听、请系统绑上(不看主动能力);退出期间不绑,重新打开时再对一遍
         if (!quit) scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
@@ -821,7 +836,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
         if (!quit) autoArchiveNow()
         // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
-        scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { Log.w("MikaMcp", "cannot write USB script", it) } }
+        scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { MikaLog.w("MikaMcp", "cannot write USB script", it) } }
         // 上次导出写到一半被杀留下的空壳条目
         scope.launch { runCatching { ShareExporter(this@MikaApp).cleanPending() } }
         // 上次存音乐库写到一半被杀留下的空壳条目
@@ -870,7 +885,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     currentId = (conversations.currentChat() as? CurrentChat.Open)?.id,
                     isRunning = { it in taskState.activeConversations.value },
                 )
-            }.onFailure { Log.w("MikaChat", "could not auto archive conversations", it) }
+            }.onFailure { MikaLog.w("MikaChat", "could not auto archive conversations", it) }
         }
     }
 
@@ -889,6 +904,17 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         environment.migrateLegacy(source)
     }
 
+    /** 这次进程起来时因为连着崩跳过了自动拉起;用户亲手打开 Mika 后由 [resumeSkippedAutoStart] 补上。 */
+    @Volatile private var skippedAutoStart = false
+
+    /** 用户亲手打开了 Mika:启动时因为连着崩跳过的自动拉起现在补上(渠道和电脑连接由界面自己补)。 */
+    fun resumeSkippedAutoStart() {
+        if (!skippedAutoStart) return
+        skippedAutoStart = false
+        val flags = FeatureFlags.get(this)
+        if (flags.proactive()) proactive.start(paused = flags.quitRequested())
+    }
+
     /** 用户重新打开 Mika:补上退出时略过的启动工作(见 [com.wangzan101.mika.MikaQuit])。 */
     fun resumeAfterQuit() {
         runRecovery.recover()
@@ -902,10 +928,13 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             runCatching {
                 TriggerRuntime.syncTimeZone(this@MikaApp)
                 TriggerRuntime.rearm(this@MikaApp)
-            }.onFailure { Log.w("MikaTrigger", "could not restore schedules after quit", it) }
+            }.onFailure { MikaLog.w("MikaTrigger", "could not restore schedules after quit", it) }
         }
     }
 }
 
 /** 聊天视频卡片点开时的播放副本目录(cacheDir 下);和 res/xml/video_playback_files.xml 对应。 */
 private const val VIDEO_PLAY_DIR = "videoplay"
+
+/** 环形日志多久落一次盘。 */
+private const val LOG_FLUSH_MS = 5 * 60_000L

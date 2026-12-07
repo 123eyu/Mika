@@ -152,6 +152,10 @@ class RunTimelineViewModel(
 
     fun usageLog(): String = store.usageLog(runId)
 
+    /** 本次记录(脱敏)连同日志和崩溃记录打成 zip 写进 [out];见 [com.wangzan101.mika.task.RunRecordZip]。 */
+    fun exportRecord(staging: File, out: java.io.OutputStream, logs: List<File>, crashes: List<File>) =
+        com.wangzan101.mika.task.RunRecordZip.write(store, runId, staging, out, logs, crashes)
+
     companion object {
         const val SAID_MAX = 80
 

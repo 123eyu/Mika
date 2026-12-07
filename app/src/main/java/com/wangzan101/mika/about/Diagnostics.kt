@@ -34,7 +34,16 @@ data class DiagnosticsSnapshot(
     val update: Update,
     /** 语音转文字:选了什么、手机自带识别的情况;旧的调用处不给就不写这一段。 */
     val speech: Speech? = null,
+    /** 最近的崩溃记录(Mika 自己记的和系统记下的退出),新的在前。 */
+    val crashes: List<Crash> = emptyList(),
+    /** 这次进程起来时是不是因为连着崩跳过了自动拉起。 */
+    val crashLoop: Boolean = false,
+    /** 环形日志里最近的警告和错误(旧的在前)。 */
+    val recentLog: List<String> = emptyList(),
 ) {
+    /** 一次崩溃:时间、类别(crash、anr、native、lowmemory)、哪个进程、一行标题(异常类名和消息)。 */
+    data class Crash(val atMs: Long, val kind: String, val process: String, val headline: String)
+
     data class App(val versionName: String, val build: String, val installer: String?, val language: String)
 
     data class Device(
@@ -211,6 +220,18 @@ object Diagnostics {
             )
         }
 
+        section("Crashes")
+        line("crash loop on start", if (s.crashLoop) "yes, background auto start skipped" else "no")
+        if (s.crashes.isEmpty()) appendLine("none recorded")
+        s.crashes.forEach { c ->
+            appendLine("- ${ago(s.generatedAtMs - c.atMs)}: ${c.kind}" + (c.process.takeIf { it.isNotBlank() }?.let { " [$it]" }.orEmpty()) +
+                c.headline.takeIf { it.isNotBlank() }?.let { " — ${it.take(MAX_ERROR)}" }.orEmpty())
+        }
+
+        section("Recent warnings")
+        if (s.recentLog.isEmpty()) appendLine("none")
+        s.recentLog.forEach { appendLine(it.take(MAX_LOG_LINE)) }
+
         section("Update")
         line("last check", s.update.status)
         line("latest seen", s.update.latest ?: "none")
@@ -328,6 +349,7 @@ object Diagnostics {
     }
 
     private const val MAX_ERROR = 200
+    private const val MAX_LOG_LINE = 600
 
     private val IP = Regex("""\b\d{1,3}(\.\d{1,3}){3}\b(:\d{1,5})?""")
     /** 完整写法(至少五段)或带「::」的缩写;时间里的 12:30:05 不算。 */
