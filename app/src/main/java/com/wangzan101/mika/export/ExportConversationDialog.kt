@@ -59,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.wangzan101.mika.browser.ui.findActivity
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.ui.AttachmentMessage
@@ -102,7 +103,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val EXPORT_FORMATS = listOf("markdown", "json", "html")
+/** "pdf" 不是单独的渲染格式:按 HTML 导出,再交给系统打印另存为 PDF([ExportPdf])。 */
+private val EXPORT_FORMATS = listOf("markdown", "json", "html", "pdf")
 private val MonoPreviewStyle = MikaType.Hint.copy(fontFamily = FontFamily.Monospace)
 
 private data class ExportCandidate(val id: ExportBlockId, val title: String, val preview: String)
@@ -178,7 +180,9 @@ internal fun ExportConversationDialog(
     }
 
     val all = exportPreview?.candidates.orEmpty()
-    val bundle = exportPreview?.let { (attachments && it.fileAssets) || (screens && it.screenAssets) } == true
+    val pdf = format == "pdf"
+    // PDF 把附件和截图直接排进页面,不打 zip
+    val bundle = !pdf && exportPreview?.let { (attachments && it.fileAssets) || (screens && it.screenAssets) } == true
 
     fun request(): ExportRequest? {
         val source = exportPreview?.source ?: return null
@@ -193,7 +197,7 @@ internal fun ExportConversationDialog(
                 includeModel = model,
                 redaction = if (pii) RedactionLevel.SecretsAndPii else RedactionLevel.Secrets,
             ),
-            format = format,
+            format = if (pdf) "html" else format,
             bundle = bundle,
         )
     }
@@ -278,7 +282,43 @@ internal fun ExportConversationDialog(
     val canExport = selected.isNotEmpty() && all.isNotEmpty() && pending == null
     val finished = outcome != null || failure != null
 
+    // 先按 HTML 暂存(附件、截图一起),排好版交给系统打印;打印界面接手后关掉这个对话框
+    fun printPdf() {
+        val request = request() ?: return
+        val activity = context.findActivity() ?: return
+        val jobName = suggested.substringBeforeLast('.')
+        running = true
+        failure = null
+        progress = null
+        job = scope.launch {
+            try {
+                val staged = runtime.preview(
+                    source = request.source,
+                    title = title,
+                    selection = request.selection,
+                    content = request.content,
+                    presentation = ExportPresentation(),
+                    formatId = request.format,
+                ) { p -> handler.post { progress = p } }
+                if (staged is ExportPreview.Html) {
+                    ExportPdf.print(activity, staged, jobName)
+                    running = false
+                    job = null
+                    onDismiss()
+                    return@launch
+                }
+            } catch (e: CancellationException) {
+                // 用户取消
+            } catch (e: Exception) {
+                failure = e.message ?: e.javaClass.simpleName
+            }
+            running = false
+            job = null
+        }
+    }
+
     fun launchExport() {
+        if (pdf) return printPdf()
         pending = request()
         when {
             pending == null -> Unit
@@ -335,11 +375,16 @@ internal fun ExportConversationDialog(
                                     stringResource(R.string.export_format_markdown),
                                     stringResource(R.string.export_format_json),
                                     stringResource(R.string.export_format_html),
+                                    stringResource(R.string.export_format_pdf),
                                 ),
                                 selected = EXPORT_FORMATS.indexOf(format).coerceAtLeast(0),
                                 onSelect = { format = EXPORT_FORMATS[it] },
-                                tags = listOf("export-format-markdown", "export-format-json", "export-format-html"),
+                                tags = listOf("export-format-markdown", "export-format-json", "export-format-html", "export-format-pdf"),
                             )
+                            if (pdf) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(stringResource(R.string.export_pdf_note), Modifier.testTag("export-pdf-note"), style = MikaType.Hint, color = c.ink3)
+                            }
                         }
                         item(key = "options") {
                             Spacer(Modifier.height(14.dp))
@@ -717,6 +762,7 @@ private fun suggestedName(title: String, bundle: Boolean, format: String, fallba
     val ext = if (bundle) "zip" else when (format) {
         "json" -> "json"
         "html" -> "html"
+        "pdf" -> "pdf"
         else -> "md"
     }
     return ExportNames.fit("$base-$stamp.$ext")
