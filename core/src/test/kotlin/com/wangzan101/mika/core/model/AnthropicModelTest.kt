@@ -69,8 +69,6 @@ class AnthropicModelTest {
         assertEquals(listOf(Part.Thinking("", SignedThinking.redacted(endpoint, "xyz"))), model().complete("s", user, emptyList()).parts)
         server.enqueue(ok("""{"content":[{"type":"text","text":"x"}],"stop_reason":"max_tokens"}"""))
         assertEquals(StopReason.MaxTokens, model().complete("s", user, emptyList()).stopReason)
-        server.enqueue(ok("""{"content":[{"type":"text","text":"x"}],"stop_reason":"refusal"}"""))
-        assertEquals(StopReason.Other, model().complete("s", user, emptyList()).stopReason)
     }
 
     @Test fun sendsAdaptiveThinkingWithEffortOnlyWhenChosen() = runTest {

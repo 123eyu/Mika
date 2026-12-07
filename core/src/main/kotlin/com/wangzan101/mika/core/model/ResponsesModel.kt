@@ -51,6 +51,8 @@ enum class OpenAiServiceTier(val requestValue: String) {
  * 推理模型的思考:请求加密后的思考内容(`include: reasoning.encrypted_content`),原样存在这一回合第一个工具调用的
  * [Part.ToolCall.opaque] 里,回放时放回工具调用前面,模型接着上一步的思路做;只给文字回答的回合不需要接着想,不存。
  * 服务端说不收 `include` 时去掉再发一次。
+ * 调用方每轮只执行一个工具调用时([SingleToolCall]),带工具的请求发 `parallel_tool_calls: false`;服务端回 400 点了它的名时
+ * 去掉再发,这个模型之后都不带([parallelRejected])。
  *
  * 只有收到 `response.completed`(或 `response.incomplete`)才算成功;流在这之前断开当作网络故障(会重试)。
  * [chatGptPlan] 为真时请求用的是用户的 ChatGPT 套餐额度:HTTP 429 是额度到了上限、403 是账号不能这样用,都不重试。
@@ -78,6 +80,8 @@ class ResponsesModel(
     private val endpoint = baseUrl.trim().trimEnd('/') + "/responses"
     private val json = Json { ignoreUnknownKeys = true }
     private val maxOutputTokens = if (chatGptPlan) null else OutputLimit.known(capabilities)
+    /** 服务端拒过 `parallel_tool_calls`:之后不再发。 */
+    @Volatile private var parallelRejected = false
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
         completeStreaming(system, messages, tools) {}
@@ -87,19 +91,21 @@ class ResponsesModel(
     ): ModelReply {
         var includeReasoning = true
         var fresh = false
+        val single = SingleToolCall.active() && tools.isNotEmpty()
         val supplier = keySupplier
         while (true) {
             var stream = ResponsesStream(onText, ::errorOf)
+            val serial = single && !parallelRejected
             val bearer = token.get(fresh)
             val (status, retryAfter, text) = if (supplier == null) {
-                HttpSupport.stream(http, request(bearer, system, messages, tools, includeReasoning), stream::accept)
+                HttpSupport.stream(http, request(bearer, system, messages, tools, includeReasoning, serial), stream::accept)
             } else {
                 // 固定 Key:先按适配器自己的说法分类(401 是这把密钥被拒,余额不足、模型无权等不算),
                 // 只有真鉴权/真限流才照池里的记账换下一把重发,和别的对话适配器同一套
                 requestWithKeyRotation({ supplier.invoke()?.takeIf { it.isNotBlank() } ?: bearer }, onKeyRejected,
                     { status, retryAfter, text -> httpError(status, retryAfter, text, errorBody(text)) }) { key ->
                     stream = ResponsesStream(onText, ::errorOf)
-                    HttpSupport.stream(http, request(key, system, messages, tools, includeReasoning), stream::accept)
+                    HttpSupport.stream(http, request(key, system, messages, tools, includeReasoning, serial), stream::accept)
                 }
             }
             if (status in 200..299) {
@@ -114,17 +120,22 @@ class ResponsesModel(
                 status == 401 && token.refreshable && !fresh -> fresh = true
                 status == 400 && includeReasoning && (err?.param == "include" || text.contains("reasoning.encrypted_content")) ->
                     includeReasoning = false
+                status == 400 && serial && (err?.param == PARALLEL_TOOL_CALLS || text.contains(PARALLEL_TOOL_CALLS)) ->
+                    parallelRejected = true
                 else -> throw httpError(status, retryAfter, text, err)
             }
         }
     }
 
-    internal fun body(system: String, messages: List<Message>, tools: List<ToolSpec>, includeReasoning: Boolean = true): JsonObject =
+    internal fun body(
+        system: String, messages: List<Message>, tools: List<ToolSpec>, includeReasoning: Boolean = true, serial: Boolean = false,
+    ): JsonObject =
         buildJsonObject {
             put("model", model)
             if (system.isNotEmpty()) put("instructions", system)
             put("input", JsonArray(messages.flatMap(::serialize)))
             if (tools.isNotEmpty()) putJsonArray("tools") { tools.forEach { add(toolJson(it)) } }
+            if (serial && tools.isNotEmpty()) put(PARALLEL_TOOL_CALLS, false)
             put("store", false)
             put("stream", true)
             maxOutputTokens?.let { put("max_output_tokens", it) }
@@ -133,12 +144,14 @@ class ResponsesModel(
             if (includeReasoning) putJsonArray("include") { add(ENCRYPTED_REASONING) }
         }
 
-    private suspend fun request(bearer: String?, system: String, messages: List<Message>, tools: List<ToolSpec>, includeReasoning: Boolean): Request =
+    private suspend fun request(
+        bearer: String?, system: String, messages: List<Message>, tools: List<ToolSpec>, includeReasoning: Boolean, serial: Boolean,
+    ): Request =
         Request.Builder().url(endpoint)
             .withHeaders(headers)
             .apply { if (!bearer.isNullOrEmpty()) headerOrReject("Authorization", "Bearer $bearer") }
             .header("Accept", "text/event-stream")
-            .postInference(InferenceProtocol.Responses, body(system, messages, tools, includeReasoning)) {
+            .postInference(InferenceProtocol.Responses, body(system, messages, tools, includeReasoning, serial)) {
                 if (chatGptPlan || endpoint.toHttpUrlOrNull()?.host == "api.openai.com") "openai" else "openai_compatible"
             }
             .build()
@@ -192,7 +205,7 @@ class ResponsesModel(
                 putJsonArray("content") { addJsonObject { put("type", "output_text"); put("text", text) } }
             })
             calls.forEach { c ->
-                add(buildJsonObject { put("type", "function_call"); put("call_id", c.id); put("name", c.name); put("arguments", c.argsJson) })
+                add(buildJsonObject { put("type", "function_call"); put("call_id", c.id); put("name", c.name); put("arguments", ToolArgs.wire(c.argsJson)) })
             }
         }
     }
@@ -224,6 +237,7 @@ class ResponsesModel(
             "insufficient_quota" -> ModelError.QuotaExceeded()
             "rate_limit_exceeded" -> if (chatGptPlan) ModelError.ChatGptLimitReached() else ModelError.RateLimited(null)
             "model_not_found" -> ModelError.ModelNotFound(model, ModelAccessErrors.clip(message))
+            in Refusal.ERROR_CODES -> ModelError.ContentRefused()
             "server_error" -> ModelError.Server(500)
             else -> null
         }
@@ -246,6 +260,7 @@ class ResponsesModel(
 
     private companion object {
         const val ENCRYPTED_REASONING = "reasoning.encrypted_content"
+        const val PARALLEL_TOOL_CALLS = "parallel_tool_calls"
         const val IMAGE_OMITTED = "[screenshot omitted: the current model cannot see images]"
     }
 }
@@ -335,8 +350,7 @@ private class ResponsesStream(
         }
         if (text.isEmpty() && visible.isNotEmpty()) text.append(visible)
         val reason = (response["incomplete_details"] as? JsonObject)?.str("reason")
-        if (refusal && text.isEmpty() && calls.isEmpty()) throw ModelError.ContentRefused()
-        if (incomplete && reason == "content_filter" && text.isEmpty() && calls.isEmpty()) throw ModelError.ContentRefused()
+        Refusal.check(refusal || (incomplete && reason == Refusal.CHAT_FINISH))
         val withReasoning = if (reasoning.isNotEmpty() && calls.isNotEmpty()) {
             listOf(calls.first().copy(opaque = JsonArray(reasoning).toString())) + calls.drop(1)
         } else calls

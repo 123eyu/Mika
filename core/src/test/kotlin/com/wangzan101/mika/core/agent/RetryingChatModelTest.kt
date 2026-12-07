@@ -11,12 +11,14 @@ import com.wangzan101.mika.core.model.StopReason
 import com.wangzan101.mika.core.model.StreamingChatModel
 import com.wangzan101.mika.core.model.ToolSpec
 import kotlinx.coroutines.CancellationException
+import com.wangzan101.mika.core.net.RateLimitGovernor
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FallbackChatModelTest {
+class RetryingChatModelTest {
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 8192, reasoning = false)
 
     private class FakeChatModel(
@@ -52,7 +54,7 @@ class FallbackChatModelTest {
     fun primarySuccessSkipsFallbacks() = runBlocking {
         val primary = FakeChatModel("primary", onComplete = { textReply("from-primary") })
         val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })
-        val model = FallbackChatModel(listOf(primary, backup))
+        val model = RetryingChatModel(listOf(primary, backup), RetryPolicy.NONE)
 
         val reply = model.complete("sys", emptyList(), emptyList())
         assertEquals("from-primary", (reply.parts.first() as Part.Text).text)
@@ -72,7 +74,7 @@ class FallbackChatModelTest {
                 textReply("from-third")
             },
         )
-        val model = FallbackChatModel(listOf(primary, second, third))
+        val model = RetryingChatModel(listOf(primary, second, third), RetryPolicy.NONE)
 
         val reply = model.complete("sys", emptyList(), emptyList())
         assertEquals("from-third", (reply.parts.first() as Part.Text).text)
@@ -91,7 +93,7 @@ class FallbackChatModelTest {
     fun cancellationIsNeverSwallowedOrRetriedOnBackup() = runBlocking {
         val primary = FakeChatModel("primary", onComplete = { throw CancellationException("stopped") })
         val backup = FakeChatModel("backup", onComplete = { textReply("should-not-run") })
-        val model = FallbackChatModel(listOf(primary, backup))
+        val model = RetryingChatModel(listOf(primary, backup), RetryPolicy.NONE)
 
         var caught: Throwable? = null
         try {
@@ -107,7 +109,7 @@ class FallbackChatModelTest {
     fun nonFailoverErrorStopsImmediately() = runBlocking {
         val primary = FakeChatModel("primary", onComplete = { throw ModelError.ContentRefused() })
         val backup = FakeChatModel("backup", onComplete = { textReply("should-not-run") })
-        val model = FallbackChatModel(listOf(primary, backup))
+        val model = RetryingChatModel(listOf(primary, backup), RetryPolicy.NONE)
 
         var caught: Throwable? = null
         try {
@@ -149,12 +151,44 @@ class FallbackChatModelTest {
             }
         }
         val streamed = mutableListOf<String>()
-        FallbackChatModel(listOf(primary, backup)).completeStreaming("sys", history, emptyList()) { streamed += it }
+        RetryingChatModel(listOf(primary, backup), RetryPolicy.NONE).completeStreaming("sys", history, emptyList()) { streamed += it }
 
         assertEquals(history, primarySaw)
         val assistant = backupSaw!![1].parts
         assertTrue(assistant.none { it is Part.Thinking })
         assertEquals(null, (assistant.single() as Part.ToolCall).opaque)
         assertEquals(listOf("half", "", "ok"), streamed)
+    }
+
+    /** 一时的故障先在同一个模型上重试,单模型也一样;流式重试前先清空已吐的字。 */
+    @Test
+    fun transientErrorRetriesSameModelEvenWhenAlone() = runTest {
+        RateLimitGovernor.reset()
+        var n = 0
+        val only = FakeChatModel("only", onComplete = {
+            when (++n) {
+                1 -> throw ModelError.RateLimited(1_000)
+                2 -> throw ModelError.Server(503, "down")
+                3 -> throw ModelError.StreamCut()
+                else -> textReply("ok")
+            }
+        })
+        val chunks = mutableListOf<String>()
+        val reply = RetryingChatModel(listOf(only), RetryPolicy(maxRetries = 3, jitter = { 0.0 })).completeStreaming("sys", emptyList(), emptyList()) { chunks += it }
+        assertEquals("ok", (reply.parts.first() as Part.Text).text)
+        assertEquals(4, only.calls)
+        assertEquals(listOf("", "", "", "ok"), chunks)
+    }
+
+    /** 重试耗尽才换备援;不是一时的故障(额度用完)不在同一个模型上重试,直接换。 */
+    @Test
+    fun retriesExhaustThenFailOver() = runTest {
+        val flaky = FakeChatModel("flaky", onComplete = { throw ModelError.Network() })
+        val broke = FakeChatModel("broke", onComplete = { throw ModelError.QuotaExceeded() })
+        val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })
+        val reply = RetryingChatModel(listOf(flaky, broke, backup), RetryPolicy(maxRetries = 2, jitter = { 0.0 })).complete("sys", emptyList(), emptyList())
+        assertEquals("from-backup", (reply.parts.first() as Part.Text).text)
+        assertEquals(3, flaky.calls)
+        assertEquals(1, broke.calls)
     }
 }

@@ -2,7 +2,7 @@ package com.wangzan101.mika.frontdesk
 
 import android.content.Context
 import com.wangzan101.mika.core.model.ChatModel
-import com.wangzan101.mika.core.agent.FallbackChatModel
+import com.wangzan101.mika.core.agent.RetryingChatModel
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.settings.ModelChoice
@@ -17,6 +17,7 @@ import com.wangzan101.mika.voice.model.VoiceSelections
 /**
  * 前台(聊天和通话)用的思考模型:按「通话方式」里选的自定/轻/主模型及其备援链构建。
  * 选了轻模型但没配时退回主模型(并按开关带上主模型备援链)。主模型都没配或自定模型未配时返回 null。
+ * 一律包一层 [RetryingChatModel]:一时的故障先在同一个模型上重试,再换备援,和任务主循环同一套规则;只有一个模型也重试。
  */
 fun deskModel(
     context: Context,
@@ -37,11 +38,7 @@ internal fun resolveDeskModel(
     mainEffort: String? = null,
 ): ChatModel? {
     val models = resolveDeskModelList(store, selections, session, mainOverride, mainEffort)
-    return when {
-        models.isEmpty() -> null
-        models.size == 1 -> models.first()
-        else -> FallbackChatModel(models)
-    }
+    return if (models.isEmpty()) null else RetryingChatModel(models)
 }
 
 internal fun resolveDeskModelList(
