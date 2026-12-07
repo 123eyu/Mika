@@ -926,17 +926,6 @@
     </issue>
 
     <issue
-        id="NewApi"
-        message="Call requires API level 31 (current min is 29): `android.telephony.SmsManager#createForSubscriptionId`"
-        errorLine1="            sim?.toIntOrNull()?.let { base.createForSubscriptionId(it) } ?: base"
-        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/wangzan101/mika/cap/phonedata/CommsData.kt"
-            line="134"
-            column="44"/>
-    </issue>
-
-    <issue
         id="OldTargetApi"
         message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details."
         errorLine1="        targetSdk = 35"
