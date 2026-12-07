@@ -442,7 +442,8 @@ internal class DeskChatOps(
             withContext(NonCancellable) { persist(Turn(text, reply.toString(), DeskTurn.STATUS, runId = runId, atMs = startedAt, deskTasks = tasks)) }
             throw e
         } catch (e: Exception) {
-            failure = e.message ?: e::class.simpleName ?: "error"
+            failure = (e as? com.wangzan101.mika.core.model.ModelError)?.let { com.wangzan101.mika.core.agent.FailureTexts.text(com.wangzan101.mika.core.agent.FailureCode.of(it)) }
+                ?: e.message ?: e::class.simpleName ?: "error"
         }
         current = null
         val spoken = reply.toString()

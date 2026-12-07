@@ -85,7 +85,7 @@ sealed class ModelError(message: String, cause: Throwable? = null) : Exception(m
      * 中转或服务商偶发的坏帧、空流,和 [StreamCut] 一样是一时的,重发同一个请求通常就好,同一条路重试、重试耗尽再换备援
      * (见 [ModelErrors.streamFault])。整份回复的格式不符(非流式、或根本不是事件流)是确定性的,不重试。
      */
-    class BadResponse(private val detail: String = "", cause: Throwable? = null, val inStream: Boolean = false) :
+    class BadResponse(val detail: String = "", cause: Throwable? = null, val inStream: Boolean = false) :
         ModelError(if (detail.isEmpty()) "模型返回了无法解析的内容" else "模型返回了无法解析的内容: $detail", cause) {
         /** 同一个错误,记为流式途中出的。 */
         fun inStream(): BadResponse = if (inStream) this else BadResponse(detail, cause, inStream = true)

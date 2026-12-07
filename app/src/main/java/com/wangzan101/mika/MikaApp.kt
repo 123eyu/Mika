@@ -794,6 +794,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
         AppLanguage.applyDefaultLocale(this)
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
+        // core 的任务失败、停止原因按失败码取当前语言的文案
+        com.wangzan101.mika.core.agent.FailureTexts.localized = { com.wangzan101.mika.task.failureText(it) }
         teach = TeachRuntime(this, taskState)
         teach.recover()
         registerActivityLifecycleCallbacks(foreground)
