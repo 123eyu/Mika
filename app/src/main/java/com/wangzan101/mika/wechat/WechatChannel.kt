@@ -121,8 +121,12 @@ class WechatChannel(
             if (store.hasMessage(messageId)) return@forEach
             if (store.account() != account || sink !== input || !store.enabled()) return@withLock null
             val askId = inbox.inputAskId(peer.threadId)
-            val images = resolveImages(content, peer, account)
-            if (images != null && images.isEmpty()) {
+            val unsupported = inbox.isUnsupported(content.text,
+                hasImages = content.images.isNotEmpty() || content.references.isNotEmpty(), otherAttachments = content.unsupported)
+            val images = if (unsupported) emptyList() else resolveImages(content, peer, account)
+            if (unsupported) {
+                store.journal(messageId, peer, inbox.unsupportedText(), noticeOnly = true, expectedAccount = account)
+            } else if (images != null && images.isEmpty()) {
                 if (content.text.isBlank()) return@forEach
                 // 提问开着时,没引用消息的整句停止指令不当作回答,交给通用渠道层停下这个对话的任务
                 val replyTo = inbox.textReplyTo(askId, content.text, quotesMessage = content.references.isNotEmpty())
@@ -146,7 +150,7 @@ class WechatChannel(
                 } catch (e: CancellationException) { throw e }
                 catch (_: Exception) {
                     if (!current(account, input)) return@withLock null
-                    store.journal(messageId, peer, imageFailureText(), imageFailure = true, expectedAccount = account)
+                    store.journal(messageId, peer, imageFailureText(), noticeOnly = true, expectedAccount = account)
                 }
             }
             if (!current(account, input)) return@withLock null

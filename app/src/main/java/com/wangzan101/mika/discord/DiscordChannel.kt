@@ -104,14 +104,16 @@ class DiscordChannel(
         val body = message.content.trim()
         val text = composePromptText(message)
         val hasImages = message.attachments.any { it.isImage() }
-        if (isPairingCommand(body) || (text.isBlank() && !hasImages)) {
+        if (isPairingCommand(body)) {
             store.acknowledge(message.id)
             return
         }
         store.rememberSource(peer, message.id)
 
         val askId = inbox.inputAskId(peer.threadId)
-        val pending = if (!hasImages) {
+        val pending = (if (inbox.isUnsupported(text, hasImages, otherAttachments = message.attachments.any { !it.isImage() })) {
+            store.journal(message.id, peer, inbox.unsupportedText(), noticeOnly = true)
+        } else if (!hasImages) {
             store.journal(
                 message.id, peer, text,
                 replyToAskId = inbox.textReplyTo(askId, text, quotesMessage = message.referencedMessage != null),
@@ -134,9 +136,9 @@ class DiscordChannel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                store.journal(message.id, peer, imageFailureText(), imageFailure = true)
+                store.journal(message.id, peer, imageFailureText(), noticeOnly = true)
             }
-        } ?: return
+        }) ?: return
         dispatch(pending, input)
     }
 

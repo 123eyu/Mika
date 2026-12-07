@@ -137,9 +137,13 @@ class TelegramChannel(
 
             val rawText = composePromptText(message)
             val askId = inbox.inputAskId(peer.threadId)
-            val images = resolveImages(message, peer, account)
+            val unsupported = inbox.isUnsupported(rawText,
+                hasImages = directImageOf(message) != null, otherAttachments = message.hasNonImageAttachment())
+            val images = if (unsupported) emptyList() else resolveImages(message, peer, account)
 
-            if (images.isEmpty()) {
+            if (unsupported) {
+                store.journal(messageId, peer, inbox.unsupportedText(), noticeOnly = true, expectedAccount = account)
+            } else if (images.isEmpty()) {
                 if (rawText.isBlank()) continue
                 // Skip bare `/start` pairing echoes once already paired.
                 if (TelegramApi.extractStartPayload(rawText) != null || rawText == "/start") continue
@@ -171,7 +175,7 @@ class TelegramChannel(
                     throw e
                 } catch (_: Exception) {
                     if (!current(account, input)) return@withLock null
-                    store.journal(messageId, peer, imageFailureText(), imageFailure = true, expectedAccount = account)
+                    store.journal(messageId, peer, imageFailureText(), noticeOnly = true, expectedAccount = account)
                 }
             }
             if (!current(account, input)) return@withLock null

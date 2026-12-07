@@ -98,7 +98,7 @@ class SlackChannel(
         val peer = ChannelPeer(ID, message.userId, message.channelId)
         if (store.current() != account || !store.accepts(peer)) return
         val text = message.text.trim()
-        if (isPairingCommand(text) || (text.isBlank() && message.files.none { it.isImage() })) return
+        if (isPairingCommand(text)) return
         checkNotNull(sink) { "Slack inbox is not registered" }
         store.stage(SlackIncoming(message, inbox.inputAskId(peer.threadId)), peer, account)
     }
@@ -128,7 +128,10 @@ class SlackChannel(
         }
         val text = message.text.trim()
         val askId = incoming.askId
-        val pending = if (message.files.none { it.isImage() }) {
+        val hasImages = message.files.any { it.isImage() }
+        val pending = if (inbox.isUnsupported(text, hasImages, otherAttachments = message.files.any { !it.isImage() })) {
+            PendingChannelMessage(message.eventId, peer, inbox.unsupportedText(), noticeOnly = true)
+        } else if (!hasImages) {
             PendingChannelMessage(
                 message.eventId, peer, text,
                 // 在消息列里回复,相当于引用了那一列的消息
@@ -152,7 +155,7 @@ class SlackChannel(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                PendingChannelMessage(message.eventId, peer, imageFailureText(), imageFailure = true)
+                PendingChannelMessage(message.eventId, peer, imageFailureText(), noticeOnly = true)
             }
         }
         if (current(account, input) && store.prepare(incoming, pending, account)) {

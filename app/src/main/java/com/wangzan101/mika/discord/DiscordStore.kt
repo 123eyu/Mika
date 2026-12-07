@@ -125,11 +125,11 @@ class DiscordStore internal constructor(
         peer: ChannelPeer,
         text: String,
         replyToAskId: String? = null,
-        imageFailure: Boolean = false,
+        noticeOnly: Boolean = false,
         requireMatchingAsk: Boolean? = null,
     ): PendingChannelMessage? {
         if (!accepts(peer) || hasMessage(messageId)) return null
-        val entry = PendingChannelMessage(messageId, peer, text, replyToAskId, imageFailure, requireMatchingAsk)
+        val entry = PendingChannelMessage(messageId, peer, text, replyToAskId, noticeOnly, requireMatchingAsk)
         writeState(state.copy(pending = state.pending + entry))
         return entry
     }
