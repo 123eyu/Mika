@@ -759,6 +759,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
+        // 最先装上:之后的启动工作出错也有记录;顺带补记系统记下的上次退出(ANR、native 崩溃、低内存),数一下是不是连着崩
+        com.wangzan101.mika.diag.CrashGuard.install(this)
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         runCatching { migrateLegacyVoice() }
         // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。
@@ -812,8 +814,12 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 上次进程被杀时没结束的运行:现在就标为中断并告知,不等任务服务起来
         if (!quit) runRecovery.recover().let { if (it.isNotEmpty()) Log.w("MikaTask", "${it.size} runs interrupted by process restart") }
         // 用户已绑定并打开微信渠道时恢复监听；完全退出期间由各运行入口统一拒绝补起
-        channels.ensureRunning()
-        if (flags.proactive()) proactive.start(paused = quit)
+        // 短时间里连着崩:先不自动拉起渠道和主动能力(它们常是被拉起后又崩的那一环);用户亲手打开 Mika 时再补上(见 [resumeSkippedAutoStart])
+        if (com.wangzan101.mika.diag.CrashGuard.crashLoop) skippedAutoStart = true
+        else {
+            channels.ensureRunning()
+            if (flags.proactive()) proactive.start(paused = quit)
+        }
         // 小应用的通知数据来源开着时启用监听、请系统绑上(不看主动能力);退出期间不绑,重新打开时再对一遍
         if (!quit) scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
@@ -887,6 +893,17 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             )
         }
         environment.migrateLegacy(source)
+    }
+
+    /** 这次进程起来时因为连着崩跳过了自动拉起;用户亲手打开 Mika 后由 [resumeSkippedAutoStart] 补上。 */
+    @Volatile private var skippedAutoStart = false
+
+    /** 用户亲手打开了 Mika:启动时因为连着崩跳过的自动拉起现在补上(渠道和电脑连接由界面自己补)。 */
+    fun resumeSkippedAutoStart() {
+        if (!skippedAutoStart) return
+        skippedAutoStart = false
+        val flags = FeatureFlags.get(this)
+        if (flags.proactive()) proactive.start(paused = flags.quitRequested())
     }
 
     /** 用户重新打开 Mika:补上退出时略过的启动工作(见 [com.wangzan101.mika.MikaQuit])。 */

@@ -61,6 +61,7 @@ fun SystemStatus.setupInputs(
  */
 object DiagnosticsCollector {
     private const val RECENT_RUNS = 3
+    private const val RECENT_CRASHES = 5
 
     fun collect(context: Context, status: SystemStatus, setup: SetupInputs? = null): DiagnosticsSnapshot {
         val app = context.applicationContext as MikaApp
@@ -111,6 +112,8 @@ object DiagnosticsCollector {
                 DiagnosticsSnapshot.Update(u.status.name, u.latest?.version, u.update?.version)
             },
             speech = speech(app),
+            crashes = crashes(app),
+            crashLoop = com.wangzan101.mika.diag.CrashGuard.crashLoop,
         )
     }
 
@@ -205,6 +208,13 @@ object DiagnosticsCollector {
             defaultService = com.wangzan101.mika.voice.SpeechServiceMic.defaultService(app)?.flattenToShortString(),
         )
     }.getOrNull()
+
+    /** 最近几次崩溃(只取标题,堆栈不进诊断信息)。 */
+    private fun crashes(app: MikaApp): List<DiagnosticsSnapshot.Crash> = runCatching {
+        com.wangzan101.mika.diag.CrashGuard.records(app).list().take(RECENT_CRASHES).map {
+            DiagnosticsSnapshot.Crash(it.atMs, it.kind.id, it.process, it.headline)
+        }
+    }.getOrDefault(emptyList())
 
     /** 最近几次运行:结局和步数取小结,模型取概要;目标、回答、失败原话都不取。 */
     private fun runs(app: MikaApp): List<DiagnosticsSnapshot.Run> = runCatching {
