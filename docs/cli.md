@@ -110,7 +110,7 @@ mika --device SERIAL task export TASK_OR_RUN_ID --json
 
 导出只写到标准输出，没有 `--output` 参数，要存成文件请重定向，例如 `mika task export RUN_ID --events > run.jsonl`。加了 `--events` 时输出原样的 NDJSON，`--json` 不起作用，换行固定为 LF（Windows 上也一样）。CLI 最多读 32 MiB，超过时报 `export_too_large`。手机声明 `run_export_chunks` 时，CLI 按块拉取（每块最多 512 KiB）再拼起来，所以局域网、USB 和中继三种连接都能导出超过 1 MiB 的记录；任务还在跑、记录在拉取途中变了时会从头再拉，连续三次都在变则报 `export_changed`，等任务结束再导。
 
-`task list` 用 `--limit` 控制条数，范围 1–50，默认 10；CLI 没有翻页参数。本机对话和运行记录的分页（`offset` / `limit`）只在下面的 HTTP 历史接口里提供，CLI 没有对应命令。
+`task list` 用 `--limit` 控制条数，范围 1–50，默认 10。还有更早的任务时结果带 `next_before`，把它传给 `--before` 取下一页。本机对话和运行记录的分页（`offset` / `limit`）只在下面的 HTTP 历史接口里提供，CLI 没有对应命令。
 
 `--json` 将成功结果和错误都作为单个 JSON 对象写入 stdout;默认输出缩进 JSON,错误写入 stderr。连接选项和 `--json` 可以写在命令前后。可用 `--request-timeout` 调整 HTTP 超时（1–120 秒，默认 15）;等待请求的读取预算至少是任务等待时间加 5 秒。`--adb` 指定 ADB 程序（默认 `adb`），`--version` 显示 CLI 版本。Mika 自己的 `--package`（指定 Mika 的应用 ID）不能用于 `devices` 和 `notification-doctor`；`notification-doctor` 的 `--package` 指要排查的 App。
 

@@ -365,8 +365,11 @@ def task_snapshot(result, client, *, mutation=False, task_id=None):
     return result
 
 
-def recent_tasks(client, limit):
-    result = client.request("GET", "/tasks?limit=" + str(limit))
+def recent_tasks(client, limit, before=None):
+    query = {"limit": str(limit)}
+    if before is not None:
+        query["before"] = before
+    result = client.request("GET", "/tasks?" + urllib.parse.urlencode(query))
     if not isinstance(result.get("tasks"), list):
         raise CliError("protocol", "Mika returned an invalid task list.")
     for task in result["tasks"]:
@@ -746,7 +749,7 @@ def execute(args, secrets):
             return export_record(client, args.task_id, args.events,
                                  chunked="run_export_chunks" in info.get("capabilities", []))
         if action == "list":
-            return recent_tasks(client, args.limit)
+            return recent_tasks(client, args.limit, args.before)
         if action in {"status", "wait"}:
             result = task_snapshot(client.request("GET", path), client, task_id=args.task_id)
             if action == "status":
@@ -935,6 +938,7 @@ def parser():
             answer.add_argument("--text-file", help="UTF-8 file, or - for stdin")
     listing = actions.add_parser("list", parents=[connection_options])
     listing.add_argument("--limit", type=bounded_int(1, 50), default=10)
+    listing.add_argument("--before", help="The next_before value from the previous page, to list older tasks.")
     export = actions.add_parser("export", parents=[connection_options], help="Export a redacted run by task ID or run ID")
     export.add_argument("task_id", help="Task ID or run ID")
     export.add_argument("--events", action="store_true", help="Write the header followed by JSONL events")
