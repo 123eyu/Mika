@@ -108,7 +108,7 @@ mika --device SERIAL task export TASK_OR_RUN_ID --json
 
 `export` 按任务编号或运行记录编号拉取这一轮已经落盘的脱敏记录(和手机「查看过程」同一份 `run.json` + `events.jsonl`,再过一遍脱敏)。默认一个 JSON 对象,`exportFormat` 为 1,头里写明 `task_id`、`conversation_id`、run_id;`events` 是事件数组。`partial` 为 true 表示还在进行,内容是到目前为止的事件。`--events` 改成第一行是头、之后一行一个事件。默认不含截图文件,`media` 事件只留编号和步号。未知编号会失败并说明原因;手机上自己发起的运行拉不到。旧 APK 没有 run_export 能力时会提示升级。
 
-导出只写到标准输出，没有 `--output` 参数，要存成文件请重定向，例如 `mika task export RUN_ID --events > run.jsonl`。加了 `--events` 时输出原样的 NDJSON，`--json` 不起作用，换行固定为 LF（Windows 上也一样）。CLI 最多读 32 MiB，超过时报 `export_too_large`。
+导出只写到标准输出，没有 `--output` 参数，要存成文件请重定向，例如 `mika task export RUN_ID --events > run.jsonl`。加了 `--events` 时输出原样的 NDJSON，`--json` 不起作用，换行固定为 LF（Windows 上也一样）。CLI 最多读 32 MiB，超过时报 `export_too_large`。手机声明 `run_export_chunks` 时，CLI 按块拉取（每块最多 512 KiB）再拼起来，所以局域网、USB 和中继三种连接都能导出超过 1 MiB 的记录；任务还在跑、记录在拉取途中变了时会从头再拉，连续三次都在变则报 `export_changed`，等任务结束再导。
 
 `task list` 用 `--limit` 控制条数，范围 1–50，默认 10；CLI 没有翻页参数。本机对话和运行记录的分页（`offset` / `limit`）只在下面的 HTTP 历史接口里提供，CLI 没有对应命令。
 
@@ -196,7 +196,7 @@ mika ui --device SERIAL --no-open
 | GET /tasks/ID/files/FILE_ID?offset=N | 返回本轮输出文件自该字节偏移起的一块数据，响应含 `offset`、Base64 的 `data`、文件总字节数 `size` 和下一块的 `next_offset`（读完为 null）。 |
 | GET /tasks?limit=10 | 最近远程任务;limit 范围 1–50。还有更早的任务时返回 `next_before`，作为下一页的 `before` 参数。 |
 | GET /tasks/ID | 当前任务状态。 |
-| GET /tasks/ID/export | 这一轮的脱敏运行记录，一个 JSON 对象。加 `?events=jsonl` 并在 Accept 里带 `application/x-ndjson` 时改为 NDJSON。只接受 `events` 这一个参数。 |
+| GET /tasks/ID/export | 这一轮的脱敏运行记录，一个 JSON 对象。加 `?events=jsonl` 并在 Accept 里带 `application/x-ndjson` 时改为 NDJSON。只接受 `events` 和 `offset`。带 `offset=N` 时改为分块：返回该字节偏移起最多 512 KiB 的 Base64 `data`、整份字节数 `size`、`next_offset`（读完为 null）和整份的 `sha256`，按 `next_offset` 拉完拼接；`sha256` 前后不一致说明记录变了，从 0 重来。发现响应含 `run_export_chunks` 时可用。 |
 | POST /tasks/ID/wait | timeout_s 范围 1–50,默认 30;返回状态与 changed。 |
 | POST /tasks/ID/answer | text;返回 task_id 与 accepted。 |
 | POST /tasks/ID/steer | text;202 返回 task_id、message_id 与 accepted。只接受 running 任务。 |

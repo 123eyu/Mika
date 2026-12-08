@@ -77,7 +77,7 @@ class RemoteTaskApi(
                     if (phone?.has(com.wangzan101.mika.core.mcp.McpMiniAppTools.LIST) == true) add("miniapps")
                     if (phone?.has(com.wangzan101.mika.core.mcp.McpMiniAppTools.IMPORT) == true) add("miniapp_import")
                     if (service.fileAccess != null) add("task_files")
-                    if (service.exportEnabled) add("run_export")
+                    if (service.exportEnabled) { add("run_export"); add("run_export_chunks") }
                     if (history != null) add("history")
                     if (companion) { add("conversations"); add("running") }
                 }
@@ -175,11 +175,15 @@ class RemoteTaskApi(
     private fun export(req: HttpRequest, id: String, query: Map<String, String>): HttpResponse {
         if (!service.exportEnabled) throw ApiError(404, "not_found", "No such endpoint")
         method(req, "GET")
-        if (query.keys.any { it != "events" }) invalid("Only events is supported")
+        if (query.keys.any { it != "events" && it != "offset" }) invalid("Only events and offset are supported")
         val jsonl = when (query["events"]) {
             null -> false
             "jsonl" -> true
             else -> invalid("events must be jsonl")
+        }
+        query["offset"]?.let {
+            val offset = it.toLongOrNull() ?: invalid("Invalid export offset")
+            return ok(exportChunk(service.exportChunk(id, jsonl, offset)))
         }
         val payload = service.export(id)
         return if (!jsonl) ok(payload.json)
@@ -287,6 +291,11 @@ class RemoteTaskApi(
         fun fileChunk(c: RemoteFileChunk): JsonObject = buildJsonObject {
             put("offset", c.offset); put("data", Base64.getEncoder().encodeToString(c.bytes))
             put("size", c.size); put("next_offset", c.nextOffset?.let(::JsonPrimitive) ?: JsonNull)
+        }
+        /** 导出的一块:HTTP `export?offset=` 和 MCP mika_export_task 的 offset 同样的字段。 */
+        fun exportChunk(c: RemoteExportChunk): JsonObject = buildJsonObject {
+            fileChunk(c.chunk).forEach { (k, v) -> put(k, v) }
+            put("sha256", c.sha256)
         }
         fun error(status: Int, code: String, message: String, headers: Map<String, String> = emptyMap()) =
             HttpResponse.json(status, buildJsonObject { putJsonObject("error") {

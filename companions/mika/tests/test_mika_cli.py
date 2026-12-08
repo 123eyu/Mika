@@ -1,6 +1,8 @@
 """CLI process tests: no Android phone, model credentials or external network."""
 
+import base64
 import contextlib
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
@@ -14,6 +16,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.parse
 from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -843,6 +846,34 @@ else:
             self.assertEqual(EXPORT, body)
             self.assertTrue(body["partial"])
             self.assertEqual([("GET", "/api/v1", None), ("GET", "/api/v1/tasks/t1/export", None)], server.calls)
+
+    def test_export_larger_than_one_reply_is_read_in_chunks_and_reassembled(self):
+        big = {**EXPORT, "events": [{"type": "note", "text": "中" * 4000} for _ in range(400)]}  # ~4.8 MB UTF-8
+        whole = json.dumps(big, ensure_ascii=False).encode()
+        digest = hashlib.sha256(whole).hexdigest()
+        step = 512 * 1024
+        grown = {"done": False}
+
+        def respond(method, path, body):
+            if path == "/api/v1":
+                return 200, {**DISCOVERY_EXPORT, "capabilities": DISCOVERY_EXPORT["capabilities"] + ["run_export_chunks"]}, {}
+            offset = int(urllib.parse.parse_qs(urllib.parse.urlsplit(path).query)["offset"][0])
+            sha = digest
+            if offset == step and not grown["done"]:
+                grown["done"] = True
+                sha = "0" * 64  # The run grew once mid-export: the CLI must start again.
+            part = whole[offset:offset + step]
+            following = offset + len(part) if offset + len(part) < len(whole) else None
+            return 200, {"offset": offset, "data": base64.b64encode(part).decode(), "size": len(whole),
+                         "next_offset": following, "sha256": sha}, {}
+
+        with api(respond) as server:
+            result, body = self.invoke("task", "export", "t1", server=server)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertEqual(big, body)
+            offsets = [p.split("offset=")[1] for _, p, _ in server.calls if "offset=" in p]
+            self.assertEqual(["0", str(step), "0"], offsets[:3])  # restarted after the digest changed
+            self.assertEqual(len(whole) // step + 3, len(offsets))
 
     def test_export_requires_capability_and_unknown_id_is_explicit(self):
         with api(lambda *_: (200, DISCOVERY, {})) as server:

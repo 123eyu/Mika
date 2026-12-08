@@ -743,7 +743,8 @@ def execute(args, secrets):
         if action == "export":
             if "run_export" not in info.get("capabilities", []):
                 incompatible(info, "run_export", "Update Mika on the phone to export runs.")
-            return export_record(client, args.task_id, args.events)
+            return export_record(client, args.task_id, args.events,
+                                 chunked="run_export_chunks" in info.get("capabilities", []))
         if action == "list":
             return recent_tasks(client, args.limit)
         if action in {"status", "wait"}:
@@ -764,12 +765,51 @@ def execute(args, secrets):
         return result
 
 
-def export_record(client, task_id, events):
+EXPORT_LIMIT = 32 * 1024 * 1024
+
+
+def export_chunks(client, task_id, events):
+    """Read the export in chunks so every connection (LAN, USB, relay) stays under its per-reply limit."""
+    suffix = "&events=jsonl" if events else ""
+    for _ in range(3):
+        parts, offset, digest = [], 0, None
+        while True:
+            chunk = client.request("GET", "/tasks/" + task_id + "/export?offset=" + str(offset) + suffix)
+            try:
+                data = base64.b64decode(chunk["data"], validate=True)
+                size, following, sha = chunk["size"], chunk["next_offset"], chunk["sha256"]
+            except (KeyError, TypeError, binascii.Error):
+                raise CliError("protocol", "Mika returned an invalid run export.") from None
+            if not isinstance(size, int) or size > EXPORT_LIMIT:
+                raise CliError("export_too_large", "The run record is larger than the CLI can read.")
+            if digest is None:
+                digest = sha
+            if sha != digest or chunk.get("offset") != offset:
+                break  # The run grew between chunks; read it again from the start.
+            parts.append(data)
+            if following is None:
+                raw = b"".join(parts)
+                if hashlib.sha256(raw).hexdigest() != digest:
+                    raise CliError("protocol", "Mika returned an invalid run export.")
+                try:
+                    return raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    raise CliError("protocol", "Mika returned an invalid run export.") from None
+            if not isinstance(following, int) or following != offset + len(data) or not data:
+                raise CliError("protocol", "Mika returned an invalid run export.")
+            offset = following
+    raise CliError("export_changed", "The run kept changing while it was exported. Wait for the task to finish and export again.")
+
+
+def export_record(client, task_id, events, chunked=False):
     # A run record can be much larger than a task snapshot. Still bounded so a stuck read cannot grow forever.
-    limit = 32 * 1024 * 1024
+    limit = EXPORT_LIMIT
     if events:
-        text = client.request("GET", "/tasks/" + task_id + "/export?events=jsonl",
-                              accept="application/x-ndjson, application/json", expect="application/x-ndjson", max_bytes=limit)
+        if chunked:
+            text = export_chunks(client, task_id, True)
+        else:
+            text = client.request("GET", "/tasks/" + task_id + "/export?events=jsonl",
+                                  accept="application/x-ndjson, application/json", expect="application/x-ndjson", max_bytes=limit)
         # Only LF separates records. Other line separators can occur inside JSON strings.
         lines = [line for line in text.split("\n") if line.strip(" \t\r")]
         if not lines:
@@ -783,7 +823,13 @@ def export_record(client, task_id, events):
         if "events" in header or any(not isinstance(event, dict) or not isinstance(event.get("type"), str) for event in parsed):
             raise CliError("protocol", "Mika returned an invalid run export.")
         return RawExport(text if text.endswith("\n") else text + "\n")
-    result = client.request("GET", "/tasks/" + task_id + "/export", max_bytes=limit)
+    if chunked:
+        try:
+            result = json.loads(export_chunks(client, task_id, False))
+        except ValueError:
+            raise CliError("protocol", "Mika returned an invalid run export.") from None
+    else:
+        result = client.request("GET", "/tasks/" + task_id + "/export", max_bytes=limit)
     check_export(result, events=True)
     return result
 

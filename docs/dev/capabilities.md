@@ -410,7 +410,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
   `RemoteTasks` / `RemoteTask` / `RemoteStatus` 在 `core/remote/RemoteTasks.kt`;状态只从已有的 `TaskState` 映射,两种入口共用字段和同一个任务索引。
   等待按状态变化返回(进度说明变了不算),最多 50 秒;索引中的任务消失就报不存在。
   保留 mcp- 前缀以兼容已有远程对话 ID,与手机本地对话隔离。
-- `RemoteTaskApi`(`core/remote/RemoteTaskApi.kt`):普通 HTTP/JSON 入口 `/api/v1`,提供版本、任务生命周期、只读设备状态、附件上传与结果文件下载、亮屏/解锁、通话和小应用(`PhoneTools.HTTP_ROUTES`,和 MCP 同一份工具),以及按任务编号或运行记录编号导出脱敏运行记录(`GET /tasks/{id}/export`,有记录出口时能力里才有 run_export)。无需 MCP 握手或工具发现。业务错误映射为 HTTP 状态和 code/message;未知字段会被拒绝。详细契约见 [CLI 文档](../cli.md#http-契约)。
+- `RemoteTaskApi`(`core/remote/RemoteTaskApi.kt`):普通 HTTP/JSON 入口 `/api/v1`,提供版本、任务生命周期、只读设备状态、附件上传与结果文件下载、亮屏/解锁、通话和小应用(`PhoneTools.HTTP_ROUTES`,和 MCP 同一份工具),以及按任务编号或运行记录编号导出脱敏运行记录(`GET /tasks/{id}/export`,有记录出口时能力里才有 run_export;带 `offset` 按 512 KiB 分块,能力 run_export_chunks,`RemoteTaskService.exportChunk` 与 MCP 共用,保证每次回复低于中继 1 MiB 上限)。无需 MCP 握手或工具发现。业务错误映射为 HTTP 状态和 code/message;未知字段会被拒绝。详细契约见 [CLI 文档](../cli.md#http-契约)。
 - `McpRpc`(`core/mcp/McpRpc.kt`):Streamable HTTP 上的 JSON-RPC,只回单个 JSON、不开 SSE 流(规范允许),GET / DELETE 回 405,不发会话编号,服务端不发请求。
   两代协议都认:新一代(2026-07-28)每个请求在 `_meta` 里带版本和客户端能力,HTTP 头里的 `MCP-Protocol-Version`、`Mcp-Method`、`Mcp-Name` 要和正文一致(不一致 -32020),不认的版本回 -32022 并列出认的版本,支持 `server/discover`;老一代(2025-03-26 到 2025-11-25)先 `initialize` 握手,选双方都认的版本。
   工具参数不对、任务找不到是工具执行出错(`isError`),交回给对面的模型看;工具名不认得是协议错误。

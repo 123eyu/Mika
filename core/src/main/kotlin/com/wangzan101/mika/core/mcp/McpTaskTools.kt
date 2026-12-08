@@ -124,10 +124,13 @@ class McpTaskTools(
     private fun exportTools(): List<Tool> = if (!service.exportEnabled) emptyList() else listOf(
         Tool(EXPORT, "Export the redacted run record of a remote task (by task_id or run_id) for troubleshooting: a header " +
             "(exportFormat, partial, task_id, conversation_id, run_id, run) and the run's events, without screenshots. " +
-            "events=jsonl gives the header line followed by one event per line as text.",
+            "events=jsonl gives the header line followed by one event per line as text. Large records: pass offset (start at 0) " +
+            "to read the UTF-8 text in base64 chunks of at most ${RemoteTaskService.EXPORT_CHUNK_BYTES / 1024} KiB; follow next_offset until null " +
+            "and concatenate. sha256 is the digest of the whole record; if it changes between chunks the record grew, start again from 0.",
             schema(required = listOf("task_id")) {
                 putJsonObject("task_id") { put("type", "string"); put("description", "A task_id from mika_run_task, or a run_id.") }
                 putJsonObject("events") { put("type", "string"); put("enum", buildJsonArray { add("jsonl") }); put("description", "jsonl for line-delimited text.") }
+                putJsonObject("offset") { put("type", "integer"); put("minimum", 0); put("description", "Byte offset for chunked reading (next_offset of the previous chunk).") }
             }, readOnly = true),
     )
 
@@ -160,12 +163,10 @@ class McpTaskTools(
             DOWNLOAD -> com.wangzan101.mika.core.remote.RemoteTaskApi.fileChunk(
                 service.readFile(taskId(args), string(args, "file_id").orEmpty(), (optInt(args, "offset") ?: 0).toLong()))
             EXPORT -> {
-                val payload = service.export(taskId(args))
-                when (optString(args, "events")) {
-                    null -> payload.json
-                    "jsonl" -> buildJsonObject { put("text", payload.jsonl) }
-                    else -> throw ToolError("events must be jsonl")
-                }
+                val jsonl = when (optString(args, "events")) { null -> false; "jsonl" -> true; else -> throw ToolError("events must be jsonl") }
+                val offset = optInt(args, "offset")
+                if (offset != null) com.wangzan101.mika.core.remote.RemoteTaskApi.exportChunk(service.exportChunk(taskId(args), jsonl, offset.toLong()))
+                else service.export(taskId(args)).let { if (jsonl) buildJsonObject { put("text", it.jsonl) } else it.json }
             }
             STATUS -> describe(service.get(taskId(args)))
             WAIT -> service.wait(taskId(args), optInt(args, "timeout_s") ?: DEFAULT_WAIT_S).let { r ->

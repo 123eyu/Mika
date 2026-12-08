@@ -76,9 +76,10 @@ class RemoteParityTest {
             }
         }
     }
+    private var events: List<com.wangzan101.mika.core.run.record.RunEvent> = emptyList()
     private val records = object : RunExportSource {
         override fun load(id: String) = if (fake.tasks.containsKey(id))
-            RunExportLookup.Found(RunExportRecord(id, "mcp-c", null, null, emptyList())) else RunExportLookup.Missing
+            RunExportLookup.Found(RunExportRecord(id, "mcp-c", null, null, events)) else RunExportLookup.Missing
     }
     private val endpoints by lazy { RemoteEndpoints(tasks, "test", device = DeviceAccess(device, store), calls = calls,
         records = records, paused = PauseFlag { paused }) }
@@ -134,4 +135,29 @@ class RemoteParityTest {
         assertEquals(task, mcp("mika_export_task", """{"task_id":"$task"}""").getValue("task_id").jsonPrimitive.content)
         assertEquals(http("GET", "/tasks/$task/export").second, mcp("mika_export_task", """{"task_id":"$task"}"""))
     }
+
+    @Test fun largeExportsArriveInChunksUnderTheRelayLimitOverBothEntries() {
+        val task = mcp("mika_run_task", """{"goal":"big"}""").getValue("task_id").jsonPrimitive.content
+        events = List(300) { com.wangzan101.mika.core.run.record.RunEvent.Observed(it.toLong(), it, "屏幕".repeat(2000)) }
+        val whole = http("GET", "/tasks/$task/export").second.toString().toByteArray()
+        assertTrue(whole.size > 2 * RemoteTaskService.EXPORT_CHUNK_BYTES)
+
+        val joined = java.io.ByteArrayOutputStream()
+        var offset: Long? = 0
+        var chunks = 0
+        while (offset != null) {
+            val raw = endpoints.handle(HttpRequest("GET", "/api/v1/tasks/$task/export", emptyMap(), byteArrayOf(),
+                InetAddress.getLoopbackAddress(), query = "offset=$offset")).body
+            assertTrue(raw.size < RelayLimit)
+            val chunk = Json.parseToJsonElement(raw.decodeToString()).jsonObject
+            assertEquals(chunk, mcp("mika_export_task", """{"task_id":"$task","offset":$offset}"""))
+            joined.write(Base64.getDecoder().decode(chunk.getValue("data").jsonPrimitive.content))
+            offset = chunk.getValue("next_offset").jsonPrimitive.content.toLongOrNull()
+            chunks++
+        }
+        assertTrue(chunks > 2)
+        assertEquals(Json.parseToJsonElement(whole.decodeToString()), Json.parseToJsonElement(joined.toByteArray().decodeToString()))
+    }
+
+    private companion object { const val RelayLimit = 1_048_576 }
 }

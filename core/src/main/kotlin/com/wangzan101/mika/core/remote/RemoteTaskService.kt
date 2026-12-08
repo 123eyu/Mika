@@ -33,6 +33,9 @@ data class RemoteFileChunk(val offset: Long, val bytes: ByteArray, val size: Lon
     val nextOffset: Long? get() = (offset + bytes.size).takeIf { it < size }
 }
 
+/** 运行记录导出的一块(UTF-8 字节);[sha256] 是整份导出的摘要,前后块不一致说明记录变了,要从头再拉。 */
+data class RemoteExportChunk(val chunk: RemoteFileChunk, val sha256: String)
+
 /** CLI API 与 MCP 共用的任务用例。归属由传入的已 scope 的 [tasks] 与 [records] 共同保证。 */
 class RemoteTaskService(
     private val tasks: RemoteTasks,
@@ -111,6 +114,19 @@ class RemoteTaskService(
         }
     }
 
+    /**
+     * 分块导出:中继单次回复上限 1 MiB,整份导出可能更大。每块最多 [EXPORT_CHUNK_BYTES] 字节,Base64 后仍在上限内;
+     * 局域网、USB、中继三种连接走同一条路。[jsonl] 为 false 时是整份 JSON 对象的文本。
+     */
+    fun exportChunk(id: String, jsonl: Boolean, offset: Long): RemoteExportChunk {
+        val payload = export(id)
+        val all = (if (jsonl) payload.jsonl else payload.json.toString()).toByteArray(Charsets.UTF_8)
+        if (offset !in 0..all.size.toLong()) invalid("Invalid export offset")
+        val end = minOf(all.size.toLong(), offset + EXPORT_CHUNK_BYTES).toInt()
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(all).joinToString("") { "%02x".format(it) }
+        return RemoteExportChunk(RemoteFileChunk(offset, all.copyOfRange(offset.toInt(), end), all.size.toLong()), digest)
+    }
+
     suspend fun wait(id: String, timeoutS: Int = DEFAULT_WAIT_S): RemoteWait {
         val first = get(id)
         if (timeoutS !in 1..MAX_WAIT_S) invalid("timeout_s must be between 1 and $MAX_WAIT_S")
@@ -177,6 +193,7 @@ class RemoteTaskService(
         const val MAX_GOAL = 4_000
         const val MAX_ANSWER = 2_000
         const val MAX_STEER = 4_000
+        const val EXPORT_CHUNK_BYTES = 512 * 1024
         private const val CONVERSATION_PREFIX = "mcp-"
         private val ID = Regex("[A-Za-z0-9_-]+")
         fun newConversation(): String = CONVERSATION_PREFIX + UUID.randomUUID()

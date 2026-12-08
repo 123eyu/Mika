@@ -134,7 +134,7 @@ For public remote access, deploy the optional self-hosted gateway. Pair and expl
 | `mika_list_tasks` | `limit` (optional, default 10), `before` (optional) | The most recent tasks handed over from computers, newest first, each with the same fields as `mika_task_status`. When older tasks exist, `next_before` is the `before` for the next page (same as the CLI API `GET /tasks`). |
 | `mika_upload_file` | First `name`, `size`; then `upload_id`, `offset`, `data` (Base64, at most 128 KiB per chunk); `upload_id` with `discard: true` to drop it | Uploads a task attachment in chunks. The first call returns `upload_id`, each chunk returns `next_offset`. Up to 9 files and 200 MiB per batch, same as CLI `--attach`. |
 | `mika_download_file` | `task_id`, `file_id`, `offset` (optional, default 0) | Reads one chunk of a file the task exported (see `files` in its status): `offset`, Base64 `data`, total `size` and `next_offset` (null at the end). |
-| `mika_export_task` | `task_id` (task or run ID), `events` (optional, `jsonl`) | The redacted run record of that turn, the same one as CLI `task export`. One JSON object by default; with `events: "jsonl"` it is returned in `text`, one event per line. |
+| `mika_export_task` | `task_id` (task or run ID), `events` (optional, `jsonl`), `offset` (optional) | The redacted run record of that turn, the same one as CLI `task export`. One JSON object by default; with `events: "jsonl"` it is returned in `text`, one event per line. For large records (over 1 MiB fails through the relay) pass `offset` (from 0) to read chunks with the same fields as the CLI API's chunked export: Base64 `data`, `size`, `next_offset` and the whole record's `sha256`. |
 
 Statuses:
 

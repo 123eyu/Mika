@@ -134,7 +134,7 @@ curl -s http://192.168.1.23:8765/mcp \
 | `mika_list_tasks` | `limit`（可选，默认 10）、`before`（可选） | 电脑交来的最近几个任务，新的在前；每项和 `mika_task_status` 同样的字段。还有更早的会带 `next_before`，作为下一页的 `before`（和 CLI 接口 `GET /tasks` 同一套）。 |
 | `mika_upload_file` | 先 `name`、`size`；再 `upload_id`、`offset`、`data`（Base64，每块最多 128 KiB）；放弃用 `upload_id`、`discard: true` | 分块上传任务附件。第一次返回 `upload_id`，之后每块返回 `next_offset`。每批最多 9 件、合计 200 MiB，和 CLI `--attach` 同一套。 |
 | `mika_download_file` | `task_id`、`file_id`、`offset`（可选，默认 0） | 读任务导出文件（见状态里的 `files`）的一块：`offset`、Base64 `data`、总字节数 `size`、下一块 `next_offset`（读完为 null）。 |
-| `mika_export_task` | `task_id`（任务或运行编号）、`events`（可选，`jsonl`） | 这一轮的脱敏运行记录，和 CLI `task export` 同一份。默认一个 JSON 对象；`events: "jsonl"` 时放在 `text` 里，一行一个事件。 |
+| `mika_export_task` | `task_id`（任务或运行编号）、`events`（可选，`jsonl`）、`offset`（可选） | 这一轮的脱敏运行记录，和 CLI `task export` 同一份。默认一个 JSON 对象；`events: "jsonl"` 时放在 `text` 里，一行一个事件。记录大（经中继超过 1 MiB 会失败）时带 `offset`（从 0 起）分块读，字段和 CLI 接口分块导出相同：Base64 `data`、`size`、`next_offset`、整份 `sha256`。 |
 
 状态有这几种：
 
