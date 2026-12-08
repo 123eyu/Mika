@@ -913,82 +913,15 @@ class ConversationStore(
 
     /** 读不懂(不是 JSON 数组)时返回 null。 */
     private fun read(f: File): List<Pair<Turn, List<SharedFile>>>? = try {
-        (Json.parseToJsonElement(readConversation(f)) as? JsonArray)?.mapNotNull { e ->
-            val o = e as? JsonObject ?: return@mapNotNull null
-            fun field(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
-            val turn = Turn(
-                field("userText") ?: return@mapNotNull null, field("outcome").orEmpty(), field("status") ?: return@mapNotNull null, field("note"), field("runId"),
-                memoryNotes = objects(o, "memoryNotes").mapNotNull { n ->
-                    val kind = NoteKind.entries.find { it.name == str(n, "kind") } ?: return@mapNotNull null
-                    MemoryNote(kind, str(n, "memoryId") ?: return@mapNotNull null, str(n, "undoToken"), str(n, "pendingId"))
-                },
-                usedMemory = (o["usedMemory"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
-                skillNotes = objects(o, "skillNotes").map { n -> SkillNote(str(n, "text").orEmpty(), str(n, "draftId"), str(n, "suspended")) },
-                unconfirmed = (o["unconfirmed"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
-                result = field("result"),
-                steers = (o["steers"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
-                interruptedReplies = (o["interruptedReplies"] as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() } ?: emptyList(),
-                finishedReplies = (o["finishedReplies"] as? JsonArray)?.map { (it as? JsonPrimitive)?.contentOrNull.orEmpty() } ?: emptyList(),
-                groups = (o["groups"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
-                keptPage = field("keptPage"),
-                keptPageClosed = field("keptPageClosed"),
-                atMs = field("atMs")?.toLongOrNull(),
-                audios = objects(o, "audios").mapNotNull(::audioOf),
-                photos = objects(o, "photos").mapNotNull(::photoOf),
-                videos = objects(o, "videos").mapNotNull(::videoOf),
-                miniapps = objects(o, "miniapps").mapNotNull(::miniAppOf),
-                verified = field("verified")?.toBooleanStrictOrNull(),
-                remoteTaskId = field("remoteTaskId"),
-                outcomeSystemType = field("outcomeSystemType"),
-                deskTasks = (o["deskTasks"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
-                callId = field("callId"),
-                edited = field("edited")?.toBooleanStrictOrNull() ?: false,
-                editHistory = (o["editHistory"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: emptyList(),
-            )
-            turn to (o["files"] as? JsonArray).orEmpty().mapNotNull(::fileOf)
-        }
+        ConversationCodec.decode(readConversation(f))
     } catch (e: SerializationException) {
         null
-    }
-
-    private fun fileOf(e: kotlinx.serialization.json.JsonElement): SharedFile? {
-        val o = e as? JsonObject ?: return null
-        fun field(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
-        return SharedFile(field("name") ?: return null, field("size")?.toLongOrNull() ?: 0, field("savedAs").orEmpty(), field("uri").orEmpty(), field("sha256"))
     }
 
     /**
      * 往对话里存进一轮。有新的一轮就是又有动静了,归档的对话自动取消归档(和主流聊天软件一致);
      * 只改已有那一轮的 [updateTurn] 不算。
-     */
-    private fun audioOf(o: JsonObject): GeneratedAudio? {
-        val path = str(o, "path") ?: return null
-        return GeneratedAudio(path, str(o, "durationMs")?.toLongOrNull(), str(o, "text"), str(o, "atMs")?.toLongOrNull())
-    }
-
-    private fun photoOf(o: JsonObject): GeneratedPhoto? {
-        val path = str(o, "path") ?: return null
-        return GeneratedPhoto(path, str(o, "width")?.toIntOrNull() ?: 0, str(o, "height")?.toIntOrNull() ?: 0, str(o, "prompt"), str(o, "atMs")?.toLongOrNull())
-    }
-
-    private fun miniAppOf(o: JsonObject): com.wangzan101.mika.core.miniapp.MiniAppMark? {
-        val id = str(o, "id") ?: return null
-        return com.wangzan101.mika.core.miniapp.MiniAppMark(id, str(o, "name") ?: id, str(o, "batch")?.toLongOrNull())
-    }
-
-    private fun videoOf(o: JsonObject): com.wangzan101.mika.core.agent.GeneratedVideo? {
-        val path = str(o, "path") ?: return null
-        return com.wangzan101.mika.core.agent.GeneratedVideo(
-            path,
-            str(o, "durationMs")?.toLongOrNull(),
-            str(o, "width")?.toIntOrNull() ?: 0,
-            str(o, "height")?.toIntOrNull() ?: 0,
-            str(o, "prompt"),
-            str(o, "atMs")?.toLongOrNull(),
-        )
-    }
-
-    /**
+     *
      * [runEpoch] 非空时是任务运行的写回:带着运行创建/入队时记下的对话代次,在这里(同一把锁内)和当前代次核对。
      * 对不上说明对话在运行中途被删过,静默丢弃这一轮,不解除墓碑,也不把对话文件重新写出来。
      * 删掉之后新触发的计划取到的是新代次,照旧写入;[runEpoch] 为空的是对话页、提醒等写入,不受影响。
@@ -1102,68 +1035,8 @@ class ConversationStore(
         bumpArchiveVersion(conversationId)
         messageTimes.remove(file(conversationId).name)
         dir.mkdirs()
-        val json = JsonArray(all.map { (it, fs) ->
-            buildJsonObject {
-                put("userText", it.userText); put("outcome", it.outcome); put("status", it.status)
-                it.note?.let { n -> put("note", n) }; it.runId?.let { r -> put("runId", r) }; it.result?.let { r -> put("result", r) }
-                it.verified?.let { v -> put("verified", v) }
-                it.remoteTaskId?.let { id -> put("remoteTaskId", id) }
-                it.outcomeSystemType?.let { type -> put("outcomeSystemType", type) }
-                // 只存种类和编号:记忆内容只在加密的记忆文件里,界面现取
-                if (it.memoryNotes.isNotEmpty()) put("memoryNotes", JsonArray(it.memoryNotes.map { n ->
-                    buildJsonObject {
-                        put("kind", n.kind.name); put("memoryId", n.memoryId)
-                        n.undoToken?.let { t -> put("undoToken", t) }; n.pendingId?.let { p -> put("pendingId", p) }
-                    }
-                }))
-                if (it.usedMemory.isNotEmpty()) put("usedMemory", JsonArray(it.usedMemory.map(::JsonPrimitive)))
-                if (it.unconfirmed.isNotEmpty()) put("unconfirmed", JsonArray(it.unconfirmed.map(::JsonPrimitive)))
-                if (it.steers.isNotEmpty()) put("steers", JsonArray(it.steers.map(::JsonPrimitive)))
-                if (it.interruptedReplies.any(String::isNotEmpty)) put("interruptedReplies", JsonArray(it.interruptedReplies.map(::JsonPrimitive)))
-                if (it.finishedReplies.any(String::isNotEmpty)) put("finishedReplies", JsonArray(it.finishedReplies.map(::JsonPrimitive)))
-                if (it.groups.isNotEmpty()) put("groups", JsonArray(it.groups.map(::JsonPrimitive)))
-                if (it.deskTasks.isNotEmpty()) put("deskTasks", JsonArray(it.deskTasks.map(::JsonPrimitive)))
-                it.callId?.let { c -> put("callId", c) }
-                if (it.edited) put("edited", true)
-                if (it.editHistory.isNotEmpty()) put("editHistory", JsonArray(it.editHistory.map(::JsonPrimitive)))
-                it.keptPage?.let { h -> put("keptPage", h) }; it.keptPageClosed?.let { r -> put("keptPageClosed", r) }
-                it.atMs?.let { t -> put("atMs", t) }
-                if (it.audios.isNotEmpty()) put("audios", JsonArray(it.audios.map { a ->
-                    buildJsonObject {
-                        put("path", a.path); a.durationMs?.let { d -> put("durationMs", d) }
-                        a.text?.let { t -> put("text", t) }; a.atMs?.let { t -> put("atMs", t) }
-                    }
-                }))
-                if (it.photos.isNotEmpty()) put("photos", JsonArray(it.photos.map { p ->
-                    buildJsonObject {
-                        put("path", p.path); put("width", p.width); put("height", p.height)
-                        p.prompt?.let { text -> put("prompt", text) }
-                        p.atMs?.let { t -> put("atMs", t) }
-                    }
-                }))
-                if (it.videos.isNotEmpty()) put("videos", JsonArray(it.videos.map { v ->
-                    buildJsonObject {
-                        put("path", v.path); v.durationMs?.let { d -> put("durationMs", d) }
-                        put("width", v.width); put("height", v.height)
-                        v.prompt?.let { t -> put("prompt", t) }; v.atMs?.let { t -> put("atMs", t) }
-                    }
-                }))
-                if (it.miniapps.isNotEmpty()) put("miniapps", JsonArray(it.miniapps.map { m ->
-                    buildJsonObject { put("id", m.id); put("name", m.name); m.batch?.let { b -> put("batch", b) } }
-                }))
-                if (it.skillNotes.isNotEmpty()) put("skillNotes", JsonArray(it.skillNotes.map { n ->
-                    buildJsonObject { put("text", n.text); n.draftId?.let { d -> put("draftId", d) }; n.suspended?.let { x -> put("suspended", x) } }
-                }))
-                if (fs.isNotEmpty()) put("files", JsonArray(fs.map { f ->
-                    buildJsonObject {
-                        put("name", f.name); put("size", f.size); put("savedAs", f.savedAs); put("uri", f.uri)
-                        f.sha256?.let { put("sha256", it) }
-                    }
-                }))
-            }
-        })
         // 先写临时文件再改名,写到一半被杀不会留下半个文件
-        AtomicFiles.write(file(conversationId), json.toString(), durable = false,
+        AtomicFiles.write(file(conversationId), ConversationCodec.encode(all), durable = false,
             move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
         touch(conversationId) { it.withRecords(all, file(conversationId).lastModified()) }
         _changes.tryEmit(conversationId)
