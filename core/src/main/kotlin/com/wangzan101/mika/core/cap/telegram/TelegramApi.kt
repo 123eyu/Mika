@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.cap.telegram
 
+import com.wangzan101.mika.core.run.ChannelMarkup
+import com.wangzan101.mika.core.run.ChannelText
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -222,7 +224,7 @@ class TelegramApi(
 
     suspend fun sendMessage(botToken: String, chatId: Long, text: String): Long? {
         var firstMessageId: Long? = null
-        for (chunk in splitTelegramText(text)) {
+        for (chunk in ChannelText.prepare(text, ChannelMarkup.Plain, MAX_MESSAGE_CHARS)) {
             val payload = json.encodeToString(SendMessageRequest.serializer(), SendMessageRequest(chatId, chunk))
             val body = executePostJson(botToken, "sendMessage", payload)
             val env = json.decodeFromString(
@@ -265,7 +267,7 @@ class TelegramApi(
             .addFormDataPart("chat_id", chatId.toString())
             .addFormDataPart("photo", filename, bytes.toRequestBody(OCTET_MEDIA))
         if (!caption.isNullOrBlank()) {
-            multipart.addFormDataPart("caption", caption.take(MAX_CAPTION_CHARS))
+            multipart.addFormDataPart("caption", ChannelText.format(caption, ChannelMarkup.Plain).take(MAX_CAPTION_CHARS))
         }
         val request = Request.Builder()
             .url("${baseUrl.trimEnd('/')}/bot$botToken/sendPhoto")
@@ -421,32 +423,6 @@ class TelegramApi(
             val cmd = parts[0]
             if (cmd != "/start" && !cmd.startsWith("/start@")) return null
             return parts.getOrNull(1)?.trim()?.takeIf { it.isNotEmpty() }
-        }
-
-        /** Splits long replies at newline or whitespace boundaries within Telegram's 4096-char limit. */
-        fun splitTelegramText(text: String, maxLen: Int = MAX_MESSAGE_CHARS): List<String> {
-            if (text.isEmpty()) return emptyList()
-            if (text.length <= maxLen) return listOf(text)
-            val chunks = mutableListOf<String>()
-            var start = 0
-            while (start < text.length) {
-                val end = (start + maxLen).coerceAtMost(text.length)
-                if (end == text.length) {
-                    chunks.add(text.substring(start, end))
-                    break
-                }
-                val slice = text.substring(start, end)
-                val splitAt = slice.lastIndexOf('\n').takeIf { it > maxLen / 2 }
-                    ?: slice.lastIndexOf(' ').takeIf { it > maxLen / 2 }
-                    // Hard cut: don't split a surrogate pair across two messages
-                    ?: if (text[start + maxLen - 1].isHighSurrogate() && maxLen > 1) maxLen - 1 else maxLen
-                chunks.add(text.substring(start, start + splitAt).trimEnd())
-                start += splitAt
-                while (start < text.length && (text[start] == '\n' || text[start] == ' ')) {
-                    start++
-                }
-            }
-            return chunks.filter { it.isNotEmpty() }
         }
     }
 }

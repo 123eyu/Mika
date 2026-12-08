@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.cap.wechat
 
+import com.wangzan101.mika.core.run.ChannelMarkup
+import com.wangzan101.mika.core.run.ChannelText
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -21,6 +23,9 @@ import java.util.Base64
 import kotlin.random.Random
 
 private const val DEFAULT_BASE_URL = "https://ilinkai.weixin.qq.com"
+
+/** 微信单条文字的切分上限:按 2000 字切,长回复分成几条发出。 */
+const val WECHAT_TEXT_MAX_CHARS = 2000
 private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 private val jsonBody = "application/json; charset=utf-8".toMediaType()
 
@@ -206,12 +211,17 @@ class WechatApi(
         return Request.Builder().url(endpoint(account.baseUrl, "getupdates")).headers(headers(account.token)).post(payload).build()
     }
 
+    /** 去掉 Markdown 标记后按 [WECHAT_TEXT_MAX_CHARS] 分条;首条沿用 [clientId],后续加序号,重发时各条仍稳定去重。 */
     fun sendText(account: WechatAccount, peerId: String, clientId: String, text: String, contextToken: String?) {
-        val message = WechatMessage(fromUserId = "", toUserId = peerId, clientId = clientId,
-            messageType = 2, messageState = 2, items = listOf(WechatItem(type = 1, textItem = WechatText(text))),
-            contextToken = contextToken)
-        val body = SendRequest(message, WechatBaseInfo(channelVersion))
-        post(account, "sendmessage", body, SendRequest.serializer(), WechatQrStart.serializer())
+        val chunks = ChannelText.prepare(text, ChannelMarkup.Plain, WECHAT_TEXT_MAX_CHARS).ifEmpty { listOf(text) }
+        chunks.forEachIndexed { i, chunk ->
+            val message = WechatMessage(fromUserId = "", toUserId = peerId,
+                clientId = if (i == 0) clientId else "$clientId:$i",
+                messageType = 2, messageState = 2, items = listOf(WechatItem(type = 1, textItem = WechatText(chunk))),
+                contextToken = contextToken)
+            val body = SendRequest(message, WechatBaseInfo(channelVersion))
+            post(account, "sendmessage", body, SendRequest.serializer(), WechatQrStart.serializer())
+        }
     }
 
     suspend fun downloadImage(image: WechatImage): WechatDownloadedImage = images.download(image)

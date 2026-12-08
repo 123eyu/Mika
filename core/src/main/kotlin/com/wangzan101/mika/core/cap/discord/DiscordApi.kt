@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.cap.discord
 
+import com.wangzan101.mika.core.run.ChannelMarkup
+import com.wangzan101.mika.core.run.ChannelText
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.Dispatchers
@@ -211,7 +213,7 @@ class DiscordApi(
         replyToMessageId: String? = null,
     ): String? = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
-        val chunks = splitDiscordText(text)
+        val chunks = ChannelText.prepare(text, ChannelMarkup.Markdown, MAX_MESSAGE_CHARS).ifEmpty { listOf(" ") }
         var firstMessageId: String? = null
         chunks.forEachIndexed { idx, chunk ->
             val payload = buildJsonObject {
@@ -387,31 +389,6 @@ class DiscordApi(
                 else -> trimmed
             }
             return normalized.equals(expectedCode.trim(), ignoreCase = true)
-        }
-
-        fun splitDiscordText(text: String, maxLen: Int = MAX_MESSAGE_CHARS): List<String> {
-            val normalized = text.trim()
-            if (normalized.isEmpty()) return listOf(" ")
-            if (normalized.length <= maxLen) return listOf(normalized)
-            val out = mutableListOf<String>()
-            var pos = 0
-            while (pos < normalized.length) {
-                val end = (pos + maxLen).coerceAtMost(normalized.length)
-                if (end == normalized.length) {
-                    out += normalized.substring(pos)
-                    break
-                }
-                val slice = normalized.substring(pos, end)
-                val breakAt = slice.lastIndexOf("\n\n").takeIf { it > maxLen / 3 }
-                    ?: slice.lastIndexOf('\n').takeIf { it > maxLen / 3 }
-                    ?: slice.lastIndexOf(' ').takeIf { it > maxLen / 3 }
-                    // Hard cut: don't split a surrogate pair across two messages
-                    ?: if (normalized[pos + maxLen - 1].isHighSurrogate() && maxLen > 1) maxLen - 1 else maxLen
-                out += normalized.substring(pos, pos + breakAt).trimEnd()
-                pos += breakAt
-                while (pos < normalized.length && (normalized[pos] == '\n' || normalized[pos] == ' ')) pos++
-            }
-            return out.filter { it.isNotEmpty() }
         }
     }
 }
