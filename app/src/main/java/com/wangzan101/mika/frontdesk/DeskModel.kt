@@ -8,7 +8,7 @@ import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.settings.ModelChoice
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.fallbackChain
-import com.wangzan101.mika.settings.modelFor
+import com.wangzan101.mika.settings.primaryModelFor
 import com.wangzan101.mika.settings.modelForRoleConfig
 import com.wangzan101.mika.voice.model.ThinkModel
 import com.wangzan101.mika.voice.model.VoiceModelEnvironment
@@ -63,17 +63,17 @@ internal fun resolveDeskModelList(
             listOf(primary) + backups
         }
         ThinkModel.Main -> {
-            val primary = store.modelFor(ModelRole.Main, session, mainOverride, mainEffort) ?: return emptyList()
+            val primary = store.primaryModelFor(ModelRole.Main, session, mainOverride, mainEffort) ?: return emptyList()
             if (!useChain) return listOf(primary)
             listOf(primary) + store.fallbackChain(ModelRole.Main, session, mainOverride, mainEffort).first
         }
         ThinkModel.Light -> {
-            val light = store.modelFor(ModelRole.Light, session, mainOverride, mainEffort)
+            val light = store.primaryModelFor(ModelRole.Light, session, mainOverride, mainEffort)
             if (light != null) {
                 if (!useChain) return listOf(light)
                 listOf(light) + store.fallbackChain(ModelRole.Light, session, mainOverride, mainEffort).first
             } else {
-                val main = store.modelFor(ModelRole.Main, session, mainOverride, mainEffort) ?: return emptyList()
+                val main = store.primaryModelFor(ModelRole.Main, session, mainOverride, mainEffort) ?: return emptyList()
                 if (!useChain) return listOf(main)
                 listOf(main) + store.fallbackChain(ModelRole.Main, session, mainOverride, mainEffort).first
             }
