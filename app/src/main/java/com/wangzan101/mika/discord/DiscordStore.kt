@@ -136,6 +136,11 @@ class DiscordStore internal constructor(
 
     @Synchronized fun pending(): List<PendingChannelMessage> = state.pending
 
+    /** 离线补收从这条之后开始:收过(确认过或待处理)的消息里编号最大的;还没收过时为空,不补。 */
+    @Synchronized fun catchUpCursor(): String? =
+        (state.acknowledgedMessages + state.pending.map { it.messageId })
+            .maxWithOrNull(compareBy({ it.length }, { it }))
+
     @Synchronized fun acknowledge(messageId: String) {
         if (messageId in state.acknowledgedMessages && state.pending.none { it.messageId == messageId }) return
         writeState(

@@ -145,6 +145,17 @@ class DiscordChannel(
         dispatch(pending, input)
     }
 
+    /**
+     * 重连后补收离线期间漏掉的主人消息:取上次收过的那条之后的私信历史,
+     * 走和实时消息同一个入口([handleIncoming]),按消息编号去重。
+     */
+    suspend fun catchUp() {
+        sink ?: return
+        val account = store.current()?.takeIf { it.enabled } ?: return
+        val after = store.catchUpCursor() ?: return
+        for (message in api.messagesAfter(account.botToken, account.dmChannelId, after)) handleIncoming(message)
+    }
+
     /** 连上(或续上)网关后,把上次没确认的消息再交一遍。 */
     suspend fun replayPending() {
         val input = sink ?: return

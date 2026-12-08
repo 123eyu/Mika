@@ -210,10 +210,12 @@ token 被拒(401/404,`isRevokedToken`)时和微信凭证失效一样关掉接收
 `DiscordChannel`(`app/discord/`,协议客户端在 `core/cap/discord/`)是第四渠道,形态同 Telegram:用户自建的 Discord Bot,只收绑定主人在私信里发的文字和图片,服务器频道一律忽略;配对时用户在私信里给 bot 发一次性 `!pair` 配对码。
 它不轮询,而是连 Gateway WebSocket,只申请 `DIRECT_MESSAGES` intent:私信正文不受 Message Content 特权 intent 限制,用户不必去开发者后台打开它。
 服务端要求重连或会话结束时带续接信息重连(配对等待也一样,不会因会话结束卡住);token 被拒(REST 401、Gateway 4004)同 Telegram 处理。
+每次连上后补收离线期间漏掉的主人私信(`DiscordChannel.catchUp`):从收过的消息里编号最大的那条之后取私信历史(`after=`),走和实时消息同一个 `handleIncoming`,按消息编号去重;刚配对还没收过消息时不补。
 REST 和长连接都经 `NetProxy` 走用户的代理设置。
 
 `SlackChannel`(`app/slack/`,协议客户端在 `core/cap/slack/`)是第五渠道,形态同 Discord:用户按应用里给的清单自建 Slack 应用,只收绑定主人在和应用的私信里发的文字和图片,频道一律忽略;配对同样是在私信里发一次性 `!pair` 配对码。
 它走 Socket Mode(应用级 token 调 `apps.connections.open` 拿 WebSocket 地址),不需要公网服务器;清单只申请私信用得到的权限(`im:history` 收私信、`chat:write` 回消息、`files:read`/`files:write` 收发图片),订阅 `message.im`,并打开 App Home 的 Messages 标签让用户能私信应用。
+每次连上后的第一轮收件先补收离线期间的主人私信(`SlackChannel.catchUp`):从收过的最大 ts 之后取 `conversations.history`(`oldest=`),走和实时事件同一个 `stageIncoming`,按 ts 去重(历史消息没有事件编号);消息列里的回复不在历史接口里,补不到。
 Slack 下发 `disconnect` 或正常关闭时马上重连(配对等待也一样);token 被拒(`invalid_auth`、`token_revoked` 等)同 Discord 处理;Socket Mode 被关显示为连接失败并提示去打开,打开后退避重试自己连上。
 REST 和长连接都经 `NetProxy`。
 

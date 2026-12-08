@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.cap.discord
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -175,6 +176,23 @@ class DiscordApi(
         json.decodeFromString(DiscordChannelInfo.serializer(), body)
     }
 
+    /** 私信 [channelId] 里 [afterId] 之后的消息,按时间从旧到新。离线期间漏掉的消息靠它补。 */
+    suspend fun messagesAfter(rawToken: String, channelId: String, afterId: String, limit: Int = 100): List<DiscordMessage> =
+        withContext(Dispatchers.IO) {
+            val token = sanitizeToken(rawToken)
+            val body = executeJsonWithRateLimit(
+                Request.Builder()
+                    .url("$baseUrl/channels/$channelId/messages?after=$afterId&limit=$limit")
+                    .header("Authorization", "Bot $token")
+                    .header("User-Agent", USER_AGENT)
+                    .get()
+                    .build(),
+            )
+            json.decodeFromString(ListSerializer(DiscordMessage.serializer()), body)
+                .filter { (it.id.length to it.id).let { (l, id) -> l > afterId.length || (l == afterId.length && id > afterId) } }
+                .sortedWith(SNOWFLAKE_ORDER)
+        }
+
     suspend fun sendTyping(rawToken: String, channelId: String) = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
         val req = Request.Builder()
@@ -337,6 +355,8 @@ class DiscordApi(
         const val DEFAULT_BASE_URL = "https://discord.com/api/v10"
         const val DEVELOPER_PORTAL_URL = "https://discord.com/developers/applications"
         const val MAX_MESSAGE_CHARS = 2000
+        /** 雪花编号按数值比先后(位数多的更新,同位数按字典序)。 */
+        val SNOWFLAKE_ORDER: Comparator<DiscordMessage> = compareBy({ it.id.length }, { it.id })
         const val MAX_DOWNLOAD_BYTES = 20L * 1024L * 1024L
         private const val USER_AGENT = "DiscordBot (https://github.com/wangzan101/Mika, 1.0)"
         private val TOKEN_PATTERN = Regex("^[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{4,}\\.[A-Za-z0-9_-]{20,}$")

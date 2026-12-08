@@ -106,6 +106,15 @@ class SlackChannel(
         store.stage(SlackIncoming(message, inbox.inputAskId(peer.threadId)), peer, account)
     }
 
+    /**
+     * 重连后补收离线期间漏掉的主人消息:取上次收过的那条之后的私信历史,走和实时消息同一个入口
+     * ([stageIncoming]),按 ts 去重。只有消息列外的消息(Slack 的历史接口不含列里的回复)。
+     */
+    internal suspend fun catchUp(account: SlackAccount) {
+        val after = store.catchUpCursor() ?: return
+        for (message in api.historyAfter(account.botToken, account.dmChannelId, after)) stageIncoming(message, account)
+    }
+
     /** 连上后先重投未确认的消息，再处理还没下载附件的事件；网络切换时两个收件协程串行。 */
     internal suspend fun drainIncoming(account: SlackAccount, replayPending: Boolean = false) = inboxLock.withLock {
         val input = sink ?: return@withLock

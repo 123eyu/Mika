@@ -106,6 +106,9 @@ class DiscordRuntime(
                 is DiscordGateway.Event.Connected -> {
                     connected()
                     channel.replayPending()
+                    // 补收离线期间的消息;补不到不挡实时收件
+                    try { channel.catchUp() } catch (e: CancellationException) { throw e }
+                    catch (e: Exception) { Log.w(tag, "Discord catch-up failed", e) }
                 }
                 is DiscordGateway.Event.Message -> channel.handleIncoming(event.message)
             }
