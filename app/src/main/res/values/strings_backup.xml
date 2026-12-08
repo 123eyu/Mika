@@ -34,6 +34,8 @@
     <string name="storage_webview">Web data</string>
     <string name="storage_traces">Detailed traces</string>
     <string name="storage_cache">Cache</string>
+    <string name="storage_sandbox">Sandbox environment</string>
+    <string name="storage_other">Other</string>
     <string name="storage_clear_screens">Delete screenshots</string>
     <string name="storage_clear_screens_title">Delete all run screenshots?</string>
     <string name="storage_clear_screens_body">The screens saved in run records will be deleted. Events and summaries stay.</string>

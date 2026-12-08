@@ -33,6 +33,8 @@
     <string name="storage_webview">بيانات الويب</string>
     <string name="storage_traces">التتبعات المفصّلة</string>
     <string name="storage_cache">ذاكرة التخزين المؤقت</string>
+    <string name="storage_sandbox">بيئة الحماية (Sandbox)</string>
+    <string name="storage_other">أخرى</string>
     <string name="storage_clear_screens">حذف لقطات الشاشة</string>
     <string name="storage_clear_screens_title">حذف كل لقطات شاشة التشغيل؟</string>
     <string name="storage_clear_screens_body">ستُحذف الشاشات المحفوظة في سجلات التشغيل. تبقى الأحداث والملخصات.</string>

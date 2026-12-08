@@ -33,6 +33,8 @@
     <string name="storage_webview">Dados da web</string>
     <string name="storage_traces">Traces detalhados</string>
     <string name="storage_cache">Cache</string>
+    <string name="storage_sandbox">Ambiente do sandbox</string>
+    <string name="storage_other">Outros</string>
     <string name="storage_clear_screens">Excluir capturas</string>
     <string name="storage_clear_screens_title">Excluir todas as capturas de execução?</string>
     <string name="storage_clear_screens_body">As telas salvas nos registros de execução serão excluídas. Eventos e resumos continuam.</string>

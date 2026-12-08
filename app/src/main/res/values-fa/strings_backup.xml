@@ -33,6 +33,8 @@
     <string name="storage_webview">داده‌های وب</string>
     <string name="storage_traces">ردگیری‌های مفصل</string>
     <string name="storage_cache">حافظهٔ پنهان</string>
+    <string name="storage_sandbox">محیط سندباکس</string>
+    <string name="storage_other">سایر</string>
     <string name="storage_clear_screens">حذف اسکرین‌شات‌ها</string>
     <string name="storage_clear_screens_title">همهٔ اسکرین‌شات‌های اجرا حذف شوند؟</string>
     <string name="storage_clear_screens_body">صفحه‌های ذخیره‌شده در سوابق اجرا حذف می‌شوند. رویدادها و خلاصه‌ها می‌مانند.</string>

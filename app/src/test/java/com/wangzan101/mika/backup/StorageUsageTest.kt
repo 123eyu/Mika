@@ -39,4 +39,22 @@ class StorageUsageTest {
             root.deleteRecursively()
         }
     }
+
+    @Test
+    fun anythingNotListedLandsInOtherSoTheTotalIsTheRealUsage() {
+        val root = Files.createTempDirectory("storage").toFile()
+        try {
+            val conv = File(root, "files/conversations").apply { mkdirs() }
+            File(conv, "c.json").writeBytes(ByteArray(100))
+            // 没单列的目录(比如新加的功能):不在任何一项里,应进「其他」
+            File(root, "files/new-feature").apply { mkdirs() }.let { File(it, "big.bin").writeBytes(ByteArray(700)) }
+
+            val out = StorageUsage.measure(mapOf(StorageItem.CONVERSATIONS to listOf(conv)), roots = listOf(root))
+
+            assertEquals(listOf(StorageEntry(StorageItem.OTHER, 700), StorageEntry(StorageItem.CONVERSATIONS, 100)), out)
+            assertEquals(800L, out.sumOf { it.bytes })
+        } finally {
+            root.deleteRecursively()
+        }
+    }
 }

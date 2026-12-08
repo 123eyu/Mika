@@ -34,6 +34,8 @@
     <string name="storage_webview">Dữ liệu web</string>
     <string name="storage_traces">Trace chi tiết</string>
     <string name="storage_cache">Bộ nhớ đệm</string>
+    <string name="storage_sandbox">Môi trường sandbox</string>
+    <string name="storage_other">Khác</string>
     <string name="storage_clear_screens">Xóa ảnh chụp màn hình</string>
     <string name="storage_clear_screens_title">Xóa mọi ảnh chụp màn hình của lần chạy?</string>
     <string name="storage_clear_screens_body">Các màn hình lưu trong bản ghi lần chạy sẽ bị xóa. Sự kiện và tóm tắt vẫn giữ lại.</string>

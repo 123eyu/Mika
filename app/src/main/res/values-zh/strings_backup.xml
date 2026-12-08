@@ -29,10 +29,12 @@
     <string name="storage_workspaces">对话工作区</string>
     <string name="storage_workspaces_sub">每个工作区最多 %1$s</string>
     <string name="storage_voice_packs">离线语音包</string>
-    <string name="storage_mini_apps">小程序</string>
+    <string name="storage_mini_apps">小应用</string>
     <string name="storage_webview">网页数据</string>
     <string name="storage_traces">详细 Trace</string>
     <string name="storage_cache">缓存</string>
+    <string name="storage_sandbox">沙箱运行环境</string>
+    <string name="storage_other">其他</string>
     <string name="storage_clear_screens">删除截图</string>
     <string name="storage_clear_screens_title">删除所有运行截图？</string>
     <string name="storage_clear_screens_body">运行记录里保存的屏幕画面都会删掉，事件和小结留着。</string>

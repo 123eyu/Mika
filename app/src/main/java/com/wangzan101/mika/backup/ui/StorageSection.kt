@@ -56,7 +56,7 @@ fun StorageSection() {
     var reload by remember { mutableIntStateOf(0) }
     var confirm by remember { mutableStateOf<StorageItem?>(null) }
     LaunchedEffect(reload) {
-        entries = withContext(Dispatchers.IO) { StorageUsage.measure(StorageUsage.dirs(context)) }
+        entries = withContext(Dispatchers.IO) { StorageUsage.measure(StorageUsage.dirs(context), StorageUsage.roots(context)) }
     }
 
     fun clear(item: StorageItem) {
@@ -116,11 +116,13 @@ private fun titleOf(item: StorageItem): Int = when (item) {
     StorageItem.CONVERSATIONS -> R.string.storage_conversations
     StorageItem.RUNS -> R.string.storage_runs
     StorageItem.WORKSPACES -> R.string.storage_workspaces
+    StorageItem.SANDBOX -> R.string.storage_sandbox
     StorageItem.VOICE_PACKS -> R.string.storage_voice_packs
     StorageItem.MINI_APPS -> R.string.storage_mini_apps
     StorageItem.WEBVIEW -> R.string.storage_webview
     StorageItem.TRACES -> R.string.storage_traces
     StorageItem.CACHE -> R.string.storage_cache
+    StorageItem.OTHER -> R.string.storage_other
 }
 
 /** 有现成清理动作的项给按钮文字;没有的返回 null,只显示大小。 */

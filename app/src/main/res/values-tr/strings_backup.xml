@@ -33,6 +33,8 @@
     <string name="storage_webview">Web verileri</string>
     <string name="storage_traces">Ayrıntılı izler</string>
     <string name="storage_cache">Önbellek</string>
+    <string name="storage_sandbox">Sandbox ortamı</string>
+    <string name="storage_other">Diğer</string>
     <string name="storage_clear_screens">Ekran görüntülerini sil</string>
     <string name="storage_clear_screens_title">Tüm çalıştırma ekran görüntüleri silinsin mi?</string>
     <string name="storage_clear_screens_body">Çalıştırma kayıtlarında saklanan ekranlar silinir. Olaylar ve özetler kalır.</string>

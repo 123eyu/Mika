@@ -29,10 +29,12 @@
     <string name="storage_workspaces">對話工作區</string>
     <string name="storage_workspaces_sub">每個工作區最多 %1$s</string>
     <string name="storage_voice_packs">離線語音包</string>
-    <string name="storage_mini_apps">小程式</string>
+    <string name="storage_mini_apps">小應用</string>
     <string name="storage_webview">網頁資料</string>
     <string name="storage_traces">詳細 Trace</string>
     <string name="storage_cache">快取</string>
+    <string name="storage_sandbox">沙箱執行環境</string>
+    <string name="storage_other">其他</string>
     <string name="storage_clear_screens">刪除截圖</string>
     <string name="storage_clear_screens_title">刪除所有執行截圖？</string>
     <string name="storage_clear_screens_body">執行記錄裡儲存的螢幕畫面都會刪掉，事件和小結會保留。</string>
