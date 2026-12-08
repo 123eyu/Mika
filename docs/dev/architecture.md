@@ -217,9 +217,9 @@ REST 和长连接都经 `NetProxy` 走用户的代理设置。
 Slack 下发 `disconnect` 或正常关闭时马上重连(配对等待也一样);token 被拒(`invalid_auth`、`token_revoked` 等)同 Discord 处理;Socket Mode 被关显示为连接失败并提示去打开,打开后退避重试自己连上。
 REST 和长连接都经 `NetProxy`。
 
-**渠道共用层**(`app/channel/`):微信、Telegram、Discord、Slack 各自只写协议部分(怎么收、怎么发、怎么配对),下面这些写一份共用:`ChannelKeepAliveService` 是保活前台服务的基类(完全退出期间不响应通知上的「关闭」、不留前台、返回 `START_NOT_STICKY`,统一通知小图标和通知频道),子类只给渠道 id、通知编号、关闭动作和通知文字;`channelTaskGateway` 是进任务系统的统一路由(新任务、回答提问、停止、暂停回复);`ChannelInbox` 是收件规则(任务在等回答时新消息带上提问编号、没引用回复的「停止」不带编号、收图期间提问换了只确认不当回答、图片收不下来只回一条 `Notice` 再确认而不起任务),待处理记录统一用 `PendingChannelMessage`;`ChannelNetworkWatch` 在默认网络切换时让 Telegram、Discord、Slack 重连;微信不用它,`WechatRuntime` 里有自己的 `WechatNetwork`,网络变化时重启监听。
+**渠道共用层**(`app/channel/`):微信、Telegram、Discord、Slack 各自只写协议部分(怎么收、怎么发、怎么配对),下面这些写一份共用:`ChannelKeepAliveService` 是保活前台服务的基类(完全退出期间不响应通知上的「关闭」、不留前台、返回 `START_NOT_STICKY`,统一通知小图标和通知频道),子类只给渠道 id、通知编号、关闭动作和通知文字;`channelTaskGateway` 是进任务系统的统一路由(新任务、回答提问、停止、暂停回复);`ChannelInbox` 是收件规则(任务在等回答时新消息带上提问编号、没引用回复的「停止」不带编号、收图期间提问换了只确认不当回答、图片收不下来只回一条 `Notice` 再确认而不起任务),待处理记录统一用 `PendingChannelMessage`;`ChannelLinkRuntime` 是四个渠道运行时的基类:接收开关、保活服务拉起与停止、监听循环、断线退避(`ChannelBackoff`,1 秒起翻倍,封顶 30 秒,连上即复位)、凭证被拒时关接收并改回「需要重新绑定」、`ChannelNetworkWatch` 在默认网络切换时重连,子类只写一次会话怎么连(`runSession`)和怎么判断凭证被拒;`ChannelImagePolicy`(`ChannelImages.kt`)是入站图片的统一规则:每条最多 10 张,每张不超过「附件大小上限」与协议上限中较小的一个,任何一张下不来或超限整条消息不收(回一条说明),消息本身没图而引用的消息有图时用引用里的图(微信、Telegram、Discord;Slack 的私信线程回复事件不带原消息的文件,做不到)。
 共用层不含网络客户端:各渠道的协议客户端(`core/cap/<渠道>/`)各自直接用 OkHttp,只经 `NetProxy` 共用用户的代理设置。
-Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
+四个渠道都用共用的 `ChannelConnectionState` 表示连接状态。
 
 **渠道登记**:app 里的远程渠道都登记在 `MikaApp.channels`(`RemoteChannels`,`app/channel/RemoteChannels.kt`),每个渠道的运行时实现 `ChannelRuntime`:收发接口 `channel`、保活服务 `service`、是否支持远程解锁 `remoteUnlock` 与逐次复核的 `canUnlock(peer)`、`ensureRunning`、`stop`。
 任务服务和 `RunRecovery` 按渠道 id 找收发接口(`channelFor`),解锁判定问「这个渠道能不能解锁」(`unlockCheck`),启动和退出后恢复时逐个拉起(`ensureRunning`),完全退出时逐个停下并停服务(`stopAll`),都遍历登记表,不按渠道逐个写死。

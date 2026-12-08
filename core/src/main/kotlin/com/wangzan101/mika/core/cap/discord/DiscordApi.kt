@@ -65,6 +65,7 @@ data class DiscordReferencedMessage(
     val id: String,
     val content: String = "",
     val author: DiscordUser? = null,
+    val attachments: List<DiscordAttachment> = emptyList(),
 )
 
 @Serializable

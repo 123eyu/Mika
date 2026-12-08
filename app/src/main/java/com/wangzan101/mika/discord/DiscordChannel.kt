@@ -106,7 +106,7 @@ class DiscordChannel(
 
         val body = message.content.trim()
         val text = composePromptText(message)
-        val hasImages = message.attachments.any { it.isImage() }
+        val hasImages = message.imageAttachments().isNotEmpty()
         if (isPairingCommand(body)) {
             store.acknowledge(message.id)
             return
