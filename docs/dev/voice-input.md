@@ -12,6 +12,8 @@
   `VoiceCatalogStore` 存服务(`VoiceService`,账号是现有服务商、目录自管凭据或没有)、模型(`VoiceModel`,一个模型可同时带 `stt`/`tts`/`realtime` 三种绑定)和选择(`VoiceSelections`:转写是 `SttSelection.Auto`/`Off`/某个模型,朗读和实时是 `VoiceModelRef`),一张快照一段 JSON(`VoiceCatalogSnapshot`)。
   三个选择控制器(`SttSelectionController`/`TtsSelectionController`/`RealtimeSelectionController`)经 `VoiceModelEnvironment` 共享;`VoiceAdapterRegistry` 按绑定的协议把已解析的模型(`ResolvedVoiceModel`)对应到三族带类型的适配器(`SttAdapter`/`TtsAdapter`/`RealtimeAdapter`,实现放 `adapters/`),界面和运行时都不再自己判断用谁。
   旧选择(`SpeechChoice`/`VoiceChoice`/`CallVoiceProfile`,以及序列化里保留的 `ttsModels` 字段)只在一次性迁移时读一次(`LegacyVoiceMigration`,先整份建好、写自管凭据、再原子生效),之后由 `legacyMigrationComplete` 关上门;迁移失败照旧走旧路径并把原因记在 `VoiceModelEnvironment.migrationError`,旧字段仍可读、不回滚删除。
+- **语音厂商与借用的聊天账号**(`app/voice/model/VoiceVendors.kt`):内置的每家语音厂商(`VoiceVendor`)声明它提供的识别、朗读、实时通话模型、要填的字段,以及 `chatAccounts`:哪些聊天服务商账号和它用同一把 Key(`ChatAccountLink`:https、host 相同、路径前缀、接口类型都对上才算)。
+  对上的聊天账号自动带上这家的语音模型(`ProviderVoiceOffers`),在「语音服务」页的「来自聊天账号」一组里列出,选用时直接借聊天服务商的 Key;Key 不通用的不声明(例如火山方舟的文本 Key 和豆包语音控制台的 Key 是两套,智谱 Coding Plan 的 Key 不含语音)。
 
 - **语音的密钥池与备援链**(`voice/model/VoiceFallbacks.kt`、`VoiceAccountResolver.withPooledKey`、`FallbackTtsModel.kt`):借用对话服务商账号的语音模型不另起一套轮换,每次请求向那家的 `KeyPoolManager.shared` 现取一把密钥(和对话模型的 `keySupplier` 同一个 `activeApiKey`),被拒(429/401/403,`core/model/KeyRotation.kt` 的 `keyRejectionOf`)就照对话那边记冷却/耗尽、换下一把,每把一次;语音自管凭据的服务仍是一把密钥。
   语音输入和朗读各有一条备援链(`VoiceSelections.sttFallbacks`/`ttsFallbacks`,最多 `VoiceFallbacks.MAX` 个,改法和对话备援链一样,删模型、换链头时 `VoiceCatalogStore` 顺手收拾)。

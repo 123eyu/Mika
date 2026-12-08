@@ -39,6 +39,10 @@
 - 能力(`core/cap/<能力>/`)依赖核心,核心不引用任何能力,能力之间也互不引用;只有装配层(`core/assembly/`)同时认识几种能力。App 里 `cap/` 下各能力的目录同样互不引用。
 - 工具引擎(`core/tool/`:`ToolDispatcher`、`ToolContext`、`AgentTool` 等)不引用界面状态(`core/screen/uistate/`)。引擎只经 `SurfaceLayer`(`core/tool/SurfaceLayer.kt`)用到有界面的那一层,接口里只有屏的 id、工具、参数和结果;实现是 `Interfaces`,由装配层开局造好、放进工具上下文,有界面的工具经 `core/screen/uistate/ScreenContext.kt` 里的扩展从上下文取读屏状态。
 
+按品牌、系统皮肤分别适配(开发者选项引导、调试安全开关提示、通话音频提示、系统识别兼容……)统一查设备档案 `DeviceProfile`(`core/device/DeviceProfile.kt`):
+厂商族 `VendorFamily` 按 `Build.MANUFACTURER` 认、认不出再看 `Build.BRAND`,系统皮肤 `SystemSkin` 和版本按系统属性认;输入只用公开信息,由 App 读好传进来(`app/device/DeviceProfiles.kt`)。
+认不出皮肤按厂商族走,厂商族也认不出是 `VendorFamily.Generic`,走通用(AOSP)做法;续加品牌只往对应一族的名单里加,不在各处各自维护品牌名单。
+
 ### 目录
 
 仓库根:
@@ -74,7 +78,7 @@
 | `trigger/` | 定时与条件触发(§10) |
 | `mcp/`、`remote/` | Mika 作为 MCP 服务端给电脑的工具;远程 CLI / MCP 的本机服务、中继客户端与任务接口 |
 | `search/`、`net/` | 网页搜索服务商;HTTP、代理、本机地址与限流 |
-| `export/` | 对话导出(Markdown、JSON 后端) |
+| `export/` | 对话导出:Markdown、JSON 后端,脱敏与带附件时的 zip 打包(`ExportPackage`) |
 | `prompt/` | 提示词加载与人格 |
 | `self/`、`selfcheck/` | Mika 读自己的设置、打开自己页面的工具;兼容性自检 |
 | `workspace/` | 沙箱工作区的路径与文件读写 |
@@ -103,7 +107,7 @@
 | `miniapp/` | 小应用的安卓一侧(见下) |
 | `memory/`、`skills/`、`knowledge/` | 记忆与个人技能的存储和页面;App 知识、经验路线和屏图的文件存储 |
 | `settings/` | 设置、服务商与密钥、`FeatureFlags` |
-| `media/`、`export/`、`files/`、`backup/` | 图片、音频、视频端口与朗读;对话导出;文件页;备份 |
+| `media/`、`export/`、`files/`、`backup/` | 图片、音频、视频端口与朗读;对话导出(HTML 后端在 `export/html/`,PDF 经系统打印另存);文件页;备份 |
 | `plugin/` | 插件的安装、登记与页面 |
 | `terminal/` | 用户终端的会话管理(`TerminalHub`,按工作区开 shell,不经模型);页面在 `ui/terminal/` |
 | `takeover/`、`device/` | 接管;锁屏识别与解锁 |
@@ -115,6 +119,10 @@
 `ui/` 只放全局共用的:`MainActivity`、`Navigation`、`components/`、`theme/`、`viewer/`、`terminal/`(终端页面)、Markdown 渲染。
 `miniapp/` 是小应用的安卓一侧:运行时(`MiniApps`,库连接用 `AndroidSqlDb`)、界面页(`MiniAppActivity`,经 `MiniAppBridge` 读写)、数据来源开关(`MiniAppFeeds`)、通知数据来源(`NoticeFeedListener` 监听、`NoticeFeedDispatcher` 分发)、导出导入与目录(`MiniAppTransfer`、`MiniAppMarket`),列表和各页在 `miniapp/ui/`。
 备份(`BackupEngine`)导出前先把各小应用库的 WAL 写回主文件;恢复换文件前关掉全部库连接,换完再重开、按恢复的登记对齐通知监听和计划的闹钟。
+
+对话存储(`app/chat/ConversationStore.kt`)在进程内维护一张摘要表:每个对话一项(标题、置顶、归档、分支、项目、前台父对话等旁挂字段和文件时间;首句、轮数、引用的记忆读过正文后才填)。
+首次用到时在锁外全量扫一遍目录(只看旁挂文件和文件时间,不读正文),之后每个写入口就地更新这一项;侧栏列表、分页、项目成员、子对话都只读这张表,不再每次列目录。
+对话文件的编解码只有一处(`ConversationCodec`):一个 JSON 数组、一轮一个对象,字段就是 `Turn` 的属性,读不懂的单独一轮跳过。
 
 清单里登记的组件(Activity、Service、Receiver、Provider)保持原来的全名不动:系统里存着这些全名(无障碍授权、通知使用权、快捷设置磁贴、闹钟),改了包名会让用户的授权和已排的闹钟失效。`a11y/`、`assist/`、`sandbox/`、`shell/`、`setup/` 这几个小包就是为此留的入口。
 
@@ -209,7 +217,8 @@ REST 和长连接都经 `NetProxy` 走用户的代理设置。
 Slack 下发 `disconnect` 或正常关闭时马上重连(配对等待也一样);token 被拒(`invalid_auth`、`token_revoked` 等)同 Discord 处理;Socket Mode 被关显示为连接失败并提示去打开,打开后退避重试自己连上。
 REST 和长连接都经 `NetProxy`。
 
-**渠道共用层**(`app/channel/`):微信、Telegram、Discord、Slack 各自只写协议部分(怎么收、怎么发、怎么配对),下面这些写一份共用:`ChannelKeepAliveService` 是保活前台服务的基类(完全退出期间不响应通知上的「关闭」、不留前台、返回 `START_NOT_STICKY`,统一通知小图标和通知频道),子类只给渠道 id、通知编号、关闭动作和通知文字;`channelTaskGateway` 是进任务系统的统一路由(新任务、回答提问、停止、暂停回复);`ChannelInbox` 是收件规则(任务在等回答时新消息带上提问编号、没引用回复的「停止」不带编号、收图期间提问换了只确认不当回答、图片收不下来只回一条 `Notice` 再确认而不起任务),待处理记录统一用 `PendingChannelMessage`;`ChannelNetworkWatch` 在默认网络切换时让渠道重连。
+**渠道共用层**(`app/channel/`):微信、Telegram、Discord、Slack 各自只写协议部分(怎么收、怎么发、怎么配对),下面这些写一份共用:`ChannelKeepAliveService` 是保活前台服务的基类(完全退出期间不响应通知上的「关闭」、不留前台、返回 `START_NOT_STICKY`,统一通知小图标和通知频道),子类只给渠道 id、通知编号、关闭动作和通知文字;`channelTaskGateway` 是进任务系统的统一路由(新任务、回答提问、停止、暂停回复);`ChannelInbox` 是收件规则(任务在等回答时新消息带上提问编号、没引用回复的「停止」不带编号、收图期间提问换了只确认不当回答、图片收不下来只回一条 `Notice` 再确认而不起任务),待处理记录统一用 `PendingChannelMessage`;`ChannelNetworkWatch` 在默认网络切换时让 Telegram、Discord、Slack 重连;微信不用它,`WechatRuntime` 里有自己的 `WechatNetwork`,网络变化时重启监听。
+共用层不含网络客户端:各渠道的协议客户端(`core/cap/<渠道>/`)各自直接用 OkHttp,只经 `NetProxy` 共用用户的代理设置。
 Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
 
 **渠道登记**:app 里的远程渠道都登记在 `MikaApp.channels`(`RemoteChannels`,`app/channel/RemoteChannels.kt`),每个渠道的运行时实现 `ChannelRuntime`:收发接口 `channel`、保活服务 `service`、是否支持远程解锁 `remoteUnlock` 与逐次复核的 `canUnlock(peer)`、`ensureRunning`、`stop`。
@@ -299,6 +308,9 @@ Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
   刚有一次调用把改动落定在用户的数据里(`ToolExecution.committed`,由工具在成功的结果上自己声明:存好小应用、小应用记进或撤销成了一批、存或改了记忆、建或改了计划、改了 Mika 的设置)、之后还没有调用失败过就调它的,多半是拿它当收尾(真机上 「任务已完成，无需结束失败。」)
   :第一次不结束,提醒一次(`loop.end_not_done_after_change`,运行记录里一条 end_not_done_questioned 状态),再调才按没办成结束;反问用掉的若是最后一步,收尾那一轮照常(文字回答就按办成,再调 end_not_done 就按没办成)。
   跑成了不等于改成了:命令退出码 0、派出子任务、外部工具调用成功、屏幕上的点按成功都不算。
+- **失败码**(`core/agent/FailureCode.kt`):程序生成的任务失败、停止原因是结构化的码加参数(`FailureCode`,如步数用完、模型鉴权失败、额度用完、网络不通),不是写死的一句话。
+  界面按码取当前语言的文案(`app/task/TaskFailureCopy.kt`);core 不替界面选语言,`FailureTexts` 是界面装进来的翻译,没装(命令行评测、单测)时用中文兜底。
+  参数里的服务端原话、模型名、服务商名原样带着,不翻译。
 - **交回答之前**:空回复或被截断提醒一次;有的推理服务偶尔没把模型的工具调用解析出来,调用原样成了正文(`LeakedToolCall`,`core/agent/LeakedToolCall.kt`:常见的调用标记后面跟着 Mika 的工具名),这不是回答:退回一次让模型经工具接口重新调用,运行记录里记 `tool_call_as_text`;紧接着又漏就以模型出错结束(`StopRules.toolCallAsText`),不把原样的标记交给用户,正常调过工具后重新算;用户刚回答了什么而 Agent 什么也没做,提醒一次;最后一次改变界面的动作没读回结果,提醒一次。
   回答的正文明显不是用户最近那句话的语言(`ReplyLanguage` 按字母所属的文字数,汉字按字、其余按词,引号括号里的原文和只列名字的行不算;用户那句只算他这次打的字,带的屏幕、浏览器页的页面说明、引的那一段、附件行和插话标记不算(`UserWords.typed`);开局只发了屏幕、只选了字或只带了附件时不查,插话只发了屏幕或只选了字时按上一句),退回一次让模型整段改写成用户的语言,改写后还不对照样交出。
 - **来源由系统生成**:`AnswerSources`(`core/safety/verify/AnswerSources.kt`)从证据账本 `EvidenceLedger` 里挑出支持回答的观察(最多 6 条),作为回答下面的「来源」;不由模型自己写。
@@ -671,8 +683,10 @@ Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
   每格带各服务商的 token,供叠起来画。
   每个服务商有固定的先后(`ProviderUsage.order`:连着的按连接先后,删掉的排在后面、按最早记账的时间),配色按它取主题里的分类色(`MikaColors.series` 三种,其余灰色、在趋势图里归「其他」),换范围、选服务商都不变色;文字一律用 ink 色。
   服务商删了历史还在,用记账时的名字加「（已删除）」。
-  用途只作为存储的一个维度,界面上不分用途、不显示价钱。
+  用途只作为存储的一个维度,界面上不分用途;用量页不显示价钱(任务的费用估算见下一条)。
   设置 › 模型 ›「Token 用量」进入独立页面(`Route.Usage`、`app/settings/ui/UsageScreen.kt`,没有下一层):时间(24 小时 / 7 天 / 30 天 / 90 天 / 自定义,下面一行写实际范围,自定义的带「改日期」)、总用量卡(始终是全部服务商:大数字、输入 / 输出 / 缓存命中 / 调用次数),然后三张图——「用量趋势」(按服务商叠起来的柱子,图例、两条虚线网格和右侧刻度,点一根看这一格的合计和各家用量)、「按服务商」横条排行(用量和占比,点一家选中、再点取消,选中时别家变淡、趋势图里别家淡到四分之一)、「按模型」横条排行(上面一排胶囊和服务商排行是同一个选择;选了只列这家的模型,横条是它服务商的颜色,占比按这一排算);页脚写没报用量的次数和「数字以服务商返回的为准」。
+- **费用估算**(`core/model/usage/Pricing.kt`):设置 › 偏好 › 任务运行 ›「显示任务费用」打开(默认关)后,每个任务用 `RunCost` 按计价、模型和时段累计 token,收尾时按价目表估一个金额区间(`TaskCost`:最低、最高、币种、`partial`),记进运行记录的 `model_calls` 事件,对话里按 `ChatTokens.cost` 显示。
+  计价按服务商登记在 `Tariffs.all`(`Tariff`:只认官方接口地址、币种、计价时段、价目表来源),目前只有 DeepSeek(`DeepSeekTariff`,人民币,北京时间工作日高峰时段按两种价算区间);其他服务商的调用、没报用量的调用、价目表里没有的模型都记成没算进去(`partial`)。一次任务只按一种币种合计。
 
 ## 13. 运行记录
 
@@ -687,6 +701,13 @@ Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
 事件类型见 `core/run/record/RunEvent.kt`(模型回复与用量、工具结果、观察、活动、确认、接管、来源、压缩、结局判定等);写入前由 `Redactor` 遮掉密码框输入和像密钥的字符串。
 界面上「查看过程」打开时间线(`app/task/ui/RunTimelineScreen.kt`):顶部是目标、标准、结局、用时,模型调用次数等细节收在「更多详情」里,下面用竖线步骤(`components/StepLine.kt`)逐步列出,点有画面的步骤看当时的画面。
 任务在跑时对话页的步骤下面就有「运行过程」:编号按卡片所在的对话取(`TaskCenterState.run(对话).runId`,和结束时的 `endedRunIds` 同一个来处,不用服务对外那份显示中的编号);页面顶上结局写「进行中」,每秒重读一次记录、步骤往下长,不自动滚到底;有结束记录或任务已不在(`RunTimelineViewModel` 的 `alive`,进程被杀、记录没写完的那种)就停。
+
+「查看过程」里的「导出本次记录」(`app/task/RunRecordZip.kt`):先用 `RunStore.copyTo` 取一份快照(任务还在跑也不读到写了一半的目录),再按电脑拉取运行记录那一套(`RunRecordExport`)脱敏成 `run.jsonl`,和 Mika 自己的日志(`logs/`)、崩溃记录(`crash/`,按诊断信息那一套脱敏)一起打成 zip,交给系统分享面板(和任务报告分享同一个出口);不带截图。
+
+崩溃记录与最近日志(`app/diag/`):
+- `CrashGuard` 在进程一起来就装上:全局没接住的异常写进崩溃记录再交给原来的 handler;安卓 11 起读系统记下的上次退出原因,把 ANR、native 崩溃、低内存被杀补进同一份记录。
+- `CrashRecords`:`files/crash/` 下一次崩溃一个文件,最多留 20 个;10 分钟内崩 3 次算连着崩,这时启动不自动拉起渠道、主动能力这些后台活。
+- `MikaLog`:进程内的环形日志,留最近 300 条警告和错误;定期、崩溃时、收诊断信息或导出记录时落到 `files/logs/recent.log`,进程起来时把上次的改名成 `previous.log`。
 
 电脑侧用同一份落盘记录排障(`core/remote/RunRecordExport.kt`,`app/task/RemoteRunExport.kt`):`GET /api/v1/tasks/{id}/export`(CLI `mika task export`)按任务编号或运行记录编号导出,头里写 `task_id`、`conversation_id`、run_id,`exportFormat` 为 1。
 导出时字符串再过一遍 `Redactor`。
@@ -801,3 +822,34 @@ Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
 - **执行**(`WorkflowRuntime`):每一步作为一件任务交给 `TaskService`,在自己的对话里跑,提示里带这一步的说明、输入和上一步的结果;一步办完才派下一步。办不成或要用户处理时停下待确认,用户看过执行对话后可以重试这一步、填写已有结果或继续;也可以「此步完成后暂停」。
 - **存储**(`WorkflowStore`):模板和执行记在一份加密文件里,先写盘再派单。进程中途没了,正在跑的那一步不重放,标成中断等用户决定。
 - **暂停 Mika 时**:不开始、不继续,已在进行的到下一步就停(见 §2「暂停 Mika」)。
+
+## 23. 插件
+
+插件是一个本地 zip 包,在设置 › 高级 ›「扩展与连接」里的「插件」页用系统文件选择器选取安装(`app/plugin/`,页面 `plugin/ui/PluginsScreen.kt`);没有在线市场或网址安装。
+
+- **安装**(`PluginInstaller`):解到 `files/plugins/<id>/`;防 zip-slip、绝对路径和超量解压,先解到 `.staging` 校验完再原子换入,升级失败可回滚。
+  安装信息与启停开关存在 `files/plugins/registry.json`(`PluginRegistry`),装好默认启用,同 id 升级保留原来的开关。
+- **包里有什么**(`PluginManifest`):`skills/<名字>/SKILL.md` 以 `<插件 id>/<名字>` 作为只读技能出现(`PluginSkillsProvider`,core 侧 `PluginSkills`);`tools` 是包内的 `.sh` 脚本,以 `plugin_<id>_<工具名>` 注册成工具并声明风险等级(core 侧 `PluginScriptTool`、`PluginCapability`);`promptTransform` 是改写系统提示词的脚本(`PluginPromptHook`,3 秒超时,失败用原提示词)。
+  权限只认 `run-scripts`、`rewrite-prompt`;带 `pages`、`settings` 的包拒绝安装。
+- **脚本怎么跑**(`PluginScriptRunner`):在 App 进程里用 `/system/bin/sh` 执行,不进 Linux 沙箱;设置 › 高级 › 环境变量里存的变量(`EnvVarStore`)会传进插件脚本和提示词钩子的进程环境。
+- **安装时告知**(`PluginDisclosure`):插件带工具或会改写提示词时,装好后弹窗写明它会得到哪些工具、风险等级、会不会改提示词。
+- 官方插件在仓库的 `plugins/`,给插件作者看的示例在 `plugins/examples/`。
+
+## 24. 个人助手
+
+个人助手是一条长期保留的主对话(`core/personal/PersonalAgent.kt`,App 侧 `app/personal/`),设计见 [personal-agent.md](personal-agent.md)。
+设置 › 偏好 ›「启动时打开个人助手」打开后,App 启动直接进入它,设置 › 能力里也多出「个人助手」一行;默认关。
+
+- 它自己不操作设备、不占任务执行器:收到消息调主模型,需要办事时经自己的工具 `delegate_task` 派新任务(`TaskService`)、`revise_task` 给进行中的任务补充要求、`cancel_task` 停止任务,用户明确说「记住」时 `remember` 写长期记忆,`recall_history` 读之前的对话。
+- 派出的任务在跑时照样能聊天;任务结果回流到这条对话。历史超过 30 条时滚动生成摘要(`PersonalState` 的 `summary`、`covered`)。
+- 数据存在 `files/personal/main-v1.json`(`FilePersonalStore`),手机任务的回放画面在 `files/personal/replays`(`PersonalReplayStore`)。
+- 不要和 `app/assistant/` 混淆:那是安卓「默认数字助理」角色(长按电源键叫出),见 [assistant.md](assistant.md)。
+
+## 25. 备份
+
+设置 › 数据里的备份(`app/backup/`,页面 `backup/ui/BackupScreen.kt`)把 App 数据导出成一个 zip、再从 zip 导入,用户说明见 [备份、导出与导入](../backup-export-import.md)。
+
+- **格式**(`BackupEngine`、`BackupManifest`):不加密的 zip,根目录 `manifest.json` 记格式版本,条目放在 `files/` 和 `shared_prefs/` 两个目录下;整个包不超过 128 MB。
+- **内容**:遍历整个 `filesDir` 和 `shared_prefs`;不带沙箱、文件库附件、语音包、通话录音、运行截图和个人助手的回放(太大或换机无用,语音包恢复后重新下载)。
+  用安卓密钥库加密的文件(各渠道的账号、MCP 访问令牌、远程网关配对、设备解锁凭据、外部 MCP 服务器密钥、代理设置、环境变量等)导出时解成明文,导入时先完整校验、再用新安装的密钥重新加密。
+- **导入**:比当前版本新的 App 导出的备份拒绝导入;导出前把各小应用库写回主文件,导入后重新排定时任务的闹钟,并恢复界面语言;导入完成后重启 App。
