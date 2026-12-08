@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">Tutup Mika lalu buka lagi untuk menggunakan data yang dipulihkan. Setelah itu, pasangkan ulang wireless debugging, aktifkan kembali layanan aksesibilitas di Setelan Android, dan hapus file ZIP cadangan.</string>
     <string name="backup_close_app">Tutup Mika</string>
     <string name="backup_restart_note">Ekspor dulu sebelum menghapus apa pun: hanya instalasi ini yang dapat mendekripsi data Anda.</string>
+    <string name="storage_label">Penyimpanan</string>
+    <string name="storage_measuring">Menghitung…</string>
+    <string name="storage_total">Total %1$s</string>
+    <string name="storage_conversations">Percakapan</string>
+    <string name="storage_runs">Catatan eksekusi</string>
+    <string name="storage_workspaces">Ruang kerja percakapan</string>
+    <string name="storage_workspaces_sub">Maksimal %1$s per ruang kerja</string>
+    <string name="storage_voice_packs">Paket suara offline</string>
+    <string name="storage_mini_apps">Aplikasi mini</string>
+    <string name="storage_webview">Data web</string>
+    <string name="storage_traces">Trace terperinci</string>
+    <string name="storage_cache">Cache</string>
+    <string name="storage_clear_screens">Hapus tangkapan layar</string>
+    <string name="storage_clear_screens_title">Hapus semua tangkapan layar eksekusi?</string>
+    <string name="storage_clear_screens_body">Layar yang tersimpan di catatan eksekusi akan dihapus. Peristiwa dan ringkasan tetap ada.</string>
+    <string name="storage_clear_web_title">Hapus data web?</string>
+    <string name="storage_clear_web_body">Menghapus cookie, data situs, dan cache. Anda akan keluar dari semua situs, termasuk yang dipakai Mika untuk tugas.</string>
 </resources>

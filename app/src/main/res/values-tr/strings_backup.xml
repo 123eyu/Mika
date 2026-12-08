@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">Geri yüklenen verileri kullanmak için Mika\'yı kapatıp yeniden açın. Ardından kablosuz hata ayıklamayı yeniden eşleştirin, Android Ayarları\'nda erişilebilirlik hizmetini yeniden açın ve yedek ZIP dosyasını silin.</string>
     <string name="backup_close_app">Mika\'yı kapat</string>
     <string name="backup_restart_note">Herhangi bir şeyi kaldırmadan önce dışa aktarın: verilerinizin şifresini yalnızca bu kurulum çözebilir.</string>
+    <string name="storage_label">Depolama</string>
+    <string name="storage_measuring">Hesaplanıyor…</string>
+    <string name="storage_total">Toplam %1$s</string>
+    <string name="storage_conversations">Sohbetler</string>
+    <string name="storage_runs">Çalıştırma kayıtları</string>
+    <string name="storage_workspaces">Sohbet çalışma alanları</string>
+    <string name="storage_workspaces_sub">Çalışma alanı başına en fazla %1$s</string>
+    <string name="storage_voice_packs">Çevrimdışı ses paketleri</string>
+    <string name="storage_mini_apps">Mini uygulamalar</string>
+    <string name="storage_webview">Web verileri</string>
+    <string name="storage_traces">Ayrıntılı izler</string>
+    <string name="storage_cache">Önbellek</string>
+    <string name="storage_clear_screens">Ekran görüntülerini sil</string>
+    <string name="storage_clear_screens_title">Tüm çalıştırma ekran görüntüleri silinsin mi?</string>
+    <string name="storage_clear_screens_body">Çalıştırma kayıtlarında saklanan ekranlar silinir. Olaylar ve özetler kalır.</string>
+    <string name="storage_clear_web_title">Web verileri temizlensin mi?</string>
+    <string name="storage_clear_web_body">Çerezleri, site verilerini ve önbelleği temizler. Mika\'nın görevlerde kullandıkları dahil tüm sitelerden çıkış yaparsınız.</string>
 </resources>

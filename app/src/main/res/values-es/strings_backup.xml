@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">Cierra Mika y ábrelo de nuevo para usar los datos restaurados. Luego vuelve a emparejar la depuración inalámbrica, reactiva el servicio de accesibilidad en los ajustes de Android y elimina el archivo ZIP de copia de seguridad.</string>
     <string name="backup_close_app">Cerrar Mika</string>
     <string name="backup_restart_note">Exporta primero, antes de desinstalar cualquier cosa: solo esta instalación puede descifrar tus datos.</string>
+    <string name="storage_label">Almacenamiento</string>
+    <string name="storage_measuring">Calculando…</string>
+    <string name="storage_total">Total %1$s</string>
+    <string name="storage_conversations">Conversaciones</string>
+    <string name="storage_runs">Registros de ejecución</string>
+    <string name="storage_workspaces">Espacios de trabajo de conversaciones</string>
+    <string name="storage_workspaces_sub">Hasta %1$s por espacio de trabajo</string>
+    <string name="storage_voice_packs">Paquetes de voz sin conexión</string>
+    <string name="storage_mini_apps">Miniapps</string>
+    <string name="storage_webview">Datos web</string>
+    <string name="storage_traces">Trazas detalladas</string>
+    <string name="storage_cache">Caché</string>
+    <string name="storage_clear_screens">Borrar capturas</string>
+    <string name="storage_clear_screens_title">¿Borrar todas las capturas de ejecución?</string>
+    <string name="storage_clear_screens_body">Se borrarán las pantallas guardadas en los registros de ejecución. Los eventos y resúmenes se conservan.</string>
+    <string name="storage_clear_web_title">¿Borrar datos web?</string>
+    <string name="storage_clear_web_body">Borra cookies, datos de sitios y caché. Se cerrará la sesión en todos los sitios, incluidos los que Mika usa para las tareas.</string>
 </resources>

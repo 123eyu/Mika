@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">برای استفاده از داده‌های بازیابی‌شده، Mika را ببندید و دوباره باز کنید. سپس اشکال‌زدایی بی‌سیم را دوباره جفت‌سازی کنید، سرویس دسترس‌پذیری را در تنظیمات Android دوباره روشن کنید و فایل ZIP نسخه پشتیبان را حذف کنید.</string>
     <string name="backup_close_app">بستن Mika</string>
     <string name="backup_restart_note">پیش از حذف هر چیزی، ابتدا صادر کنید: تنها این نصب می‌تواند داده‌های شما را رمزگشایی کند.</string>
+    <string name="storage_label">فضای ذخیره‌سازی</string>
+    <string name="storage_measuring">در حال محاسبه…</string>
+    <string name="storage_total">مجموع %1$s</string>
+    <string name="storage_conversations">گفتگوها</string>
+    <string name="storage_runs">سوابق اجرا</string>
+    <string name="storage_workspaces">فضاهای کاری گفتگوها</string>
+    <string name="storage_workspaces_sub">حداکثر %1$s برای هر فضای کاری</string>
+    <string name="storage_voice_packs">بسته‌های صوتی آفلاین</string>
+    <string name="storage_mini_apps">مینی‌اپ‌ها</string>
+    <string name="storage_webview">داده‌های وب</string>
+    <string name="storage_traces">ردگیری‌های مفصل</string>
+    <string name="storage_cache">حافظهٔ پنهان</string>
+    <string name="storage_clear_screens">حذف اسکرین‌شات‌ها</string>
+    <string name="storage_clear_screens_title">همهٔ اسکرین‌شات‌های اجرا حذف شوند؟</string>
+    <string name="storage_clear_screens_body">صفحه‌های ذخیره‌شده در سوابق اجرا حذف می‌شوند. رویدادها و خلاصه‌ها می‌مانند.</string>
+    <string name="storage_clear_web_title">داده‌های وب پاک شوند؟</string>
+    <string name="storage_clear_web_body">کوکی‌ها، داده‌های سایت و حافظهٔ پنهان پاک می‌شوند. از همهٔ سایت‌ها خارج می‌شوید، از جمله سایت‌هایی که Mika برای کارها استفاده می‌کند.</string>
 </resources>

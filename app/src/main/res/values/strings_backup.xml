@@ -22,4 +22,21 @@
     <string name="backup_after_import_body">Close Mika and open it again to use the restored data. Then re-pair wireless debugging, turn the accessibility service back on in Android Settings, and delete the backup ZIP file.</string>
     <string name="backup_close_app">Close Mika</string>
     <string name="backup_restart_note">Export first, before you uninstall anything: only this install can decrypt your data.</string>
+    <string name="storage_label">Storage</string>
+    <string name="storage_measuring">Measuring…</string>
+    <string name="storage_total">Total %1$s</string>
+    <string name="storage_conversations">Conversations</string>
+    <string name="storage_runs">Run records</string>
+    <string name="storage_workspaces">Conversation workspaces</string>
+    <string name="storage_workspaces_sub">Up to %1$s per workspace</string>
+    <string name="storage_voice_packs">Offline voice packs</string>
+    <string name="storage_mini_apps">Mini apps</string>
+    <string name="storage_webview">Web data</string>
+    <string name="storage_traces">Detailed traces</string>
+    <string name="storage_cache">Cache</string>
+    <string name="storage_clear_screens">Delete screenshots</string>
+    <string name="storage_clear_screens_title">Delete all run screenshots?</string>
+    <string name="storage_clear_screens_body">The screens saved in run records will be deleted. Events and summaries stay.</string>
+    <string name="storage_clear_web_title">Clear web data?</string>
+    <string name="storage_clear_web_body">Clears cookies, site data and cache. This signs you out of every website, including the ones Mika uses for tasks.</string>
 </resources>

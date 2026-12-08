@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">復元データを使うには Mika を閉じて開き直してください。その後ワイヤレスデバッグを再ペアリングし、Android 設定でアクセシビリティサービスを再度有効化し、バックアップ ZIP を削除してください。</string>
     <string name="backup_close_app">Mika を閉じる</string>
     <string name="backup_restart_note">何かをアンインストールする前に先に書き出してください：このインストールだけがデータを復号できます。</string>
+    <string name="storage_label">ストレージ使用量</string>
+    <string name="storage_measuring">計算中…</string>
+    <string name="storage_total">合計 %1$s</string>
+    <string name="storage_conversations">会話</string>
+    <string name="storage_runs">実行記録</string>
+    <string name="storage_workspaces">会話のワークスペース</string>
+    <string name="storage_workspaces_sub">ワークスペースごとに最大 %1$s</string>
+    <string name="storage_voice_packs">オフライン音声パック</string>
+    <string name="storage_mini_apps">ミニアプリ</string>
+    <string name="storage_webview">ウェブデータ</string>
+    <string name="storage_traces">詳細トレース</string>
+    <string name="storage_cache">キャッシュ</string>
+    <string name="storage_clear_screens">スクリーンショットを削除</string>
+    <string name="storage_clear_screens_title">実行時のスクリーンショットをすべて削除しますか？</string>
+    <string name="storage_clear_screens_body">実行記録に保存された画面が削除されます。イベントと概要は残ります。</string>
+    <string name="storage_clear_web_title">ウェブデータを消去しますか？</string>
+    <string name="storage_clear_web_body">Cookie、サイトデータ、キャッシュを消去します。Mika がタスクで使うサイトを含め、すべてのサイトからログアウトします。</string>
 </resources>

@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">Закройте Mika и откройте его снова, чтобы использовать восстановленные данные. Затем заново выполните сопряжение беспроводной отладки, снова включите службу специальных возможностей в настройках Android и удалите ZIP-файл резервной копии.</string>
     <string name="backup_close_app">Закрыть Mika</string>
     <string name="backup_restart_note">Сначала экспортируйте, прежде чем что-либо удалять: только эта установка может расшифровать ваши данные.</string>
+    <string name="storage_label">Хранилище</string>
+    <string name="storage_measuring">Подсчёт…</string>
+    <string name="storage_total">Всего %1$s</string>
+    <string name="storage_conversations">Диалоги</string>
+    <string name="storage_runs">Записи запусков</string>
+    <string name="storage_workspaces">Рабочие области диалогов</string>
+    <string name="storage_workspaces_sub">До %1$s на рабочую область</string>
+    <string name="storage_voice_packs">Офлайн-пакеты голоса</string>
+    <string name="storage_mini_apps">Мини-приложения</string>
+    <string name="storage_webview">Веб-данные</string>
+    <string name="storage_traces">Подробные трассировки</string>
+    <string name="storage_cache">Кеш</string>
+    <string name="storage_clear_screens">Удалить скриншоты</string>
+    <string name="storage_clear_screens_title">Удалить все скриншоты запусков?</string>
+    <string name="storage_clear_screens_body">Экраны, сохранённые в записях запусков, будут удалены. События и сводки останутся.</string>
+    <string name="storage_clear_web_title">Очистить веб-данные?</string>
+    <string name="storage_clear_web_body">Удаляет cookie, данные сайтов и кеш. Вы выйдете со всех сайтов, включая те, которыми Mika пользуется в задачах.</string>
 </resources>

@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">Feche o Mika e abra-o novamente para usar os dados restaurados. Em seguida, emparelhe novamente a depuração sem fio, reative o serviço de acessibilidade nas Configurações do Android e exclua o arquivo ZIP de backup.</string>
     <string name="backup_close_app">Fechar Mika</string>
     <string name="backup_restart_note">Exporte primeiro, antes de desinstalar qualquer coisa: apenas esta instalação pode descriptografar seus dados.</string>
+    <string name="storage_label">Armazenamento</string>
+    <string name="storage_measuring">Calculando…</string>
+    <string name="storage_total">Total %1$s</string>
+    <string name="storage_conversations">Conversas</string>
+    <string name="storage_runs">Registros de execução</string>
+    <string name="storage_workspaces">Espaços de trabalho das conversas</string>
+    <string name="storage_workspaces_sub">Até %1$s por espaço de trabalho</string>
+    <string name="storage_voice_packs">Pacotes de voz offline</string>
+    <string name="storage_mini_apps">Miniapps</string>
+    <string name="storage_webview">Dados da web</string>
+    <string name="storage_traces">Traces detalhados</string>
+    <string name="storage_cache">Cache</string>
+    <string name="storage_clear_screens">Excluir capturas</string>
+    <string name="storage_clear_screens_title">Excluir todas as capturas de execução?</string>
+    <string name="storage_clear_screens_body">As telas salvas nos registros de execução serão excluídas. Eventos e resumos continuam.</string>
+    <string name="storage_clear_web_title">Limpar dados da web?</string>
+    <string name="storage_clear_web_body">Limpa cookies, dados de sites e cache. Você sai de todos os sites, inclusive os que a Mika usa nas tarefas.</string>
 </resources>

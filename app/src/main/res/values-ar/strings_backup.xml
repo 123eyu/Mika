@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">أغلق Mika ثم افتحه مرة أخرى لاستخدام البيانات المستعادة. بعد ذلك، أعد إقران التصحيح اللاسلكي، وأعد تشغيل خدمة الوصول في إعدادات Android، واحذف ملف ZIP للنسخة الاحتياطية.</string>
     <string name="backup_close_app">إغلاق Mika</string>
     <string name="backup_restart_note">صدّر أولًا قبل إلغاء تثبيت أي شيء: هذا التثبيت فقط هو من يستطيع فك تشفير بياناتك.</string>
+    <string name="storage_label">التخزين</string>
+    <string name="storage_measuring">جارٍ الحساب…</string>
+    <string name="storage_total">الإجمالي %1$s</string>
+    <string name="storage_conversations">المحادثات</string>
+    <string name="storage_runs">سجلات التشغيل</string>
+    <string name="storage_workspaces">مساحات عمل المحادثات</string>
+    <string name="storage_workspaces_sub">حتى %1$s لكل مساحة عمل</string>
+    <string name="storage_voice_packs">حزم الصوت دون اتصال</string>
+    <string name="storage_mini_apps">التطبيقات المصغّرة</string>
+    <string name="storage_webview">بيانات الويب</string>
+    <string name="storage_traces">التتبعات المفصّلة</string>
+    <string name="storage_cache">ذاكرة التخزين المؤقت</string>
+    <string name="storage_clear_screens">حذف لقطات الشاشة</string>
+    <string name="storage_clear_screens_title">حذف كل لقطات شاشة التشغيل؟</string>
+    <string name="storage_clear_screens_body">ستُحذف الشاشات المحفوظة في سجلات التشغيل. تبقى الأحداث والملخصات.</string>
+    <string name="storage_clear_web_title">مسح بيانات الويب؟</string>
+    <string name="storage_clear_web_body">يمسح ملفات تعريف الارتباط وبيانات المواقع وذاكرة التخزين المؤقت. سيتم تسجيل خروجك من كل المواقع، بما فيها التي يستخدمها Mika في المهام.</string>
 </resources>

@@ -21,4 +21,21 @@
     <string name="backup_after_import_body">關閉 Mika 再重新開啟，以使用還原的資料。然後重新配對無線偵錯、在 Android 設定裡重新開啟無障礙服務，並刪除備份 ZIP 檔案。</string>
     <string name="backup_close_app">關閉 Mika</string>
     <string name="backup_restart_note">解除安裝任何東西之前請先匯出：只有目前這份安裝才能解密你的資料。</string>
+    <string name="storage_label">儲存空間占用</string>
+    <string name="storage_measuring">正在計算…</string>
+    <string name="storage_total">合計 %1$s</string>
+    <string name="storage_conversations">對話</string>
+    <string name="storage_runs">執行記錄</string>
+    <string name="storage_workspaces">對話工作區</string>
+    <string name="storage_workspaces_sub">每個工作區最多 %1$s</string>
+    <string name="storage_voice_packs">離線語音包</string>
+    <string name="storage_mini_apps">小程式</string>
+    <string name="storage_webview">網頁資料</string>
+    <string name="storage_traces">詳細 Trace</string>
+    <string name="storage_cache">快取</string>
+    <string name="storage_clear_screens">刪除截圖</string>
+    <string name="storage_clear_screens_title">刪除所有執行截圖？</string>
+    <string name="storage_clear_screens_body">執行記錄裡儲存的螢幕畫面都會刪掉，事件和小結會保留。</string>
+    <string name="storage_clear_web_title">清除網頁資料？</string>
+    <string name="storage_clear_web_body">清掉 Cookie、網站資料和快取。會登出所有網站，包括 Mika 辦事時用的。</string>
 </resources>

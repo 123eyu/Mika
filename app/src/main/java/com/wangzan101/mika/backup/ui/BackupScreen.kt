@@ -182,6 +182,9 @@ fun BackupScreen(onBack: () -> Unit) {
             Modifier.padding(top = 12.dp),
             style = MikaType.Hint, color = MikaTheme.colors.ink3,
         )
+
+        Spacer(Modifier.height(12.dp))
+        StorageSection()
     }
 
     // Import over existing data: replace everything, or cancel.
