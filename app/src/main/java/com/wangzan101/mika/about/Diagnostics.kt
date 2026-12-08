@@ -40,6 +40,8 @@ data class DiagnosticsSnapshot(
     val crashLoop: Boolean = false,
     /** 环形日志里最近的警告和错误(旧的在前)。 */
     val recentLog: List<String> = emptyList(),
+    /** 这个进程的冷启动耗时(主线程上各步);旧的调用处不给就不写这一段。 */
+    val startup: com.wangzan101.mika.diag.StartupReport? = null,
 ) {
     /** 一次崩溃:时间、类别(crash、anr、native、lowmemory)、哪个进程、一行标题(异常类名和消息)。 */
     data class Crash(val atMs: Long, val kind: String, val process: String, val headline: String)
@@ -226,6 +228,13 @@ object Diagnostics {
         s.crashes.forEach { c ->
             appendLine("- ${ago(s.generatedAtMs - c.atMs)}: ${c.kind}" + (c.process.takeIf { it.isNotBlank() }?.let { " [$it]" }.orEmpty()) +
                 c.headline.takeIf { it.isNotBlank() }?.let { " — ${it.take(MAX_ERROR)}" }.orEmpty())
+        }
+
+        s.startup?.let { st ->
+            section("Cold start")
+            line("onCreate", "${st.onCreateMs} ms")
+            st.sinceProcessStartMs?.let { line("since process start", "$it ms") }
+            line("slowest steps", st.slowest().joinToString { "${it.name} ${it.ms} ms" }.ifEmpty { "none" })
         }
 
         section("Recent warnings")

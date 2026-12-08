@@ -118,6 +118,7 @@ object DiagnosticsCollector {
             crashLoop = com.wangzan101.mika.diag.CrashGuard.crashLoop,
             // 收诊断的同时落一次盘,导出记录时带得上同一份
             recentLog = com.wangzan101.mika.diag.MikaLog.recent().takeLast(RECENT_LOG).also { com.wangzan101.mika.diag.MikaLog.flush() },
+            startup = com.wangzan101.mika.diag.StartupReport.last,
         )
     }
 

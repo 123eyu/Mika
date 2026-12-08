@@ -760,9 +760,11 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override fun onCreate() {
         super.onCreate()
+        // 冷启动度量:主线程上每一步的耗时,走完记进诊断信息(见 StartupTimer)
+        val t = com.wangzan101.mika.diag.StartupTimer()
         // 最先装上:之后的启动工作出错也有记录;顺带补记系统记下的上次退出(ANR、native 崩溃、低内存),数一下是不是连着崩
-        MikaLog.init(filesDir)
-        com.wangzan101.mika.diag.CrashGuard.install(this)
+        t.step("log init") { MikaLog.init(filesDir) }
+        t.step("crash guard") { com.wangzan101.mika.diag.CrashGuard.install(this) }
         // 环形日志定期落盘(没有新的就不写)
         scope.launch(Dispatchers.IO) {
             while (true) {
@@ -771,10 +773,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             }
         }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
-        runCatching { migrateLegacyVoice() }
-        // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。
-        runCatching { sharedDrafts.cleanup() }
+        t.step("legacy voice migration") { runCatching { migrateLegacyVoice() } }
         scope.launch(Dispatchers.IO) {
+            // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。正在导入的附件它会留着。
+            runCatching { sharedDrafts.cleanup() }
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this@MikaApp)) }
                 .onFailure { MikaLog.w("MikaImport", "Could not clean device import staging", it) }
@@ -792,52 +794,58 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             }.onFailure { MikaLog.w("MikaVoice", "Could not clean voice packs", it) }
         }
         // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
-        AppLanguage.applyDefaultLocale(this)
+        t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         // core 的任务失败、停止原因按失败码取当前语言的文案
         com.wangzan101.mika.core.agent.FailureTexts.localized = { com.wangzan101.mika.task.failureText(it) }
         com.wangzan101.mika.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
-        teach = TeachRuntime(this, taskState)
-        teach.recover()
+        t.step("teach recover") {
+            teach = TeachRuntime(this, taskState)
+            teach.recover()
+        }
         registerActivityLifecycleCallbacks(foreground)
-        val flags = FeatureFlags.get(this)
+        val flags = t.step("feature flags") { FeatureFlags.get(this) }
         // 用户点了「完全退出」:进程可能被无障碍服务重新拉起。胶囊照样接线(开关按退出算关着,见 CapsuleController),
         // 但运行环境准备和没结束的运行的善后先不做,免得刚退出就冒出一条通知;用户下次打开 Mika 时补上(见 [resumeAfterQuit])。
         val quit = flags.quitRequested()
         // 设置 › 网络代理:Mika 自己的连接从第一个请求起就按它走;SOCKS 代理的账号密码经全进程的认证器给
-        com.wangzan101.mika.settings.NetProxyStore.get(this)
-        com.wangzan101.mika.core.net.NetProxy.shared.installSocksAuth()
+        t.step("net proxy") {
+            com.wangzan101.mika.settings.NetProxyStore.get(this)
+            com.wangzan101.mika.core.net.NetProxy.shared.installSocksAuth()
+        }
         // 内置浏览器:设了代理才给 WebView 设上(读设置要解密,放到后台;没设代理不为此加载 WebView)
         scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.cap.web.WebProxy.apply(this@MikaApp) } }
-        capsule.start()
+        t.step("capsule") { capsule.start() }
         // 内置助手的真实现,并开始看着助手(Mika 进程起来后,还活着的助手会自己交接 Binder)
-        phone.shellManager.start()
+        t.step("shell manager") { phone.shellManager.start() }
         // 连接一可用就补上默认打开的几项能力
-        phone.recovery.start()
+        t.step("phone recovery") { phone.recovery.start() }
         // 告诉内置助手:Mika 被杀后要不要把它拉起来(胶囊一直显示或有任务在跑时才要;退出期间都不要)
-        com.wangzan101.mika.cap.phone.setup.RestoreWishSync(
-            phone.hub, flags.capsuleModeChanges(), taskState.busy, phone.recoverySettings.consent,
-            phone.recovery.accessibility,
-            // 完全退出或暂停了 Mika:都不让助手把 Mika 拉起来
-            kotlinx.coroutines.flow.combine(flags.quitChanges(), com.wangzan101.mika.settings.MikaPause.get(this).state) { q, p -> q || p },
-        ).start()
+        t.step("restore wish") {
+            com.wangzan101.mika.cap.phone.setup.RestoreWishSync(
+                phone.hub, flags.capsuleModeChanges(), taskState.busy, phone.recoverySettings.consent,
+                phone.recovery.accessibility,
+                // 完全退出或暂停了 Mika:都不让助手把 Mika 拉起来
+                kotlinx.coroutines.flow.combine(flags.quitChanges(), com.wangzan101.mika.settings.MikaPause.get(this).state) { q, p -> q || p },
+            ).start()
+        }
         // 上次异常退出时留下的改动(App 被静音)在这里恢复
         scope.launch { taskRecovery.recover() }
         // 上次进程被杀时没结束的运行:现在就标为中断并告知,不等任务服务起来
-        if (!quit) runRecovery.recover().let { if (it.isNotEmpty()) MikaLog.w("MikaTask", "${it.size} runs interrupted by process restart") }
+        if (!quit) t.step("run recovery") { runRecovery.recover() }.let { if (it.isNotEmpty()) MikaLog.w("MikaTask", "${it.size} runs interrupted by process restart") }
         // 用户已绑定并打开微信渠道时恢复监听；完全退出期间由各运行入口统一拒绝补起
         // 短时间里连着崩:先不自动拉起渠道和主动能力(它们常是被拉起后又崩的那一环);用户亲手打开 Mika 时再补上(见 [resumeSkippedAutoStart])
         if (com.wangzan101.mika.diag.CrashGuard.crashLoop) skippedAutoStart = true
         else {
-            channels.ensureRunning()
-            if (flags.proactive()) proactive.start(paused = quit)
+            t.step("channels") { channels.ensureRunning() }
+            if (flags.proactive()) t.step("proactive") { proactive.start(paused = quit) }
         }
         // 小应用的通知数据来源开着时启用监听、请系统绑上(不看主动能力);退出期间不绑,重新打开时再对一遍
         if (!quit) scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
         if (!quit) scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
-        if (!quit) autoArchiveNow()
+        if (!quit) t.step("auto archive") { autoArchiveNow() }
         // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
         scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { MikaLog.w("MikaMcp", "cannot write USB script", it) } }
         // 上次导出写到一半被杀留下的空壳条目
@@ -862,7 +870,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 更新已经装上后,关于页下好的安装包
         scope.launch(Dispatchers.IO) { runCatching { apkUpdater.dropInstalled() } }
         // 运行环境没准备好(首次启动、Mika 升级后)就在后台准备,不联网、对用户不可见
-        if (!quit) RuntimePreparer.ensure(this)
+        if (!quit) t.step("runtime preparer") { RuntimePreparer.ensure(this) }
         // 导入的技能的文件跟打包的脚本一起同步进沙箱
         SkillsSync.imported = { memory.skills().importedFiles() }
         // 沙箱就绪(启动时已就绪,或刚装好)就把技能目录核对一次:App 更新带来的脚本马上能用
@@ -871,6 +879,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             val state = SandboxState.get(this@MikaApp)
             runCatching { SkillsSync.sync(SandboxDirs(this@MikaApp)) { state.status.value is SandboxStatus.Ready } }
         }
+        val sinceProcessStart = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+        com.wangzan101.mika.diag.StartupReport.last = t.finish(sinceProcessStart).also { android.util.Log.i("MikaStartup", it.summary()) }
     }
 
     /**

@@ -73,6 +73,18 @@ class DiagnosticsTest {
     )
 
     @Test
+    fun coldStartShowsTotalAndSlowestSteps() {
+        val startup = com.wangzan101.mika.diag.StartupReport(
+            640, 900,
+            listOf("log init" to 3L, "capsule" to 210L, "run recovery" to 95L, "channels" to 150L).map { (n, ms) ->
+                com.wangzan101.mika.diag.StartupReport.Step(n, ms)
+            },
+        )
+        val t = Diagnostics.render(snapshot().copy(startup = startup))
+        assertTrue(t, t.contains("[Cold start]\nonCreate: 640 ms\nsince process start: 900 ms\nslowest steps: capsule 210 ms, channels 150 ms, run recovery 95 ms, log init 3 ms"))
+    }
+
+    @Test
     fun sectionsInStableOrderAndShort() {
         val t = Diagnostics.render(snapshot())
         assertTrue(t.startsWith(Diagnostics.HEADER + "\n"))
