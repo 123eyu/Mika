@@ -63,4 +63,15 @@ class ToolLabelsTest {
         assertEquals("Tap", custom.label("phone_tap"))
         assertEquals("Wait for page change", labels.label("web_wait_for"))
     }
+
+    /** 建 ToolLabels 不建工具声明(启动、打开对话时只是拿着备用);第一次叫出工具名时才建,且只建一次。 */
+    @Test
+    fun toolDeclarationsAreBuiltOnFirstLabelOnly() {
+        var built = 0
+        val labels = ToolLabels({ built++; knownTools() })
+        assertEquals(0, built)
+        labels.label("phone_tap")
+        labels.label("web_wait_for")
+        assertEquals(1, built)
+    }
 }

@@ -13,7 +13,6 @@ import com.wangzan101.mika.core.agent.RunOutcome
 import com.wangzan101.mika.core.agent.StopSummary
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
-import com.wangzan101.mika.core.assembly.knownTools
 import com.wangzan101.mika.core.learn.knowledge.AppKnowledgeDrafter
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
 import com.wangzan101.mika.core.learn.knowledge.KnowledgeStore
@@ -82,7 +81,7 @@ internal class RunTeardown(
         val events = recorded?.takeIf { StopSummary.worthSaying(it, null) } ?: synchronized(state.activityLog) { state.activityLog.toList() }
         if (!StopSummary.worthSaying(events, null)) return null
         val lang = com.wangzan101.mika.i18n.AppLanguage.resolved(service).tag
-        val labels = ToolLabels(knownTools())
+        val labels = ToolLabels()
         return StopSummary.plain(k?.agent?.taskText ?: goal, events, null, labels::label, {
             ConfirmationNotifier.appLabel(service, it)
         }, language = lang)
@@ -101,7 +100,7 @@ internal class RunTeardown(
         // 还没完成装配就停下的也用开局快照，绝不在收尾时重读已经改变的设置。
         val (main, light) = if (k != null) k.model to k.light else snapshot()?.let { it.oneShotMain to it.oneShotLight } ?: (null to null)
         val lang = com.wangzan101.mika.i18n.AppLanguage.resolved(service).tag
-        val labels = ToolLabels(knownTools())
+        val labels = ToolLabels()
         return StopSummary(light ?: main, main, language = lang).summarize(k?.agent?.taskText ?: goal, events, draft, labels::label) {
             ConfirmationNotifier.appLabel(service, it)
         }
@@ -177,7 +176,7 @@ internal class RunTeardown(
         val settings = memoryRuntime.settings()
         if (!settings.switches.value.taskMemoryEnabled) return
         val events = withContext(Dispatchers.IO) { runCatching { kit()?.runStore?.events(runId) }.getOrNull() } ?: return
-        val labels = ToolLabels(knownTools())
+        val labels = ToolLabels()
         val recorded = TaskMemoryRecorder.record(goal, events, System.currentTimeMillis(), UUID.randomUUID().toString(), labels::label) {
             ConfirmationNotifier.appLabel(service, it)
         } ?: return

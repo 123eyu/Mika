@@ -2,6 +2,7 @@ package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.core.assembly.knownTools
 import com.wangzan101.mika.core.assembly.legacyNames
 import com.wangzan101.mika.core.tool.LegacyNames
 import com.wangzan101.mika.core.tool.ToolIndex
@@ -11,8 +12,16 @@ import com.wangzan101.mika.core.tool.Verb
  * 工具在界面上的说法:按工具的动作 [Verb](稳定的码)取界面语言的资源;同一动作在不同界面上说法不同的,按工具名单列。
  * 都查不到(插件等外来工具)才显示声明里的 label,再没有就显示工具名。
  * 改名前的运行记录里的旧名按 [legacy] 认成现在的工具。
+ *
+ * 工具声明第一次建起来要把所有工具组初始化一遍(真机调试包上一秒多),所以到第一次真要叫出某个工具的名字时才建:
+ * 启动、打开对话这些只是「拿着备用」的地方不再在主线程上白等。之后再取几乎不花时间。
  */
-class ToolLabels(private val tools: ToolIndex, private val legacy: LegacyNames = legacyNames()) {
+class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyNames = ::legacyNames) {
+    constructor(tools: ToolIndex) : this({ tools })
+
+    private val tools by lazy(tools)
+    private val legacy by lazy(legacy)
+
     fun label(tool: String): String {
         val info = tools[tool] ?: legacy.resolve(tool)?.let { tools[it] }
         val res = info?.let { BY_NAME[it.name] ?: BY_VERB[it.verb] }
