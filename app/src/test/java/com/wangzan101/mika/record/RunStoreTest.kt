@@ -21,8 +21,10 @@ class RunStoreTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private var clock = 1_760_000_000_000L
-    private fun store(keep: Int = 30, external: File? = null, encode: (ByteArray) -> ByteArray? = { png -> png + byteArrayOf(9) }) =
-        RunStore(tmp.root.resolve("files"), { external }, keep, { clock }, encode)
+    private fun store(
+        keep: Int = 30, external: File? = null, keepDays: Int = 0, maxBytes: Long = Long.MAX_VALUE,
+        encode: (ByteArray) -> ByteArray? = { png -> png + byteArrayOf(9) },
+    ) = RunStore(tmp.root.resolve("files"), { external }, keep, { clock }, keepDays, maxBytes, encode)
 
     @Test fun exportsUsageAndCompactionFromExistingRunInRecordedOrder() {
         val id = "20250102-030405-abc123"
@@ -147,6 +149,36 @@ class RunStoreTest {
         assertEquals(30, left.size)
         assertEquals(ids.drop(5).reversed(), left) // 新的在前
         ids.take(5).forEach { assertFalse(tmp.root.resolve("files/runs/$it").exists()) }
+    }
+
+    // 7 天内的全部留着(超过 30 次也留),更早的只留最近 30 次
+    @Test fun keepsEverythingWithinDaysAndAtLeastLatestCount() {
+        val day = 24L * 60 * 60 * 1000
+        val s = store(keep = 3, keepDays = 7)
+        val old = (1..5).map { clock += 1_000; s.open("旧 $it").also { h -> h.close() }.runId }
+        clock += 10 * day
+        val fresh = (1..5).map { clock += 1_000; s.open("新 $it").also { h -> h.close() }.runId }
+        assertEquals(fresh.reversed(), s.list().map { it.id })
+        old.forEach { assertFalse(tmp.root.resolve("files/runs/$it").exists()) }
+        clock += 10 * day
+        s.open("再后来").close()
+        assertEquals(3, s.list().size)
+    }
+
+    // 总字节超了从最旧的删起,正在写的那次不删
+    @Test fun byteLimitEvictsOldestButNeverTheOpenRun() {
+        val s = store(keep = 30, keepDays = 7, maxBytes = 3_000)
+        val ids = (1..4).map {
+            clock += 1_000
+            s.open("任务 $it").also { h -> h.media(1, ByteArray(1_000)); h.close() }.runId
+        }
+        val left = s.list().map { it.id }
+        assertTrue(ids.last() in left)
+        assertTrue(ids.first() !in left)
+        assertTrue(tmp.root.resolve("files/runs").walkTopDown().filter { it.isFile }.sumOf { it.length() } <= 3_000 + 2_000)
+        val open = s.open("很大")
+        assertTrue(open.runId in s.list().map { it.id })
+        open.close()
     }
 
     @Test fun eventsRoundTrip() {
