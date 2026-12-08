@@ -78,11 +78,13 @@ class McpTaskTools(
                 taskIdProp()
                 putJsonObject("text") { put("type", "string"); put("minLength", 1); put("maxLength", RemoteTaskService.MAX_STEER) }
             }, readOnly = false),
-        Tool(CANCEL, "Stop a remote task.",
+        Tool(CANCEL, "Ask Mika to stop a remote task. accepted=true means the stop request reached the task, not that it has stopped; " +
+            "check mika_task_status for status cancelled. accepted=false with status means the task had already finished.",
             schema(required = listOf("task_id")) { taskIdProp() }, readOnly = false),
         Tool(LIST, "Recent remote tasks, newest first.",
             schema(required = emptyList()) {
                 putJsonObject("limit") { put("type", "integer"); put("minimum", 1); put("maximum", MAX_LIST); put("description", "How many (default $DEFAULT_LIST).") }
+                putJsonObject("before") { put("type", "string"); put("description", "next_before from the previous page, for older tasks.") }
             }, readOnly = true),
     ) + deviceTools?.tools.orEmpty() + callTools?.tools.orEmpty() + miniAppTools?.tools.orEmpty()
 
@@ -126,19 +128,14 @@ class McpTaskTools(
                 put("task_id", r.taskId); put("message_id", r.messageId); put("accepted", true)
             } }
             CANCEL -> service.cancel(taskId(args)).let { r -> buildJsonObject {
-                put("task_id", r.taskId); put("cancelled", r.accepted)
+                put("task_id", r.taskId); put("accepted", r.accepted)
                 r.status?.let { put("status", it) }
             } }
-            LIST -> buildJsonObject {
-                putJsonArray("tasks") {
-                    service.list(optInt(args, "limit") ?: DEFAULT_LIST).forEach { t ->
-                        add(buildJsonObject {
-                            put("task_id", t.id); put("status", RemoteStatus.of(t.state)); put("goal", t.goal)
-                            put("conversation", t.conversation); put("started_at_ms", t.createdAtMs)
-                        })
-                    }
-                }
-            }
+            // 和 HTTP GET /tasks 同一个服务方法、同一份任务描述和翻页游标
+            LIST -> service.page(optInt(args, "limit") ?: DEFAULT_LIST, optString(args, "before")).let { page -> buildJsonObject {
+                putJsonArray("tasks") { page.tasks.forEach { add(describe(it)) } }
+                page.nextBefore?.let { put("next_before", it) }
+            } }
             else -> {
                 // 会动手机的设备、通话工具和小应用写入:暂停时和任务工具同样拒;读状态、挂断、交还听筒、列出和查询小应用照常
                 if (name in PAUSE_REFUSED) service.paused.refuseRemote()

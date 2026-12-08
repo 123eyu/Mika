@@ -130,8 +130,8 @@ For public remote access, deploy the optional self-hosted gateway. Pair and expl
 | `mika_wait_task` | `task_id`, `timeout_s` (optional, default 30, at most 50) | Waits until the status changes (for example Mika starts waiting for an answer, or finishes) or time runs out, then returns the state. Progress notes alone don't count, so it doesn't return on every step. |
 | `mika_answer` | `task_id`, `text` | Answers the question Mika asked in this task. |
 | `mika_steer_task` | `task_id`, `text` | Adds instructions to a running task (up to 4000 characters), keeping its ID and context. Returns accepted and message_id, not proof of execution. |
-| `mika_cancel_task` | `task_id` | Stops the task. |
-| `mika_list_tasks` | `limit` (optional, default 10) | The most recent tasks handed over from computers, newest first. |
+| `mika_cancel_task` | `task_id` | Stops the task. Returns `accepted` (same name as the CLI API): `true` only means the stop request reached the task; observe `cancelled` before reporting it stopped. `false` with `status` means the task had already finished. |
+| `mika_list_tasks` | `limit` (optional, default 10), `before` (optional) | The most recent tasks handed over from computers, newest first, each with the same fields as `mika_task_status`. When older tasks exist, `next_before` is the `before` for the next page (same as the CLI API `GET /tasks`). |
 
 Statuses:
 
