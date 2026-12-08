@@ -13,6 +13,7 @@ What all channels have in common:
 - While Mika is paused, new tasks from messaging channels are not accepted.
 - Only text and images are handled for now. For other kinds of messages Mika replies that it can't handle them yet.
 - On the phone you can say "send the result to my WeChat / Telegram / Discord / Slack" and Mika delivers the result to that chat; without naming one it uses the bound channel you used most recently. Once any channel is bound, scheduled reminders and call summaries are also pushed there (the phone notification stays).
+- You can also ask Mika to schedule tasks from a channel (e.g. "send me the weather every morning at 8"); each run's result goes back to the channel that created it.
 
 ## WeChat
 

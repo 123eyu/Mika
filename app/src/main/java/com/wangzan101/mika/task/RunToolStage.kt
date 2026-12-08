@@ -217,8 +217,13 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         onSandboxScript = { phoneRuntime.sandboxNote(StatusCopy.sandboxScript(phoneRuntime.sandboxOnline())) },
         imageOps = BitmapImageOps, runSpec = runSpec,
         userScreens = userScreens,
-        scheduleTrigger = if (provenance.origin == RunOrigin.Ui) { trigger -> TriggerRuntime.schedule(service, trigger) } else null,
-        scheduleAdmin = if (provenance.origin == RunOrigin.Ui) LocalScheduleAdmin(service) else null,
+        // 定时计划:手机上和消息渠道里都能建;渠道里建的记下渠道,到点结果发回那里
+        scheduleTrigger = when (provenance.origin) {
+            RunOrigin.Ui -> { trigger -> TriggerRuntime.schedule(service, trigger) }
+            RunOrigin.Channel -> channelPeer?.let { peer -> { trigger -> TriggerRuntime.schedule(service, trigger.copy(channelPeer = peer)) } }
+            else -> null
+        },
+        scheduleAdmin = if (provenance.origin == RunOrigin.Ui || provenance.origin == RunOrigin.Channel) LocalScheduleAdmin(service) else null,
         childHost = childRunner,
         // 用户要求时写下或改写个人技能(和自学收下的放在同一处,设置里立刻能看到)
         personalSkills = memoryRuntime.skills(),
