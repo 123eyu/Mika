@@ -108,7 +108,11 @@ Queued, paused, question-waiting, phone-handoff and terminal tasks reject steeri
 
 `export` pulls the redacted on-disk record for a task id or run id (the same `run.json` and `events.jsonl` as the phone's process view, redacted again). The default is one JSON object with `exportFormat` 1. The header maps `task_id`, `conversation_id` and run_id, and `events` is an array. `partial: true` means the run is still in progress and the events are what has been written so far. `--events` prints the header as the first line and then one event per line. Screenshot files are omitted; `media` events keep only the id and step. An unknown id fails with an explicit error. Runs started on the phone itself are not exported. Older APKs without the run_export capability ask you to update.
 
-`--json` writes one JSON object to stdout for both success and errors. The default is indented JSON, with errors on stderr. Connection options and `--json` work before or after subcommands. `--request-timeout` controls HTTP timeouts; a wait request has at least its wait budget plus five seconds to receive a response.
+Export writes to stdout only; there is no `--output` option, so redirect to save a file, for example `mika task export RUN_ID --events > run.jsonl`. With `--events` the NDJSON is printed as is, `--json` has no effect, and line endings are always LF (on Windows too). The CLI reads at most 32 MiB and fails with `export_too_large` beyond that.
+
+`task list` takes `--limit` from 1 to 50 (default 10); the CLI has no paging options. Paging through saved conversations and runs (`offset` / `limit`) exists only in the HTTP history endpoints below; the CLI has no command for it.
+
+`--json` writes one JSON object to stdout for both success and errors. The default is indented JSON, with errors on stderr. Connection options and `--json` work before or after subcommands. `--request-timeout` controls HTTP timeouts (1–120 seconds, default 15); a wait request has at least its wait budget plus five seconds to receive a response. `--adb` sets the ADB executable (default `adb`) and `--version` prints the CLI version. Mika's own `--package` (the Mika application ID) is not accepted by `devices` or `notification-doctor`; for `notification-doctor`, `--package` names the app being investigated.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -160,6 +164,7 @@ All paths below are relative to `/api/v1` and use the same Bearer authentication
 | GET /tasks/ID/files/FILE_ID?offset=N | Read a chunk of a file exported by that task. Returns the byte `offset` and Base64 `data`. |
 | GET /tasks?limit=10 | Recent remote tasks; limit 1–50. |
 | GET /tasks/ID | Current task state. |
+| GET /tasks/ID/export | The redacted run record as one JSON object. With `?events=jsonl` and `application/x-ndjson` in Accept, NDJSON instead. `events` is the only query parameter. |
 | POST /tasks/ID/wait | timeout_s 1–50, default 30; state and changed. |
 | POST /tasks/ID/answer | text; returns task_id and accepted. |
 | POST /tasks/ID/steer | text; 202 with task_id, message_id and accepted. Only accepts running tasks. |
