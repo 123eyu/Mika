@@ -218,18 +218,16 @@ class RunStoreTest {
         assertTrue(goal.contains("***"))
     }
 
-    @Test fun slowEncoderNeverBlocksCallerAndDropsOldestFrames() {
+    /** 编码器一直卡着(不放行就不回来):调用方的这些调用都能返回,就证明没被它挡住,不量墙钟。 */
+    @Test(timeout = 20_000) fun slowEncoderNeverBlocksCallerAndDropsOldestFrames() {
         val release = CountDownLatch(1)
         val entered = CountDownLatch(1)
-        val s = store(encode = { png -> entered.countDown(); release.await(5, TimeUnit.SECONDS); png })
+        val s = store(encode = { png -> entered.countDown(); release.await(); png })
         val h = s.open("g")
-        val t0 = System.nanoTime()
         h.media(1, byteArrayOf(1))
         assertTrue(entered.await(5, TimeUnit.SECONDS)) // 写线程卡在第 1 张上
         for (id in 2..20) h.media(id, byteArrayOf(id.toByte()))
         repeat(50) { h.event(RunEvent.State(clock, "x", "$it")) }
-        val elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0)
-        assertTrue("caller blocked for $elapsedMs ms", elapsedMs < 1_000)
         release.countDown()
         h.close()
         val saved = (1..20).filter { s.screen(h.runId, it) != null }
