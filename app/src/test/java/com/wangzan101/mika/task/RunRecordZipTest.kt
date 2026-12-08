@@ -37,7 +37,7 @@ class RunRecordZipTest {
         val staging = tmp.root.resolve("staging")
 
         val out = ByteArrayOutputStream()
-        RunRecordZip.write(RunStore(files, { null }, 30, { 1L }, { it }), runId, staging, out, listOf(log), listOf(crash))
+        RunRecordZip.write(RunStore(files, { null }, 30, { 1L }) { it }, runId, staging, out, listOf(log), listOf(crash))
 
         val entries = unzip(out.toByteArray())
         assertEquals(setOf(RunRecordZip.RECORD, "logs/recent.log", "crash/1790000000000-crash.txt"), entries.keys)
@@ -49,7 +49,7 @@ class RunRecordZipTest {
 
     @Test(expected = IOException::class)
     fun missingRunFails() {
-        RunRecordZip.write(RunStore(tmp.root.resolve("files"), { null }, 30, { 1L }, { it }), runId, tmp.root.resolve("s"), ByteArrayOutputStream())
+        RunRecordZip.write(RunStore(tmp.root.resolve("files"), { null }, 30, { 1L }) { it }, runId, tmp.root.resolve("s"), ByteArrayOutputStream())
     }
 
     private fun unzip(bytes: ByteArray): Map<String, String> {
