@@ -88,4 +88,13 @@ class ManualControlExecutionTest {
             assertEquals("$origin", kotlinx.serialization.json.JsonPrimitive("action_timeout"), (out as ActionOutcome.Ran).exec.content["error"])
         }
     }
+
+    // 容器(do_each、phone_run 这类里面的动作各自有时限的)外层不套单步总时限,单步动作照套
+    @Test fun containersAreNotCappedButLeafActionsAre() {
+        val tools = toolDispatcher(FakeScreen())
+        assertTrue(tools.boundedInside("do_each"))
+        assertTrue(tools.boundedInside("phone_run"))
+        assertTrue(!tools.boundedInside("phone_tap"))
+        assertTrue(com.wangzan101.mika.core.general.SpawnAgent.boundedInside)
+    }
 }

@@ -326,7 +326,8 @@ class ActionExecutor(
     private suspend fun execute(s: Step, sub: SubActions?): ToolExecution {
         val call = if (s.offScreen && offScreen != null) offScreen.capTimeout(s.call, s.args) else s.call
         val cap = s.origin.policy.actionCapMs
-        // 每个动作都有总时限(见 [OriginPolicy.actionCapMs])
+        // 每个单步动作都有总时限(见 [OriginPolicy.actionCapMs]);容器里的动作各自有时限,外层不再套(见 [AgentTool.boundedInside])
+        if (tools.boundedInside(call.name)) return tools.execute(call, pass, s.origin.step, sub)
         return withTimeoutOrNull(cap) { tools.execute(call, pass, s.origin.step, sub) } ?: ToolExecution(buildJsonObject {
             put("ok", false); put("error", "action_timeout"); put("message", "the action did not finish within ${cap / 1000} s; read the screen before going on")
         })

@@ -110,6 +110,11 @@ internal interface AgentTool : ToolInfo {
     /** 自己不动界面,里面的动作一个个经执行入口回来(页面脚本):不过锁屏关卡,也不能作为只读调用。 */
     val composite: Boolean get() = false
     /**
+     * 里面的动作各自经执行入口、各有时限(页面脚本、do_each、沙箱命令),或者里面是另一个完整的任务循环(子代理):
+     * 外层不再套单步动作总时限([com.wangzan101.mika.core.action.OriginPolicy.actionCapMs]),否则正常的长容器会被掐断。
+     */
+    val boundedInside: Boolean get() = composite
+    /**
      * 能力那一组收着时也提供的入口(见 [ToolGroups]):收着时用短说明(prompts/entries/<工具名>.md),展开后换回全文。
      * 不是入口为 null。
      */
