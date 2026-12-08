@@ -711,7 +711,7 @@ Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
 
 电脑侧用同一份落盘记录排障(`core/remote/RunRecordExport.kt`,`app/task/RemoteRunExport.kt`):`GET /api/v1/tasks/{id}/export`(CLI `mika task export`)按任务编号或运行记录编号导出,头里写 `task_id`、`conversation_id`、run_id,`exportFormat` 为 1。
 导出时字符串再过一遍 `Redactor`。
-只认 `RemoteTaskHub` 收件索引里、且属于当前电脑访问令牌的任务；运行概要里的来源字段和缺失索引都不能代替归属校验，手机上发起的运行不导出。
+只认 `RemoteTaskHub` 收件索引里、且属于这次请求所用令牌位的任务（网络令牌位：局域网、私有组网与远程网关共用；USB 令牌位；换令牌不改变归属，见 `RemoteOwnership`）；运行概要里的来源字段和缺失索引都不能代替归属校验，手机上发起的运行不导出。
 进行中、或任务已交但记录还没开,标 `partial`。
 不读截图文件,也不附带 OTLP Trace。
 运行记录一打开,`TaskRun` 把编号记到对应的收件上,进程重启后按任务编号仍能导出。
