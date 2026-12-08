@@ -72,4 +72,20 @@ class ManualControlExecutionTest {
             assertEquals(1, taps)
         }
     }
+
+    // 模型单步、批里的步、回放、MCP 低层调用都有总时限:卡死的动作到点按 action_timeout 交回,不把任务一直挂住
+    @Test fun aHungActionTimesOutForEveryOrigin() = runTest {
+        for (origin in listOf(Origin.Model(1), Origin.Batch(1), Origin.Replay, Origin.McpTool(1))) {
+            val screen = object : ScreenPort by FakeScreen() {
+                override suspend fun tapXY(x: Int, y: Int): ActionResult = kotlinx.coroutines.awaitCancellation()
+            }
+            val tools = toolDispatcher(screen)
+            tools.execute(Part.ToolCall("read", "phone_observe", "{}"))
+            val executor = ActionExecutor(tools, OperationGuards(), null, gate = {},
+                recorder = ActionRecorder(com.wangzan101.mika.core.run.record.RunSink.NONE), autonomous = true)
+            val out = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":50,"y":50}"""), origin)
+            assertTrue("$origin: $out", out is ActionOutcome.Ran)
+            assertEquals("$origin", kotlinx.serialization.json.JsonPrimitive("action_timeout"), (out as ActionOutcome.Ran).exec.content["error"])
+        }
+    }
 }

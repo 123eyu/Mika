@@ -15,28 +15,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
-class DeepSeekPricingTest {
+class PricingTest {
     @Test fun calculatesCachePricesAndOnlyShowsARangeInPossiblePeakWindows() {
         val usage = Usage(1_000_000, 1_000_000, 500_000)
-        val cost = DeepSeekRunCost()
+        val cost = RunCost()
         // 北京时间周一 09:00、12:00 和周日 09:00，只有第一笔在可能的高峰窗口内。
-        cost.add("deepseek-flash", Instant.parse("2026-11-02T01:00:00Z"), usage, 1)
-        cost.add("deepseek-flash", Instant.parse("2026-11-02T04:00:00Z"), usage, 1)
-        cost.add("deepseek-v4-flash", Instant.parse("2026-11-01T01:00:00Z"), usage, 1)
-        assertEquals(DeepSeekCost("12", "16"), cost.estimate(checkNotNull(DeepSeekPriceTable.parse(markdown))))
+        cost.add(DeepSeekTariff, "deepseek-flash", Instant.parse("2026-11-02T01:00:00Z"), usage, 1)
+        cost.add(DeepSeekTariff, "deepseek-flash", Instant.parse("2026-11-02T04:00:00Z"), usage, 1)
+        cost.add(DeepSeekTariff, "deepseek-v4-flash", Instant.parse("2026-11-01T01:00:00Z"), usage, 1)
+        assertEquals(setOf("deepseek"), cost.tariffsWithUsage())
+        assertEquals(TaskCost("12", "16"), cost.estimate(mapOf("deepseek" to checkNotNull(DeepSeekPriceTable.parse(markdown)))))
     }
 
     @Test fun marksUnpricedRequestsAndMissingUsageWithoutCountingThemAsFree() {
-        val table = checkNotNull(DeepSeekPriceTable.parse(markdown))
-        val cost = DeepSeekRunCost()
-        cost.add(null, time, Usage(100, 100), 1)
+        val table = mapOf("deepseek" to checkNotNull(DeepSeekPriceTable.parse(markdown)))
+        val cost = RunCost()
+        // 没有价目的服务商:不算钱,也不当成免费
+        cost.add(null, "gpt-x", time, Usage(100, 100), 1)
         assertNull(cost.estimate(table))
-        cost.add("deepseek-unknown", time, Usage(100, 100), 1)
-        assertEquals(DeepSeekCost(partial = true), cost.estimate(table))
-        cost.add("deepseek-flash", time, Usage(1_000_000, 1_000_000, 500_000), 2)
-        cost.add("deepseek-flash", time, null, 1)
-        assertEquals(DeepSeekCost("4", "4", partial = true), cost.estimate(table))
-        assertEquals(DeepSeekCost(partial = true), cost.estimate(null))
+        cost.add(DeepSeekTariff, "deepseek-unknown", time, Usage(100, 100), 1)
+        assertEquals(TaskCost(partial = true), cost.estimate(table))
+        cost.add(DeepSeekTariff, "deepseek-flash", time, Usage(1_000_000, 1_000_000, 500_000), 2)
+        cost.add(DeepSeekTariff, "deepseek-flash", time, null, 1)
+        assertEquals(TaskCost("4", "4", partial = true), cost.estimate(table))
+        assertEquals(TaskCost(partial = true), cost.estimate(mapOf("deepseek" to null)))
     }
 
     @Test fun failsClosedOnChangedTableOrTariffPolicyAndRejectsRelays() {
@@ -44,6 +46,8 @@ class DeepSeekPricingTest {
         assertNull(DeepSeekPriceTable.parse(markdown.replace("0.20元", "USD 0.20")))
         assertNull(DeepSeekPriceTable.parse(markdown.lineSequence().filterNot { "空闲时段 | 3元" in it }.joinToString("\n")))
         assertTrue(DeepSeekPriceTable.isOfficialEndpoint("https://api.deepseek.com/v1/"))
+        assertEquals(DeepSeekTariff, Tariffs.forEndpoint("https://api.deepseek.com/v1"))
+        assertNull(Tariffs.forEndpoint("https://api.openai.com/v1"))
         assertFalse(DeepSeekPriceTable.isOfficialEndpoint("https://api.deepseek.com.example.test/v1"))
         assertFalse(DeepSeekPriceTable.isOfficialEndpoint("https://api.deepseek.com/v1?proxy=1"))
     }
@@ -79,19 +83,22 @@ class DeepSeekPricingTest {
         val tally = RunUsageTally()
         tally.add(Usage(10, 5), 1)
         tally.add(Usage(4, 2), 1)
-        val cost = DeepSeekCost("0.1", "0.2")
+        val cost = TaskCost("0.1", "0.2")
         val event = tally.event(10, cost)
         val decoded = RunEvent.decode(RunEvent.encode(event)) as RunEvent.ModelCalls
-        assertEquals(cost, decoded.deepSeekCost)
+        assertEquals(cost, decoded.cost)
         val metrics = checkNotNull(RunMetrics.of(listOf(
             RunEvent.TaskStarted(0, "查天气", "deepseek-flash"),
             RunEvent.ModelReply(5, 1, "", null, null, 10, 5, 0, 4),
             decoded,
         )))
-        assertEquals(cost, metrics.deepSeekCost)
+        assertEquals(cost, metrics.cost)
         assertEquals(15L, ConversationTokens.turn(metrics))
         assertEquals(21L, ConversationTokens.turn(metrics, includeSideCalls = true))
-        assertNull((RunEvent.decode(RunEvent.encode(tally.event(10))) as RunEvent.ModelCalls).deepSeekCost)
+        assertNull((RunEvent.decode(RunEvent.encode(tally.event(10))) as RunEvent.ModelCalls).cost)
+        // 改名前的记录(deepSeekCost / minCny / maxCny)照旧读出
+        val old = """{"type":"model_calls","atMs":1,"calls":1,"unreported":0,"inputTokens":1,"outputTokens":1,"cachedTokens":0,"deepSeekCost":{"minCny":"0.1","maxCny":"0.2"}}"""
+        assertEquals(TaskCost("0.1", "0.2", currency = "CNY"), (RunEvent.decode(old) as RunEvent.ModelCalls).cost)
     }
 
     private val time = Instant.parse("2026-11-01T01:00:00Z")
