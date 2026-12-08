@@ -28,6 +28,8 @@ interface ChannelRuntime {
     fun setEnabled(enabled: Boolean)
     /** 停下监听、拆掉网关登记;不改用户的绑定与开关。 */
     fun stop()
+    /** 主动发给主人(推送结果、提醒、通话总结)的目标;没绑定、没打开或还没法发时为 null。 */
+    fun ownerDeliveryPeer(): ChannelPeer? = null
 }
 
 /** 登记表里的一项。运行时按需创建:只查 id 不会把别的渠道的运行时也建起来。 */

@@ -221,6 +221,8 @@ REST 和长连接都经 `NetProxy`。
 共用层不含网络客户端:各渠道的协议客户端(`core/cap/<渠道>/`)各自直接用 OkHttp,只经 `NetProxy` 共用用户的代理设置。
 四个渠道都用共用的 `ChannelConnectionState` 表示连接状态。
 
+**发给主人**:`ChannelRuntime.ownerDeliveryPeer()` 是各渠道主动发给主人的目标(微信要有主人留下的 context token,Telegram 用主人私聊的线程,Discord、Slack 用私信频道)。`ownerTargets` 按 `ChannelActivity`(主人最近一次在哪个渠道发起任务或回答)排序,第一个是默认渠道。模型用的 `channel_send_owner`(旧名 `wechat_send_owner` 经 `LegacyNames` 认)走 `AndroidChannelOwnerPort`,可带 `channel` 指定渠道;定时提醒、通话总结经 `pushToOwnerChannel` 以 `Notice` 推过去,没绑定渠道时什么也不做,本机通知照旧。
+
 **渠道登记**:app 里的远程渠道都登记在 `MikaApp.channels`(`RemoteChannels`,`app/channel/RemoteChannels.kt`),每个渠道的运行时实现 `ChannelRuntime`:收发接口 `channel`、保活服务 `service`、是否支持远程解锁 `remoteUnlock` 与逐次复核的 `canUnlock(peer)`、`ensureRunning`、`stop`。
 任务服务和 `RunRecovery` 按渠道 id 找收发接口(`channelFor`),解锁判定问「这个渠道能不能解锁」(`unlockCheck`),启动和退出后恢复时逐个拉起(`ensureRunning`),完全退出时逐个停下并停服务(`stopAll`),都遍历登记表,不按渠道逐个写死。
 渠道保活服务统一经 `startChannelService` 拉起:Android 12+ 后台拉起前台服务会抛异常,这里接住、交给渠道把状态改成失败。

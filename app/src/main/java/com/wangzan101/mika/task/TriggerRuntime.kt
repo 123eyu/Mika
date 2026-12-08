@@ -273,6 +273,8 @@ object TriggerRuntime {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
         }
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text)
+        // 机主绑定了消息渠道时提醒也推过去:优先建这条提醒的渠道,否则默认渠道;没绑定只留本机通知
+        com.wangzan101.mika.channel.pushToOwnerChannel(context, "reminder:$key", text)
         store.mark(key, TriggerWindowState.Delivered)
         store.retireDeliveredOneShots()
     }

@@ -65,6 +65,11 @@ internal suspend fun CallRuntime.summarizeCall(id: String, transcript: List<Call
         val saved = records.setSummary(id, summary, SummaryStatus.READY) == CallHistory.Result.SAVED
         if (saved) records.state.value.firstOrNull { it.id == id }?.let {
             notifications.updateCompletedSummary(id, it.number, it.direction, summary, failed = false)
+            // 机主绑定了消息渠道时,总结也推一份过去(没绑定什么也不做)
+            callSummaryText(app, summary)?.let { text ->
+                com.wangzan101.mika.channel.pushToOwnerChannel(app, "call-summary:$id",
+                    "${callCompletedTitle(app, it.number, it.direction)}\n$text")
+            }
         }
         saved
     }

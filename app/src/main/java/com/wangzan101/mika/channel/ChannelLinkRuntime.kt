@@ -67,6 +67,8 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
     protected abstract fun saveEnabled(enabled: Boolean)
     /** 已绑定主人的 peer,登记给网关的主人身份。 */
     protected abstract fun ownerPeer(): ChannelPeer?
+    /** 默认:已绑定且打开接收时,发给主人的私聊就是 [ownerPeer]。会话要另记线程的渠道自己覆盖。 */
+    override fun ownerDeliveryPeer(): ChannelPeer? = if (isBound() && isEnabled()) ownerPeer() else null
     /** 清掉绑定(解绑时调)。 */
     protected abstract fun clearBinding()
     protected abstract suspend fun runSession(connected: () -> Unit)

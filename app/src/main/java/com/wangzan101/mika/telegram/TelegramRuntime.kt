@@ -79,6 +79,7 @@ class TelegramRuntime(
     override fun saveEnabled(enabled: Boolean) = store.setEnabled(enabled)
     override fun ownerPeer() = store.account()?.let { ChannelPeer(TelegramChannel.ID, it.ownerUserId.toString(), "") }
     override fun clearBinding() = store.clear()
+    override fun ownerDeliveryPeer() = store.account()?.let(store::messagePeer)
     override fun isRevoked(e: Exception) = e.isRevokedToken()
 
     override suspend fun runSession(connected: () -> Unit) {
