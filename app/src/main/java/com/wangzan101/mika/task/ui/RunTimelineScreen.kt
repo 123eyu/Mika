@@ -219,7 +219,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
         }
         if (more) {
             h.metrics?.let { RunMetricsSummary(it) }
-            h.metrics?.deepSeekCost?.let { cost ->
+            h.metrics?.cost?.let { cost ->
                 ListRow(null, stringResource(R.string.timeline_cost)) { RowValue(ChatTokensCopy.cost(cost)) }
             }
             h.stepLimit?.let { limit ->
