@@ -18,7 +18,7 @@ import java.io.IOException
 
 /** 远程网关仅接受 HTTPS 源地址。HTTP 回环只供 JVM 集成测试显式打开,产品没有降级开关。 */
 class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
-    class Failure(val unauthorized: Boolean = false) : IOException("Remote gateway request failed")
+    class Failure(val unauthorized: Boolean = false, val rateLimited: Boolean = false) : IOException("Remote gateway request failed")
 
     suspend fun pair(code: String): RelayPairing {
         require(code.length in 8..64)
@@ -47,7 +47,10 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
 
     private fun read(response: Response, acceptRevoked: Boolean): String {
         if (acceptRevoked && response.code == 401) return ""
-        if (!response.isSuccessful || (response.body?.contentLength() ?: 0) > 16_384) throw Failure(rejectedPairingCode(response))
+        if (!response.isSuccessful || (response.body?.contentLength() ?: 0) > 16_384) {
+            val code = gatewayError(response)
+            throw Failure(unauthorized = code == REJECTED_PAIRING_CODE, rateLimited = code == ACCESS_DENIED)
+        }
         val source = response.body?.source()
         if (source?.request(16_385) == true) throw Failure()
         val body = source?.readUtf8().orEmpty()
@@ -56,13 +59,13 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
     }
 
     /**
-     * 网关拒绝配对码时回 401/403 加 `invalid_pairing_code`。同为 401/403 的还有配对太频繁的 `access_denied`、中间设备拦下来的页面,
-     * 这些不是配对码的问题:只认网关说的这一个码。回复正文不进异常。
+     * 网关拒绝配对时回 401/403 加 JSON 正文,`error` 说明原因:配对码无效 `invalid_pairing_code`、配对太频繁 `access_denied`。
+     * 中间设备拦下来的页面、空正文、别的错误码都不是网关对配对的说法,给 null。回复正文不进异常。
      */
-    private fun rejectedPairingCode(response: Response): Boolean {
-        if (response.code !in listOf(401, 403)) return false
-        val body = runCatching { response.peekBody(16_384L).string() }.getOrNull() ?: return false
-        return runCatching { (Json.parseToJsonElement(body) as? JsonObject)?.str("error") == REJECTED_PAIRING_CODE }.getOrDefault(false)
+    private fun gatewayError(response: Response): String? {
+        if (response.code !in listOf(401, 403)) return null
+        val body = runCatching { response.peekBody(16_384L).string() }.getOrNull() ?: return null
+        return runCatching { (Json.parseToJsonElement(body) as? JsonObject)?.str("error") }.getOrNull()
     }
 
     companion object {
@@ -77,6 +80,7 @@ class RelayGateway(val url: HttpUrl, private val http: OkHttpClient) {
             .callTimeout(java.time.Duration.ofSeconds(20)).build()
 
         private const val REJECTED_PAIRING_CODE = "invalid_pairing_code"
+        private const val ACCESS_DENIED = "access_denied"
     }
 }
 
