@@ -216,4 +216,40 @@ class DiscordStoreAndChannelTest {
             server.shutdown()
         }
     }
+
+    @Test fun reconnectCatchesUpOwnerMessagesAfterTheLastOneSeen() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            val store = DiscordStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
+            val received = mutableListOf<ChannelInput>()
+            val channel = DiscordChannel(
+                DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/')),
+                store, images(false), { 1024L }, { "images failed" },
+            )
+            channel.start(ChannelInputSink { received += it })
+            channel.handleIncoming(dm("1000", "seen live"))
+            channel.acknowledge("1000")
+            // 接口按新到旧给;机器人自己的、别人的都不收
+            server.enqueue(MockResponse().setBody("""[
+                {"id":"1003","channel_id":"dm1","author":{"id":"bot1","username":"mika","bot":true},"content":"reply"},
+                {"id":"1002","channel_id":"dm1","author":{"id":"owner1","username":"alice"},"content":"second"},
+                {"id":"999","channel_id":"dm1","author":{"id":"owner1","username":"alice"},"content":"old"},
+                {"id":"1001","channel_id":"dm1","author":{"id":"owner1","username":"alice"},"content":"first"}
+            ]"""))
+
+            channel.catchUp()
+
+            assertTrue(server.takeRequest().path!!.startsWith("/api/v10/channels/dm1/messages?after=1000"))
+            assertEquals(listOf("1000", "1001", "1002"), received.map { (it as ChannelInput.Text).messageId })
+        } finally {
+            server.shutdown()
+        }
+    }
+
+    @Test fun freshBindingDoesNotReplayHistory() = runTest {
+        val h = harness()
+        h.channel.catchUp()
+        assertTrue(h.received.isEmpty())
+    }
 }

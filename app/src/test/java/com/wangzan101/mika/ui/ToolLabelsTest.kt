@@ -38,7 +38,7 @@ class ToolLabelsTest {
     @Test
     fun toolWithoutDeclaredLabelIsLocalizedByName() {
         val labels = ToolLabels(knownTools())
-        assertEquals("发送到我的微信", labels.label("wechat_send_owner"))
+        assertEquals("发送到我的渠道", labels.label("channel_send_owner"))
         assertEquals("unknown_tool_name", labels.label("unknown_tool_name"))
         val renamed = object : ToolInfo {
             override val name = "phone_tap"
@@ -59,7 +59,7 @@ class ToolLabelsTest {
         val custom = ToolLabels(ToolIndex(listOf(renamed, plugin)))
         assertEquals("插件自己的说法", custom.label("plugin_x"))
         UiText.source = ResFileTexts.english
-        assertEquals("Send to my WeChat", labels.label("wechat_send_owner"))
+        assertEquals("Send to my chat", labels.label("channel_send_owner"))
         assertEquals("Tap", custom.label("phone_tap"))
         assertEquals("Wait for page change", labels.label("web_wait_for"))
     }

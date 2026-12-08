@@ -142,7 +142,7 @@ class ToolLabels(private val tools: ToolIndex, private val legacy: LegacyNames =
             Verb.Tap to R.string.tool_tap,
             Verb.TypeText to R.string.tool_type,
             Verb.ClearText to R.string.tool_clear,
-            Verb.WechatSendOwner to R.string.tool_wechat_owner,
+            Verb.ChannelSendOwner to R.string.tool_channel_owner,
             Verb.MiniAppOpen to R.string.tool_miniapp_open,
             Verb.MiniAppQuery to R.string.tool_miniapp_query,
             Verb.MiniAppRun to R.string.tool_miniapp_run,

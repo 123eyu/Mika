@@ -11,7 +11,11 @@ What all channels have in common:
 - Each channel page has a "Receive … messages" switch. Turn it off to pause that channel, on to resume.
 - To let tasks run while the phone is locked, turn on the channel's remote wake/unlock switch (off by default). Before that, open Settings › Advanced › Connect a computer › Advanced settings, turn on "Allow remote wake and unlock", and save your lock-screen PIN or password.
 - While Mika is paused, new tasks from messaging channels are not accepted.
+- Messages sent to Discord or Slack while Mika was offline (no network, or the app was stopped) are picked up after it reconnects; replies inside a Slack thread are not. WeChat and Telegram are polled, so offline messages arrive as usual.
+- Long replies are split into several messages to fit each channel's limit, preferably at paragraph and sentence breaks. Formatting in replies (bold, headings, links, lists, code) is converted per channel: Discord shows it as is, Slack gets its own format, WeChat and Telegram get plain text with the markup removed (links become "text (URL)").
 - Only text and images are handled for now. For other kinds of messages Mika replies that it can't handle them yet.
+- On the phone you can say "send the result to my WeChat / Telegram / Discord / Slack" and Mika delivers the result to that chat; without naming one it uses the bound channel you used most recently. Once any channel is bound, scheduled reminders and call summaries are also pushed there (the phone notification stays).
+- You can also ask Mika to schedule tasks from a channel (e.g. "send me the weather every morning at 8"); each run's result goes back to the channel that created it.
 
 ## WeChat
 
@@ -23,7 +27,7 @@ No token needed: link by scanning a QR code.
 
 - Message scope is "Only you, in private chat".
 - First version supports private text, images and real tasks, plus Mika's questions, results and notices. Payment confirmations and phone takeover are handled on the phone only. Voice, files, groups and multiple accounts come later.
-- Up to 8 images per message, at most 10 MiB each.
+- Up to 10 images per message, at most 10 MiB each (or the attachment size limit in settings, if smaller).
 - "Allow WeChat tasks to wake and unlock" only lets tasks from your own linked WeChat private chat try to wake and unlock the phone. Linking again turns it off. It never uses credentials sent in WeChat messages.
 - "Unlink" stops receiving new messages, removes the saved binding from the phone, and revokes automatic unlocking for WeChat tasks.
 - Messages still pass through WeChat's servers; cloud models use your existing network settings.
