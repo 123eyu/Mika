@@ -70,7 +70,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     val tools = t.tools
     // 主动能力从通知里攒下、够格带进任务的那一段:只给用户在手机上发起的任务(不给定时、渠道、电脑交来的,也不给条件检查和子任务);
     // 主动能力没开时不去碰它(连对象都不建)
-    val observed = if (provenance.origin == RunOrigin.Ui && !conditionCheck && FeatureFlags.get(service).proactive()) {
+    val observed = if (OriginCapabilities.of(provenance.origin).notices && !conditionCheck && FeatureFlags.get(service).proactive()) {
         try {
             (service.application as MikaApp).proactive.observedForTasks()
         } catch (e: kotlinx.coroutines.CancellationException) {
