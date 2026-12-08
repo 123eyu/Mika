@@ -2,6 +2,7 @@ package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.agent.GroupPool
 import com.wangzan101.mika.core.agent.PoolMember
+import com.wangzan101.mika.core.agent.RetryingChatModel
 import com.wangzan101.mika.core.model.MemberKey
 import com.wangzan101.mika.core.model.ModelGroup
 import com.wangzan101.mika.core.model.AnthropicModel
@@ -37,7 +38,7 @@ fun ProviderStore.configFor(role: ModelRole): ProviderConfig? = configFor(role, 
 
 /** 按一份有效的角色选择解析代表配置；对话覆盖不会写回全局角色。 */
 internal fun ProviderStore.configFor(role: ModelRole, choices: RoleChoices): ProviderConfig? {
-    // 组按「排在最前的启用成员」给界面一个代表;真正的路由在 modelFor 里按成员走
+    // 组按「排在最前的启用成员」给界面一个代表;真正的路由在 primaryModelFor 里按成员走
     val id = choices.resolveConfig(role)
         ?: choices.resolveGroup(role)?.let(::group)?.enabledMembers?.firstOrNull()?.configId ?: return null
     val cfg = _configs.value.firstOrNull { it.id == id } ?: return null
@@ -80,12 +81,28 @@ fun ProviderStore.untestedMainProvider(mainOverride: ModelChoice? = null): Provi
 }
 
 /**
- * 这个用途用的模型,套好计量;没选、不用时为 null。用量记在 [role] 名下:「用主模型」的看图、轻量调用
- * 记作看图、轻量,服务商和模型是主模型那条配置的。这是 App 里建可调用模型的唯一入口(主动能力走 [proactiveModel])。
+ * 这个用途用的模型,自带这个用途的备援链和重试:App 里建可调用模型的唯一入口(主动能力走 [proactiveModel])。
+ * 一次性的调用(通话摘要、小应用、教 Mika、应用分类……)直接拿它用:一时的故障(限流、5xx、网络)先在同一个模型上重试,
+ * 放弃后换备援链上的下一个,规则和任务主循环同一套([RetryingChatModel])。没选、不用时为 null。
+ * 自己管备援链和重试的(任务主循环、前台)用 [primaryModelFor],免得重试套两层。
+ */
+fun ProviderStore.modelFor(
+    role: ModelRole,
+    session: ModelSession = ModelSession.fresh(),
+    mainOverride: ModelChoice? = null,
+    mainEffort: String? = null,
+): ChatModel? {
+    val primary = primaryModelFor(role, session, mainOverride, mainEffort) ?: return null
+    return RetryingChatModel(listOf(primary) + fallbackChain(role, session, mainOverride, mainEffort).first)
+}
+
+/**
+ * 这个用途选的那一个模型本身,套好计量,不带备援和重试;没选、不用时为 null。用量记在 [role] 名下:「用主模型」的看图、轻量调用
+ * 记作看图、轻量,服务商和模型是主模型那条配置的。只给自己组备援链、自己重试的地方用(任务快照、前台);别处用 [modelFor]。
  * 选了模型组时返回 [GroupPool]:成员各自计量,组本身只负责选择和转移。
  * [session] 是这次调用属于的对话(同一段对话里建的模型都给同一个);服务商声明了会话头的,每个请求都带上它。
  */
-fun ProviderStore.modelFor(
+fun ProviderStore.primaryModelFor(
     role: ModelRole,
     session: ModelSession = ModelSession.fresh(),
     mainOverride: ModelChoice? = null,
@@ -104,8 +121,8 @@ fun ProviderStore.modelFor(
 }
 
 /**
- * [modelFor] 这个用途建出来的模型,一次请求最多等多久(毫秒):配置单独设了读超时的按它(慢速本地推理可调大,#295),
- * 没设的是全局默认;选了模型组时取启用成员里最长的(转移到哪个成员都等得起)。解析和 [modelFor] 一样,建不出模型时为 null。
+ * [primaryModelFor] 这个用途建出来的模型,一次请求最多等多久(毫秒):配置单独设了读超时的按它(慢速本地推理可调大,#295),
+ * 没设的是全局默认;选了模型组时取启用成员里最长的(转移到哪个成员都等得起)。解析和 [primaryModelFor] 一样,建不出模型时为 null。
  */
 fun ProviderStore.readTimeoutMsFor(role: ModelRole): Long? {
     val choices = effectiveRoles()

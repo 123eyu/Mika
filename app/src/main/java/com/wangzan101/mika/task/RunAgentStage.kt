@@ -1,5 +1,6 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.core.agent.RetryingChatModel
 import com.wangzan101.mika.diag.MikaLog
 import android.os.Build
 import android.util.Log
@@ -153,7 +154,10 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     loop = agent
     liveFeed = agent.events.subscribe(liveEvents)
     mcpExternalId?.let { mcpEvents = (service.application as MikaApp).remoteTasks.attach(it, agent.events) }
-    kit = LearnKit(switches, memory, utterances, tools, agent, catalog, knowledge, model, light, runStore, agent.flags.replay, priorTurns)
+    // 收尾和学习都是主循环之外的一次性调用:带上各自的备援链和重试
+    kit = LearnKit(switches, memory, utterances, tools, agent, catalog, knowledge,
+        RetryingChatModel(listOf(model) + m.mainFallbacks), light?.let { RetryingChatModel(listOf(it) + lightFallbacks) },
+        runStore, agent.flags.replay, priorTurns)
     return agent
 }
 

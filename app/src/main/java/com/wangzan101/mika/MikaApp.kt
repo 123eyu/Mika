@@ -739,7 +739,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                             val session = com.wangzan101.mika.core.model.ModelSession.of(id)
                             val models = tasks.modelSnapshot(session = session, context = this@MikaApp,
                                 mainOverride = conversations.settings(id).main)
-                            listOfNotNull(models.light, models.main)
+                            listOfNotNull(models.oneShotLight, models.oneShotMain)
                         }, language = AppLanguage.resolved(this@MikaApp).tag)
                     }
                 },
