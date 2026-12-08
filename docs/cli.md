@@ -140,6 +140,31 @@ mika task download TASK_ID FILE_ID --output 核对结果.csv
 
 `status` 返回的 `files` 含输出文件的编号、名称、字节数和导出时的 SHA-256。CLI 在目标目录暂存并校验数据，校验通过后才创建指定文件。已有同名文件会保留。macOS 和 Linux 上不支持硬链接的卷（例如 exFAT）使用独占创建后复制，若这一步写盘中断，需检查输出文件。可下载范围沿用手机保留的远程任务索引。任务编号的保留期结束后，已导出的文件仍可从手机的下载目录查看。带附件的提交丢失回执时，先按原请求编号查询。任务台重试会沿用原上传编号及顺序。重新运行带附件路径的 CLI 命令会得到新的上传编号。如果原请求已受理，手机会返回 409，可按原请求编号查回结果。
 
+## 亮屏解锁、通话与小应用
+
+这些命令和 MCP 的 `mika_wake_device`、`mika_call_*`、`mika_miniapp_*` 是同一份手机工具，参数名、返回字段和拒绝原因都一样。手机发现响应里有对应能力（`device_control`、`calls`、`miniapps`、`miniapp_import`）时才可用；机主在「连接电脑」里没打开的项不会出现，CLI 会报缺哪项能力。
+
+```bash
+mika device state --json                       # 只读设备状态
+mika device wake --json                        # 点亮屏幕
+mika device unlock --json                      # 用手机上保存的解锁凭据解锁
+mika call state --json
+mika call dial 10086 --sim-id 1 --task-file call-task.json --json
+mika call answer CALL_ID --json
+mika call hangup CALL_ID --json
+mika call takeover --json
+mika miniapp list --json
+mika miniapp authoring --json
+mika miniapp open APP_ID [--file PATH] --json
+mika miniapp query APP_ID --action ACTION [--params '{"k":"v"}'] --json
+mika miniapp query APP_ID --sql "SELECT ..." --json
+mika miniapp run APP_ID ACTION [--params '{"k":"v"}'] --json
+mika miniapp save request.json --json          # 正文同 mika_miniapp_save 的参数
+mika miniapp import app.mikaapp --json
+```
+
+手机工具返回 `"ok": false` 时退出码为 1，结果里的 `message` 说明原因。Mika 暂停接活时，亮屏、解锁、拨号、接听、运行/保存/导入小应用都会被拒绝，和 MCP 同一句提示。
+
 ## 浏览器任务台
 
 ```bash
@@ -157,12 +182,19 @@ mika ui --device SERIAL --no-open
 | --- | --- |
 | GET 根路径 | API 版本、服务器版本、能力和输入上限。 |
 | GET /device | 只读设备状态;未提供设备接口时返回 503。 |
+| POST /device/wake、/device/unlock | 空对象；亮屏 / 用手机上保存的凭据解锁。 |
+| GET /calls | 当前通话状态。 |
+| POST /calls/dial | `number`，可选 `sim_id`、`task`（通话任务说明）。 |
+| POST /calls/answer、/calls/hangup | `call_id`。 |
+| POST /calls/takeover | 空对象；机主接管当前通话。 |
+| GET /miniapps、/miniapps/authoring | 小应用列表 / 编写说明。 |
+| POST /miniapps/open、/query、/run、/save、/import | 参数同 MCP 的 `mika_miniapp_*` 工具。 |
 | POST /uploads | `name` 和字节数 `size`，返回一次性 `upload_id`。 |
 | POST /uploads/ID | 按顺序发送 `offset` 和 Base64 的 `data`，每块原始数据最多 128 KiB，确认值为 `next_offset`。 |
 | POST /uploads/ID/discard | 空对象，放弃暂存的附件。未使用的编号空闲 30 分钟后失效。 |
 | POST /tasks | `goal`、可选的 `conversation`、“request_id” 和上传编号列表 `attachments`。带请求编号时，返回的任务编号与之相同。 |
-| GET /tasks/ID/files/FILE_ID?offset=N | 返回本轮输出文件自该字节偏移起的一块数据，响应含 `offset` 与 Base64 的 `data`。 |
-| GET /tasks?limit=10 | 最近远程任务;limit 范围 1–50。 |
+| GET /tasks/ID/files/FILE_ID?offset=N | 返回本轮输出文件自该字节偏移起的一块数据，响应含 `offset`、Base64 的 `data`、文件总字节数 `size` 和下一块的 `next_offset`（读完为 null）。 |
+| GET /tasks?limit=10 | 最近远程任务;limit 范围 1–50。还有更早的任务时返回 `next_before`，作为下一页的 `before` 参数。 |
 | GET /tasks/ID | 当前任务状态。 |
 | GET /tasks/ID/export | 这一轮的脱敏运行记录，一个 JSON 对象。加 `?events=jsonl` 并在 Accept 里带 `application/x-ndjson` 时改为 NDJSON。只接受 `events` 这一个参数。 |
 | POST /tasks/ID/wait | timeout_s 范围 1–50,默认 30;返回状态与 changed。 |
@@ -170,7 +202,7 @@ mika ui --device SERIAL --no-open
 | POST /tasks/ID/steer | text;202 返回 task_id、message_id 与 accepted。只接受 running 任务。 |
 | POST /tasks/ID/cancel | 空对象;接受时 202,终态任务 200,返回 accepted。 |
 
-业务校验失败为 400,任务不存在为 404,当前状态不能回答为 409,任务服务拒绝启动为 503。认证、来源和限流策略与 `/mcp` 共用。两种入口使用同一远程任务索引；任务控制接口只认电脑交来的任务。状态中有运行记录时额外返回 `"run_id"`，任务 ID 与运行 ID 各自保留。
+业务校验失败为 400,任务不存在为 404,当前状态不能回答为 409,任务服务拒绝启动为 503。认证、来源和限流策略与 `/mcp` 共用。两种入口使用同一远程任务索引；任务控制接口只认电脑交来的任务。MCP 和 HTTP 由同一份服务方法和手机工具实现，能力对等：MCP 的 `mika_upload_file`、`mika_download_file`、`mika_export_task` 对应这里的上传、文件和导出接口。状态中有运行记录时额外返回 `"run_id"`，任务 ID 与运行 ID 各自保留。
 
 支持历史查询的手机在发现响应中报告 `history` 能力及 `"history_enabled"` 字段。机主先在手机「设置 › 高级 › 连接电脑 › 高级设置」打开「允许电脑查看历史记录」，以下 GET 接口才可读取本机对话与运行记录。未授权或读取期间撤销授权返回 `403 history_disabled`，缺失的对话、运行或请求返回 404。
 

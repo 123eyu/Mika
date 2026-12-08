@@ -250,7 +250,7 @@ Discord、Slack 用共用的 `ChannelConnectionState` 表示连接状态。
   - 定时(`TriggerEngine.fire`、`TriggerRuntime.checked`):到期的窗口记为跳过(`PauseFlag.REASON`,计划页显示「Mika 暂停期间跳过」),推进到下一次,恢复后不补跑;「立即执行」报错。
   - 渠道(`ChannelGateway`):新消息不开任务也不留暗队列,先确认收到,再经 `Outbox` 尽力回一句「Mika 已暂停,这条没有开始办」(编号 `paused:<渠道>:<消息>`);回复发不出去也不影响确认,渠道不重交。服务门口才挡下的渠道消息(`finishPausedStart`)同样先确认再回。暂停期间的确认回复不处理。
   - 电脑交来的任务(`RemoteTaskHub.launch/startOwned`):报 `UNAVAILABLE` 和一句说明(`PauseFlag.REMOTE_MESSAGE`),不开始也不排队。
-    电脑那边别的会动手机的请求走同一个守卫 `PauseFlag.refuseRemote()`(`core/remote/RemoteTaskService.kt`,暂停开关经 `RemoteEndpoints` 注入):回答、追加要求(`RemoteTaskService.answer/steer`),MCP 的拨号、接听、亮屏、解锁(`McpTaskTools`);读状态、挂断、交还听筒照常。
+    电脑那边别的会动手机的请求走同一个守卫 `PauseFlag.refuseRemote()`(`core/remote/RemoteTaskService.kt`,暂停开关经 `RemoteEndpoints` 注入):回答、追加要求(`RemoteTaskService.answer/steer`),拨号、接听、亮屏、解锁和小应用写入(`core/mcp/PhoneTools.kt`,MCP 与 HTTP `/api/v1` 共用);读状态、挂断、交还听筒照常。
   - 工作流(`WorkflowRuntime.start/resume/resolve`):报 `WorkflowProblem.Paused`;派下一步前(`advance`)再查一次。
   - 内置助手:看门狗、重试、配对发现与配对、Wi-Fi/无线调试变化都不起助手;正在启动时暂停会取消这次启动(每次连接前也复查),这次启动自己打开的无线调试关回去;电脑晚交接来的助手(`HelperHub.offer` 回 `Reject.Paused`,引擎收到时也当场停掉)和 Shizuku 绑定都拒绝;暂停期间不读配对码、不弹配对通知。
   - 自动修复(`BuiltinShellRecovery`、`RecoveryPermissions`、`AccessibilityRepair`):不重开无障碍、不应用待开的能力、开机不自动恢复;无障碍重启的间隙里用户暂停了就不再加回。

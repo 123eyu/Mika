@@ -312,6 +312,33 @@ else:
                 self.assertEqual(ack, body)
                 self.assertEqual([("GET", "/api/v1", None), ("POST", "/api/v1/tasks/t1/steer", {"text": text})], server.calls)
 
+    def test_device_call_and_miniapp_commands_reach_the_shared_phone_routes(self):
+        caps = {**DISCOVERY, "capabilities": ["tasks", "device_control", "calls", "miniapps"]}
+
+        def respond(method, path, body):
+            if path == "/api/v1":
+                return 200, caps, {}
+            if path == "/api/v1/calls/dial":
+                return 200, {"ok": False, "message": "busy"}, {}
+            return 200, {"ok": True}, {}
+
+        with api(respond) as server:
+            result, body = self.invoke("device", "wake", server=server)
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertTrue(body["ok"])
+            result, _ = self.invoke("call", "dial", "10086", "--sim-id", "1", server=server)
+            self.assertEqual(1, result.returncode)
+            self.invoke("miniapp", "run", "notes", "add", "--params", '{"text":"hi"}', server=server)
+            sent = [(m, p, b) for m, p, b in server.calls if p != "/api/v1"]
+            self.assertEqual([("POST", "/api/v1/device/wake", {}),
+                              ("POST", "/api/v1/calls/dial", {"number": "10086", "sim_id": "1"}),
+                              ("POST", "/api/v1/miniapps/run", {"id": "notes", "action": "add",
+                                                                "params": {"text": "hi"}})], sent)
+        with api(lambda m, p, b: (200, DISCOVERY, {}) if p == "/api/v1" else None) as server:
+            result, body = self.invoke("call", "state", server=server)
+            self.assertEqual(2, result.returncode)
+            self.assertIn("calls", body["error"]["message"])
+
     def test_steer_requires_capability_and_never_falls_back_to_run(self):
         old = {**DISCOVERY, "capabilities": ["tasks"]}
         with api(lambda *_: (200, old, {})) as server:

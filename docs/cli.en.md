@@ -140,6 +140,31 @@ mika task download TASK_ID FILE_ID --output checked.csv
 
 Use the file ID, name, size and export digest in the task’s `files` field. The CLI stages the download in the destination directory and creates the requested file only after verification. An existing file is preserved. On macOS and Linux volumes without hard links, such as exFAT, it copies the verified file into an exclusively created destination. Check that file if the final local write is interrupted. Files can be downloaded while the phone retains the remote task ID. The original export remains in the phone’s Downloads after the task receipt expires. If a submission with attachments loses its receipt, look up the original request ID. The desk retries with the same upload IDs in their original order. Running the CLI again with local paths creates new upload IDs. If the original request was accepted, the phone returns 409 and you can retrieve the task by its original request ID.
 
+## Wake, unlock, calls and mini apps
+
+These commands are the same phone tools as MCP `mika_wake_device`, `mika_call_*` and `mika_miniapp_*`: same argument names, result fields and refusals. Each needs its capability in the discovery response (`device_control`, `calls`, `miniapps`, `miniapp_import`); items the owner has not allowed under Connect a computer are absent, and the CLI names the missing capability.
+
+```bash
+mika device state --json                       # read-only device state
+mika device wake --json                        # turn the screen on
+mika device unlock --json                      # unlock with the credential saved on the phone
+mika call state --json
+mika call dial 10086 --sim-id 1 --task-file call-task.json --json
+mika call answer CALL_ID --json
+mika call hangup CALL_ID --json
+mika call takeover --json
+mika miniapp list --json
+mika miniapp authoring --json
+mika miniapp open APP_ID [--file PATH] --json
+mika miniapp query APP_ID --action ACTION [--params '{"k":"v"}'] --json
+mika miniapp query APP_ID --sql "SELECT ..." --json
+mika miniapp run APP_ID ACTION [--params '{"k":"v"}'] --json
+mika miniapp save request.json --json          # body = mika_miniapp_save arguments
+mika miniapp import app.mikaapp --json
+```
+
+A phone tool result with `"ok": false` exits with 1; its `message` says why. While Mika is paused, wake, unlock, dial, answer and mini-app run/save/import are refused with the same message as over MCP.
+
 ## Browser task desk
 
 ```bash
@@ -157,12 +182,19 @@ All paths below are relative to `/api/v1` and use the same Bearer authentication
 | --- | --- |
 | GET root | API version, server version, capabilities and input limits. |
 | GET /device | Read-only device state; 503 if unavailable. |
+| POST /device/wake, /device/unlock | Empty object; turn the screen on / unlock with the credential saved on the phone. |
+| GET /calls | Current call state. |
+| POST /calls/dial | `number`, optional `sim_id` and `task` (call brief). |
+| POST /calls/answer, /calls/hangup | `call_id`. |
+| POST /calls/takeover | Empty object; the owner takes over the current call. |
+| GET /miniapps, /miniapps/authoring | Mini-app list / authoring guide. |
+| POST /miniapps/open, /query, /run, /save, /import | Same arguments as the MCP `mika_miniapp_*` tools. |
 | POST /uploads | Send `name` and byte count `size` to obtain a single-use `upload_id`. |
 | POST /uploads/ID | Send the next `offset` and Base64 `data` (up to 128 KiB raw). The phone acknowledges `next_offset`. |
 | POST /uploads/ID/discard | An empty object discards a pending upload. Unused IDs expire after 30 idle minutes. |
 | POST /tasks | A goal, optional conversation, request_id and an ordered attachments array of upload IDs. With a request ID, the returned task_id equals that ID. |
-| GET /tasks/ID/files/FILE_ID?offset=N | Read a chunk of a file exported by that task. Returns the byte `offset` and Base64 `data`. |
-| GET /tasks?limit=10 | Recent remote tasks; limit 1–50. |
+| GET /tasks/ID/files/FILE_ID?offset=N | Read a chunk of a file exported by that task. Returns the byte `offset`, Base64 `data`, the file's total `size` and the `next_offset` to read (null at the end). |
+| GET /tasks?limit=10 | Recent remote tasks; limit 1–50. When older tasks remain, `next_before` is the `before` value for the next page. |
 | GET /tasks/ID | Current task state. |
 | GET /tasks/ID/export | The redacted run record as one JSON object. With `?events=jsonl` and `application/x-ndjson` in Accept, NDJSON instead. `events` is the only query parameter. |
 | POST /tasks/ID/wait | timeout_s 1–50, default 30; state and changed. |
@@ -170,7 +202,7 @@ All paths below are relative to `/api/v1` and use the same Bearer authentication
 | POST /tasks/ID/steer | text; 202 with task_id, message_id and accepted. Only accepts running tasks. |
 | POST /tasks/ID/cancel | Empty object; 202 when accepted, 200 for an already-terminal task; returns accepted. |
 
-Business validation errors return 400, missing tasks 404, answers incompatible with the current state 409, and refused starts 503. Authentication, origin and rate-limit policies are shared with `/mcp`. Both adapters control tasks in the same remote task index. When available, status also includes `"run_id"`, separate from the remote task ID.
+Business validation errors return 400, missing tasks 404, answers incompatible with the current state 409, and refused starts 503. Authentication, origin and rate-limit policies are shared with `/mcp`. Both adapters control tasks in the same remote task index. MCP and HTTP are built on the same service methods and phone tools: MCP `mika_upload_file`, `mika_download_file` and `mika_export_task` match the upload, file and export endpoints here. When available, status also includes `"run_id"`, separate from the remote task ID.
 
 Phones with history support advertise the `history` capability and the `"history_enabled"` field. The owner must enable history viewing (**Allow computers to view history** under **Settings › Advanced › Connect a computer › Advanced settings**) on the phone before these GET endpoints can read saved conversations and runs. Missing permission, including revocation during a read, returns `403 history_disabled`. Missing conversations, runs or requests return 404.
 
