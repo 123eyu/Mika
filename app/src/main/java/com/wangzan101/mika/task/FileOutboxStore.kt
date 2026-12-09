@@ -24,6 +24,8 @@ class FileOutboxStore(
     private val file: File,
     /** 已有结果（送达、失败、不明）的记录最多保留的条数；待发、发送中的一律保留。 */
     private val maxEnded: Int = LEDGER_MAX_ENDED,
+    /** 裁剪时无论如何都留着的记录：还没了结的运行善后时要查的那些（见 [RunRecovery.receiptsToKeep]）。 */
+    private val kept: () -> Set<String> = { emptySet() },
 ) : OutboxStore {
     private val records = linkedMapOf<String, DeliveryRecord>()
 
@@ -66,7 +68,7 @@ class FileOutboxStore(
         val merged = LinkedHashMap(this.records)
         records.forEach { merged[it.delivery.id] = it }
         // 待发和发送中的不能丢（恢复要靠它们）；有结果的只留最近的，账本才不会随使用无限增长
-        val next = retainRecent(merged, maxEnded, records.map { it.delivery.id }) {
+        val next = retainRecent(merged, maxEnded, records.map { it.delivery.id } + kept()) {
             it.state != DeliveryState.Pending && it.state != DeliveryState.Attempting
         }
         file.parentFile?.mkdirs()
