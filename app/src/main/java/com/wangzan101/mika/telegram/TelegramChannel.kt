@@ -111,7 +111,12 @@ class TelegramChannel(
         val input = sink ?: return@withLock null
         val account = store.account()?.takeIf { store.enabled() } ?: return@withLock null
         store.pending().forEach { pending ->
-            if (!current(account, input) || !store.accepts(pending.peer, account)) return@withLock null
+            if (!current(account, input)) return@withLock null
+            if (!store.accepts(pending.peer, account)) {
+                // 群聊开关关了、这一方现在不收:和 Discord、Slack 一样确认丢弃。留着它,每次轮询都会在这里早退,连私信也收不到
+                store.acknowledge(pending.messageId, account)
+                return@forEach
+            }
             dispatchPending(pending, account, input)
         }
         val updates = api.getUpdatesCancellable(account.botToken, store.offset())

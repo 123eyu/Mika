@@ -257,4 +257,56 @@ class TelegramStoreAndChannelTest {
         assertEquals(listOf("777"), received.map { it.peer.peerId })
         reg.close()
     }
+
+    /** 群消息记进收件簿之后、任务侧确认之前进程被杀，随后主人关掉群聊开关：这几条不再收，但也不能卡住每一次轮询。 */
+    @Test
+    fun `pending group messages that are no longer accepted are dropped instead of stalling every poll`() = runBlocking {
+        store.saveAccount(testAccount)
+        store.setEnabled(true)
+        store.groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
+        // 收件口收下了、任务侧还没确认:收件簿里留着三条
+        val first = channel.start(ChannelInputSink { })
+        server.enqueue(groupUpdates(60))
+        channel.pollOnce()
+        assertEquals(3, store.pending().size)
+        first.close()
+
+        // 之后主人关掉群聊开关,重新开始监听;主人的私信在这之后到了
+        store.groups.set(ChannelGroupPolicy())
+        val received = mutableListOf<ChannelInput>()
+        val second = channel.start(ChannelInputSink { received += it })
+        server.enqueue(
+            MockResponse().setBody(
+                """{"ok":true,"result":[{"update_id":70,"message":{"message_id":7,"from":{"id":777,"is_bot":false},"chat":{"id":777,"type":"private"},"text":"check my schedule"}}]}""",
+            ),
+        )
+        val updates = channel.pollOnce()
+        assertEquals(1, updates?.size)
+        assertEquals(listOf("check my schedule"), received.map { (it as ChannelInput.Text).text })
+        // 收件簿里只剩刚收到的这条私信,群里的三条不在了
+        assertEquals(listOf("check my schedule"), store.pending().map { it.text })
+        second.close()
+    }
+
+    @Test
+    fun `turning off anyone keeps the owner's pending group messages and drops the others`() = runBlocking {
+        store.saveAccount(testAccount)
+        store.setEnabled(true)
+        store.groups.set(ChannelGroupPolicy(allowGroupMentions = true, allowAnyone = true))
+        val first = channel.start(ChannelInputSink { })
+        server.enqueue(groupUpdates(80))
+        channel.pollOnce()
+        assertEquals(listOf("777", "999", "999"), store.pending().map { it.peer.peerId })
+        first.close()
+
+        store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
+        val received = mutableListOf<ChannelInput.Text>()
+        val second = channel.start(ChannelInputSink { if (it is ChannelInput.Text) received += it })
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":[]}"""))
+        channel.pollOnce()
+        // 主人的那条照常交给任务(还没确认),别人的两条确认丢弃
+        assertEquals(listOf("777"), received.map { it.peer.peerId })
+        assertEquals(listOf("777"), store.pending().map { it.peer.peerId })
+        second.close()
+    }
 }
