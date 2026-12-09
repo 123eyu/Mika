@@ -254,7 +254,7 @@ Phone app control needs wireless debugging paired once in the "Set up phone cont
 
 ## Try it
 
-At the top of an empty conversation is a nebula of the apps you use; as the light moves to an app, the line under the greeting changes to an example for it. Tap the example or an icon in the nebula to put that sentence in the input, edit it and send. When you tap the input, a row of examples also shows above it. Or try something like:
+At the top of an empty conversation is a nebula of the apps you use; as the light moves to an app, the line under the greeting changes to an example for it. Tap the example or an icon in the nebula to put that sentence in the input, edit it and send. When you start typing, the nebula dims and pauses and the example steps aside, and nothing else shows above the input; they come back as soon as the keyboard closes. Or try something like:
 
 - "Summarize what my WeChat group talked about today"
 - "Open Xiaohongshu and summarize what this creator posted recently"
