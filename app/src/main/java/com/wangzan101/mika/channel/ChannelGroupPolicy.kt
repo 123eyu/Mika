@@ -133,8 +133,31 @@ object ChannelGroupMentions {
     private fun isIdentChar(c: Char): Boolean =
         c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c == '_'
 
-    private val extraSpaces = Regex("[ \\t]{2,}")
+    /** 一行里面(前面是非空白)连续的空格、制表符;行首的缩进不在这里面。 */
+    private val innerSpaces = Regex("(?<=\\S)[ \\t]{2,}")
 
-    /** 去掉标记后留下的多余空格并起来;换行照留,分行写的要求不被压成一行。 */
-    private fun collapseWhitespace(raw: String): String = raw.replace(extraSpaces, " ").trim()
+    /**
+     * 去掉标记后收拾空格:首尾的空白去掉,正文里一行之内连续的空格、制表符并成一个;换行照留,分行写的要求不被压成一行。
+     * 代码块(三个反引号围栏之间)里和每行开头的缩进不动:群里贴的代码、堆栈靠它们表意。
+     */
+    private fun collapseWhitespace(raw: String): String {
+        val out = StringBuilder(raw.length)
+        var inCode = false
+        for (line in raw.split('\n')) {
+            if (out.isNotEmpty()) out.append('\n')
+            val fence = line.trimStart().startsWith("```")
+            when {
+                inCode -> {
+                    out.append(line)
+                    if (fence) inCode = false
+                }
+                fence -> {
+                    inCode = true
+                    out.append(line)
+                }
+                else -> out.append(innerSpaces.replace(line, " "))
+            }
+        }
+        return out.toString().trim()
+    }
 }
