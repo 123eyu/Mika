@@ -202,6 +202,8 @@ class SlackApi(
         bytes: ByteArray,
         fileName: String,
         caption: String = "",
+        /** 有值时发到这个消息列里(和文字的 thread_ts 同一个值)。 */
+        threadTs: String? = null,
     ) = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
         val safeName = fileName.ifBlank { "image.jpg" }
@@ -233,6 +235,7 @@ class SlackApi(
                 })
             })
             put("channel_id", channelId)
+            if (!threadTs.isNullOrBlank()) put("thread_ts", threadTs)
             if (caption.isNotBlank()) put("initial_comment", ChannelText.format(caption, ChannelMarkup.SlackMrkdwn).take(MAX_MESSAGE_CHARS))
         }.toString()
         postJson("$baseUrl/files.completeUploadExternal", token, completePayload)

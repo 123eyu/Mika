@@ -75,7 +75,8 @@ class SlackChannel(
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        api.uploadImage(account.botToken, targetOf(peer), bytes, fileName)
+                        // 和文字落在同一处:频道里那一轮的图片也挂进消息列
+                        api.uploadImage(account.botToken, targetOf(peer), bytes, fileName, threadTs = threadTs)
                     }
 
                     is Delivery.Result -> sendText(account, peer, delivery.text, threadTs)

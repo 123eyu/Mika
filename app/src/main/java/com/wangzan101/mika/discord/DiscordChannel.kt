@@ -71,7 +71,8 @@ class DiscordChannel(
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
-                        api.sendPhoto(account.botToken, targetOf(peer), bytes, fileName)
+                        // 和文字落在同一处:频道里那一轮的图片也引用 @Mika 的那条
+                        api.sendPhoto(account.botToken, targetOf(peer), bytes, fileName, replyToMessageId = replyTo)
                     }
 
                     is Delivery.Progress -> {
