@@ -188,7 +188,8 @@ fun BrowserScreen(
             LaunchedEffect(Unit) { moreOpen = false }
             BrowserStart(
                 sites = favorites, recent = recent, face = face,
-                onBack = onBack,
+                // 和系统返回键同一个走法:起始页上的空标签先关掉再离开,标签面板里不会留下一个空白标签
+                onBack = { if (!browser.systemBack(closeTab = false)) onBack() },
                 onSubmit = { input -> browser.submit(input)?.let(toast) },
                 onOpenUrl = { url -> browser.open(url)?.let(toast) },
                 onOpenSite = { site -> browser.openFavorite(site)?.let(toast) },
