@@ -61,6 +61,8 @@ class RunRecovery(
     /** 标记在这里同步做完(之后新开的运行不会被碰);善后在 [scope] 里慢慢做。返回这次标为中断的运行,不是第一次调用则为空。 */
     fun recover(live: Set<RunId> = emptySet()): List<StoredRun> {
         if (!done.compareAndSet(false, true)) return emptyList()
+        // 定时任务还在排队、一次都没开始执行的不算中断(见 RunStore.interruptUnfinished),也不写「中断」「结果待确认」的提示;
+        // 定时一侧会把它的时段重新派发(见 TriggerRuntime 的窗口恢复)。
         val interrupted = store.interruptUnfinished(live)
         runCatching(clearStaleNotices)
         settleInterrupted()

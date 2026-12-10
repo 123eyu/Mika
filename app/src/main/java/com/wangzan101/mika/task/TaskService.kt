@@ -308,6 +308,7 @@ class TaskService : Service() {
             // 这些任务等不到回答了:它们等用户时发的「需要你」通知一并撤掉
             clearStaleAttention(this)
             // 标中断后当场善后(定时窗口、补送、告知、写进对话):进程还在,不等下次启动;用 App 级作用域,服务没了也做完
+            // 还在排队、没开始的定时运行不标中断(见 RunStore.interruptUnfinished),下面 recoverAfterServiceStop 按排队重派或交代「未能启动」
             center.store.interruptUnfinished()
             val app = application as com.wangzan101.mika.MikaApp
             center.runs().forEach { r -> r.workflowAttemptId?.let(app::workflowInterrupted) }
