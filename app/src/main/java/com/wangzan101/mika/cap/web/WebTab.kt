@@ -427,6 +427,15 @@ class WebTab(
         ok ?: false
     }
 
+    /**
+     * 让页面里的视频、音频暂停:主文档和同源 iframe 里的都暂停(跨源的 iframe 进不去它的文档)。
+     * 标签还留着、界面上却没有地方关它的声音时用(离开浏览器页);回来后不会自己接着播,要用户再点。主线程调用。
+     */
+    fun pauseMedia() {
+        if (destroyed) return
+        view.evaluateJavascript(PAUSE_MEDIA, null)
+    }
+
     fun destroy() {
         if (destroyed) return
         destroyed = true
@@ -442,6 +451,11 @@ class WebTab(
     companion object {
         private const val TAG = "MikaWebTab"
         private const val PROFILE = "mika"
+        /** 让页面里的视频、音频暂停:主文档和同源 iframe,至多往下 4 层;跨源的读 document 会抛,接住就回来。 */
+        private const val PAUSE_MEDIA = "(function(){function p(w,d){var m,i,f;try{m=w.document.querySelectorAll('video,audio')}catch(e){return}" +
+            "for(i=0;i<m.length;i++){try{m[i].pause()}catch(e){}}if(d<=0)return;" +
+            "f=w.document.querySelectorAll('iframe');for(i=0;i<f.length;i++){try{if(f[i].contentWindow)p(f[i].contentWindow,d-1)}catch(e){}}}" +
+            "p(window,4)})()"
         private val REVALIDATE = mapOf("Cache-Control" to "max-age=0")
 
         /**

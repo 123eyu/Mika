@@ -378,7 +378,7 @@ class UserBrowser private constructor(private val app: Context) {
 
     /**
      * 最后一处浏览器页离开了(不是转屏):标签都留着,回来接着看,视图先摘下;等界面回话的请求(选文件、权限)作废,
-     * 页内查找、全屏收起。借给任务的那一页交给任务接着用(和用户关掉它一样,任务要挂到自己的网页显示上才能接着操作),
+     * 页内查找、全屏收起,留着的标签里在播的视频、音频暂停。借给任务的那一页交给任务接着用(和用户关掉它一样,任务要挂到自己的网页显示上才能接着操作),
      * 任务收下了就从这里拿走;收不下照旧留在这里。
      */
     private fun leave() {
@@ -387,6 +387,8 @@ class UserBrowser private constructor(private val app: Context) {
         clearFullscreen()
         loans.current?.tab?.let { lent -> if (loans.closing(lent)) takeAway(lent) }
         loans.withdraw()
+        // 标签留着,网页里的声音不留:离开浏览器页后界面上没有地方关它(#1251 之前是连标签一起销毁、声音跟着停)
+        (listOfNotNull(tab) + openTabs).distinct().forEach { it.pauseMedia() }
         showActive()
         publishTabs()
     }
