@@ -3,6 +3,7 @@ package com.wangzan101.mika.browser
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import android.content.Context
+import android.content.Intent
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.net.Uri
@@ -73,6 +74,9 @@ data class BrowserTab(val id: String, val title: String, val url: String, val ho
 
 /** 全屏视频:网页给的视图和它要求的回调。 */
 class FullscreenVideo(val view: View, val callback: WebChromeClient.CustomViewCallback)
+
+/** 网页想打开一个 App,等用户点头:[appName] 为 null 时不止一个 App 能接;[store] 为要装的 App 没装、去应用商店。回答时调 [UserBrowser.answerAppLink]。 */
+class AppLinkAsk(val id: Long, val appName: String?, val store: Boolean, internal val intent: Intent)
 
 /** 页内查找:是否开着、搜的词、共几处、现在是第几处(都从 1 数)。 */
 data class FindState(val active: Boolean = false, val query: String = "", val matches: Int = 0, val index: Int = 0)
@@ -157,6 +161,11 @@ class UserBrowser private constructor(private val app: Context) {
     /** 页面弹出、等用户回话的框。 */
     val dialog: StateFlow<PageDialog?> = _dialog.asStateFlow()
 
+    private val _appLink = MutableStateFlow<AppLinkAsk?>(null)
+    /** 网页想打开的 App,等用户回答;见 [AppLinks]。 */
+    val appLink: StateFlow<AppLinkAsk?> = _appLink.asStateFlow()
+    private var appLinkIds = 0L
+
     private val _notice = MutableStateFlow<String?>(null)
     /** 给用户的一句提示(拦下了什么、页面崩了);显示后调 [noticeShown]。 */
     val notice: StateFlow<String?> = _notice.asStateFlow()
@@ -218,8 +227,33 @@ class UserBrowser private constructor(private val app: Context) {
         return open(url)
     }
 
-    /** 平常浏览打开网址;打不开时返回原因。 */
-    fun open(url: String): String? = load(url, null)
+    /** 平常浏览打开网址;打不开时返回原因。跳 App 的链接(地址栏里输的 weixin:// 这类)和页面上点的一样处理。 */
+    fun open(url: String): String? {
+        WebUrlPolicy.external(url)?.let { appLink(it); return null }
+        return load(url, null)
+    }
+
+    /** 跳 App 的链接:有 App 接就问用户,没有就开网站给的备用网址,都没有就告诉用户(见 [AppLinks])。 */
+    private fun appLink(link: ExternalLink) {
+        when (val p = AppLinks.plan(app, link)) {
+            is AppLinks.Plan.Ask -> _appLink.value = AppLinkAsk(++appLinkIds, p.appName, p.store, p.intent)
+            is AppLinks.Plan.Fallback -> load(p.url, null)
+            AppLinks.Plan.None -> _notice.value = tr(R.string.browser_app_link_none)
+        }
+    }
+
+    /** 回答 [appLink]:[open] 为 true 时交给系统打开。 */
+    fun answerAppLink(id: Long, open: Boolean) {
+        val ask = _appLink.value?.takeIf { it.id == id } ?: return
+        _appLink.value = null
+        if (!open) return
+        try {
+            wrapper.startActivity(Intent(ask.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (e: Exception) {
+            Log.w(TAG, "app link failed", e)
+            _notice.value = tr(R.string.browser_app_link_none)
+        }
+    }
 
     /** 在新标签打开一页;[select] 为 false 时留在后台,不切过去。[login] 同 [load]。打不开时返回原因。 */
     fun openInNewTab(url: String, select: Boolean, login: String? = null): String? {
@@ -756,7 +790,9 @@ class UserBrowser private constructor(private val app: Context) {
         }
 
         override fun onExternalLink(tab: WebTab, link: ExternalLink) {
-            if (tab === this@UserBrowser.tab) _notice.value = tr(R.string.browser_blocked_app_link)
+            if (tab !== this@UserBrowser.tab) return
+            // 借给 Mika 的那一页照 Agent 的规矩:不跳(Mika 从 lastExternalLink 知道)
+            if (loans.current?.tab === tab) _notice.value = tr(R.string.browser_blocked_app_link) else appLink(link)
         }
 
         /** 页面自己触发的下载:http(s) 交给系统下载(或带 Cookie 由应用下载);blob: 让页面读出;data: 直接解。 */
