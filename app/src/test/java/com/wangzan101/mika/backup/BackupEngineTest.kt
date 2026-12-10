@@ -662,7 +662,54 @@ class BackupEngineTest {
         assertEquals(listOf("release:OLD", "restored:NEW"), calls)
     }
 
-    /** 导入失败(暂存时就坏了):旧文件没动,不通知重开,也不放开连接。 */
+    /** 导入成功才通知重开,并且先让进程里缓存的偏好重读:之后任何一次写入都不该再把导入前的设置写回去。 */
+    @Test fun importReloadsCachedPrefsAfterReplacingFiles() {
+        val srcFiles = tmp.newFolder("reload-src-files")
+        val srcPrefs = tmp.newFolder("reload-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="theme_mode">DARK</string></map>""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+
+        val dstFiles = tmp.newFolder("reload-dst-files")
+        val dstPrefs = tmp.newFolder("reload-dst-prefs")
+        val calls = mutableListOf<String>()
+        BackupEngine(
+            dstFiles, dstPrefs, { importCipher },
+            beforeReplace = { calls += "release" },
+            reloadPrefs = { calls += "reload:${File(dstPrefs, "feature_flags.xml").readText().contains("DARK")}" },
+            afterImport = { calls += "restored" },
+        ).import(ByteArrayInputStream(zip), replace = true)
+        assertEquals(listOf("release", "reload:true", "restored"), calls)
+    }
+
+    /**
+     * 重读的范围是导入前后盘上偏好文件的并集：「全部替换」删掉的（备份里没有）也要重读成空的，
+     * 不然退出时进程里的旧值又被写回、文件被重新建出来；只在备份里有的新文件同样要重读。
+     */
+    @Test fun importReloadsPrefsBeforeAndAfterIncludingOnesReplaceDeleted() {
+        val srcFiles = tmp.newFolder("union-src-files")
+        val srcPrefs = tmp.newFolder("union-src-prefs")
+        srcPrefs.write("feature_flags.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="theme_mode">DARK</string></map>""")
+        srcPrefs.write("backup_only.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map />""")
+        val zip = exportBytes(srcFiles, srcPrefs)
+
+        val dstFiles = tmp.newFolder("union-dst-files")
+        val dstPrefs = tmp.newFolder("union-dst-prefs")
+        dstPrefs.write("feature_flags.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><string name="theme_mode">LIGHT</string></map>""")
+        dstPrefs.write("device_only.xml", """<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map><boolean name="x" value="true" /></map>""")
+        var reloaded: Set<String>? = null
+        var deviceOnlyOnDisk = true
+        BackupEngine(
+            dstFiles, dstPrefs, { importCipher },
+            reloadPrefs = { names ->
+                reloaded = names
+                deviceOnlyOnDisk = File(dstPrefs, "device_only.xml").exists()
+            },
+        ).import(ByteArrayInputStream(zip), replace = true)
+        assertEquals(setOf("feature_flags", "backup_only", "device_only"), reloaded)
+        assertFalse("replace all removes prefs the backup does not have before they are reloaded", deviceOnlyOnDisk)
+    }
+
+    /** 导入失败(暂存时就坏了):旧文件没动,不重读,也不通知重开。 */
     @Test fun failedImportDoesNotRunRestoreHooks() {
         val srcFiles = tmp.newFolder("bad-src-files")
         val srcPrefs = tmp.newFolder("bad-src-prefs")
