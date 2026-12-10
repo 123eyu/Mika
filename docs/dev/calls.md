@@ -16,6 +16,7 @@
   所以只提示用户关掉:「手机通话音频」页常驻一句;通话记录疑似单向(音频桥中途断了记成 `CallRecord.audioFailed`,或 `audioReport` 里 Mika 说了话却没检测到对方说话、Mika 的声音电话一个字节没收)时在结果下面说一句;`mika_call_state` 在音频还没确认时多带一条提示(字段 audio_conflict_hint)。
   按 `Build.MANUFACTURER`/`BRAND` 认出小米、红米、POCO 时再点名系统电话里的「通话录音」自动录音和「小爱通话」,认不出的只给通用说法。
 - **电话里的前台**(`app/calls/PhoneDesk.kt`):只有 `ask_owner`(请示主人),没有派活、取消和查询;问题写进这通电话所属的对话,同时发一条能直接回复的通知(`OwnerQuestions`),先到的回答算数。主人的回复和任务状态只交给模型转述,不原样念给对方。
+- **通话模板**(`app/calls/templates/CallTemplateStore.kt`,页面 `CallTemplatesScreen`):用户把常打的那类电话各存一份任务,可带类别(core 的 `PhoneCallScene`,英文 id)和预存号码,和通话交代一样加密存在本机;没有内置模板。外拨页目标下面一行选模板,任务填进目标再改;号码旁可从系统联系人选择器选号码(不要通讯录权限)。Agent 那边,用户存了模板时拨号工具的说明里列出来(`PhoneCallsCapability.templatesSection`),一个都没有就不出这一段;拨号任务的 `scene` 只认 `PhoneCallScene` 里的 id。带类别的任务在通话提示词里多一行「这类电话对方常问什么」(`CallScenes`,中英两份),不改授权边界。
 - **设置与记录**:「AI 接打电话」的页面在 `app/calls/ui/`(号码规则、通话说明、声音、录音);通话记录和可选的录音只存在本机(`CallHistory`、`CallRecorder`)。
 - **给用户看的电话提示**(`app/calls/CallMsg.kt`):反馈、失败和结束原因都是码加参数(`CallText`),界面按码取当前语言;通话记录里存的就是这个结构,不存某种语言的文案。
   `CallMsg` 每一项带中文原文(交给模型的工具结果、日志用它,也给只存了中文原文的旧记录认码)和界面资源;项名存进通话记录,不改名,新说法加新的一项。

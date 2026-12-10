@@ -290,6 +290,7 @@ internal object CallPolicy {
                 if (outgoingTask.constraints.isNotEmpty()) {
                     append("授权边界（不得扩大）：").append(outgoingTask.constraints).append('\n')
                 }
+                outgoingTask.sceneKind?.let { append(CallScenes.commonAsksZh(it)).append('\n') }
                 append("目标只要求询问时，只问清楚，不擅自预约、下单或承诺。目标明确要求预约，且时间、人数等关键条件齐全时，可以按机主给定的条件通过电话办理。缺少关键条件或对方提出超出授权的替代条件，只记下并交由机主决定。")
                 append("只记录对方明确给出的答复。办理事项仅在对方明确确认结果和关键条件后，才能转述为对方已确认；不得编造成功。接通、问过或对方含混回应均不代表目标完成；没有得到确切回答就标为未确认。")
             }
@@ -313,6 +314,7 @@ internal object CallPolicy {
                 if (outgoingTask.constraints.isNotEmpty()) {
                     append("Authorization limits (never expand): ").append(outgoingTask.constraints).append('\n')
                 }
+                outgoingTask.sceneKind?.let { append(CallScenes.commonAsksEn(it)).append('\n') }
                 append("When the goal only asks for information, just get a clear answer; never book, order or commit on your own. When the goal explicitly asks for a booking and key conditions such as time and party size are all given, you may complete it by phone under the owner's conditions. If key conditions are missing or the other party offers alternatives beyond the authorization, only note them for the owner to decide.")
                 append("Record only answers the other party clearly gave. Report a request as confirmed only after the other party clearly confirms the result and key conditions; never fabricate success. Being connected, having asked, or a vague reply does not mean the goal is done; without a definite answer, mark it unconfirmed.")
             }

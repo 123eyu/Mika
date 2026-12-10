@@ -79,4 +79,15 @@ class CallTaskBriefTest {
     private fun sessionInstructions(prompt: String): String =
         Json.parseToJsonElement(VolcRealtimeProtocol.create("test", VolcRealtimeConfig(systemPrompt = prompt)))
             .jsonObject.getValue("session").jsonObject.getValue("instructions").jsonPrimitive.content
+
+    @Test fun sceneAddsWhatTheOtherSideUsuallyAsksAndUnknownScenesAreDropped() {
+        val brief = CallTaskBrief("订周五晚上两位", scene = "restaurant").validatedSnapshot()
+        assertEquals("restaurant", brief.scene)
+        assertTrue(CallPolicy.prompt("", CallDirection.OUTGOING, task = brief).contains("这类电话对方常会问：几位"))
+        assertTrue(CallPolicy.prompt("", CallDirection.OUTGOING, task = brief, languageTag = "en").contains("often asks about: party size"))
+        assertFalse(CallPolicy.prompt("", CallDirection.OUTGOING, task = CallTaskBrief("订周五晚上两位")).contains("这类电话对方常会问"))
+        assertEquals("", CallTaskBrief("报警", scene = "110").validatedSnapshot().scene)
+        // 旧记录没有 scene 这一项也读得出来
+        assertEquals("", Json.decodeFromString(CallTaskBrief.serializer(), """{"goal":"问营业时间"}""").scene)
+    }
 }
