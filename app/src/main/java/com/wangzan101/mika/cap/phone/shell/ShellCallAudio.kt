@@ -20,6 +20,7 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
+import com.wangzan101.mika.core.device.DeviceProfile
 import java.io.FileDescriptor
 import java.lang.reflect.InvocationTargetException
 import kotlin.math.abs
@@ -449,10 +450,13 @@ internal class ShellCallAudio(private val context: Context) {
             ", capture device ${it.deviceRate}Hz/${it.deviceChannels}ch"
         } ?: "")
 
+        /** 手机麦克风仍按要求静音着;静音会连注入上行一起静掉的机型不静音,不查(见 VendorFamily.callMuteSilencesInjectedUplink)。 */
+        private fun handsetMicMuteHeld(): Boolean = !MUTE_SILENCES_UPLINK || manager.isMicrophoneMute
+
         fun requireCallMicrophoneMute() {
             // Telecom owns this state. AudioManager writes race its authoritative state,
             // and could re-mute after the user has explicitly taken control.
-            check(manager.isMicrophoneMute) { "Telecom has not muted the handset microphone." }
+            check(handsetMicMuteHeld()) { "Telecom has not muted the handset microphone." }
         }
 
         fun establishRoute() {
@@ -482,7 +486,7 @@ internal class ShellCallAudio(private val context: Context) {
                 ensureActive = {
                     if (startupGuard != null) startupGuard() else {
                         check(!closed && owner.isBinderAlive && inPstnCall()) { "Cellular call or its owner ended." }
-                        check(manager.isMicrophoneMute) { "Handset microphone was unmuted." }
+                        check(handsetMicMuteHeld()) { "Handset microphone was unmuted." }
                         updateRoutes()
                     }
                 },
@@ -534,7 +538,7 @@ internal class ShellCallAudio(private val context: Context) {
                             if (closed) return@Thread
                             if (now - checkedAt >= DEVICE_CHECK_MS) {
                                 check(inPstnCall()) { "Cellular audio mode ended." }
-                                check(manager.isMicrophoneMute) { "Handset microphone was unmuted." }
+                                check(handsetMicMuteHeld()) { "Handset microphone was unmuted." }
                                 updateRoutes()
                                 checkPlaybackHealth(now)
                                 checkedAt = now
@@ -816,6 +820,10 @@ internal class ShellCallAudio(private val context: Context) {
         private const val PLAY_RATE = 24000
         private const val DEVICE_CHECK_MS = 100L
         private const val ROUTE_TIMEOUT_MS = 700L
+        /** App 进程按同一份 Build 判断,两边一致:这些机型 App 不请求静音,这里也不要求静音。 */
+        private val MUTE_SILENCES_UPLINK: Boolean by lazy {
+            DeviceProfile.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT).callMuteSilencesInjectedUplink
+        }
         private const val MAX_CAPTURE_STALL_MS = 500L
         private const val MAX_CAPTURE_SILENCED_MS = 2_000L
         private const val MAX_CAPTURE_SILENCE_POLL_GAP_MS = DEVICE_CHECK_MS * 3
