@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ ceef788e22ae -->
+<!-- translated-from: README.md @ 301889b90216 -->
 
 <div align="center">
 
@@ -77,7 +77,7 @@ También puedes decir:
 - **Apps**: «Resume de qué se habló hoy en el grupo»; configura Mika como asistente digital predeterminado y mantén pulsado el botón de encendido para llamarlo con la pantalla actual <sub>(funciona con cualquier app, sin root ni integraciones por app; inicios de sesión, códigos de verificación y pagos te los deja a ti)</sub>
 - **Web**: «Mira qué opina la gente de estos auriculares y resume pros y contras», «Descarga el PDF de este artículo y tradúcelo al español» <sub>(un navegador integrado de tipo escritorio que mantiene la sesión, descarga y sube archivos)</sub>
 - **Archivos**: «Transcribe esta grabación y conviértela en un acta de la reunión», «Junta en una sola hoja de Excel las tablas de estas capturas» <sub>(cada conversación tiene un sandbox de Linux que ejecuta Python, Node y shell)</sub>
-- **Crear**: envías una foto, «cambia el fondo por una playa»; «haz un vídeo de 5 segundos con esta foto» <sub>(imágenes con OpenAI o Gemini, vídeos con Volcengine Ark Seedance, todo con tu propia clave)</sub>
+- **Crear**: envías una foto, «cambia el fondo por una playa»; «haz un vídeo de 5 segundos con esta foto» <sub>(imágenes con OpenAI o Gemini, vídeos con Volcengine Ark Seedance o OpenAI, todo con tu propia clave)</sub>
 - **Llamadas**: «Llama al técnico y pregúntale a qué hora puede venir mañana a arreglar el aire acondicionado»; después de una llamada, redacta un mensaje de seguimiento <sub>(modo Estándar: reconocimiento de voz → tu modelo de chat → síntesis de voz, con cualquier modelo; o Tiempo real con OpenAI Realtime o Volcengine Ark Doubao)</sub>
 - **Datos del móvil**: «Pasa la reunión de mañana a las 4 y avisa por SMS a todos los invitados», «¿Cuál era el código de verificación de hace un momento?», «Activa No molestar y desactívalo mañana a las 7» <sub>(te pregunta antes de borrar algo o enviar un SMS)</sub>
 - **Automatización**: «Haz mis check-ins diarios en estas apps de compras, y a partir de ahora cada día a las 8», «Avísame cuando esto baje más de 50 dólares»

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ ceef788e22ae -->
+<!-- translated-from: README.md @ 301889b90216 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
@@ -76,7 +76,7 @@ Bạn cũng có thể nói:
 - **Ứng dụng**: "Tóm tắt hôm nay nhóm đã nói những gì"; đặt Mika làm trợ lý kỹ thuật số mặc định và nhấn giữ nút nguồn để gọi nó kèm màn hình hiện tại <sub>(hoạt động với mọi ứng dụng, không cần root, không cần tích hợp riêng cho từng ứng dụng; đăng nhập, mã xác minh và thanh toán được giao lại cho bạn)</sub>
 - **Web**: "Xem mọi người nói gì về cặp tai nghe này và tóm tắt ưu điểm, nhược điểm", "Tải PDF của bài báo này và dịch sang tiếng Việt" <sub>(trình duyệt tích hợp đẳng cấp máy tính để bàn, giữ đăng nhập, tải xuống và tải lên)</sub>
 - **Tệp**: "Chép lại bản ghi âm này và biến nó thành biên bản cuộc họp", "Gộp các bảng trong những ảnh chụp màn hình này thành một bảng Excel" <sub>(mỗi cuộc trò chuyện có một sandbox Linux chạy Python, Node và shell)</sub>
-- **Sáng tạo**: gửi một tấm ảnh, "đổi phông nền thành bãi biển"; "làm một video 5 giây từ tấm ảnh này" <sub>(ảnh với OpenAI hoặc Gemini, video với Volcengine Ark Seedance, tất cả bằng khóa của riêng bạn)</sub>
+- **Sáng tạo**: gửi một tấm ảnh, "đổi phông nền thành bãi biển"; "làm một video 5 giây từ tấm ảnh này" <sub>(ảnh với OpenAI hoặc Gemini, video với Volcengine Ark Seedance hoặc OpenAI, tất cả bằng khóa của riêng bạn)</sub>
 - **Cuộc gọi**: "Gọi cho thợ sửa và hỏi mai mấy giờ anh ấy qua sửa máy lạnh được"; sau cuộc gọi, soạn sẵn một tin nhắn tiếp nối <sub>(chế độ Tiêu chuẩn: nhận dạng giọng nói → mô hình chat của bạn → tổng hợp giọng nói, mô hình nào cũng được; hoặc Thời gian thực với OpenAI Realtime hoặc Volcengine Ark Doubao)</sub>
 - **Dữ liệu điện thoại**: "Dời cuộc họp ngày mai sang 4 giờ và nhắn tin cho mọi người được mời", "Mã xác minh vừa nãy là gì?", "Bật Không làm phiền và tắt nó lúc 7 giờ sáng mai" <sub>(hỏi bạn trước khi xóa hoặc nhắn tin)</sub>
 - **Tự động hóa**: "Điểm danh hằng ngày giúp tôi trong mấy ứng dụng mua sắm này, và từ giờ làm vào 8 giờ mỗi ngày", "Báo tôi khi món này giảm hơn 50 đô la"
