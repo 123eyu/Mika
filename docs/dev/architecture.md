@@ -654,7 +654,7 @@ REST 和长连接都经 `NetProxy`。
     没设代理时启动不为此加载 WebView。
 - **流式回复的读超时**(`core/model/SseStallWatch.kt`;读循环在 `HttpSupport.stream`):每个模型的读超时(「上下文与压缩」里的「读超时」,留空 120 秒,`ProviderModelFactory.buildModel` 按它派生客户端)是 OkHttp 的套接字读超时,按字节计:多久没有新字节才算超时。
   SSE 允许服务端发注释行(`:` 开头)保活,OpenRouter 的文档写明它在等上游时会发 `: OPENROUTER PROCESSING`,目的就是防止连接超时;这样的流停住时(上游卡住、网关一直替它保活)字节不断,读超时就永远不触发。
-  所以读循环另记最近一行 `data:` 的时刻:之后来的只是保活行(注释、空行、`event:` / `id:` / `retry:`)、且距那一刻已超过两倍读超时,就抛 `SocketTimeoutException`,由同一个 catch 包成 `ModelError.Network`,和套接字读超时同样算一时的故障,照常重试、换备援。
+  所以读循环另记最近一行带内容的 `data:` 的时刻:之后来的只是保活行(注释、空行、`event:` / `id:` / `retry:`、数据为空白的事件——有的网关用空的 `data:` 行保活,分帧层不交出这种事件)、且距那一刻已超过两倍读超时,就抛 `SocketTimeoutException`,由同一个 catch 包成 `ModelError.Network`,和套接字读超时同样算一时的故障,照常重试、换备援。
   取两倍而不是一倍:网关在模型思考期间也会保活,经这类网关用思考久的推理模型不能掐;用户调大读超时,这道上限跟着放大。
   读超时为 0(不设)时没有这道限制;服务端完全静默时仍由套接字读超时在一倍内结束;带 `data:` 的心跳(Anthropic 的 `ping`)算数据,不触发。
   非流式回复(整份 JSON)不经这个读循环。
