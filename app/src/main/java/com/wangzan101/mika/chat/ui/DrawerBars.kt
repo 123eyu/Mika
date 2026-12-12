@@ -254,26 +254,7 @@ internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) 
     }
 }
 
-/** 「进行中」的段标题,右边一个「后台屏 ›」进后台屏页(只有有任务在跑时才有这一段)。 */
-@Composable
-internal fun RunningLabel(onScreens: () -> Unit) {
-    val c = MikaTheme.colors
-    Row(Modifier.fillMaxWidth().padding(end = SectionActionEnd), verticalAlignment = Alignment.Bottom) {
-        Box(Modifier.weight(1f)) { SectionLabel(stringResource(R.string.drawer_running)) }
-        Row(
-            Modifier.clip(NavShape).clickable(role = Role.Button, onClick = onScreens)
-                .padding(start = 10.dp, end = SectionActionInner, top = 8.dp, bottom = 4.dp).testTag("drawer-screens"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(MikaIcons.Screens, null, Modifier.size(14.dp), tint = c.ink3)
-            Text(stringResource(R.string.drawer_screens), style = MikaType.Hint, color = c.ink2)
-            DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(10.dp), tint = c.ink3)
-        }
-    }
-}
-
-// 段标题右边的小按钮(新建、后台屏):按下的浅灰底里留 6,字的右边落在右线上
+// 段标题右边的小按钮(新建):按下的浅灰底里留 6,字的右边落在右线上
 internal val SectionActionInner = 6.dp
 internal val SectionActionEnd = DrawerEdge - SectionActionInner
 

@@ -358,9 +358,17 @@ class ChatViewModel(
     val deleted: StateFlow<Set<String>> = _deleted.asStateFlow()
     val branchCopy: StateFlow<BranchCopyResult?> = _branchCopy.asStateFlow()
 
+    /**
+     * 有任务在跑或排队的、给用户看的对话 → 在它名下跑的任务所在的对话。前台派出去的子对话算在它所属的那条聊天名下,
+     * 子对话本身不出现在侧栏和顶部提示里(见 [ConversationStore.shownConversation])。
+     */
+    val runningByShown: StateFlow<Map<String, List<String>>> = activeConversations.map { active ->
+        active.groupBy(store::shownConversation)
+    }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
+
     /** 屏上这个对话以外、有任务在跑或排队的对话(顶部「另 n 个任务进行中」)。 */
-    val otherRunning: StateFlow<List<String>> = combine(activeConversations, _ui.map { it.conversationId }.distinctUntilChanged()) { active, current ->
-        active.filter { it != current }
+    val otherRunning: StateFlow<List<String>> = combine(runningByShown, _ui.map { it.conversationId }.distinctUntilChanged()) { byShown, current ->
+        byShown.keys.filter { it != current }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     init {

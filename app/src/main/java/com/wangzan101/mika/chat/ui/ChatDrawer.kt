@@ -64,7 +64,7 @@ import com.wangzan101.mika.ui.theme.WordmarkWeight
 
 /**
  * 侧栏:从起始边随聊天卡片一起滑出。顶部左边是标志,右边是设置(要处理的问题或有新版时带小红点);
- * 下面是功能列表(长按拖动排序,「全部功能」那一行是分界线),再下面是进行中(段标题右边进「后台屏」页)、项目、置顶和最近的对话;
+ * 下面是功能列表(长按拖动排序,「更多」那一行是分界线),再下面是进行中、项目、置顶和最近的对话;
  * 最底下悬着搜索框和新对话两块玻璃,对话从它们下面滚过。点搜索框进入搜索:功能列表收起,只列结果,搜索栏跟着键盘上移。
  * 打开和关上由外面的抽屉管,这里只摆内容,点了什么交给回调。
  */
@@ -91,7 +91,6 @@ fun ChatDrawer(
     onBrowser: () -> Unit = {},
     onTeach: () -> Unit = {},
     onCalls: () -> Unit = {},
-    onScreens: () -> Unit = {},
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
     onAbout: () -> Unit = {},
@@ -265,8 +264,7 @@ fun ChatDrawer(
                             }
                         }
                         if (sections.running.isNotEmpty()) {
-                            // 「进行中」这一段的右边进「后台屏」页:看每个在跑的任务正在用哪个 App、实时画面
-                            item("h-running") { RunningLabel(onScreens) }
+                            item("h-running") { SectionLabel(stringResource(R.string.drawer_running)) }
                             items(sections.running, key = { "r-${it.id}" }) {
                                 ConversationEntry(it, onOpen, onActions, selecting = selecting, selected = it.id in selected, onToggleSelect = onToggleSelect, showProjectMark = true)
                             }

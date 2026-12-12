@@ -129,7 +129,7 @@ class ConversationStore(
     @Synchronized
     fun setCurrent(chat: CurrentChat?) {
         val target = when (chat) {
-            is CurrentChat.Open -> if (safe(chat.id) in deleted) null else chat
+            is CurrentChat.Open -> if (safe(chat.id) in deleted) null else CurrentChat.Open(shownConversation(chat.id))
             else -> chat
         }
         if (target == _current.value) return
@@ -150,7 +150,11 @@ class ConversationStore(
         return when {
             text.isEmpty() -> null
             text == CURRENT_FRESH -> CurrentChat.Fresh
-            else -> safe(text).takeIf(String::isNotEmpty)?.let(CurrentChat::Open)
+            // 以前可能把子对话记成了当前对话:启动时换回它所属的那条聊天
+            // (这时其余字段还没初始化,只看前台对话的文件还在不在)
+            else -> safe(text).takeIf(String::isNotEmpty)?.let { id ->
+                CurrentChat.Open(deskParent(id)?.takeIf { file(it).isFile } ?: id)
+            }
         }
     }
 
@@ -655,6 +659,13 @@ class ConversationStore(
         touch(child) { it.copy(deskParent = deskParent(child)) }
         if (ok) _changes.tryEmit(child)
     }
+
+    /**
+     * 给用户看的是哪条对话:前台派活开的子对话(还藏着时)换成它所属的那条聊天,其余原样。
+     * 打开、切换、记住当前对话、侧栏「进行中」都只认这个,子对话不直接出现在界面上。
+     */
+    fun shownConversation(id: String): String =
+        if (hiddenDeskChild(id)) deskParent(id) ?: id else id
 
     /**
      * 子对话只在它的前台对话还在时藏起来(在前台对话里看):前台对话删掉了、或重启后从没存下来过,
