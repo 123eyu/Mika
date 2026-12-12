@@ -328,8 +328,8 @@ fun ChatDrawer(
             // 屏幕最底下一层淡淡的渐变,对话滑到玻璃附近慢慢变淡,不是一刀切断
             if (!searchMode) {
                 Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(96.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, c.bg.copy(alpha = 0.6f)))),
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(72.dp)
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, c.bg.copy(alpha = 0.75f)))),
                 )
             }
             DrawerBottomBar(
