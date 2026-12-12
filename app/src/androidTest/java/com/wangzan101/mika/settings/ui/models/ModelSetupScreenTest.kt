@@ -1,5 +1,6 @@
 package com.wangzan101.mika.settings.ui.models
 
+import com.wangzan101.mika.core.agent.ContextLimits
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -329,8 +330,10 @@ class ModelSetupScreenTest {
             save.assertIsNotEnabled()
         }
         window.performTextReplacement("1000000")
-        preview.assertTextContains("967000", substring = true)
-        for (invalid in listOf("499999", "980001", "+600000")) {
+        // 触发点、可填范围按和页面同一条规则算(窗口扣掉回复上限的预留,见 ContextLimits),预留改了测试不用跟着改数
+        val limits = ContextLimits.of(1_000_000)
+        preview.assertTextContains(limits.trigger.toString(), substring = true)
+        for (invalid in listOf((limits.minTrigger - 1).toString(), (limits.usable + 1).toString(), "+600000")) {
             trigger.performTextReplacement(invalid)
             save.assertIsNotEnabled()
         }
