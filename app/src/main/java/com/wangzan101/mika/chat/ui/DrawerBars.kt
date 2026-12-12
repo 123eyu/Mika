@@ -1,6 +1,9 @@
 package com.wangzan101.mika.chat.ui
 
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import dev.chrisbanes.haze.HazeState
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.DirectionalIcon
@@ -226,21 +229,24 @@ internal fun NavEntry(
     }
 }
 
-/** 侧栏右上角的设置:圆形齿轮按钮;有要处理的问题或有新版时右上角一个小红点。 */
+/** 侧栏右上角的设置:玻璃圆按钮,和底部「新对话」同一种材质、上下对齐;有要处理的问题或有新版时右上角一个小红点。 */
 @Composable
-internal fun SettingsButton(dot: Boolean, onClick: () -> Unit) {
+internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
     val c = MikaTheme.colors
     val label = stringResource(R.string.settings_title)
-    Box(
-        Modifier.size(46.dp).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-            .testTag("drawer-settings"),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(MikaIcons.Gear, label, Modifier.size(22.dp), tint = c.ink)
+    val source = remember { MutableInteractionSource() }
+    Box(contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
+                .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
+                .testTag("drawer-settings"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(MikaIcons.Gear, label, Modifier.size(20.dp), tint = c.ink)
+        }
         if (dot) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(12.dp)
+                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(12.dp)
                     .background(c.bg, CircleShape).padding(2.dp)
                     .background(c.bad, CircleShape).testTag("drawer-settings-dot"),
             )

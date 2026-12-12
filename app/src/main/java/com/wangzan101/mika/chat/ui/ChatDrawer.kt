@@ -1,6 +1,8 @@
 package com.wangzan101.mika.chat.ui
 
 
+import androidx.compose.foundation.layout.Spacer
+import com.wangzan101.mika.ui.components.SquircleShape
 import com.wangzan101.mika.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
@@ -50,6 +52,7 @@ import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.chat.ConversationSearch
 import com.wangzan101.mika.settings.Prerequisites
 import androidx.compose.ui.geometry.Rect
@@ -152,18 +155,21 @@ fun ChatDrawer(
             .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars))
             .testTag("drawer"),
     ) {
+        // 刊头:logo 和「Mika」是要看的,不加底,下面留空和功能列表分开;设置是要按的,做成玻璃圆,在底部「新对话」正上方
         Row(
-            // 齿轮按钮 46、图标 22,右边留 12,图标右边落在右线上
-            Modifier.fillMaxWidth().height(60.dp).padding(start = DrawerEdge, end = DrawerEdge - 12.dp),
+            Modifier.fillMaxWidth().height(68.dp).padding(start = DrawerEdge, end = DrawerRowOuter),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MikaLogo(32.dp, corner = 10.dp)
-            Text("Mika", Modifier.weight(1f), style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink)
+            MikaLogo(28.dp, shape = SquircleShape)
+            Spacer(Modifier.width(10.dp))
+            // 系统字、中等字重:「Mika」只是署名,不抢下面的功能
+            Text("Mika", style = MikaType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
+            Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
-            else SettingsButton(dot = aboutDot || !readiness(check).second, onClick = onSettings)
+            else SettingsButton(haze, dot = aboutDot || !readiness(check).second, onClick = onSettings)
         }
+        Spacer(Modifier.height(10.dp))
         // 用户自己的东西和常用功能;设置里只放配置
         val entries = listOf(
             DrawerEntry("saved", MikaIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),

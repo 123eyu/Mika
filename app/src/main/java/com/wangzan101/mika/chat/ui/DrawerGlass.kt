@@ -110,7 +110,7 @@ internal fun DrawerBottomBar(
  * 按下缩一点,松手带回弹。
  */
 @Composable
-private fun Modifier.glass(haze: HazeState, shape: Shape, interaction: InteractionSource): Modifier {
+internal fun Modifier.glass(haze: HazeState, shape: Shape, interaction: InteractionSource): Modifier {
     val c = MikaTheme.colors
     val dark = c.bg.luminance() < 0.5f
     val pressed by interaction.collectIsPressedAsState()
