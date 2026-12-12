@@ -100,7 +100,8 @@ internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit, onReaso
                 val reasoning = hasReasoningAction(ui, role)
                 val context = onContext != null && hasModelContextControl(ui, role)
                 if (reasoning || context) {
-                    Column(Modifier.padding(start = 70.dp, end = 16.dp)) {
+                    // 从文字处起排,和行的分隔线对齐
+                    Column(Modifier.padding(start = 60.dp, end = 16.dp)) {
                         Hairline(start = 0.dp)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             if (reasoning) ReasoningControl(ui, role, Modifier.weight(1f)) { onReasoning(role, it) }
