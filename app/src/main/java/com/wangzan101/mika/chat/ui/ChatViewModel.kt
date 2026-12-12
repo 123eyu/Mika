@@ -103,6 +103,8 @@ class ChatViewModel(
     internal val runState: (String) -> StateFlow<TaskState>? = { null },
     /** 该对话正在跑的任务自己的接管进度;主聊天的问题卡替正在办的一件事画接管按钮时用。 */
     internal val runStage: (String) -> StateFlow<Takeover.Stage>? = { null },
+    /** 该对话正在跑的任务实际做过的事(运行过程页同一份);前台派出的任务卡片按它列步骤。 */
+    internal val runActivities: (String) -> StateFlow<List<RunEvent.Activity>>? = { null },
     /** 任务结束后补上的记忆与技能提示,按运行编号。 */
     internal val runNotes: StateFlow<Map<String, RunNotes>> = MutableStateFlow(emptyMap()),
     internal val learning: LearningActions? = null,
