@@ -78,7 +78,7 @@ class ChatDrawerScrollTest {
         override fun decline(key: Int) {}
     }
 
-    // 侧栏功能列表的展开与否、顺序存在本机;别的测试展开过「全部功能」会把对话挤到下面,这里从默认状态开始
+    // 侧栏功能列表的展开与否、顺序存在本机;别的测试展开过「更多」会把对话挤到下面,这里从默认状态开始
     @Before fun resetDrawerNav() {
         context.getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE).edit().clear().commit()
     }

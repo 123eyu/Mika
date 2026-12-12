@@ -117,7 +117,7 @@ class ProjectDrawerUiTest {
         compose.waitForIdle()
     }
 
-    // 下面会展开「全部功能」,这个状态存在本机;前后都清掉,不影响别的侧栏测试
+    // 下面会展开「更多」,这个状态存在本机;前后都清掉,不影响别的侧栏测试
     @Before @After fun resetDrawerNav() {
         context.getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE).edit().clear().commit()
     }
@@ -126,7 +126,7 @@ class ProjectDrawerUiTest {
         val vm = vm()
         show(vm, drawerOpen = true)
 
-        // 没有项目时侧栏没有「项目」段;新建入口在「全部功能」里(收着就先展开)
+        // 没有项目时侧栏没有「项目」段;新建入口在「更多」里(收着就先展开)
         compose.onNodeWithTag("drawer-projects-new").assertDoesNotExist()
         if (compose.onAllNodesWithTag("drawer-new-project").fetchSemanticsNodes().isEmpty()) {
             compose.onNodeWithTag("drawer-all-features").performClick()
