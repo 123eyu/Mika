@@ -72,10 +72,11 @@ internal fun DrawerBottomBar(
     Row(
         modifier.fillMaxWidth()
             .then(if (searching) Modifier.background(c.bg) else Modifier)
-            .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 12.dp)
+            // 搜索框和新对话的外沿和当前对话的浅灰底一样宽
+            .padding(start = DrawerRowOuter, end = DrawerRowOuter, top = 8.dp, bottom = 12.dp)
             .testTag("drawer-bottom"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
     ) {
         if (canSearch) {
             val source = remember { MutableInteractionSource() }
@@ -95,12 +96,12 @@ internal fun DrawerBottomBar(
         } else {
             val source = remember { MutableInteractionSource() }
             Box(
-                Modifier.size(50.dp).glass(haze, CircleShape, source)
+                Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
                     .clickable(source, indication = null, role = Role.Button, onClickLabel = stringResource(R.string.chat_new), onClick = onNew)
                     .testTag("drawer-new"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(MikaIcons.New, stringResource(R.string.chat_new), Modifier.size(22.dp), tint = c.ink)
+                Icon(MikaIcons.New, stringResource(R.string.chat_new), Modifier.size(20.dp), tint = c.ink)
             }
         }
     }

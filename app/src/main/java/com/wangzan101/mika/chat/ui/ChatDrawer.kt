@@ -153,11 +153,12 @@ fun ChatDrawer(
             .testTag("drawer"),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(60.dp).padding(start = 22.dp, end = 8.dp),
+            // 齿轮按钮 46、图标 22,右边留 12,图标右边落在右线上
+            Modifier.fillMaxWidth().height(60.dp).padding(start = DrawerEdge, end = DrawerEdge - 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MikaLogo(34.dp, corner = 10.dp)
+            MikaLogo(32.dp, corner = 10.dp)
             Text("Mika", Modifier.weight(1f), style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink)
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
@@ -282,7 +283,7 @@ fun ChatDrawer(
                                         item("proj-empty-${group.project.id}") {
                                             Text(
                                                 stringResource(R.string.drawer_project_empty),
-                                                Modifier.padding(start = 36.dp, end = 20.dp, top = 2.dp, bottom = 6.dp),
+                                                Modifier.padding(start = ProjectContentStart, end = 20.dp, top = 2.dp, bottom = 6.dp),
                                                 style = MikaType.Hint, color = c.ink3,
                                             )
                                         }
@@ -290,7 +291,7 @@ fun ChatDrawer(
                                         items(group.rows, key = { "proj-${group.project.id}-${it.id}" }) {
                                             ConversationEntry(
                                                 it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
-                                                onToggleSelect = onToggleSelect,
+                                                onToggleSelect = onToggleSelect, indent = ProjectRowIndent,
                                             )
                                         }
                                     }

@@ -101,7 +101,7 @@ internal object DrawerNavPrefs {
     fun setOpen(context: Context, open: Boolean) = prefs(context).edit().putBoolean(OPEN, open).apply()
 }
 
-private val NavRowHeight = 48.dp
+private val NavRowHeight = DrawerNavRowHeight
 private val NavRowShape = RoundedCornerShape(24.dp)
 private const val TAP = 1
 private const val CANCEL = 2
@@ -217,7 +217,7 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
                     Modifier.fillMaxWidth().height(NavRowHeight)
                         .offset { IntOffset(0, if (lifted) dragY.roundToInt() else slot.roundToPx()) }
                         .zIndex(if (lifted) 1f else 0f)
-                        .padding(horizontal = 10.dp)
+                        .padding(horizontal = DrawerRowOuter)
                         .graphicsLayer {
                             val s = 1f + 0.035f * lift
                             scaleX = s
@@ -235,19 +235,19 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
                         )
                         .then(a11y)
                         .then(if (entry != null) Modifier.testTag(entry.tag) else Modifier.testTag("drawer-all-features"))
-                        .padding(horizontal = 14.dp),
+                        .padding(horizontal = DrawerRowInner),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DrawerIconGap),
                 ) {
                     if (entry != null) {
-                        Icon(entry.icon, null, Modifier.size(24.dp), tint = c.ink)
+                        Icon(entry.icon, null, Modifier.size(DrawerIconColumn), tint = c.ink)
                         Text(entry.label, Modifier.weight(1f), style = NavText, color = c.ink, maxLines = 1)
                         if (dragKey != null) Icon(MikaIcons.Grip, null, Modifier.size(20.dp), tint = c.ink3)
                     } else if (dragKey == null) {
                         val turn by animateFloatAsState(if (open) 90f else 0f, tween(250), label = "nav-chevron")
-                        Icon(MikaIcons.Apps, null, Modifier.size(24.dp), tint = c.ink)
+                        Icon(MikaIcons.Apps, null, Modifier.size(DrawerIconColumn), tint = c.ink)
                         Text(stringResource(R.string.drawer_all_features), Modifier.weight(1f), style = NavText, color = c.ink, maxLines = 1)
-                        DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(18.dp).rotate(turn), tint = c.ink3)
+                        DirectionalIcon(MikaIcons.Chevron, null, Modifier.size(14.dp).rotate(turn), tint = c.ink3)
                     } else {
                         // 拖动时分界线写清上下各是什么
                         Text("↑ " + stringResource(R.string.drawer_nav_pinned_hint), style = MikaType.Hint, color = c.ink3, maxLines = 1)
@@ -260,4 +260,5 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
     }
 }
 
-private val NavText = MikaType.Body.copy(fontSize = 16.sp)
+// 导航和对话同一档字,靠图标区分
+private val NavText = ConversationTitle

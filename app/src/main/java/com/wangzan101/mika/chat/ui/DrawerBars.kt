@@ -252,11 +252,11 @@ internal fun SettingsButton(dot: Boolean, onClick: () -> Unit) {
 @Composable
 internal fun RunningLabel(onScreens: () -> Unit) {
     val c = MikaTheme.colors
-    Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().padding(end = SectionActionEnd), verticalAlignment = Alignment.Bottom) {
         Box(Modifier.weight(1f)) { SectionLabel(stringResource(R.string.drawer_running)) }
         Row(
             Modifier.clip(NavShape).clickable(role = Role.Button, onClick = onScreens)
-                .padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 4.dp).testTag("drawer-screens"),
+                .padding(start = 10.dp, end = SectionActionInner, top = 8.dp, bottom = 4.dp).testTag("drawer-screens"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -267,10 +267,14 @@ internal fun RunningLabel(onScreens: () -> Unit) {
     }
 }
 
+// 段标题右边的小按钮(新建、后台屏):按下的浅灰底里留 6,字的右边落在右线上
+internal val SectionActionInner = 6.dp
+internal val SectionActionEnd = DrawerEdge - SectionActionInner
+
 @Composable
 internal fun SectionLabel(text: String) {
     Text(
-        text, Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 6.dp),
+        text, Modifier.padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
         style = SectionText, color = MikaTheme.colors.ink3,
     )
 }
