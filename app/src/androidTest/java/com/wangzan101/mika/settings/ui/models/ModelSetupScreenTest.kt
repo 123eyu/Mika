@@ -165,8 +165,9 @@ class ModelSetupScreenTest {
                 )
             }
         }
+        // 模型名和服务商在同一行副标题里(「tts-a · DeepSeek」)
         compose.onNodeWithTag("role-voice").performScrollTo()
-            .assertTextContains("tts-a").assertTextContains("DeepSeek").performClick()
+            .assertTextContains("tts-a", substring = true).assertTextContains("DeepSeek", substring = true).performClick()
         assertEquals(listOf("voice"), calls)
     }
 
