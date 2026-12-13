@@ -217,10 +217,6 @@
     <string name="settings_token_budget_custom">Custom token budget</string>
     <string name="settings_token_budget_apply">Use</string>
     <string name="settings_token_budget_invalid">Enter a whole number from %1$s to %2$s.</string>
-    <string name="settings_preferences">Preferences</string>
-    <string name="settings_capabilities">Capabilities</string>
-    <string name="settings_remote">Remote</string>
-    <string name="settings_system">System</string>
     <string name="settings_path_sidebar">Sidebar</string>
     <string name="settings_extensions">Extensions</string>
     <string name="settings_advanced_other">Other</string>

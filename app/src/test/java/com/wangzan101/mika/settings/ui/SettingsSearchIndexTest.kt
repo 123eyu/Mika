@@ -123,6 +123,16 @@ class SettingsSearchIndexTest {
         assertTrue(entries.filter { it.id !in sidebar }.none { it.path.firstOrNull() == com.wangzan101.mika.R.string.settings_path_sidebar })
     }
 
+    /** 首页不写组名,搜索路径也不写:路径里只有上级页(模型、高级、任务运行……)或「侧栏」。 */
+    @Test
+    fun pathsNeverNameHomeGroups() {
+        val groupNames = setOf("能力", "远程", "偏好", "系统", "数据与隐私")
+        for (e in entries) for (id in e.path) {
+            val text = ResFileTexts.chinese.string(id, emptyArray())
+            assertFalse("${e.id}: $text", text in groupNames)
+        }
+    }
+
     private companion object {
         val LANGUAGES = listOf(
             "values" to Locale.ENGLISH,

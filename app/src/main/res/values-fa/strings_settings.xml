@@ -215,10 +215,6 @@
     <string name="settings_token_budget_invalid">یک عدد صحیح از %1$s تا %2$s وارد کنید.</string>
     <string name="settings_token_budget_unlimited">بدون محدودیت</string>
     <string name="settings_show_task_cost">نمایش هزینه کار</string>
-    <string name="settings_preferences">ترجیحات</string>
-    <string name="settings_capabilities">توانایی‌ها</string>
-    <string name="settings_remote">از راه دور</string>
-    <string name="settings_system">سیستم</string>
     <string name="settings_path_sidebar">نوار کناری</string>
     <string name="settings_extensions">افزونه‌ها</string>
     <string name="settings_advanced_other">سایر</string>

@@ -595,7 +595,7 @@ internal fun SettingsContent(
 
         StatusSummary(check, onProblem)
 
-        GroupLabel(stringResource(R.string.settings_model))
+        // 首页不写组名:每一行的名字已经说清是什么,同类的放进一张卡,卡与卡之间留空(见 docs/dev/ui.md「其他页面」)
         GroupCard {
             ListRow(MikaIcons.Spark, stringResource(R.string.settings_model), first = true, onClick = onOpenModels) {
                 RowValue(mainModel ?: stringResource(R.string.settings_not_set))
@@ -605,8 +605,8 @@ internal fun SettingsContent(
         }
 
         // 侧栏放你打开来做事的入口(定时任务、小应用、文件……);Mika 在背后用、你偶尔来看和纠正的(记忆、技能、人格)在设置,见 docs/dev/ui.md「东西放哪」
-        // 能力:Mika 能做什么——操作手机(能碰哪些 App 在手机操作页里)、能读通知、能用 MCP 服务器的工具、学会的技能
-        GroupLabel(stringResource(R.string.settings_capabilities))
+        // Mika 能做什么——操作手机(能碰哪些 App 在手机操作页里)、能读通知、能用 MCP 服务器的工具、学会的技能
+        CardGap()
         GroupCard {
             ListRow(MikaIcons.Phone, stringResource(R.string.settings_phone_ops), first = true, onClick = onOpenPhoneOps) {
                 PhoneOpsPill(status)
@@ -629,8 +629,8 @@ internal fun SettingsContent(
             }
         }
 
-        // 远程:在手机外面找 Mika——聊天软件里发任务、电脑上的 AI 把事交给手机
-        GroupLabel(stringResource(R.string.settings_remote))
+        // 在手机外面找 Mika——聊天软件里发任务、电脑上的 AI 把事交给手机
+        CardGap()
         GroupCard {
             ListRow(MikaIcons.Chats, stringResource(R.string.messaging_channels_title), first = true, onClick = onOpenMessagingChannels) {
                 MessagingChannelsSummary(wechatState, telegramState, discord, slack)
@@ -643,10 +643,35 @@ internal fun SettingsContent(
             }
         }
 
-        GroupLabel(stringResource(R.string.settings_preferences))
+        // Mika 怎么对你:人格(行尾是现在在用的,主界面上没有别的地方显示它)、记忆(Mika 记得你什么)、做事的方式
+        CardGap()
         GroupCard {
-            ListRow(MikaIcons.Moon, stringResource(R.string.settings_during_work), first = true, onClick = onOpenDuringWork) { RowChevron() }
-            ListRow(MikaIcons.Ring, CapsuleSettingsCopy.TITLE, onClick = onOpenCapsule) {
+            onOpenPersonas?.let { open ->
+                val personas = (LocalContext.current.applicationContext as? com.wangzan101.mika.MikaApp)?.personas
+                ListRow(MikaIcons.Person, stringResource(R.string.persona_title), first = true, onClick = open) {
+                    if (personas != null) RowValue(personaSummaryValue(personas))
+                    RowChevron()
+                }
+            }
+            onOpenMemory?.let { open ->
+                ListRow(
+                    MikaIcons.Book, stringResource(R.string.memory_memory), first = onOpenPersonas == null, onClick = open,
+                    modifier = Modifier.testTag("settings-memory"),
+                ) {
+                    memorySummary?.let { RowValue(pluralStringResource(R.plurals.settings_memory_count, it.memories, it.memories)) }
+                    RowChevron()
+                }
+            }
+            ListRow(
+                MikaIcons.Moon, stringResource(R.string.settings_during_work), first = onOpenPersonas == null && onOpenMemory == null,
+                onClick = onOpenDuringWork,
+            ) { RowChevron() }
+        }
+
+        // 界面:悬浮胶囊、语言与外观、通知
+        CardGap()
+        GroupCard {
+            ListRow(MikaIcons.Ring, CapsuleSettingsCopy.TITLE, first = true, onClick = onOpenCapsule) {
                 RowValue(if (capsuleMode == CapsuleMode.Off) stringResource(R.string.state_turned_off) else CapsuleSettingsCopy.label(capsuleMode))
                 RowChevron()
             }
@@ -654,40 +679,34 @@ internal fun SettingsContent(
                 RowValue(languageLabel(language))
                 RowChevron()
             }
-            // 人格和语言、外观是一类:定 Mika 怎么表现的全局取值。行尾是现在在用的,主界面上没有别的地方显示它
-            onOpenPersonas?.let { open ->
-                val personas = (LocalContext.current.applicationContext as? com.wangzan101.mika.MikaApp)?.personas
-                ListRow(MikaIcons.Person, stringResource(R.string.persona_title), onClick = open) {
-                    if (personas != null) RowValue(personaSummaryValue(personas))
-                    RowChevron()
-                }
-            }
-            // 记忆是 Mika 记得的关于你的事:和人格一样是你自己的,放在人格下面
-            onOpenMemory?.let { open ->
-                ListRow(MikaIcons.Book, stringResource(R.string.memory_memory), onClick = open, modifier = Modifier.testTag("settings-memory")) {
-                    memorySummary?.let { RowValue(pluralStringResource(R.plurals.settings_memory_count, it.memories, it.memories)) }
-                    RowChevron()
-                }
-            }
             val (notifText, notifTone) = StatusCopy.notificationSummary(status.notificationOverview().summary)
             ListRow(MikaIcons.Bell, StatusCopy.NOTIFICATIONS, onClick = onOpenNotifications, modifier = Modifier.testTag("settings-notifications")) {
                 RowValue(notifText, notifTone)
             }
         }
 
-        GroupLabel(stringResource(R.string.settings_system))
+        CardGap()
         GroupCard {
             onOpenBackup?.let {
                 ListRow(MikaIcons.Data, stringResource(R.string.backup_title), first = true, onClick = it) { RowChevron() }
             }
-            ListRow(MikaIcons.More, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
-            ListRow(MikaIcons.Info, stringResource(R.string.settings_about), onClick = onOpenAbout) {
+            ListRow(MikaIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
+        }
+
+        // 关于不是设置(看版本、检查更新),单独一张卡放在最后
+        CardGap()
+        GroupCard {
+            ListRow(MikaIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {
                 TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
                 RowChevron()
             }
         }
     }
 }
+
+/** 首页卡与卡之间的空:没有组名,只靠这段空分开(卡片自己底下已有 8dp)。 */
+@Composable
+private fun CardGap() = Spacer(Modifier.height(12.dp))
 
 /**
  * 高级:只留真正高级的。扩展(插件、文件与计算环境、root)和其他(网络代理、开发者选项)。

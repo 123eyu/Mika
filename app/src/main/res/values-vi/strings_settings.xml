@@ -203,10 +203,6 @@
     <string name="settings_token_budget_custom">Ngân sách token tùy chỉnh</string>
     <string name="settings_token_budget_apply">Dùng</string>
     <string name="settings_token_budget_invalid">Nhập một số nguyên từ %1$s đến %2$s.</string>
-    <string name="settings_preferences">Tùy chọn</string>
-    <string name="settings_capabilities">Khả năng</string>
-    <string name="settings_remote">Từ xa</string>
-    <string name="settings_system">Hệ thống</string>
     <string name="settings_path_sidebar">Thanh bên</string>
     <string name="settings_extensions">Tiện ích mở rộng</string>
     <string name="settings_advanced_other">Khác</string>

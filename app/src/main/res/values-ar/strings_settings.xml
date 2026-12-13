@@ -208,10 +208,6 @@
     <string name="settings_token_budget_custom">ميزانية Token مخصصة</string>
     <string name="settings_token_budget_apply">استخدام</string>
     <string name="settings_token_budget_invalid">أدخل عددًا صحيحًا من %1$s إلى %2$s.</string>
-    <string name="settings_preferences">التفضيلات</string>
-    <string name="settings_capabilities">القدرات</string>
-    <string name="settings_remote">عن بُعد</string>
-    <string name="settings_system">النظام</string>
     <string name="settings_path_sidebar">الشريط الجانبي</string>
     <string name="settings_extensions">الإضافات</string>
     <string name="settings_advanced_other">أخرى</string>

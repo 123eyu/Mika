@@ -92,11 +92,9 @@ class SettingsScreenTest {
         home()
         // 一切正常时顶上不放状态卡
         compose.onNodeWithTag("settings-status").assertDoesNotExist()
-        for (g in listOf("模型", "能力", "远程", "偏好", "系统")) {
-            compose.onAllNodesWithText(g).onFirst().performScrollTo().assertIsDisplayed()
-        }
-        // 没有「数据与隐私」一组,也没有自动归档和保存操作截图
-        for (gone in listOf("数据与隐私", "自动归档对话", "保存操作截图")) compose.onAllNodesWithText(gone).assertCountEquals(0)
+        // 首页不写组名(「模型」只剩那一行本身),也没有自动归档和保存操作截图
+        compose.onAllNodesWithText("模型").assertCountEquals(1)
+        for (gone in listOf("能力", "远程", "偏好", "系统", "数据与隐私", "自动归档对话", "保存操作截图")) compose.onAllNodesWithText(gone).assertCountEquals(0)
         // 首页只显示模型、手机操作、通知和版本等常用状态。
         for (v in listOf("DeepSeek", "可用", "正常", "0.1.0")) {
             scrollTo(v)

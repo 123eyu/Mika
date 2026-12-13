@@ -204,10 +204,6 @@
     <string name="settings_token_budget_custom">Özel token bütçesi</string>
     <string name="settings_token_budget_apply">Kullan</string>
     <string name="settings_token_budget_invalid">%1$s ile %2$s arasında bir tam sayı girin.</string>
-    <string name="settings_preferences">Tercihler</string>
-    <string name="settings_capabilities">Yetenekler</string>
-    <string name="settings_remote">Uzaktan</string>
-    <string name="settings_system">Sistem</string>
     <string name="settings_path_sidebar">Kenar çubuğu</string>
     <string name="settings_extensions">Uzantılar</string>
     <string name="settings_advanced_other">Diğer</string>
