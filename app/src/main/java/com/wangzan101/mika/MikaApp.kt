@@ -25,7 +25,6 @@ import com.wangzan101.mika.cap.web.cdp.WebDevtools
 import com.wangzan101.mika.capsule.AppForeground
 import com.wangzan101.mika.capsule.CapsuleController
 import com.wangzan101.mika.chat.AndroidBranchWorkspace
-import com.wangzan101.mika.chat.AutoArchive
 import com.wangzan101.mika.chat.ConversationDeleter
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.chat.CurrentChat
@@ -853,8 +852,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         scope.launch(Dispatchers.IO) { com.wangzan101.mika.miniapp.NoticeFeedListener.sync(this@MikaApp) }
         // 先对一下设备时区,再排闹钟
         scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
-        // 自动归档:太久没新消息的对话收进归档(设置里开着才跑)
-        t.step("auto archive") { autoArchiveNow() }
         // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
         scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { MikaLog.w("MikaMcp", "cannot write USB script", it) } }
         // 上次导出写到一半被杀留下的空壳条目
@@ -890,25 +887,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
         val sinceProcessStart = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
         com.wangzan101.mika.diag.StartupReport.last = t.finish(sinceProcessStart).also { android.util.Log.i("MikaStartup", it.summary()) }
-    }
-
-    /**
-     * 按设置把太久没有新消息的对话收进归档:启动时跑一次,设置里改了天数也跑一次。
-     * 正在跑任务的对话和用户此刻在看的对话不动;之后再有新的一轮写进来会自动取消归档。
-     */
-    fun autoArchiveNow() {
-        val days = FeatureFlags.get(this).autoArchiveDays()
-        if (days <= 0) return
-        scope.launch(Dispatchers.IO) {
-            runCatching {
-                AutoArchive.run(
-                    conversations, days,
-                    running = taskState.activeConversations.value,
-                    currentId = (conversations.currentChat() as? CurrentChat.Open)?.id,
-                    isRunning = { it in taskState.activeConversations.value },
-                )
-            }.onFailure { MikaLog.w("MikaChat", "could not auto archive conversations", it) }
-        }
     }
 
     /** One-time legacy voice migration; builds the read-only snapshot without initializing [calls]. */

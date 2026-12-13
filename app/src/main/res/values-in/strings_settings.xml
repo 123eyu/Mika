@@ -203,18 +203,11 @@
     <string name="settings_token_budget_custom">Anggaran token kustom</string>
     <string name="settings_token_budget_apply">Pakai</string>
     <string name="settings_token_budget_invalid">Masukkan bilangan bulat dari %1$s sampai %2$s.</string>
-    <string name="settings_auto_archive">Arsipkan chat otomatis</string>
-    <string name="settings_auto_archive_hint">Chat tanpa pesan baru selama waktu yang dipilih dipindahkan ke arsip.</string>
-    <plurals name="settings_auto_archive_days">
-        <item quantity="other">%1$d hari</item>
-    </plurals>
     <string name="settings_preferences">Preferensi</string>
     <string name="settings_capabilities">Kemampuan</string>
     <string name="settings_remote">Jarak jauh</string>
-    <string name="settings_data_privacy">Data &amp; privasi</string>
     <string name="settings_system">Sistem</string>
     <string name="settings_path_sidebar">Bilah samping</string>
-    <string name="settings_keep_run_screens">Simpan tangkapan layar langkah</string>
     <string name="settings_extensions">Ekstensi</string>
     <string name="settings_advanced_other">Lainnya</string>
 

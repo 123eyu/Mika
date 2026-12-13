@@ -13,7 +13,6 @@ import com.wangzan101.mika.capsule.LaunchSlot
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
-import com.wangzan101.mika.chat.AutoArchive
 import com.wangzan101.mika.core.model.usage.ProactiveBudget
 import com.wangzan101.mika.core.model.usage.TokenBudgetLimits
 import com.wangzan101.mika.task.ParallelCapability
@@ -93,13 +92,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     /** 干活时屏幕保持常亮;一直开(Mika 内部定的,不给调)。 */
     fun keepScreenOn(): Boolean = true
 
-
-    /** 运行记录里是否保留读屏画面(screens 目录里的 JPG,明文存在 App 私有目录);关掉后新运行不再存,已有的删掉(#241)。 */
-    fun keepRunScreens(): Boolean = prefs.getBoolean(KEEP_RUN_SCREENS, true)
-
-    fun setKeepRunScreens(on: Boolean) {
-        prefs.edit().putBoolean(KEEP_RUN_SCREENS, on).apply()
-    }
 
     fun showTaskCost(): Boolean = prefs.getBoolean(SHOW_TASK_COST, false)
 
@@ -244,13 +236,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
      */
     fun pipOperate(): Boolean = true
 
-
-    /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭(默认)。 */
-    fun autoArchiveDays(): Int = prefs.getInt(AUTO_ARCHIVE_DAYS, 0).takeIf { it in AutoArchive.DAYS } ?: 0
-
-    fun setAutoArchiveDays(days: Int) {
-        prefs.edit().putInt(AUTO_ARCHIVE_DAYS, days.takeIf { it in AutoArchive.DAYS } ?: 0).commit()
-    }
 
     /** 主动能力(见 [com.wangzan101.mika.proactive.ProactiveRuntime]):读所选 App 的通知;默认关。 */
     fun proactive(): Boolean = prefs.getBoolean(PROACTIVE, false)
@@ -418,11 +403,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
             },
         )
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
-        private const val KEEP_RUN_SCREENS = "keep_run_screens"
         private const val SHOW_TASK_COST = "show_task_cost"
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
-        private const val AUTO_ARCHIVE_DAYS = "auto_archive_days"
         private const val PROACTIVE = "proactive"
         private const val PERSONA = "persona"
         private const val THEME_MODE = "theme_mode"

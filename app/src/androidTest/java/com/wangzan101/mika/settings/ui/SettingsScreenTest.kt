@@ -92,9 +92,11 @@ class SettingsScreenTest {
         home()
         // 一切正常时顶上不放状态卡
         compose.onNodeWithTag("settings-status").assertDoesNotExist()
-        for (g in listOf("模型", "能力", "远程", "偏好", "数据与隐私", "系统")) {
+        for (g in listOf("模型", "能力", "远程", "偏好", "系统")) {
             compose.onAllNodesWithText(g).onFirst().performScrollTo().assertIsDisplayed()
         }
+        // 没有「数据与隐私」一组,也没有自动归档和保存操作截图
+        for (gone in listOf("数据与隐私", "自动归档对话", "保存操作截图")) compose.onAllNodesWithText(gone).assertCountEquals(0)
         // 首页只显示模型、手机操作、通知和版本等常用状态。
         for (v in listOf("DeepSeek", "可用", "正常", "0.1.0")) {
             scrollTo(v)
@@ -110,7 +112,7 @@ class SettingsScreenTest {
                 onOpenCalls = {}, onOpenMessagingChannels = {}, onOpenProactive = {},
                 onOpenDuringWork = {}, capsuleMode = CapsuleMode.Always, onOpenCapsule = {}, onOpenNotifications = {},
                 onOpenBackup = {}, onOpenPersonas = {}, onOpenAdvanced = {},
-                versionName = "0.1.0", onOpenAbout = {}, autoArchiveDays = 7, onOpenAutoArchive = {},
+                versionName = "0.1.0", onOpenAbout = {},
             )
         }
         val staticCopy = listOf(
@@ -126,14 +128,13 @@ class SettingsScreenTest {
             "把个人助手设为 Mika 首屏",
             "记忆、技能、操作路线与网站登录",
             "把全部数据导出成一个 ZIP 文件，或从 ZIP 恢复",
-            "太久没有新消息的对话自动收进归档",
             "管理常用任务的名称和内容",
             "按应用设置禁用和屏幕分享许可",
             "默认关闭 · 本机可信配置",
             "扩展、网络、运行环境与维护",
         )
         for (text in staticCopy) compose.onAllNodesWithText(text).assertCountEquals(0)
-        for (value in listOf("DeepSeek", "可用", "正常", "7 天", "0.1.0")) {
+        for (value in listOf("DeepSeek", "可用", "正常", "0.1.0")) {
             scrollTo(value)
             compose.onNodeWithText(value).assertIsDisplayed()
         }
@@ -143,12 +144,12 @@ class SettingsScreenTest {
     fun homeRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         home(opened = opened)
-        // 首页:能力、远程、偏好、数据与隐私、系统;定时任务、文件这些打开来做事的在侧栏
-        // 技能在「能力」末尾(MCP 服务器后面),记忆是「数据与隐私」第一行;连接电脑在「远程」里接在消息渠道后面
-        for (t in listOf("模型", "手机操作", "读取通知", "MCP 服务器", "技能", "消息渠道", "连接电脑", "任务运行", "悬浮胶囊", "语言与外观", "通知", "记忆", "高级", "关于 Mika")) {
+        // 首页:能力、远程、偏好、系统;定时任务、文件这些打开来做事的在侧栏
+        // 技能在「能力」末尾(MCP 服务器后面),记忆在「偏好」里人格下面、通知上面;连接电脑在「远程」里接在消息渠道后面
+        for (t in listOf("模型", "手机操作", "读取通知", "MCP 服务器", "技能", "消息渠道", "连接电脑", "任务运行", "悬浮胶囊", "语言与外观", "记忆", "通知", "高级", "关于 Mika")) {
             homeRow(t).performClick()
         }
-        assertEquals(listOf("models", "phone", "proactive", "mcp", "skills", "messaging", "computer", "work", "capsule", "language", "notifications", "memory", "advanced", "about"), opened)
+        assertEquals(listOf("models", "phone", "proactive", "mcp", "skills", "messaging", "computer", "work", "capsule", "language", "memory", "notifications", "advanced", "about"), opened)
         // 技能写有几个,记忆写有几条
         compose.onNodeWithText("3 个").assertExists()
         compose.onNodeWithText("12 条").assertExists()

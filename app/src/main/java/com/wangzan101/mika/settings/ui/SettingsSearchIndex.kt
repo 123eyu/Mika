@@ -16,7 +16,6 @@ internal object SettingsSearchIndex {
     private val CAPABILITIES = R.string.settings_capabilities
     private val REMOTE = R.string.settings_remote
     private val PREFERENCES = R.string.settings_preferences
-    private val DATA = R.string.settings_data_privacy
     private val SYSTEM = R.string.settings_system
     private val ADVANCED = R.string.settings_advanced
     /** 侧栏功能列表里的功能不在设置里,搜索照样能找到,位置写「侧栏」。 */
@@ -104,8 +103,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("personas", SettingsDestination.Personas, R.string.persona_title, listOf(PREFERENCES), SettingsRequirement.Personas),
         SettingsSearchEntry("notifications", SettingsDestination.Notifications, R.string.notifications_title, listOf(PREFERENCES)),
 
-        SettingsSearchEntry("backup", Page(SettingsPage.Backup), R.string.backup_title, listOf(DATA)),
-        SettingsSearchEntry("auto_archive", SettingsDestination.AutoArchive, R.string.settings_auto_archive, listOf(DATA)),
+        SettingsSearchEntry("backup", Page(SettingsPage.Backup), R.string.backup_title, listOf(SYSTEM)),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, listOf(SYSTEM)),
         SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), R.string.mcp_title, listOf(REMOTE)),
@@ -113,7 +111,7 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.ComputerAccess, SettingsFocusKey.REMOTE_DEVICE_ACCESS, R.string.device_access_title, listOf(REMOTE, R.string.mcp_title)),
         SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), R.string.mcp_servers_title, listOf(CAPABILITIES), SettingsRequirement.McpServers),
         SettingsSearchEntry("skills", SettingsDestination.Skills, R.string.memory_skills, listOf(CAPABILITIES), SettingsRequirement.Memory),
-        SettingsSearchEntry("memory", SettingsDestination.Memory, R.string.memory_memory, listOf(DATA), SettingsRequirement.Memory),
+        SettingsSearchEntry("memory", SettingsDestination.Memory, R.string.memory_memory, listOf(PREFERENCES), SettingsRequirement.Memory),
         SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), R.string.plugins_title, listOf(ADVANCED, R.string.settings_extensions)),
         SettingsSearchEntry("root", Page(SettingsPage.Root), R.string.phone_root_group, listOf(ADVANCED, R.string.settings_extensions), SettingsRequirement.Root),
         SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), R.string.env_vars_title, listOf(ADVANCED, R.string.settings_extensions, R.string.plugins_title)),

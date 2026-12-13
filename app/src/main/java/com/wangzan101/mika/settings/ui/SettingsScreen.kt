@@ -91,7 +91,6 @@ import com.wangzan101.mika.calls.ui.CallSettingsScreen
 import com.wangzan101.mika.capsule.ui.CapsuleEntriesScreen
 import com.wangzan101.mika.capsule.ui.CapsuleScreen
 import com.wangzan101.mika.capsule.ui.CapsuleSettingsCopy
-import com.wangzan101.mika.chat.ui.AutoArchiveDialog
 import com.wangzan101.mika.files.ui.DeviceDirectoriesScreen
 import com.wangzan101.mika.mcp.ui.McpScreen
 import com.wangzan101.mika.mcp.ui.McpServersScreen
@@ -217,8 +216,6 @@ fun SettingsScreen(
     var showTaskCost by remember { mutableStateOf(flags.showTaskCost()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
     var tokenBudget by remember { mutableStateOf(flags.taskTokenBudget()) }
-    var autoArchiveDays by remember { mutableStateOf(flags.autoArchiveDays()) }
-    var editingAutoArchive by remember { mutableStateOf(false) }
     val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
     var capsuleIdleOpacity by remember { mutableStateOf(flags.capsuleIdleOpacity()) }
     var capsuleCardScale by remember { mutableStateOf(flags.capsuleCardScale()) }
@@ -300,7 +297,6 @@ fun SettingsScreen(
             SettingsDestination.Notifications -> fix(notificationsFix(status))
             SettingsDestination.Memory -> onOpenMemory?.invoke()
             SettingsDestination.Skills -> onOpenSkills?.invoke()
-            SettingsDestination.AutoArchive -> editingAutoArchive = true
             SettingsDestination.Proxy -> editingProxy = true
             SettingsDestination.About -> onOpenAbout()
         }
@@ -336,8 +332,6 @@ fun SettingsScreen(
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
             onOpenNotifications = { fix(notificationsFix(status)) },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
-            autoArchiveDays = autoArchiveDays,
-            onOpenAutoArchive = { editingAutoArchive = true },
             onOpenBackup = { page = SettingsPage.Backup },
             onOpenPersonas = onOpenPersonas,
             onOpenAdvanced = { page = SettingsPage.Advanced },
@@ -530,19 +524,6 @@ fun SettingsScreen(
         )
     }
 
-    if (editingAutoArchive) {
-        AutoArchiveDialog(
-            current = autoArchiveDays,
-            onPick = { days ->
-                flags.setAutoArchiveDays(days)
-                autoArchiveDays = days
-                editingAutoArchive = false
-                // 选完马上按新设置跑一次,老对话立刻进归档
-                (context.applicationContext as com.wangzan101.mika.MikaApp).autoArchiveNow()
-            },
-            onDismiss = { editingAutoArchive = false },
-        )
-    }
 }
 
 /** 不带状态的设置首页,便于测试。首页只列常用入口,高级能力统一从 [onOpenAdvanced] 进入。 */
@@ -593,8 +574,6 @@ internal fun SettingsContent(
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
     /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭。 */
-    autoArchiveDays: Int = 0,
-    onOpenAutoArchive: () -> Unit = {},
     /** 顶上搜索框里的字;非空时这一页换成搜索结果,返回键先清空它。状态由切页的一方持有,从结果点进子页再回来还在。 */
     searchQuery: String = "",
     onSearchQuery: (String) -> Unit = {},
@@ -683,52 +662,25 @@ internal fun SettingsContent(
                     RowChevron()
                 }
             }
+            // 记忆是 Mika 记得的关于你的事:和人格一样是你自己的,放在人格下面
+            onOpenMemory?.let { open ->
+                ListRow(MikaIcons.Book, stringResource(R.string.memory_memory), onClick = open, modifier = Modifier.testTag("settings-memory")) {
+                    memorySummary?.let { RowValue(pluralStringResource(R.plurals.settings_memory_count, it.memories, it.memories)) }
+                    RowChevron()
+                }
+            }
             val (notifText, notifTone) = StatusCopy.notificationSummary(status.notificationOverview().summary)
             ListRow(MikaIcons.Bell, StatusCopy.NOTIFICATIONS, onClick = onOpenNotifications, modifier = Modifier.testTag("settings-notifications")) {
                 RowValue(notifText, notifTone)
             }
         }
 
-        GroupLabel(stringResource(R.string.settings_data_privacy))
-        GroupCard {
-            // 记忆是 Mika 存下的关于你的东西:和备份、截图一样是你的数据
-            onOpenMemory?.let { open ->
-                ListRow(MikaIcons.Book, stringResource(R.string.memory_memory), first = true, onClick = open, modifier = Modifier.testTag("settings-memory")) {
-                    memorySummary?.let { RowValue(pluralStringResource(R.plurals.settings_memory_count, it.memories, it.memories)) }
-                    RowChevron()
-                }
-            }
-            onOpenBackup?.let {
-                ListRow(MikaIcons.Data, stringResource(R.string.backup_title), first = onOpenMemory == null, onClick = it) { RowChevron() }
-            }
-            ListRow(
-                MikaIcons.Archive,
-                stringResource(R.string.settings_auto_archive),
-                first = onOpenBackup == null && onOpenMemory == null,
-                onClick = onOpenAutoArchive,
-            ) {
-                RowValue(
-                    if (autoArchiveDays <= 0) stringResource(R.string.state_off)
-                    else pluralStringResource(R.plurals.settings_auto_archive_days, autoArchiveDays, autoArchiveDays),
-                )
-                RowChevron()
-            }
-            val runContext = LocalContext.current
-            var keepScreens by remember { mutableStateOf(FeatureFlags.get(runContext).keepRunScreens()) }
-            val setKeepScreens: (Boolean) -> Unit = { on ->
-                keepScreens = on
-                FeatureFlags.get(runContext).setKeepRunScreens(on)
-                if (!on) Thread { RunStore(runContext).clearScreens() }.start()
-            }
-            ListRow(
-                MikaIcons.PhotoCamera, stringResource(R.string.settings_keep_run_screens),
-                onClick = { setKeepScreens(!keepScreens) },
-            ) { MikaSwitch(keepScreens, setKeepScreens, Modifier.testTag("keep-run-screens")) }
-        }
-
         GroupLabel(stringResource(R.string.settings_system))
         GroupCard {
-            ListRow(MikaIcons.More, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
+            onOpenBackup?.let {
+                ListRow(MikaIcons.Data, stringResource(R.string.backup_title), first = true, onClick = it) { RowChevron() }
+            }
+            ListRow(MikaIcons.More, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
             ListRow(MikaIcons.Info, stringResource(R.string.settings_about), onClick = onOpenAbout) {
                 TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
                 RowChevron()

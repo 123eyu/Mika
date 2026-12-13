@@ -205,20 +205,11 @@
     <string name="settings_token_budget_custom">Orçamento de tokens personalizado</string>
     <string name="settings_token_budget_apply">Usar</string>
     <string name="settings_token_budget_invalid">Digite um número inteiro de %1$s a %2$s.</string>
-    <string name="settings_auto_archive">Arquivar conversas automaticamente</string>
-    <string name="settings_auto_archive_hint">As conversas sem mensagens novas pelo tempo escolhido vão para o arquivo.</string>
-    <plurals name="settings_auto_archive_days">
-        <item quantity="one">%1$d dia</item>
-        <item quantity="many">%1$d dias</item>
-        <item quantity="other">%1$d dias</item>
-    </plurals>
     <string name="settings_preferences">Preferências</string>
     <string name="settings_capabilities">Recursos</string>
     <string name="settings_remote">Remoto</string>
-    <string name="settings_data_privacy">Dados e privacidade</string>
     <string name="settings_system">Sistema</string>
     <string name="settings_path_sidebar">Barra lateral</string>
-    <string name="settings_keep_run_screens">Salvar capturas dos passos</string>
     <string name="settings_extensions">Extensões</string>
     <string name="settings_advanced_other">Outros</string>
 

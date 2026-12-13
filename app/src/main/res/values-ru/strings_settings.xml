@@ -206,21 +206,11 @@
     <string name="settings_token_budget_custom">Свой бюджет токенов</string>
     <string name="settings_token_budget_apply">Использовать</string>
     <string name="settings_token_budget_invalid">Введите целое число от %1$s до %2$s.</string>
-    <string name="settings_auto_archive">Автоархивация чатов</string>
-    <string name="settings_auto_archive_hint">Чаты, в которых не было новых сообщений выбранное время, перемещаются в архив.</string>
-    <plurals name="settings_auto_archive_days">
-        <item quantity="one">%1$d день</item>
-        <item quantity="few">%1$d дня</item>
-        <item quantity="many">%1$d дней</item>
-        <item quantity="other">%1$d дня</item>
-    </plurals>
     <string name="settings_preferences">Настройки</string>
     <string name="settings_capabilities">Возможности</string>
     <string name="settings_remote">Удалённо</string>
-    <string name="settings_data_privacy">Данные и конфиденциальность</string>
     <string name="settings_system">Система</string>
     <string name="settings_path_sidebar">Боковая панель</string>
-    <string name="settings_keep_run_screens">Сохранять снимки шагов</string>
     <string name="settings_extensions">Расширения</string>
     <string name="settings_advanced_other">Прочее</string>
 

@@ -301,17 +301,6 @@
     <issue
         id="ApplySharedPref"
         message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="        prefs.edit().putInt(AUTO_ARCHIVE_DAYS, days.takeIf { it in AutoArchive.DAYS } ?: 0).commit()"
-        errorLine2="                                                                                            ~~~~~~~~">
-        <location
-            file="src/main/java/com/wangzan101/mika/settings/FeatureFlags.kt"
-            line="362"
-            column="93"/>
-    </issue>
-
-    <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
         errorLine1="        prefs.edit().putBoolean(PROACTIVE, on).commit()"
         errorLine2="                                               ~~~~~~~~">
         <location
