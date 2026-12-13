@@ -150,6 +150,7 @@
     <string name="skin_accent_follow_sub">이미지의 주된 색을 위에서 고른 강조 색상 대신 써요. 뚜렷한 색이 없으면 그대로예요</string>
     <string name="settings_work_group_operating">작업 중</string>
     <string name="settings_work_group_more">더보기</string>
+    <string name="settings_work_advanced_sub">조작 중 화면과 음소거, 조작 속도 등</string>
     <string name="settings_usage_limits">사용량 및 한도</string>
     <string name="settings_usage_limits_sub">단계 수, 시간, 토큰, 파일 크기</string>
     <string name="settings_step_limit">작업당 단계 상한</string>

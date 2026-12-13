@@ -215,6 +215,7 @@
     <string name="voice_name">Giọng nói</string>
     <string name="voice_speed">Tốc độ</string>
     <string name="voice_streaming">Phát trực tuyến</string>
+    <string name="voice_advanced_sub">Dự phòng, phát trực tuyến, lưu âm thanh, v.v.</string>
     <string name="voice_streaming_note">Yêu cầu nhà cung cấp tương thích và tốc độ 1×.</string>
     <string name="voice_auto_read">Đọc to mọi câu trả lời</string>
     <string name="voice_speak_tool">Cho phép Mika tự nói</string>
@@ -344,5 +345,5 @@
     <string name="models_advanced_failover">Khi mô hình gặp lỗi</string>
     <string name="models_advanced_note">Mika vẫn hoạt động tốt mà không cần thay đổi gì ở đây.</string>
     <string name="models_advanced_reasoning">Mức độ suy luận</string>
-    <string name="models_group_web">Web</string>
+    <string name="models_group_web">Trực tuyến</string>
 </resources>

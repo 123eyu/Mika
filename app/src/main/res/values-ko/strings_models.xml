@@ -213,6 +213,7 @@
     <string name="voice_name">음성</string>
     <string name="voice_speed">읽기 속도</string>
     <string name="voice_streaming">스트리밍 재생</string>
+    <string name="voice_advanced_sub">대체 모델, 스트리밍 재생, 오디오 저장 등</string>
     <string name="voice_streaming_note">스트리밍을 지원하는 제공업체와 1.0배속이 필요합니다.</string>
     <string name="voice_auto_read">모든 답변을 자동으로 읽어 주기</string>
     <string name="voice_speak_tool">Mika가 스스로 말하도록 허용</string>

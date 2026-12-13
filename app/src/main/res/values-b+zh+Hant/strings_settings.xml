@@ -150,6 +150,7 @@
     <string name="skin_accent_follow_sub">用圖上的主色代替上面選的強調色；圖上沒有明顯顏色時照舊</string>
     <string name="settings_work_group_operating">操作時</string>
     <string name="settings_work_group_more">更多</string>
+    <string name="settings_work_advanced_sub">操作時的亮屏和靜音、操作節奏等</string>
     <string name="settings_usage_limits">用量和上限</string>
     <string name="settings_usage_limits_sub">步數、時長、Token、檔案大小</string>
     <string name="settings_step_limit">每個任務的步數上限</string>

@@ -215,6 +215,7 @@
     <string name="voice_name">ボイス</string>
     <string name="voice_speed">読み上げ速度</string>
     <string name="voice_streaming">ストリーミング再生</string>
+    <string name="voice_advanced_sub">バックアップ、ストリーミング再生、音声の保存など</string>
     <string name="voice_streaming_note">対応サービスと 1.0 倍速が必要です。</string>
     <string name="voice_auto_read">回答をすべて自動で読み上げる</string>
     <string name="voice_speak_tool">Mika が自分から話すことを許可</string>

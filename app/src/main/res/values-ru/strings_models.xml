@@ -230,6 +230,7 @@
     <string name="voice_name">Голос</string>
     <string name="voice_speed">Скорость</string>
     <string name="voice_streaming">Потоковое воспроизведение</string>
+    <string name="voice_advanced_sub">Резерв, потоковое воспроизведение, сохранение аудио и прочее</string>
     <string name="voice_streaming_note">Нужен совместимый поставщик и скорость 1×.</string>
     <string name="voice_auto_read">Читать вслух каждый ответ</string>
     <string name="voice_speak_tool">Разрешить Mika говорить по своей инициативе</string>

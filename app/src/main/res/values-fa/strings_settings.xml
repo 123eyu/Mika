@@ -165,6 +165,7 @@
     <string name="skin_accent_follow_sub">اگر تصویر رنگ غالبی داشته باشد، به جای رنگ تأکیدی بالا از آن استفاده می‌شود</string>
     <string name="settings_work_group_operating">هنگام کار</string>
     <string name="settings_work_group_more">بیشتر</string>
+    <string name="settings_work_advanced_sub">صفحه و صدا هنگام کار، سرعت کار و موارد دیگر</string>
     <string name="settings_usage_limits">مصرف و محدودیت‌ها</string>
     <string name="settings_usage_limits_sub">گام‌ها، زمان، توکن، اندازهٔ فایل</string>
     <string name="settings_step_limit">محدودیت مراحل هر کار</string>

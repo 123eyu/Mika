@@ -213,6 +213,7 @@
     <string name="voice_name">Suara</string>
     <string name="voice_speed">Kecepatan</string>
     <string name="voice_streaming">Pemutaran streaming</string>
+    <string name="voice_advanced_sub">Cadangan, pemutaran streaming, simpan audio, dan lainnya</string>
     <string name="voice_streaming_note">Perlu penyedia yang kompatibel dan kecepatan 1×.</string>
     <string name="voice_auto_read">Bacakan setiap jawaban</string>
     <string name="voice_speak_tool">Izinkan Mika bicara atas kemauannya sendiri</string>
@@ -343,5 +344,5 @@
     <string name="models_advanced_failover">Saat model gagal</string>
     <string name="models_advanced_note">Mika tetap berjalan baik tanpa mengubah apa pun di sini.</string>
     <string name="models_advanced_reasoning">Tingkat berpikir</string>
-    <string name="models_group_web">Web</string>
+    <string name="models_group_web">Internet</string>
 </resources>

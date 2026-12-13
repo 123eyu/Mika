@@ -215,6 +215,7 @@
     <string name="voice_name">音色</string>
     <string name="voice_speed">語速</string>
     <string name="voice_streaming">串流播放</string>
+    <string name="voice_advanced_sub">備援、串流播放、儲存音訊等</string>
     <string name="voice_streaming_note">需要服務供應商支援串流音訊，語速為 1.0。</string>
     <string name="voice_auto_read">每則回答自動朗讀</string>
     <string name="voice_speak_tool">允許 Mika 主動說話</string>

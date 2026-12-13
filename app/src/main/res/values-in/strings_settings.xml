@@ -150,6 +150,7 @@
     <string name="skin_accent_follow_sub">Memakai warna utama gambar sebagai ganti warna aksen di atas, jika ada</string>
     <string name="settings_work_group_operating">Saat bekerja</string>
     <string name="settings_work_group_more">Lainnya</string>
+    <string name="settings_work_advanced_sub">Layar dan suara saat mengoperasikan, tempo, dan lainnya</string>
     <string name="settings_usage_limits">Penggunaan dan batas</string>
     <string name="settings_usage_limits_sub">Langkah, waktu, token, ukuran file</string>
     <string name="settings_step_limit">Batas langkah per tugas</string>

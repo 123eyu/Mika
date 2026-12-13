@@ -170,6 +170,7 @@
     <string name="skin_accent_follow_sub">يستخدم اللون الرئيسي في الصورة بدل لون التمييز أعلاه، إن وُجد</string>
     <string name="settings_work_group_operating">أثناء العمل</string>
     <string name="settings_work_group_more">المزيد</string>
+    <string name="settings_work_advanced_sub">الشاشة والصوت أثناء التشغيل، وتيرة التشغيل وغيرها</string>
     <string name="settings_usage_limits">الاستخدام والحدود</string>
     <string name="settings_usage_limits_sub">الخطوات والوقت والرموز وحجم الملفات</string>
     <string name="settings_step_limit">حد الخطوات لكل مهمة</string>

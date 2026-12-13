@@ -408,9 +408,10 @@ fun SettingsScreen(
             onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
             folders = remember { deviceDirectories.directories().map { it.name } },
             onOpenFolders = { page = SettingsPage.DeviceDirectories },
-            keepOnline = { KeepOnlineSection() },
+            onOpenAdvanced = { page = SettingsPage.PhoneOpsAdvanced },
             scrollState = pageScrolls.of(SettingsPage.PhoneOps),
         )
+        SettingsPage.PhoneOpsAdvanced -> PhoneOpsAdvancedScreen(onBack = back, scrollState = pageScrolls.of(SettingsPage.PhoneOpsAdvanced)) { KeepOnlineSection() }
         SettingsPage.Helper -> {
             // 打开这一页时把「用电脑启动」的脚本备好(助手不在时带新口令),和设置向导一样
             LaunchedEffect(Unit) { shellManager.usbScript.refresh() }
@@ -440,20 +441,25 @@ fun SettingsScreen(
         SettingsPage.Calls -> CallSettingsScreen((context.applicationContext as com.wangzan101.mika.MikaApp).calls, onBack = back, onOpenVoiceCatalog = onOpenVoiceCatalog)
         SettingsPage.Notifications -> NotificationsScreen(status, onFix = ::fix, onBack = back)
         SettingsPage.DuringWork -> DuringWorkScreen(
+            onBack = back,
+            autonomous = autonomous, onAutonomous = onAutonomous,
+            pocketGuard = pocketGuard, onPocketGuard = { pocketPrefs.edit().putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, it).apply(); pocketGuard = it },
+            pocketCompletionLock = pocketCompletionLock, onPocketCompletionLock = { pocketPrefs.edit().putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, it).apply(); pocketCompletionLock = it },
+            onOpenUsageLimits = { page = SettingsPage.UsageLimits },
+            onOpenAdvanced = { page = SettingsPage.DuringWorkAdvanced },
+            deviceAccess = (context.applicationContext as com.wangzan101.mika.MikaApp).deviceAccess.settings,
+            scrollState = pageScrolls.of(SettingsPage.DuringWork),
+        )
+        SettingsPage.DuringWorkAdvanced -> DuringWorkAdvancedScreen(
             keepScreenOn, onKeepScreenOn = { flags.setKeepScreenOn(it); keepScreenOn = it },
             muteTarget, onMuteTarget = { flags.setMuteTarget(it); muteTarget = it },
             parallel, onParallelMax = { flags.setParallelMax(it); parallelMax = it }, onBack = back,
-            autonomous = autonomous, onAutonomous = onAutonomous,
             animationsOff = animationsOff, onAnimationsOff = { flags.setAnimationsOffInTasks(it); animationsOff = it },
             operatingPace = operatingPace, onOperatingPace = { flags.setOperatingPace(it); operatingPace = it },
-            pocketGuard = pocketGuard, onPocketGuard = { pocketPrefs.edit().putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, it).apply(); pocketGuard = it },
-            pocketCompletionLock = pocketCompletionLock, onPocketCompletionLock = { pocketPrefs.edit().putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, it).apply(); pocketCompletionLock = it },
             pipOperate = pipOperate, onPipOperate = { flags.setPipOperate(it); pipOperate = it },
             externalSchedule = externalSchedule, onExternalSchedule = { flags.setExternalSchedule(it); externalSchedule = it },
             onOpenAppPace = { page = SettingsPage.AppPace },
-            onOpenUsageLimits = { page = SettingsPage.UsageLimits },
-            deviceAccess = (context.applicationContext as com.wangzan101.mika.MikaApp).deviceAccess.settings,
-            scrollState = pageScrolls.of(SettingsPage.DuringWork),
+            scrollState = pageScrolls.of(SettingsPage.DuringWorkAdvanced),
         )
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, flags, onBack = back)
         SettingsPage.UsageLimits -> UsageLimitsScreen(

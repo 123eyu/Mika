@@ -150,6 +150,7 @@
     <string name="skin_accent_follow_sub">画像の主な色を上で選んだアクセントカラーの代わりに使います（はっきりした色がない画像では従来どおり）</string>
     <string name="settings_work_group_operating">操作中</string>
     <string name="settings_work_group_more">その他</string>
+    <string name="settings_work_advanced_sub">操作中の画面とミュート、操作ペースなど</string>
     <string name="settings_usage_limits">使用量と上限</string>
     <string name="settings_usage_limits_sub">ステップ数、時間、トークン、ファイルサイズ</string>
     <string name="settings_step_limit">タスクごとのステップ上限</string>

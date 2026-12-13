@@ -154,6 +154,7 @@
     <string name="skin_accent_follow_sub">Yukarıdaki vurgu rengi yerine, varsa görüntüdeki ana rengi kullanır</string>
     <string name="settings_work_group_operating">Çalışırken</string>
     <string name="settings_work_group_more">Daha fazla</string>
+    <string name="settings_work_advanced_sub">Çalışırken ekran ve ses, tempo ve diğerleri</string>
     <string name="settings_usage_limits">Kullanım ve sınırlar</string>
     <string name="settings_usage_limits_sub">Adım, süre, token, dosya boyutu</string>
     <string name="settings_step_limit">Görev başına adım sınırı</string>

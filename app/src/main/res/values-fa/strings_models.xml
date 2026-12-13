@@ -220,6 +220,7 @@
     <string name="voice_name">صدا</string>
     <string name="voice_speed">سرعت</string>
     <string name="voice_streaming">پخش جریانی</string>
+    <string name="voice_advanced_sub">پشتیبان، پخش جریانی، ذخیرهٔ صدا و موارد دیگر</string>
     <string name="voice_streaming_note">به ارائه‌دهندهٔ سازگار و سرعت ۱× نیاز دارد.</string>
     <string name="voice_auto_read">خواندن همهٔ پاسخ‌ها با صدای بلند</string>
     <string name="voice_speak_tool">به Mika اجازه بدهید خودش حرف بزند</string>

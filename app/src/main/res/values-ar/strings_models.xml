@@ -240,6 +240,7 @@
     <string name="voice_name">الصوت</string>
     <string name="voice_speed">السرعة</string>
     <string name="voice_streaming">التشغيل المتدفق</string>
+    <string name="voice_advanced_sub">البدائل، التشغيل المتدفق، حفظ الصوت وغيرها</string>
     <string name="voice_streaming_note">يتطلب مزودًا يدعم البث وسرعة تشغيل 1×.</string>
     <string name="voice_auto_read">قراءة كل رد بصوت عالٍ</string>
     <string name="voice_speak_tool">السماح لـ Mika بالتحدث من تلقاء نفسه</string>

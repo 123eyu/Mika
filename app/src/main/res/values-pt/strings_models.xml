@@ -223,6 +223,7 @@
     <string name="voice_name">Voz</string>
     <string name="voice_speed">Velocidade</string>
     <string name="voice_streaming">Reprodução em streaming</string>
+    <string name="voice_advanced_sub">Reserva, reprodução em streaming, salvar áudio e mais</string>
     <string name="voice_streaming_note">Requer um provedor compatível e velocidade de 1×.</string>
     <string name="voice_auto_read">Ler todas as respostas em voz alta</string>
     <string name="voice_speak_tool">Permitir que o Mika fale por conta própria</string>
@@ -353,5 +354,5 @@
     <string name="models_advanced_failover">Quando um modelo falha</string>
     <string name="models_advanced_note">O Mika funciona bem sem mudar nada aqui.</string>
     <string name="models_advanced_reasoning">Nível de raciocínio</string>
-    <string name="models_group_web">Web</string>
+    <string name="models_group_web">Internet</string>
 </resources>

@@ -158,6 +158,7 @@
     <string name="skin_accent_follow_sub">Usa el color principal de la imagen en lugar del color de énfasis de arriba, si lo tiene</string>
     <string name="settings_work_group_operating">Mientras trabaja</string>
     <string name="settings_work_group_more">Más</string>
+    <string name="settings_work_advanced_sub">Pantalla y sonido al operar, ritmo y más</string>
     <string name="settings_usage_limits">Uso y límites</string>
     <string name="settings_usage_limits_sub">Pasos, tiempo, tokens, tamaño de archivo</string>
     <string name="settings_step_limit">Límite de pasos por tarea</string>

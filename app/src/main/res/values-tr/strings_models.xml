@@ -220,6 +220,7 @@
     <string name="voice_name">Ses</string>
     <string name="voice_speed">Hız</string>
     <string name="voice_streaming">Akışlı oynatma</string>
+    <string name="voice_advanced_sub">Yedek, akışlı oynatma, sesi kaydetme ve diğerleri</string>
     <string name="voice_streaming_note">Uyumlu bir sağlayıcı ve 1× oynatma hızı gerekir.</string>
     <string name="voice_auto_read">Her yanıtı sesli oku</string>
     <string name="voice_speak_tool">Mika\'nın kendi kendine konuşmasına izin ver</string>
@@ -347,5 +348,5 @@
     <string name="models_advanced_failover">Model başarısız olursa</string>
     <string name="models_advanced_note">Burada hiçbir şeyi değiştirmeden de Mika sorunsuz çalışır.</string>
     <string name="models_advanced_reasoning">Düşünme çabası</string>
-    <string name="models_group_web">Web</string>
+    <string name="models_group_web">İnternet</string>
 </resources>
