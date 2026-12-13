@@ -405,13 +405,17 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         /**
          * 提速开关默认值的升级,按先后各做一次(键记下做过没有):v2 打开分级读屏、连续操作、按需看图;
          * v3 打开经验回放(学习改看结局判定之后路线才记得下来);v4 打开大小模型分工(没配轻量模型时空转,配了就省钱);
-         * v5 打开界面元素压成表(重复字段首屏压成列,省 token)。
+         * v5 打开界面元素压成表(重复字段首屏压成列,省 token);v6 这六项转正、开发者选项里不再有开关,以前在调试版关掉过的一并打开
+         * (直接打开页面不动,仍在实验)。之后只有评测经 [setSpeed] 临时关掉它们做对比。
          */
         private val SPEED_UPGRADES: List<Pair<String, (SpeedFlags) -> SpeedFlags>> = listOf(
             "speed_defaults_applied_v2" to { f -> f.copy(inlineScreen = true, batchSteps = true, adaptiveVision = true) },
             "speed_defaults_applied_v3" to { f -> f.copy(replay = true) },
             "speed_defaults_applied_v4" to { f -> f.copy(lightSteps = true) },
             "speed_defaults_applied_v5" to { f -> f.copy(tablesAtBirth = true) },
+            "speed_defaults_applied_v6" to { f ->
+                f.copy(inlineScreen = true, batchSteps = true, adaptiveVision = true, replay = true, lightSteps = true, tablesAtBirth = true)
+            },
         )
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
         private const val KEEP_RUN_SCREENS = "keep_run_screens"

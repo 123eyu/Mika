@@ -250,23 +250,25 @@ class SettingsScreenTest {
         compose.onNodeWithText("不用胶囊也能叫出 Mika").performScrollTo().assertIsDisplayed()
     }
 
-    /** 开发者选项:速度、实验两组开关,点一下打开对应那一项。 */
+    /** 开发者选项:实验一组只有直接打开页面(有看图模型时加看图定位),已转正的提速和装入样板都不在了。 */
     @Test
-    fun developerOptionsHasTwoGroupsAndToggles() {
+    fun developerOptionsKeepsOnlyUnsettledSwitches() {
         val changed = mutableListOf<SpeedFlags>()
         var flags by mutableStateOf(SpeedFlags.OFF)
-        compose.setContent { DeveloperOptionsScreen(flags, onSpeed = { flags = it; changed += it }, onBack = {}) }
-        compose.onNodeWithText("速度").assertIsDisplayed()
-        for (t in listOf("先读元素，必要时看图", "操作后带回屏幕变化", "有把握时连做几步", "直接打开要去的页面", "简单步骤交给轻量模型")) {
-            scrollTo(t)
-            compose.onNodeWithText(t).assertIsDisplayed()
+        compose.setContent {
+            DeveloperOptionsScreen(
+                flags, onSpeed = { flags = it; changed += it }, onBack = {},
+                grounding = GroundingSetting("qwen-vl", verified = false), onMiniAppSelfTest = { emptyList() },
+            )
         }
-        scrollTo("实验")
         compose.onNodeWithText("实验").assertIsDisplayed()
-        scrollTo("照着上次的做法做")
-        compose.onNodeWithText("照着上次的做法做").performClick()
-        assertEquals(listOf(SpeedFlags(replay = true)), changed)
-        compose.onAllNodesWithText("不同对话同时进行").assertCountEquals(0)
+        compose.onNodeWithText("看图定位已验证").assertIsDisplayed()
+        for (gone in listOf("速度", "先读元素，必要时看图", "操作后带回屏幕变化", "有把握时连做几步", "简单步骤交给轻量模型",
+            "照着上次的做法做", "新屏幕元素表格", "装入样板小应用")) compose.onAllNodesWithText(gone).assertCountEquals(0)
+        compose.onNodeWithText("直接打开要去的页面").performClick()
+        assertEquals(listOf(SpeedFlags(deepLinks = true)), changed)
+        scrollTo("小应用库自检")
+        compose.onNodeWithText("小应用库自检").assertIsDisplayed()
     }
 
     /** 「自主模式」在任务运行最前面,默认关;点开关或整行都切换。 */
