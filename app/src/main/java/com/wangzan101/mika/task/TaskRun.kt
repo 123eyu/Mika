@@ -557,13 +557,13 @@ class TaskRun(
      */
     internal val imageSettings by lazy { com.wangzan101.mika.settings.ImageModelSettings.get(service) }
 
-    /** 本任务的图片端口:用户配置并打开了图片模型、且这是机主自己的任务时才建。 */
+    /** 本任务的图片端口:用户选了图片服务和模型、且这是机主自己的任务时才建。 */
     internal val imagePort by lazy {
         val state = imageSettings.state.value
         val choice = state.choice
-        if (!state.enabled || choice == null || !OriginCapabilities.of(provenance).media) null
+        if (!state.active || choice == null || !OriginCapabilities.of(provenance).media) null
         else imageSettings.capabilities()?.let { caps ->
-            com.wangzan101.mika.settings.ProviderStore.get(service).imageModel(choice, caps)?.let { model ->
+            com.wangzan101.mika.settings.ProviderStore.get(service).imageModel(choice, caps, imageSettings)?.let { model ->
                 com.wangzan101.mika.media.AndroidImagePort(service, conversationId, model, caps, onGenerated = runState::addPhoto, onSaved = runState::addSaved)
             }
         }
@@ -619,13 +619,13 @@ class TaskRun(
     internal val videoSettings by lazy { com.wangzan101.mika.settings.VideoSettings.get(service) }
 
     /**
-     * 本任务的视频生成端口:用户打开了视频生成、选的服务商现在仍能生成视频、且这是机主自己的任务时才建。
+     * 本任务的视频生成端口:用户选了视频服务和模型、选的服务现在仍能生成视频、且这是机主自己的任务时才建。
      * 哪家、什么协议由 [com.wangzan101.mika.settings.videoModel] 按服务商的声明决定;选择对不上时不建,工具也就不出现。
      */
     internal val videoGenerationPort by lazy {
         val state = videoSettings.state.value
-        if (!state.enabled || !OriginCapabilities.of(provenance).media) null
-        else com.wangzan101.mika.settings.ProviderStore.get(service).videoModel(state.choice)?.let { model ->
+        if (!state.active || !OriginCapabilities.of(provenance).media) null
+        else com.wangzan101.mika.settings.ProviderStore.get(service).videoModel(state.choice, videoSettings)?.let { model ->
             com.wangzan101.mika.media.AndroidVideoGenerationPort(
                 service, conversationId, model,
                 com.wangzan101.mika.settings.ProviderStore.modelHttp,

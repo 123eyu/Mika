@@ -188,14 +188,14 @@ internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
         if (onImage != null) {
             val state by remember { com.wangzan101.mika.settings.ImageModelSettings.get(context) }.state.collectAsState()
             ListRow(ModelsCopy.IMAGE_ICON, stringResource(R.string.role_image), first = true, onClick = onImage) {
-                RowValue(ModelsCopy.mediaModelValue(state.choice?.model, state.enabled))
+                RowValue(ModelsCopy.mediaModelValue(state.choice?.model))
                 RowChevron()
             }
         }
         if (onVideo != null) {
             val state by remember { com.wangzan101.mika.settings.VideoSettings.get(context) }.state.collectAsState()
             ListRow(ModelsCopy.VIDEO_ICON, stringResource(R.string.role_video), first = onImage == null, onClick = onVideo) {
-                RowValue(ModelsCopy.mediaModelValue(state.choice?.model, state.enabled))
+                RowValue(ModelsCopy.mediaModelValue(state.choice?.model))
                 RowChevron()
             }
         }
