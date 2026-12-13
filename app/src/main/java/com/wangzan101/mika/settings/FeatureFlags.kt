@@ -147,11 +147,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(KEEP_SCREEN_ON, on).commit()
     }
 
-    /** Hide this activity in Recents; changing it is synchronized with the system by RecentsExclusion. */
-    fun excludeFromRecents(): Boolean = prefs.getBoolean(EXCLUDE_FROM_RECENTS, false)
-
-    fun setExcludeFromRecents(on: Boolean): Boolean = prefs.edit().putBoolean(EXCLUDE_FROM_RECENTS, on).commit()
-
     /** 运行记录里是否保留读屏画面(screens 目录里的 JPG,明文存在 App 私有目录);关掉后新运行不再存,已有的删掉(#241)。 */
     fun keepRunScreens(): Boolean = prefs.getBoolean(KEEP_RUN_SCREENS, true)
 
@@ -320,13 +315,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     fun setExternalSchedule(on: Boolean) {
         prefs.edit().putBoolean(EXTERNAL_SCHEDULE, on).commit()
-    }
-
-    /** 设备文件导入,默认开,下次任务生效。 */
-    fun deviceFiles(): Boolean = prefs.getBoolean(DEVICE_FILES, true)
-
-    fun setDeviceFiles(on: Boolean) {
-        prefs.edit().putBoolean(DEVICE_FILES, on).commit()
     }
 
     /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭(默认)。 */
@@ -548,7 +536,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
         private const val PROACTIVE_DAILY_TOKEN_BUDGET = "proactive_daily_token_budget"
         private const val KEEP_SCREEN_ON = "keep_screen_on"
-        private const val EXCLUDE_FROM_RECENTS = "exclude_from_recents"
         private const val KEEP_RUN_SCREENS = "keep_run_screens"
         private const val SHOW_TASK_COST = "show_task_cost"
         private const val MUTE_TARGET = "mute_target"
@@ -556,7 +543,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val AUTO_ARCHIVE_DAYS = "auto_archive_days"
-        private const val DEVICE_FILES = "device_files"
         private const val PIP_OPERATE = "pip_operate"
         private const val EXTERNAL_SCHEDULE = "external_schedule"
         private const val PROACTIVE = "proactive"

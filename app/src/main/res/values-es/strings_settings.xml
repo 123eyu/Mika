@@ -37,9 +37,6 @@
     <string name="sandbox_not_prepared">Sin configurar</string>
     <string name="settings_status">Estado</string>
     <string name="settings_a11y">Servicio de accesibilidad</string>
-    <string name="settings_system_version">Versión del sistema</string>
-    <string name="settings_android_focus">Android %1$s · En Android 12–13 el trabajo en segundo plano puede quitarle el foco a tu pantalla; se recomienda Android 14 o posterior</string>
-    <string name="settings_android">Android %1$s</string>
     <string name="settings_notif_master">Permitir notificaciones</string>
     <string name="settings_notif_off_note">Actívalo para que Mika te avise cuando necesite que confirmes o respondas y cuando termine una tarea.</string>
     <string name="settings_task_notifs">Notificaciones de tareas</string>

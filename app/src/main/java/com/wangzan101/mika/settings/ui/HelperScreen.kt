@@ -1,20 +1,18 @@
 package com.wangzan101.mika.settings.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -30,7 +28,6 @@ import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaDialog
-import com.wangzan101.mika.ui.components.MikaSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
@@ -42,14 +39,13 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 
 /**
- * 设置 › 手机操作 › 内置助手:连没连上、怎么连的都在这一页,从上往下按「平时用 → 特殊情况 → 很少用」排。
+ * 设置 › 手机操作 › 连接方式(内置助手):连没连上、怎么连的都在这一页,从上往下按「平时用 → 特殊情况 → 很少用」排。
  * - 顶上状态:就绪写经哪条路连着;不就绪写原因,给和设置首页同一个修复按钮。
  * - 启动方式:无线调试一行写配对状态,点了重新配对。
  * - 其他启动方式:USB、Shizuku、root 三行常驻,右边写各自在这台手机上的状态。
  * 标题和右边的状态已经说清楚的,不再写副标题和脚注。
- *   Shizuku 装了才出两个开关:「优先用 Shizuku 启动」开 = [ShellTransport.Auto],关 = [ShellTransport.WirelessDebugging];
- *   开着时「不打开无线调试」开 = [ShellTransport.Shizuku]。root 没有时灰字说明,有时点了去 高级 › root。
- * - 解除配对很少用、会断开:放最底下,先确认。
+ *   Shizuku 不用选:装好并授权就优先用,用不了退回无线调试([ShellTransport.Auto])。root 没有时灰字说明,有时点了去 高级 › root。
+ * - 「断开并收回授权」很少用:删掉配对、收回保持在线那几项授权,放最底下,先确认。
  */
 @Composable
 fun HelperScreen(
@@ -60,7 +56,6 @@ fun HelperScreen(
     onProblem: (Problem) -> Unit,
     onRepair: () -> Unit,
     onUnpair: () -> Unit,
-    onSelectTransport: (ShellTransport) -> Unit,
     onGrantShizuku: () -> Unit,
     onOpenShizukuGuide: () -> Unit,
     onRefreshShizuku: () -> Unit,
@@ -71,7 +66,7 @@ fun HelperScreen(
     var usbOpen by rememberSaveable { mutableStateOf(false) }
     var confirmUnpair by remember { mutableStateOf(false) }
     val helper = status.builtinShell
-    PageScaffold(stringResource(R.string.selfcheck_check_helper), onBack) {
+    PageScaffold(stringResource(R.string.phone_connection), onBack) {
         if (helper == BuiltinShellStatus.Running) {
             val via = helperChannel(status)
             StateCard(
@@ -114,8 +109,6 @@ fun HelperScreen(
 
         val shizuku = status.shizuku
         val installed = shizuku.installed || shizuku.running
-        val transport = status.shellTransport
-        val prefer = transport != ShellTransport.WirelessDebugging
         GroupLabel(stringResource(R.string.phone_helper_group_other))
         GroupCard {
             ListRow(
@@ -127,8 +120,8 @@ fun HelperScreen(
                     UsbStartCard(status.helperRestart, usbCommand, onCopyUsbCommand)
                 }
             }
-            // 用着 Shizuku(只用它,或优先用它且它在跑)它却没就绪,才算出了问题
-            val bad = !shizuku.ready && (transport == ShellTransport.Shizuku || (prefer && shizuku.running))
+            // Shizuku 在跑却没就绪(多半是没授权),才算出了问题
+            val bad = !shizuku.ready && shizuku.running
             ListRow(
                 MikaIcons.Shield, stringResource(R.string.phone_shizuku_group),
                 tone = if (shizuku.ready) TileTone.Ok else if (bad) TileTone.Bad else TileTone.Neutral,
@@ -152,30 +145,6 @@ fun HelperScreen(
                     },
                 )
                 RowChevron()
-            }
-            // 没装就不出开关:两个点不动的灰开关只会让人以为坏了
-            if (installed) {
-                val preferLabel = stringResource(R.string.phone_start_shizuku_prefer)
-                ListRow(
-                    null, preferLabel,
-                    modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SHELL_TRANSPORT),
-                ) {
-                    MikaSwitch(
-                        prefer,
-                        { on -> onSelectTransport(if (on) ShellTransport.Auto else ShellTransport.WirelessDebugging) },
-                        Modifier.semantics { contentDescription = preferLabel }.testTag("helper-start-prefer"),
-                    )
-                }
-                if (prefer) {
-                    val onlyLabel = stringResource(R.string.phone_start_shizuku_only)
-                    ListRow(null, onlyLabel) {
-                        MikaSwitch(
-                            transport == ShellTransport.Shizuku,
-                            { on -> onSelectTransport(if (on) ShellTransport.Shizuku else ShellTransport.Auto) },
-                            Modifier.semantics { contentDescription = onlyLabel }.testTag("helper-start-only"),
-                        )
-                    }
-                }
             }
             // root 常驻:没有的手机也看得到有这条路
             ListRow(

@@ -9,7 +9,6 @@ object SettingsFocusKey {
 
     // 任务运行
     const val AUTONOMOUS = "autonomous"
-    const val DEVICE_FILES = "device_files"
     const val KEEP_SCREEN_ON = "keep_screen_on"
     const val POCKET_GUARD = "pocket_guard"
     const val POCKET_COMPLETION_LOCK = "pocket_completion_lock"
@@ -36,7 +35,6 @@ object SettingsFocusKey {
     // 手机操作
     const val ACCESSIBILITY = "accessibility"
     const val SHIZUKU = "shizuku"
-    const val SHELL_TRANSPORT = "shell_transport"
     const val SPLASH_SKIP = "splash_skip"
 
     // 语言与外观
@@ -59,11 +57,6 @@ object SettingsFocusKey {
     const val LIVE_TASK_UPDATES = "live_task_updates"
 
     // 恢复与修复
-    const val RECENTS_EXCLUSION = "recents_exclusion"
-    const val RECOVERY_A11Y = "recovery_accessibility"
-    const val RECOVERY_BATTERY = "recovery_battery"
-    const val RECOVERY_BOOT = "recovery_boot"
-    const val RECOVERY_AUTO_WIRELESS = "recovery_auto_wireless"
 
     // 文件与计算环境
     const val SANDBOX_NETWORK = "sandbox_network"
@@ -77,7 +70,6 @@ object SettingsFocusKey {
     /** 全部页内定位标识,供单测核对索引没有漏标或拼错。 */
     val ALL: Set<String> = setOf(
         AUTONOMOUS,
-        DEVICE_FILES,
         KEEP_SCREEN_ON,
         POCKET_GUARD,
         POCKET_COMPLETION_LOCK,
@@ -98,7 +90,6 @@ object SettingsFocusKey {
         OPERATING_PACE,
         ACCESSIBILITY,
         SHIZUKU,
-        SHELL_TRANSPORT,
         SPLASH_SKIP,
         APPEARANCE,
         ACCENT_COLOR,
@@ -113,11 +104,6 @@ object SettingsFocusKey {
         CAPSULE_HOLD_TO_TALK,
         SCHEDULED_QUIET,
         LIVE_TASK_UPDATES,
-        RECENTS_EXCLUSION,
-        RECOVERY_A11Y,
-        RECOVERY_BATTERY,
-        RECOVERY_BOOT,
-        RECOVERY_AUTO_WIRELESS,
         SANDBOX_NETWORK,
         SANDBOX_USAGE,
         SANDBOX_RESET,

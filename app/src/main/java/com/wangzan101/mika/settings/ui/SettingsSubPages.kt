@@ -1,17 +1,11 @@
 package com.wangzan101.mika.settings.ui
 
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.R
-import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ThemeAccent
 import com.wangzan101.mika.settings.ThemeMode
 import com.wangzan101.mika.ui.components.SegmentedControl
@@ -20,24 +14,15 @@ import com.wangzan101.mika.settings.SkinSpec
 import com.wangzan101.mika.ui.components.MikaSwitch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.wangzan101.mika.ui.components.GroupCard
-import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.PageScaffold
-import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.theme.MikaIcons
-import com.wangzan101.mika.ui.theme.MikaTheme
 import kotlin.math.roundToInt
 import com.wangzan101.mika.browser.ui.WebSitesSection
 import com.wangzan101.mika.browser.ui.WebSitesState
-import com.wangzan101.mika.ui.Route
-import com.wangzan101.mika.ui.MainActivity
 
 // ---------- 手机操作 ----------
 
@@ -53,28 +38,6 @@ fun WebSitesScreen(state: WebSitesState, onBack: () -> Unit) {
 @Composable
 fun SandboxScreen(onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings() }
-}
-
-/**
- * 设置 › 手机操作 里的「保持在线」:让 Mika 一直能操作这台手机的几个开关(替我打开无障碍、不受省电限制、
- * 重启后自动恢复、自动打开无线调试),加上从最近任务中隐藏(免得被顺手划掉)。
- */
-@Composable
-fun KeepOnlineSection() {
-    val activity = LocalContext.current.mainActivity()
-    GroupLabel(stringResource(R.string.phone_ops_group_online))
-    RecoverySwitches {
-        if (activity != null) {
-            val flags = remember { FeatureFlags.get(activity) }
-            RecentsExclusionRow(flags.excludeFromRecents(), activity.recentsExclusion::set)
-        }
-    }
-}
-
-private tailrec fun Context.mainActivity(): MainActivity? = when (this) {
-    is MainActivity -> this
-    is ContextWrapper -> baseContext.mainActivity()
-    else -> null
 }
 
 /** 外观的当前说法(设置页和这一行都用)。 */

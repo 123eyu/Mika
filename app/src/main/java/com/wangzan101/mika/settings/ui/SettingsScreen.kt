@@ -228,7 +228,6 @@ fun SettingsScreen(
     var attachmentMaxMb by remember { mutableStateOf(flags.attachmentMaxMb()) }
     var workspaceMaxGb by remember { mutableStateOf(flags.workspaceMaxGb()) }
     var tokenBudget by remember { mutableStateOf(flags.taskTokenBudget()) }
-    var deviceFiles by remember { mutableStateOf(flags.deviceFiles()) }
     var pipOperate by remember { mutableStateOf(flags.pipOperate()) }
     var externalSchedule by remember { mutableStateOf(flags.externalSchedule()) }
     var autoArchiveDays by remember { mutableStateOf(flags.autoArchiveDays()) }
@@ -408,10 +407,8 @@ fun SettingsScreen(
             onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
             folders = remember { deviceDirectories.directories().map { it.name } },
             onOpenFolders = { page = SettingsPage.DeviceDirectories },
-            onOpenAdvanced = { page = SettingsPage.PhoneOpsAdvanced },
             scrollState = pageScrolls.of(SettingsPage.PhoneOps),
         )
-        SettingsPage.PhoneOpsAdvanced -> PhoneOpsAdvancedScreen(onBack = back, scrollState = pageScrolls.of(SettingsPage.PhoneOpsAdvanced)) { KeepOnlineSection() }
         SettingsPage.Helper -> {
             // 打开这一页时把「用电脑启动」的脚本备好(助手不在时带新口令),和设置向导一样
             LaunchedEffect(Unit) { shellManager.usbScript.refresh() }
@@ -426,7 +423,6 @@ fun SettingsScreen(
                 },
                 onProblem = onProblem,
                 onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) },
-                onSelectTransport = { shellManager.engine.selectTransport(it) },
                 onGrantShizuku = {
                     if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
                         openInBrowser(context, SHIZUKU_SETUP_GUIDE_URL)
@@ -533,7 +529,6 @@ fun SettingsScreen(
             deviceDirectories,
             remember { com.wangzan101.mika.cap.phone.PhoneServices.of(context).hub },
             onBack = back,
-            deviceFiles = deviceFiles, onDeviceFiles = { flags.setDeviceFiles(it); deviceFiles = it },
         )
         SettingsPage.RunStats -> RunStatsScreen(remember { RunStore(context).metrics }, onBack = back)
         SettingsPage.Proactive -> com.wangzan101.mika.proactive.ProactiveScreen(onBack = back)

@@ -51,10 +51,9 @@ class SettingsSearchIndexTest {
         for (e in entries) assertEquals(e.id, e.requires == null, e.id in none)
         for (id in listOf(
             "developer", "run_stats", "root", "sandbox", "sandbox_network", "sandbox_usage", "sandbox_reset",
-            "recents_exclusion", "recovery_a11y", "recovery_battery", "recovery_boot", "recovery_auto_wireless",
             "self_check", "mcp_servers", "personas", "memory", "skills",
             "usage", "voice_stt", "voice_tts", "call_mode", "voice_services", "image_model", "video_model",
-            "live_task_updates", "shizuku", "shell_transport", "helper",
+            "live_task_updates", "shizuku", "helper",
         )) {
             assertFalse("$id 不该无条件出现", id in none)
         }
@@ -94,8 +93,8 @@ class SettingsSearchIndexTest {
         assertEquals("proxy", SettingsSearch.search(items, "代理").first().item.entry.id)
         assertEquals("appearance", SettingsSearch.search(items, "深色").first().item.entry.id)
         assertEquals("step_limit", SettingsSearch.search(items, "步数").first().item.entry.id)
-        assertEquals("recovery_auto_wireless", SettingsSearch.search(items, "无线调试").first().item.entry.id)
-        assertTrue(SettingsSearch.search(items, "无线调试").any { it.item.entry.id == "helper" })
+        assertEquals("helper", SettingsSearch.search(items, "无线调试").first().item.entry.id)
+        assertEquals("helper", SettingsSearch.search(items, "内置助手").first().item.entry.id)
         assertEquals("voice_tts", SettingsSearch.search(items, "朗读").first().item.entry.id)
         assertEquals("lock_screen_credential", SettingsSearch.search(items, "锁屏").first().item.entry.id)
         assertTrue(SettingsSearch.search(items, "锁屏").any { it.item.entry.id == "lock_screen_tasks" })
