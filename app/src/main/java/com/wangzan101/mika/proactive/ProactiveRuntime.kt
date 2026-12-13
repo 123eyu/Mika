@@ -35,7 +35,6 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.backup.PlainData
 import com.wangzan101.mika.settings.KeystoreKeyCipher
-import com.wangzan101.mika.settings.ui.classifierLanguage
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -405,7 +404,7 @@ class ProactiveRuntime(
 
     fun usageVersion(): StateFlow<Long> = triageHooks.usageVersion()
 
-    /** 理由用界面的语言写(和应用分类同一个说法)。 */
+    /** 理由用界面的语言写。 */
     private fun triageLanguage(): String {
         val tag = runCatching { AppLanguage.current(app).tag }.getOrNull()
         val locale = tag?.let(java.util.Locale::forLanguageTag) ?: app.resources.configuration.locales[0]
@@ -705,4 +704,15 @@ class ProactiveRuntime(
             keepBound,
         )
     }
+}
+
+/**
+ * 让模型用界面的语言写理由:中文按文字体系分,和资源目录(values-zh / values-b+zh+Hant)一致;
+ * 没写文字体系时台湾、香港、澳门按繁体。其他语言不看地区(如 en-HK 仍是英文)。
+ */
+internal fun classifierLanguage(locale: java.util.Locale): String = when {
+    locale.language == "zh" && (locale.script == "Hant" || (locale.script.isEmpty() && locale.country in setOf("TW", "HK", "MO"))) ->
+        "Traditional Chinese"
+    locale.language == "zh" -> "Simplified Chinese"
+    else -> locale.getDisplayLanguage(java.util.Locale.ENGLISH)
 }

@@ -351,6 +351,7 @@ fun SettingsScreen(
             onOpenProactive = { page = SettingsPage.Proactive },
             readNotices = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).proactive.enabled }.collectAsState().value,
             onOpenAppAccess = { page = SettingsPage.AppAccess },
+            blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
@@ -622,6 +623,8 @@ internal fun SettingsContent(
     onOpenProactive: () -> Unit = {},
     readNotices: Boolean = false,
     onOpenAppAccess: () -> Unit = {},
+    /** 应用访问里禁用了几个 App;有才在那一行右边写。 */
+    blockedApps: Int = 0,
     /** 「连接电脑」开着没有,写在那一行右边;为空时不显示这一行。在「远程」里。 */
     computerAccess: Boolean? = null,
     onOpenComputerAccess: () -> Unit = {},
@@ -692,7 +695,10 @@ internal fun SettingsContent(
                 PhoneOpsPill(status)
                 RowChevron()
             }
-            ListRow(MikaIcons.Apps, stringResource(R.string.appaccess_title), onClick = onOpenAppAccess) { RowChevron() }
+            ListRow(MikaIcons.Apps, stringResource(R.string.appaccess_title), onClick = onOpenAppAccess) {
+                if (blockedApps > 0) RowValue(stringResource(R.string.appaccess_blocked_count, blockedApps))
+                RowChevron()
+            }
             ListRow(MikaIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
                 RowValue(stringResource(if (readNotices) R.string.state_on else R.string.state_off)); RowChevron()
             }

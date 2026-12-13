@@ -27,13 +27,13 @@ Only from this repository's [GitHub Releases](https://github.com/wangzan101/Mika
 ## Phone control
 
 **Wireless debugging turned itself off?**
-Stock Android turns off wireless debugging when Wi-Fi disconnects or the phone reboots. "Turn on Wireless debugging automatically" (自动打开无线调试) under Settings › Phone control › Stay connected (设置 › 手机操作 › 保持在线) is on by default: when needed, Mika turns it on and reconnects (this requires allowing Mika to modify system settings). The first time on a given Wi-Fi network, the system asks for permission; turn it on manually once and check "Always allow on this network". If it still cannot connect, go back to the "Set up phone control" (设置手机操作) wizard in Settings and pair again.
+Stock Android turns off wireless debugging when Wi-Fi disconnects or the phone reboots. When needed, Mika turns it on and reconnects (this requires allowing Mika to modify system settings). The first time on a given Wi-Fi network, the system asks for permission; turn it on manually once and check "Always allow on this network". If it still cannot connect, go back to the "Set up phone control" (设置手机操作) wizard in Settings and pair again.
 
 **Can't find wireless debugging on my phone?**
 Some phone systems leave it out. You can start the phone helper from a computer with adb over a USB cable instead; see [Start it from a computer](setup-guide.en.md#another-way-start-it-from-a-computer-usb-cable) in the setup guide.
 
 **The accessibility service got turned off?**
-The system sometimes stops accessibility services (e.g. after the process is cleaned up). "Turn on accessibility for me" (替我打开无障碍) is on by default, so Mika turns it back on itself; if that fails, the Settings page prompts you to turn it on manually.
+The system sometimes stops accessibility services (e.g. after the process is cleaned up). Mika turns it back on by itself; if that fails, the Settings page prompts you to turn it on manually.
 
 **Can scheduled or remote tasks run while the phone is locked?**
 From Android 13 on, yes: turn on "Run tasks while locked" (锁屏时运行本机任务) under Settings › Task running (设置 › 任务运行) — for remote tasks, "Allow remote wake and unlock" (允许远程亮屏与解锁) under Connect a computer — and save your screen lock PIN or password; Mika wakes and unlocks the phone when a task needs it. On Android 12 the system does not give the background screen "trusted" status and Mika cannot enter a PIN or password on the lock screen, so a phone with a screen lock PIN or password cannot run on its own while locked. The settings page says so and does not let you save a credential that cannot be used; phone steps wait until you unlock, while reminder, web and sandbox steps are not affected. Phones with swipe or no screen lock are not affected. Pattern locks cannot be unlocked automatically on any version yet.

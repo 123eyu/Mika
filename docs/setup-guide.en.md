@@ -98,7 +98,7 @@ If you'd rather not have Mika tap for you, tap "Skip, set up myself" on the "Tur
 
 Why we suggest skipping:
 
-- Once pairing is done, Mika turns on its own accessibility service **by itself** ("Turn on accessibility for me" in Settings › Phone control › Stay connected is on by default). You don't have to hunt for it in system settings.
+- Once pairing is done, Mika turns on its own accessibility service **by itself**. You don't have to hunt for it in system settings.
 - Doing it by hand can get stuck: if Mika wasn't installed from an app store (for example, you downloaded the APK from a web page), Android marks accessibility as a "Restricted setting" and won't let you turn it on directly. When Mika turns it on after pairing, this restriction doesn't get in the way.
 
 The only cost of skipping: in the next steps you type the 6-digit pairing code yourself once (it's easy, see step 5).
@@ -275,7 +275,7 @@ Good to know:
 ## After setup
 
 - **Keep USB debugging on.** Turning it off stops phone control.
-- **The system may turn wireless debugging off**: Android turns it off when Wi-Fi disconnects or changes, and after a restart. That's normal. Mika doesn't need it day to day, only when restarting its built-in helper (for example after a phone restart or a Mika update). "Turn on Wireless debugging automatically" and "Restore after restart" in Settings › Phone control › Stay connected are on by default, so Mika turns it back on for you while on Wi-Fi, with no new pairing code.
+- **The system may turn wireless debugging off**: Android turns it off when Wi-Fi disconnects or changes, and after a restart. That's normal. Mika doesn't need it day to day, only when restarting its built-in helper (for example after a phone restart or a Mika update). Mika turns it back on by itself while on Wi-Fi, with no new pairing code.
 - **The first time on a new Wi-Fi network**: the system hasn't allowed wireless debugging on that network yet, so Mika can't turn it on. Turn on "Wireless debugging" once yourself and, in the dialog, **tick "Always allow on this network"** and tap "Allow". After that, nothing more to do on that Wi-Fi.
 - **To start over**: Settings › Phone control › Built-in helper, tap "Wireless debugging" to pair again.
 - **To stop using it**: Settings › Phone control › Built-in helper, tap "Unpair Wireless debugging" at the bottom. You can also remove Mika under Wireless debugging › Paired devices in system settings.
@@ -301,7 +301,7 @@ Good to know:
 | "Root access was denied" or "Root didn't answer" | Go to Settings › Advanced › Root, tap the “Start the phone helper with root” row to request permission again, and allow Mika in the system prompt. If root startup is unavailable, existing Wireless debugging pairing continues to work. |
 | "Root is no longer available" | Mika can't find `su` anymore. Pair Wireless debugging or start from a computer instead; if already paired, Mika falls back to Wireless debugging automatically. |
 | Mika's accessibility switch is greyed out / "Restricted setting" | Recommended: skip that step; Mika turns it on after pairing. To do it by hand: try turning it on once so the system blocks it, then go to Settings › Apps › Mika, tap ⋮ at the top right › Allow restricted settings, and go back to Accessibility settings to turn Mika on. |
-| Accessibility still off after pairing | Check that "Turn on accessibility for me" in Settings › Phone control › Stay connected is on, and wait a few seconds; if it's still off, turn it on by hand as in the row above. |
+| Accessibility still off after pairing | Wait a few seconds; Mika turns it on by itself. If it's still off, turn it on by hand as in the row above. |
 | "An app is obscuring a permission request" when turning on accessibility | Close other apps' floating windows or bubbles (chat bubbles, floating buttons), then go back to Accessibility settings and turn Mika on. |
 | Stuck and nothing above fits | Tap "Copy diagnostics" at the bottom of the wizard (also inside the failed step, and under About Mika › Send feedback). Look it over, then tap "Copy" or "Share" and send it to the author (WeChat or a GitHub issue). It has the version, phone model, the state of each step and the last error — no API keys, chat content or screen content. |
 
