@@ -25,10 +25,6 @@
     <string name="sandbox_not_prepared">Não configurado</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Serviço de acessibilidade</string>
-    <string name="settings_keep_on">Manter a tela ligada</string>
-    <string name="settings_mute">Silenciar o app em uso</string>
-    <string name="settings_animations_off">Desativar animações do sistema</string>
-    <string name="settings_animations_off_summary">Sem animações no telefone todo; restaurado ao terminar</string>
     <string name="settings_pace">Ritmo de operação</string>
     <string name="settings_pace_fast">Rápido (recomendado)</string>
     <string name="settings_pace_fast_detail">Sem pausa entre passos</string>
@@ -45,7 +41,6 @@
     <string name="settings_pace_per_app_none">Nenhum app correspondente</string>
     <string name="settings_pace_per_app_pick">Escolher</string>
     <string name="settings_pace_per_app_remove">Remover (seguir o ritmo global)</string>
-    <string name="settings_parallel">Tarefas no celular ao mesmo tempo</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="many">%1$d</item>
@@ -122,17 +117,6 @@
     <string name="skin_blur_strong">Forte</string>
     <string name="skin_accent_follow">Cor de destaque da imagem</string>
     <string name="skin_accent_follow_sub">Usa a cor principal da imagem em vez da cor de destaque acima, quando houver</string>
-    <string name="settings_work_group_operating">Durante o trabalho</string>
-    <string name="settings_work_group_more">Mais</string>
-    <string name="settings_work_advanced_sub">Tela e som ao operar, ritmo e mais</string>
-    <string name="settings_usage_limits">Uso e limites</string>
-    <string name="settings_usage_limits_sub">Passos, tempo, tokens, tamanho de arquivo</string>
-    <string name="settings_step_limit">Limite de passos por tarefa</string>
-    <string name="settings_step_limit_sub">Desligado significa sem limite. Ao atingir o limite, a tarefa para e indica onde parou.</string>
-    <string name="settings_step_limit_off">Sem limite</string>
-    <string name="settings_step_limit_custom">Personalizado (1–500)</string>
-    <string name="settings_step_limit_custom_apply">Usar</string>
-    <string name="settings_step_limit_invalid">Digite um número inteiro de 1 a 500.</string>
     <string name="mcp_servers_title">Servidores MCP</string>
     <string name="mcp_servers_empty_sub">Adicione um servidor MCP externo para que o Mika use as ferramentas dele.</string>
     <string name="mcp_servers_name">Nome</string>
@@ -243,40 +227,16 @@
     <string name="settings_keep_run_screens">Salvar capturas dos passos</string>
     <string name="settings_extensions">Extensões</string>
     <string name="settings_advanced_other">Outros</string>
-    <string name="settings_trigger_run_limit">Tempo máximo das tarefas agendadas</string>
-    <string name="settings_trigger_run_limit_sub">As tarefas agendadas rodam sem você acompanhar. Desativado significa sem limite; quando o tempo acaba, a tarefa para e avisa que o tempo esgotou.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="many">%1$d minutos</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">Limite de tempo do ambiente de computação por tarefa</string>
-    <string name="settings_sandbox_budget_sub">Tempo total que os comandos do ambiente podem rodar em uma tarefa (instalar dependências, compilar e afins). O padrão é 30 minutos; a alteração vale a partir da próxima tarefa.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="many">%1$d minutos</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">Limite por arquivo enviado</string>
-    <string name="settings_attachment_file_limit_sub">Tamanho máximo de um arquivo de anexos do chat ou importações de arquivos do dispositivo; imagens do WeChat e arquivos do computador mantêm limites fixos. Padrão: 200 MB.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="one">%1$d MB</item>
         <item quantity="many">%1$d MB</item>
         <item quantity="other">%1$d MB</item>
     </plurals>
-    <string name="settings_workspace_size_limit">Limite por espaço de trabalho</string>
-    <string name="settings_workspace_size_limit_sub">Espaço de cada workspace; conta tudo o que é salvo nele: arquivos criados no sandbox, anexos do chat, importações de arquivos do dispositivo, imagens de apps de chat e arquivos enviados de um computador. Padrão: 4 GB.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="one">%1$d GB</item>
-        <item quantity="many">%1$d GB</item>
-        <item quantity="other">%1$d GB</item>
-    </plurals>
     <string name="settings_search_hint">Pesquisar configurações</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
     <string name="settings_splash_skip">Pular anúncios de abertura</string>
     <string name="settings_splash_skip_sub">Quando você abre um app, o Mika toca em «Pular»</string>
-    <string name="settings_pip_operate_sub">Toque e deslize na janela pequena do chat</string>
     <string name="settings_work_group_pocket">No bolso</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d item</item>

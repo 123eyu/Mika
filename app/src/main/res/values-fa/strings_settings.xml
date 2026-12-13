@@ -36,10 +36,6 @@
     <string name="sandbox_not_prepared">راه‌اندازی نشده</string>
     <string name="settings_status">وضعیت</string>
     <string name="settings_a11y">سرویس دسترس‌پذیری</string>
-    <string name="settings_keep_on">روشن نگه داشتن صفحه</string>
-    <string name="settings_mute">بی‌صدا کردن برنامهٔ در حال استفاده</string>
-    <string name="settings_animations_off">خاموش کردن پویانمایی سیستم</string>
-    <string name="settings_animations_off_summary">کل گوشی بی‌پویانمایی؛ پس از پایان کار برمی‌گردد</string>
     <string name="settings_pace">سرعت انجام کار</string>
     <string name="settings_pace_fast">سریع (پیش‌فرض)</string>
     <string name="settings_pace_fast_detail">بدون مکث بین مراحل</string>
@@ -56,7 +52,6 @@
     <string name="settings_pace_per_app_none">برنامه‌ای پیدا نشد</string>
     <string name="settings_pace_per_app_pick">انتخاب</string>
     <string name="settings_pace_per_app_remove">حذف (پیروی از سرعت کلی)</string>
-    <string name="settings_parallel">کارهایی که هم‌زمان با گوشی کار می‌کنند</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
@@ -132,17 +127,6 @@
     <string name="skin_blur_strong">زیاد</string>
     <string name="skin_accent_follow">رنگ تأکیدی از تصویر</string>
     <string name="skin_accent_follow_sub">اگر تصویر رنگ غالبی داشته باشد، به جای رنگ تأکیدی بالا از آن استفاده می‌شود</string>
-    <string name="settings_work_group_operating">هنگام کار</string>
-    <string name="settings_work_group_more">بیشتر</string>
-    <string name="settings_work_advanced_sub">صفحه و صدا هنگام کار، سرعت کار و موارد دیگر</string>
-    <string name="settings_usage_limits">مصرف و محدودیت‌ها</string>
-    <string name="settings_usage_limits_sub">گام‌ها، زمان، توکن، اندازهٔ فایل</string>
-    <string name="settings_step_limit">محدودیت مراحل هر کار</string>
-    <string name="settings_step_limit_sub">خاموش یعنی بدون محدودیت. با رسیدن به محدودیت، کار متوقف می‌شود و محل توقف را اعلام می‌کند.</string>
-    <string name="settings_step_limit_off">بدون محدودیت</string>
-    <string name="settings_step_limit_custom">دلخواه (۱ تا ۵۰۰)</string>
-    <string name="settings_step_limit_custom_apply">اعمال</string>
-    <string name="settings_step_limit_invalid">یک عدد صحیح از ۱ تا ۵۰۰ وارد کنید.</string>
     <string name="mcp_servers_title">سرورهای MCP</string>
     <string name="mcp_servers_empty_sub">یک سرور MCP خارجی اضافه کنید تا ابزارهای آن در اختیار میکا قرار گیرند.</string>
     <string name="mcp_servers_name">نام</string>
@@ -252,36 +236,15 @@
     <string name="settings_keep_run_screens">ذخیرهٔ نماگرفت مراحل</string>
     <string name="settings_extensions">افزونه‌ها</string>
     <string name="settings_advanced_other">سایر</string>
-    <string name="settings_trigger_run_limit">حداکثر زمان اجرای کارهای زمان‌بندی‌شده</string>
-    <string name="settings_trigger_run_limit_sub">کارهای زمان‌بندی‌شده بدون حضور شما اجرا می‌شوند. خاموش یعنی بدون محدودیت؛ با تمام شدن زمان، کار متوقف می‌شود و می‌گوید زمانش تمام شده است.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="one">%1$d دقیقه</item>
-        <item quantity="other">%1$d دقیقه</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">محدودیت زمان محیط پردازش برای هر کار</string>
-    <string name="settings_sandbox_budget_sub">مجموع زمان اجرای فرمان‌های محیط در یک کار (نصب وابستگی‌ها، ساخت و مانند آن). پیش‌فرض ۳۰ دقیقه است؛ تغییر از کار بعدی اعمال می‌شود.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="one">%1$d دقیقه</item>
-        <item quantity="other">%1$d دقیقه</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">محدودیت هر فایل بارگذاری</string>
-    <string name="settings_attachment_file_limit_sub">بزرگ‌ترین حجم فایل مجاز برای پیوست‌های گفتگو و درون‌ریزی فایل‌های دستگاه؛ تصاویر وچت و فایل‌های رایانه با حد ثابت می‌مانند. پیش‌فرض 200 مگابایت.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="one">%1$d مگابایت</item>
         <item quantity="other">%1$d مگابایت</item>
-    </plurals>
-    <string name="settings_workspace_size_limit">محدودیت هر فضای کاری</string>
-    <string name="settings_workspace_size_limit_sub">فضای هر محیط کار؛ هر چه در آن ذخیره شود حساب می‌شود: فایل‌های ساخته‌شده در جعبه شنی، پیوست‌های گفتگو، فایل‌های درون‌ریزی‌شده از دستگاه، تصاویر رسیده از برنامه‌های گفتگو و فایل‌های ارسال‌شده از رایانه. پیش‌فرض ۴ گیگابایت.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="one">%1$d گیگابایت</item>
-        <item quantity="other">%1$d گیگابایت</item>
     </plurals>
     <string name="settings_search_hint">جستجو در تنظیمات</string>
     <string name="settings_search_empty">تنظیمات مطابقی یافت نشد</string>
     <string name="settings_splash_skip">رد کردن تبلیغ شروع</string>
     <string name="settings_splash_skip_sub">وقتی خودتان برنامه‌ای را باز می‌کنید، Mika «رد کردن» را می‌زند</string>
-    <string name="settings_pip_operate_sub">در پنجرهٔ کوچک گفتگو بزنید و بکشید</string>
     <string name="settings_work_group_pocket">در جیب</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d مورد</item>

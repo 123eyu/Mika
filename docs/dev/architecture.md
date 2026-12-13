@@ -98,7 +98,7 @@
 | `proactive/` | 通知主动学习的监听、判定与归纳(§21) |
 | `teach/` | 教 Mika(§11) |
 | `capsule/`、`assistant/` | 悬浮胶囊与扇形入口;Mika 当默认数字助理时叫出的面板 |
-| `pocket/` | 口袋防误触:任务运行时手机被遮挡且环境暗,盖上一层防误触,可选停下后锁屏 |
+| `pocket/` | 口袋模式:任务运行时手机被遮挡且环境暗,盖上一层防误触,停下后还遮挡着就锁屏(设置里一个开关,同时写两个偏好) |
 | `browser/`、`web/` | 用户用的浏览器;网页接管与网页文件 |
 | `cap/` | 各能力的安卓实现(`phone`、`web`、`sandbox`、`phonedata`、`audio`、`image`、`root`) |
 | `mcp/` | 连接电脑(MCP 服务端)与 MCP 服务器(客户端)的运行时和页面 |
@@ -273,7 +273,7 @@ REST 和长连接都经 `NetProxy`。
   任务没了之后,它等用户时发的「需要你」通知(带「回复」「同意」「我来处理」等按钮)一并撤掉(`TaskService.clearStaleAttention`,两个时机:进程里第一次做运行善后时由 `RunRecovery.recover()` 调,App 启动、任务服务启动、「完全退出」后重新打开都经过它;任务服务销毁时):进程或任务服务没了就轮不到任务自己收尾,留着的话任务已经不在,按钮点了没有反应,会让人以为任务还在等自己;同一频道上的回锁提醒不撤。约定是这个频道上带按钮的通知都属于在等用户的运行,进程重启时一律当残留撤。
   **从不从中间续跑**:屏幕状态回不去。
 - `TaskRecovery`(`app/task/TaskRecovery.kt`,App 启动时运行)恢复的是系统状态而不是运行:任务期间静音的 App 恢复声音,任务借用过的剪贴板还给用户,任务期间关掉的系统动画还原。
-- **干活时关系统动画**(设置「关掉系统动画」,默认关;`app/task/AnimationHold.kt`。
+- **干活时关系统动画**(`FeatureFlags.animationsOffInTasks`,Mika 内部定为不关、不给调,代码留着;`app/task/AnimationHold.kt`。
   系统动画整台手机共用,任务在后台屏上跑时用户还在用手机,打开后用户自己切页面也没有动画,所以要用户自己选):用到手机的任务接上手机后,把窗口、过渡、动画时长三项缩放设成 0,页面切换不用等动画播完。
   改之前先把原值同步写进 `TaskRecovery` 的记录;几个任务同时跑时共用一份原值,最后一个用手机的任务收尾时(`releaseAnimations`,和开工登记同一把锁)才还原;进程被杀、助手断开时由下次开工或启动时的恢复还原。
   有 WRITE_SECURE_SETTINGS(内置助手授过)时在本进程里直接写,助手断了也还原得了,否则经助手跑 `settings` 命令;用户本来就全关着的不记、不动,任务期间用户自己改过的不覆盖。
@@ -299,7 +299,7 @@ REST 和长连接都经 `NetProxy`。
 | `RouteReplay` | 打开「照着上次的做法做」时,在第一次调模型前回放匹配的成功路线(见 §9) |
 | `UserExchange` | 追问、确认、接管这三种要用户参与的交互 |
 
-步数上限默认不设:设置 › 任务运行 › 用量和上限 › 每个任务的步数上限(`FeatureFlags.taskStepLimit`,1–500,存 0 即不限制)。
+步数上限不设:`FeatureFlags.taskStepLimit` 固定返回 null(Mika 内部定的,设置里不放出来,以前存过的不再读)。
 `TaskRun` 开工时读一次,放进 `RunSpec.stepBudget`,再作为 `AgentLoop` 的 `maxSteps`(评测的 `EvalHooks.maxSteps` 优先;都没有时是 `AgentLoop.UNLIMITED_STEPS`);中途改设置只管之后开工的任务,任务被打断后不会接着跑,也就不会换上新值。
 有上限时:守卫按它分级(`OperationGuards(maxSteps)`,回到同一状态、兜圈、一直没有新状态这三种叫停的门槛按上限的一部分算,见 `GuardRules.lateStop`;不限制时这几级叫停不会到),走到一半和四分之三时提醒进度(上限不少于 10 步时),步数用完后再给最后一轮收尾(只给 `end_not_done`,记作第上限加一步),收尾也没答出就以 `FailKind.StepLimit` 结束。
 开始事件记下这次的上限(`RunEvent.TaskStarted.stepLimit`,不限制不写,概要里也有),运行详情页据此显示「用了几步 / 上限」(收尾那一轮不算,不超过上限);不限制时不显示这一行。
@@ -416,7 +416,7 @@ REST 和长连接都经 `NetProxy`。
 ## 8. 并行
 
 不同对话的任务可以同时进行;操作 App 的任务各用一块虚拟屏,占一个手机座位(`app/task/PhoneSeats.kt`,登记处持有),只聊天、查网页、用沙箱的任务不占。
-座位数由 `ParallelCapability.detect`(`app/task/ParallelCapability.kt`)按设备和设置 › 任务运行 ›「同时操作手机」(所有版本都有,1–3,默认 2)决定:安卓 14 以下或低内存设备只有 1 个。
+座位数由 `ParallelCapability.detect`(`app/task/ParallelCapability.kt`)按设备和 `FeatureFlags.parallelMax`(Mika 内部定为 2,设置里不放出来)决定:安卓 14 以下或低内存设备只有 1 个。
 任务第一次要接手机时取座位,一直留到任务收尾(等用户回答、等接手时不放);没座位时先等先得、不设超时,状态写「等「某对话」用完手机」,可取消、暂停。
 真正独占的是同一个 App、主屏接管和剪贴板,由 `ResourceScheduler`(`app/task/ResourceScheduler.kt`)统一协调:同一个 App 同时只归一个任务,接管排队,剪贴板加锁,网页标签页有总预算。
 
@@ -463,7 +463,7 @@ REST 和长连接都经 `NetProxy`。
   设备时区记在 `triggers` 里(`TriggerRuntime.syncTimeZone`):改时区时、App 启动时(关着时改了时区也补上;第一次只记下当前的)和记下的比,变了就把跟随旧设备时区的当地时间计划改到新时区重算(`TriggerEngine.rezone`),明确钉了别的时区的不动。
 - **小应用数据来源**:定时、网页条件类的数据来源打开时排一条普通计划(`MiniAppFeeds`),`TriggerDefinition` 的 `miniappId`、`miniappFeed` 记下是哪个小应用的哪条数据来源;关掉数据来源、删除小应用、换了版本时按这两项撤掉或重排。通知类不排计划,由通知分发写进小应用。计划文件和小应用登记在同一份备份里,恢复后编号仍对得上。
 - **结果回原对话**:到点的任务就在创建它的对话里运行,结果、提醒和失败说明都写回那个对话,通知点开就是它。
-- **运行时长与连续失败**:设置 › 任务运行 › 用量和上限里的「定时任务最长运行时间」(`FeatureFlags.triggerRunMinutes`,15 / 30 / 60 / 120 分钟,默认不限制):定时触发的运行(含条件检查)跑过这个时间就停下,结局记 `FailKind.TimeLimit`,和 Token 预算用完一样不算进技能灵不灵。
+- **运行时长与连续失败**:定时任务最长运行时间(`FeatureFlags.triggerRunMinutes`,Mika 内部定为不限制,设置里不放出来):定时触发的运行(含条件检查)跑过这个时间就停下,结局记 `FailKind.TimeLimit`,和 Token 预算用完一样不算进技能灵不灵。
   结果通知发出前按这个计划自己的时段记录往前数接连失败了几次(`failureStreakBefore`,送达过或结果不明就停,条件没满足而跳过的不算),连上这次到 3 次及以上时通知标题写明「已连续失败 N 次」,正文末尾提醒可以去定时任务页暂停或修改。
 - **熄屏执行**:系统闹钟是 `setExactAndAllowWhileIdle`(没有精确闹钟授权时退回 `setAndAllowWhileIdle`,安卓 12 起这种闹钟可能起不了前台服务,起不了就按启动失败照实告知),闹钟广播 `goAsync` 期间系统撑着 CPU;派发方 `TaskService.startTrigger` 先拿 `TriggerHandoffWake`(进程一把 PARTIAL 锁,60 秒上限),服务处理完这次启动(开跑、排队或因暂停不开)就放开。
   任务开跑当场拿自己那份 CPU 锁(`TaskService.cpuWake`,`SharedWakeLock` 分份;`KeepAwake(keepThroughEnd = true)` 按任务状态拿放:等你处理过了宽限就放开,终态后撑到结果送达、任务协程结束);工作流认领步骤到交给任务之间另持一份。
@@ -696,7 +696,7 @@ REST 和长连接都经 `NetProxy`。
   服务商删了历史还在,用记账时的名字加「（已删除）」。
   用途只作为存储的一个维度,界面上不分用途;用量页不显示价钱(任务的费用估算见下一条)。
   设置 › 模型 ›「Token 用量」进入独立页面(`Route.Usage`、`app/settings/ui/UsageScreen.kt`,没有下一层):时间(24 小时 / 7 天 / 30 天 / 90 天 / 自定义,下面一行写实际范围,自定义的带「改日期」)、总用量卡(始终是全部服务商:大数字、输入 / 输出 / 缓存命中 / 调用次数),然后三张图——「用量趋势」(按服务商叠起来的柱子,图例、两条虚线网格和右侧刻度,点一根看这一格的合计和各家用量)、「按服务商」横条排行(用量和占比,点一家选中、再点取消,选中时别家变淡、趋势图里别家淡到四分之一)、「按模型」横条排行(上面一排胶囊和服务商排行是同一个选择;选了只列这家的模型,横条是它服务商的颜色,占比按这一排算);页脚写没报用量的次数和「数字以服务商返回的为准」。
-- **费用估算**(`core/model/usage/Pricing.kt`):设置 › 偏好 › 任务运行 › 用量和上限 ›「显示任务费用」打开(默认关)后,每个任务用 `RunCost` 按计价、模型和时段累计 token,收尾时按价目表估一个金额区间(`TaskCost`:最低、最高、币种、`partial`),记进运行记录的 `model_calls` 事件,对话里按 `ChatTokens.cost` 显示。
+- **费用估算**(`core/model/usage/Pricing.kt`):设置 › 偏好 › 任务运行 ›「费用」一组的「显示任务费用」打开(默认关)后,每个任务用 `RunCost` 按计价、模型和时段累计 token,收尾时按价目表估一个金额区间(`TaskCost`:最低、最高、币种、`partial`),记进运行记录的 `model_calls` 事件,对话里按 `ChatTokens.cost` 显示。
   计价按服务商登记在 `Tariffs.all`(`Tariff`:只认官方接口地址、币种、计价时段、价目表来源),目前只有 DeepSeek(`DeepSeekTariff`,人民币,北京时间工作日高峰时段按两种价算区间);其他服务商的调用、没报用量的调用、价目表里没有的模型都记成没算进去(`partial`)。一次任务只按一种币种合计。
 
 ## 13. 运行记录

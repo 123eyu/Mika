@@ -47,69 +47,38 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         edit.commit()
     }
 
-    /** 最多几个任务同时操作手机(手机座位,用户设定,1–3);真正的座位数还要看设备,见 ParallelCapability。 */
-    fun parallelMax(): Int = prefs.getInt(PARALLEL_MAX, ParallelCapability.DEFAULT_MAX)
+    // 下面这几项是 Mika 内部定的默认值,不给调(设置 › 任务运行只放要用户拿主意的);以前改过的也按默认。
 
-    fun setParallelMax(max: Int) {
-        prefs.edit().putInt(PARALLEL_MAX, max).commit()
-    }
+    /** 最多几个任务同时操作手机(手机座位);真正的座位数还要看设备,见 ParallelCapability。 */
+    fun parallelMax(): Int = ParallelCapability.DEFAULT_MAX
 
-    /** 每个任务最多走多少步;null 表示不限制。默认不限制,下次任务起生效。 */
-    fun taskStepLimit(): Int? = prefs.getInt(TASK_STEP_LIMIT, 0).takeIf { it in 1..MAX_TASK_STEP_LIMIT }
 
-    fun setTaskStepLimit(limit: Int?) {
-        prefs.edit().putInt(TASK_STEP_LIMIT, (limit ?: 0).coerceIn(0, MAX_TASK_STEP_LIMIT)).commit()
-    }
+    /** 每个任务最多走多少步;不限制。 */
+    fun taskStepLimit(): Int? = null
 
-    /**
-     * 定时任务一次最多跑多少分钟(无人在场,卡住了没人停);null 表示不限制。默认不限制,和步数上限一样,下次触发起生效。
-     * 只认 [TRIGGER_RUN_MINUTES] 里的几档,存了别的值按不限制算。
-     */
-    fun triggerRunMinutes(): Int? = prefs.getInt(TRIGGER_RUN_LIMIT, 0).takeIf { it in TRIGGER_RUN_MINUTES }
 
-    fun setTriggerRunMinutes(minutes: Int?) {
-        prefs.edit().putInt(TRIGGER_RUN_LIMIT, minutes?.takeIf { it in TRIGGER_RUN_MINUTES } ?: 0).commit()
-    }
+    /** 定时任务一次最多跑多少分钟;不限制。 */
+    fun triggerRunMinutes(): Int? = null
 
-    /**
-     * 一个任务里沙箱命令累计最多跑多少分钟(装依赖、编译这类活容易超);只认 [SANDBOX_BUDGET_MINUTES] 里的几档,
-     * 没设或存了别的值按默认(与 [SANDBOX_BUDGET_MS] 一致)算,下一个任务起生效。
-     */
-    fun sandboxBudgetMinutes(): Int =
-        prefs.getInt(SANDBOX_BUDGET_LIMIT, 0).takeIf { it in SANDBOX_BUDGET_MINUTES } ?: DEFAULT_SANDBOX_BUDGET_MINUTES
 
-    fun setSandboxBudgetMinutes(minutes: Int) {
-        prefs.edit().putInt(SANDBOX_BUDGET_LIMIT, minutes.takeIf { it in SANDBOX_BUDGET_MINUTES } ?: 0).commit()
-    }
+    /** 一个任务里沙箱命令累计最多跑多少分钟(与 SANDBOX_BUDGET_MS 一致)。 */
+    fun sandboxBudgetMinutes(): Int = DEFAULT_SANDBOX_BUDGET_MINUTES
 
-    /**
-     * 单个上传文件(聊天附件、微信图片、电脑发任务带的文件)最大多少 MB;只认 [ATTACHMENT_FILE_LIMIT_MB] 里的几档,
-     * 没设或存了别的值按默认(与 Attachments.MAX_BYTES 一致)算,改完下一次导入生效。
-     */
-    fun attachmentMaxMb(): Int =
-        prefs.getInt(ATTACHMENT_FILE_LIMIT, 0).takeIf { it in ATTACHMENT_FILE_LIMIT_MB } ?: DEFAULT_ATTACHMENT_FILE_LIMIT_MB
+
+    /** 单个上传文件(聊天附件、微信图片、电脑发任务带的文件)最大多少 MB(与 Attachments.MAX_BYTES 一致)。 */
+    fun attachmentMaxMb(): Int = DEFAULT_ATTACHMENT_FILE_LIMIT_MB
 
     fun attachmentMaxBytes(): Long = attachmentMaxMb().toLong() shl 20
 
-    fun setAttachmentMaxMb(mb: Int) {
-        prefs.edit().putInt(ATTACHMENT_FILE_LIMIT, mb.takeIf { it in ATTACHMENT_FILE_LIMIT_MB } ?: 0).commit()
-    }
 
-    /**
-     * 一个工作区(对话沙箱目录)最多占多少 GB;只认 [WORKSPACE_LIMIT_GB] 里的几档,
-     * 没设或存了别的值按默认([DEFAULT_WORKSPACE_LIMIT_GB])算。沙箱命令、文件工具、聊天附件、渠道图片、电脑传来的文件都按它判断工作区余量。
-     */
-    fun workspaceMaxGb(): Int =
-        prefs.getInt(WORKSPACE_LIMIT, 0).takeIf { it in WORKSPACE_LIMIT_GB } ?: DEFAULT_WORKSPACE_LIMIT_GB
+    /** 一个工作区(对话沙箱目录)最多占多少 GB;沙箱命令、文件工具、聊天附件、渠道图片、电脑传来的文件都按它判断余量。 */
+    fun workspaceMaxGb(): Int = DEFAULT_WORKSPACE_LIMIT_GB
 
     fun workspaceMaxBytes(): Long = workspaceMaxGb().toLong() shl 30
 
     /** 聊天附件与设备文件导入共用的体积档位,每次取用都是当前设置。 */
     fun attachmentLimits() = com.wangzan101.mika.cap.sandbox.AttachmentLimits(attachmentMaxBytes(), workspaceMaxBytes())
 
-    fun setWorkspaceMaxGb(gb: Int) {
-        prefs.edit().putInt(WORKSPACE_LIMIT, gb.takeIf { it in WORKSPACE_LIMIT_GB } ?: 0).commit()
-    }
 
     /** 每个任务允许已报告的输入加输出 Token 总量;null 表示不限制,下次任务起生效。 */
     fun taskTokenBudget(): Long? = prefs.getLong(TASK_TOKEN_BUDGET, 0L).takeIf(TokenBudgetLimits::valid)
@@ -121,12 +90,9 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     /** 主动能力每天(本地日历日,各服务商合计)允许已报告的 Token:Mika 内部定的默认值,不给调;以前改过的也按默认。 */
     fun proactiveDailyTokenBudget(): Long = ProactiveBudget.limitOf(0L)
 
-    /** 干活时屏幕保持常亮;默认开,用户可以关。 */
-    fun keepScreenOn(): Boolean = prefs.getBoolean(KEEP_SCREEN_ON, true)
+    /** 干活时屏幕保持常亮;一直开(Mika 内部定的,不给调)。 */
+    fun keepScreenOn(): Boolean = true
 
-    fun setKeepScreenOn(on: Boolean) {
-        prefs.edit().putBoolean(KEEP_SCREEN_ON, on).commit()
-    }
 
     /** 运行记录里是否保留读屏画面(screens 目录里的 JPG,明文存在 App 私有目录);关掉后新运行不再存,已有的删掉(#241)。 */
     fun keepRunScreens(): Boolean = prefs.getBoolean(KEEP_RUN_SCREENS, true)
@@ -141,22 +107,16 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putBoolean(SHOW_TASK_COST, on).apply()
     }
 
-    /** 干活时把被操作的 App 静音;默认开,用户可以关。 */
-    fun muteTarget(): Boolean = prefs.getBoolean(MUTE_TARGET, true)
+    /** 干活时把被操作的 App 静音;一直开(Mika 内部定的,不给调)。 */
+    fun muteTarget(): Boolean = true
 
-    fun setMuteTarget(on: Boolean) {
-        prefs.edit().putBoolean(MUTE_TARGET, on).commit()
-    }
 
     /**
-     * 干活时关掉系统动画、结束后还原(见 [com.wangzan101.mika.task.AnimationHold]);默认关,用户可以开。
+     * 干活时关掉系统动画、结束后还原(见 [com.wangzan101.mika.task.AnimationHold]);一直关(Mika 内部定的,不给调)。
      * 系统动画是整台手机共用的:任务在后台屏上跑时用户还在用手机,开着会让用户自己切页面也没有动画。
      */
-    fun animationsOffInTasks(): Boolean = prefs.getBoolean(ANIMATIONS_OFF, false)
+    fun animationsOffInTasks(): Boolean = false
 
-    fun setAnimationsOffInTasks(on: Boolean) {
-        prefs.edit().putBoolean(ANIMATIONS_OFF, on).commit()
-    }
 
     /** 在 App 里操作的节奏:快(默认)、标准、像人(见 [OperatingPace])。 */
     fun operatingPace(): OperatingPace = OperatingPace.parse(prefs.getString(OPERATING_PACE, null)) ?: OperatingPace.DEFAULT
@@ -280,13 +240,10 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     /**
      * 允许用户在对话里的虚拟屏小窗直接操作(点 / 滑 / 返回),不用把 App 整个挪到主屏。
-     * 默认开:小窗展开后点画面会真实注入到虚拟屏。
+     * 一直开(Mika 内部定的,不给调):小窗展开后点画面会真实注入到虚拟屏。
      */
-    fun pipOperate(): Boolean = prefs.getBoolean(PIP_OPERATE, true)
+    fun pipOperate(): Boolean = true
 
-    fun setPipOperate(on: Boolean) {
-        prefs.edit().putBoolean(PIP_OPERATE, on).commit()
-    }
 
     /**
      * 允许外部脚本经广播(com.wangzan101.mika.SCHEDULE)建定时任务;默认关。
@@ -479,21 +436,11 @@ class FeatureFlags(private val prefs: SharedPreferences) {
 
     companion object {
         const val PREFS = "feature_flags"
-        /** 每个任务步数上限能设的最大值;0/null 表示不限制。 */
-        const val MAX_TASK_STEP_LIMIT = 500
-        /** 定时任务最长运行时间可选的几档(分钟)。 */
-        val TRIGGER_RUN_MINUTES = listOf(15, 30, 60, 120)
-        /** 每任务沙箱命令累计时长可选的几档(分钟)。 */
-        val SANDBOX_BUDGET_MINUTES = listOf(30, 60, 120, 240)
-        /** 每任务沙箱命令累计时长没设(或存了档位外的值)时按这个算,与 core 的 [SANDBOX_BUDGET_MS] 一致。 */
+        /** 每任务沙箱命令累计时长,与 core 的 [SANDBOX_BUDGET_MS] 一致。 */
         val DEFAULT_SANDBOX_BUDGET_MINUTES = (com.wangzan101.mika.core.cap.sandbox.SANDBOX_BUDGET_MS / 60_000L).toInt()
-        /** 单个上传文件体积可选的几档(MB)。 */
-        val ATTACHMENT_FILE_LIMIT_MB = listOf(200, 512, 1024, 2048)
-        /** 单文件上限没设(或存了档位外的值)时按这个算,与 Attachments.MAX_BYTES 一致。 */
+        /** 单个上传文件上限,与 Attachments.MAX_BYTES 一致。 */
         val DEFAULT_ATTACHMENT_FILE_LIMIT_MB = (com.wangzan101.mika.cap.sandbox.Attachments.MAX_BYTES shr 20).toInt()
-        /** 单个工作区空间可选的几档(GB)。 */
-        val WORKSPACE_LIMIT_GB = listOf(4, 8, 16, 32)
-        /** 工作区上限没设(或存了档位外的值)时按这个算,取自 core 的 [SANDBOX_WORKSPACE_MAX_BYTES]。 */
+        /** 单个工作区上限,取自 core 的 [SANDBOX_WORKSPACE_MAX_BYTES]。 */
         val DEFAULT_WORKSPACE_LIMIT_GB = (com.wangzan101.mika.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES shr 30).toInt()
         private const val SPEED_FLAGS = "speed_flags"
         /**
@@ -507,22 +454,12 @@ class FeatureFlags(private val prefs: SharedPreferences) {
             "speed_defaults_applied_v4" to { f -> f.copy(lightSteps = true) },
             "speed_defaults_applied_v5" to { f -> f.copy(tablesAtBirth = true) },
         )
-        private const val PARALLEL_MAX = "parallel_max"
-        private const val TASK_STEP_LIMIT = "task_step_limit"
-        private const val TRIGGER_RUN_LIMIT = "trigger_run_limit_minutes"
-        private const val SANDBOX_BUDGET_LIMIT = "sandbox_budget_limit_minutes"
-        private const val ATTACHMENT_FILE_LIMIT = "attachment_file_limit_mb"
-        private const val WORKSPACE_LIMIT = "workspace_limit_gb"
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
-        private const val KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEEP_RUN_SCREENS = "keep_run_screens"
         private const val SHOW_TASK_COST = "show_task_cost"
-        private const val MUTE_TARGET = "mute_target"
-        private const val ANIMATIONS_OFF = "animations_off_in_tasks"
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val AUTO_ARCHIVE_DAYS = "auto_archive_days"
-        private const val PIP_OPERATE = "pip_operate"
         private const val EXTERNAL_SCHEDULE = "external_schedule"
         private const val PROACTIVE = "proactive"
         private const val PERSONA = "persona"

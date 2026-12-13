@@ -207,72 +207,12 @@ class SettingsScreenTest {
         compose.onNodeWithText("不支持").assertIsDisplayed()
     }
 
-    /** 任务运行页必有的「同时操作手机的任务」一行:不测它的用例给默认的 2 个座位。 */
-    private val seats get() = ParallelSetting(2, ParallelCapability.detect(34, lowRam = false, userMax = 2))
-
-    /** 设备不支持同时操作手机时:这一行灰掉,写明原因,不给加减。 */
-    @Test
-    fun parallelDisabledShowsReason() {
-        compose.setContent {
-            DuringWorkAdvancedScreen(
-                keepScreenOn = true, onKeepScreenOn = {}, muteTarget = true, onMuteTarget = {},
-                parallel = ParallelSetting(2, ParallelCapability.detect(33, lowRam = false, userMax = 2)),
-                onParallelMax = {}, onBack = {},
-            )
-        }
-        compose.onNodeWithText("同时操作手机").assertIsDisplayed()
-        compose.onNodeWithText("同时操作手机需要安卓 14 或更新的系统").assertIsDisplayed()
-        compose.onNodeWithText("1 个").assertIsDisplayed()
-        compose.onNodeWithText("+").assertDoesNotExist()
-    }
-
-    @Test
-    fun parallelMaxAdjustable() {
-        val picked = mutableListOf<Int>()
-        var max by mutableStateOf(2)
-        compose.setContent {
-            DuringWorkAdvancedScreen(
-                keepScreenOn = true, onKeepScreenOn = {}, muteTarget = true, onMuteTarget = {},
-                parallel = ParallelSetting(max, ParallelCapability.detect(34, lowRam = false, userMax = max)),
-                onParallelMax = { max = it; picked += it }, onBack = {},
-            )
-        }
-        compose.onNodeWithText("屏幕保持常亮").assertIsDisplayed()
-        compose.onNodeWithText("2 个").assertIsDisplayed()
-        compose.onNodeWithText("+").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("3 个").assertIsDisplayed()
-        compose.onNodeWithText("−").performClick()
-        assertEquals(listOf(3, 2), picked)
-    }
-
-    /** 「干活时」两项默认开着,用户可以关:点了开关回调新值。 */
-    @Test
-    fun duringWorkTogglesCanBeTurnedOff() {
-        val changes = mutableListOf<String>()
-        compose.setContent {
-            DuringWorkAdvancedScreen(
-                keepScreenOn = true, onKeepScreenOn = { changes += "screen:$it" },
-                muteTarget = true, onMuteTarget = { changes += "mute:$it" },
-                parallel = seats, onParallelMax = {}, onBack = {},
-            )
-        }
-        compose.onNodeWithTag("work-keep-screen-on").performClick()
-        compose.onNodeWithTag("work-mute-target").performClick()
-        assertEquals(listOf("screen:false", "mute:false"), changes)
-    }
-
-    /** 干活时 › 操作节奏:快(默认)、标准、像人三选一,点了回调新值。 */
+    /** 任务运行 › 操作节奏:快(默认)、标准、像人三选一,点了回调新值。 */
     @Test
     fun operatingPaceIsOneChoiceOfThree() {
         val picked = mutableListOf<OperatingPace>()
-        compose.setContent {
-            DuringWorkAdvancedScreen(true, {}, true, {}, parallel = seats, onParallelMax = {}, onBack = {}, onOperatingPace = { picked += it })
-        }
-        // 操作节奏在口袋一组下面,先滚进视口
+        compose.setContent { DuringWorkScreen(onBack = {}, onOperatingPace = { picked += it }) }
         compose.onNodeWithText("操作节奏").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("快（默认）").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("标准").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("像人").performScrollTo().performClick()
         compose.onNodeWithText("快（默认）").performScrollTo().performClick()
         assertEquals(listOf(OperatingPace.HUMAN, OperatingPace.FAST), picked)
@@ -512,38 +452,24 @@ class SettingsScreenTest {
         compose.onNodeWithTag("phone-ops-status").assertIsDisplayed()
     }
 
-    /** 用量和上限:直白开关与费用说明的副标题删掉;4 个上限值仍显示(在行尾)。 */
+    /**
+     * 任务运行只有一页:自主模式、口袋模式(一个开关)、操作节奏、费用;亮屏、静音、并行、步数这些不放出来,
+     * 也没有「用量和上限」「高级设置」两个子页。
+     */
     @Test
-    fun usageLimitsOmitsRedundantSubtitles() {
-        compose.setContent {
-            UsageLimitsScreen(onBack = {}, stepLimit = null, triggerRunMinutes = null, sandboxBudgetMinutes = 30, tokenBudget = null)
+    fun duringWorkIsOnePage() {
+        val pocket = mutableListOf<Boolean>()
+        compose.setContent { DuringWorkScreen(onBack = {}, onPocket = { pocket += it }) }
+        for (t in listOf("屏幕保持常亮", "被操作的 App 静音", "同时操作手机", "每个任务的步数上限", "用量和上限", "高级设置", "任务做完自动锁屏")) {
+            compose.onAllNodesWithText(t).assertCountEquals(0)
         }
-        compose.onAllNodesWithText("按人民币估算", substring = true).assertCountEquals(0)
-        // 4 个上限值仍显示:步数/定时/Token 是「不限制」,沙箱是「30 分钟」
-        compose.onAllNodesWithText("不限制").assertCountEquals(3)
-        compose.onNodeWithText("30 分钟").performScrollTo().assertIsDisplayed()
-    }
-
-    /** 任务运行:上限都收进「更多 › 用量和上限」,点那一行进子页;「操作自己的界面 / 改自己的设置」两个开关没有了。 */
-    @Test
-    fun duringWorkMovesLimitsToASubPageAndDropsSelfSwitches() {
-        var opened = 0
-        compose.setContent {
-            DuringWorkScreen(onBack = {}, onOpenUsageLimits = { opened++ }, onOpenAdvanced = { opened += 10 })
+        compose.onNodeWithText("口袋模式").assertIsDisplayed()
+        compose.onNodeWithText("每个任务的 Token 预算").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("显示任务费用").performScrollTo().assertIsDisplayed()
+        if (com.wangzan101.mika.pocket.PocketGuardManager.sensorsAvailable(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext)) {
+            compose.onNodeWithTag("work-pocket-guard").performScrollTo().performClick()
+            assertEquals(listOf(true), pocket)
         }
-        for (t in listOf("屏幕不熄灭", "不出声", "在小窗里点")) {
-            compose.onAllNodesWithText(t, substring = true).assertCountEquals(0)
-        }
-        compose.onAllNodesWithText("允许 Mika 操作自己的界面").assertCountEquals(0)
-        compose.onAllNodesWithText("允许 Mika 改自己的设置").assertCountEquals(0)
-        compose.onAllNodesWithText("每个任务的步数上限").assertCountEquals(0)
-        // 怎么操作的那些收进了本页的「高级设置」,第一层不再有
-        compose.onAllNodesWithText("屏幕保持常亮").assertCountEquals(0)
-        compose.onAllNodesWithText("操作节奏").assertCountEquals(0)
-        compose.onNodeWithText("步数、时长、Token、文件大小").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("work-usage-limits").performClick()
-        compose.onNodeWithTag("work-advanced").performScrollTo().performClick()
-        assertEquals(11, opened)
     }
 
     /** 悬浮胶囊:两条滑杆说明删掉,三模式差异说明保留。 */

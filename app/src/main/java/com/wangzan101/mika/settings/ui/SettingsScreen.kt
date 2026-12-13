@@ -6,7 +6,6 @@ import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.telegram.ui.TelegramEntryStatus
 import com.wangzan101.mika.wechat.ui.WechatEntryStatus
-import android.app.ActivityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,7 +59,6 @@ import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.notificationOverview
 import com.wangzan101.mika.settings.setVisionGroundingVerified
 import com.wangzan101.mika.ui.NavSlide
-import com.wangzan101.mika.task.ParallelCapability
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.FocusTargetHost
@@ -214,22 +211,17 @@ fun SettingsScreen(
     val mikaPaused by com.wangzan101.mika.settings.MikaPause.get(context).state.collectAsState()
     val flags = remember { FeatureFlags.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
-    var parallelMax by remember { mutableIntStateOf(flags.parallelMax()) }
-    var keepScreenOn by remember { mutableStateOf(flags.keepScreenOn()) }
     val pocketPrefs = remember { context.getSharedPreferences(com.wangzan101.mika.pocket.PocketGuardManager.PREFS, 0) }
-    var pocketGuard by remember { mutableStateOf(pocketPrefs.getBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, false)) }
-    var pocketCompletionLock by remember { mutableStateOf(pocketPrefs.getBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, false)) }
+    // 口袋模式:防误触和做完锁屏合成一个开关;以前开了其中任一项的算开着,改的时候两项一起写
+    var pocket by remember {
+        mutableStateOf(
+            pocketPrefs.getBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, false) ||
+                pocketPrefs.getBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, false),
+        )
+    }
     var showTaskCost by remember { mutableStateOf(flags.showTaskCost()) }
-    var muteTarget by remember { mutableStateOf(flags.muteTarget()) }
-    var animationsOff by remember { mutableStateOf(flags.animationsOffInTasks()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
-    var stepLimit by remember { mutableStateOf(flags.taskStepLimit()) }
-    var triggerRunMinutes by remember { mutableStateOf(flags.triggerRunMinutes()) }
-    var sandboxBudgetMinutes by remember { mutableStateOf(flags.sandboxBudgetMinutes()) }
-    var attachmentMaxMb by remember { mutableStateOf(flags.attachmentMaxMb()) }
-    var workspaceMaxGb by remember { mutableStateOf(flags.workspaceMaxGb()) }
     var tokenBudget by remember { mutableStateOf(flags.taskTokenBudget()) }
-    var pipOperate by remember { mutableStateOf(flags.pipOperate()) }
     var externalSchedule by remember { mutableStateOf(flags.externalSchedule()) }
     var autoArchiveDays by remember { mutableStateOf(flags.autoArchiveDays()) }
     var editingAutoArchive by remember { mutableStateOf(false) }
@@ -264,13 +256,6 @@ fun SettingsScreen(
     val mcpOn = mcpNetworkOn || mcpUsbOn
     val pluginRegistry = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).plugins }
     val pluginRecords by pluginRegistry.plugins.collectAsState()
-    // 同时操作手机的任务数(手机座位):所有版本都有;设备能力按此刻算
-    val parallel = ParallelSetting(
-        parallelMax,
-        ParallelCapability.detect(
-            status.sdkInt, context.getSystemService(ActivityManager::class.java).isLowRamDevice, parallelMax,
-        ),
-    )
     // 开发者选项只在调试版和性能测试版里列出:发布版的各开关按评测结果统一定默认值。
     // 主动能力不在里面:入口在设置首页,每个版本都有,默认关着
     val showDeveloper = com.wangzan101.mika.record.DetailedTraces.supportedBuild
@@ -377,6 +362,7 @@ fun SettingsScreen(
             showSelfCheck = status.sdkInt >= Prerequisites.MIN_SDK, onOpenSelfCheck = { page = SettingsPage.SelfCheck },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
+            externalSchedule = externalSchedule, onExternalSchedule = { flags.setExternalSchedule(it); externalSchedule = it },
             onBack = back,
             scrollState = pageScrolls.of(SettingsPage.Advanced),
         )
@@ -434,35 +420,21 @@ fun SettingsScreen(
         SettingsPage.DuringWork -> DuringWorkScreen(
             onBack = back,
             autonomous = autonomous, onAutonomous = onAutonomous,
-            pocketGuard = pocketGuard, onPocketGuard = { pocketPrefs.edit().putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, it).apply(); pocketGuard = it },
-            pocketCompletionLock = pocketCompletionLock, onPocketCompletionLock = { pocketPrefs.edit().putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, it).apply(); pocketCompletionLock = it },
-            onOpenUsageLimits = { page = SettingsPage.UsageLimits },
-            onOpenAdvanced = { page = SettingsPage.DuringWorkAdvanced },
+            pocket = pocket, onPocket = {
+                pocketPrefs.edit()
+                    .putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, it)
+                    .putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, it)
+                    .apply()
+                pocket = it
+            },
+            operatingPace = operatingPace, onOperatingPace = { flags.setOperatingPace(it); operatingPace = it },
+            onOpenAppPace = { page = SettingsPage.AppPace },
+            tokenBudget = tokenBudget, onTokenBudget = { flags.setTaskTokenBudget(it); tokenBudget = it },
+            showTaskCost = showTaskCost, onShowTaskCost = { flags.setShowTaskCost(it); showTaskCost = it },
             deviceAccess = (context.applicationContext as com.wangzan101.mika.MikaApp).deviceAccess.settings,
             scrollState = pageScrolls.of(SettingsPage.DuringWork),
         )
-        SettingsPage.DuringWorkAdvanced -> DuringWorkAdvancedScreen(
-            keepScreenOn, onKeepScreenOn = { flags.setKeepScreenOn(it); keepScreenOn = it },
-            muteTarget, onMuteTarget = { flags.setMuteTarget(it); muteTarget = it },
-            parallel, onParallelMax = { flags.setParallelMax(it); parallelMax = it }, onBack = back,
-            animationsOff = animationsOff, onAnimationsOff = { flags.setAnimationsOffInTasks(it); animationsOff = it },
-            operatingPace = operatingPace, onOperatingPace = { flags.setOperatingPace(it); operatingPace = it },
-            pipOperate = pipOperate, onPipOperate = { flags.setPipOperate(it); pipOperate = it },
-            externalSchedule = externalSchedule, onExternalSchedule = { flags.setExternalSchedule(it); externalSchedule = it },
-            onOpenAppPace = { page = SettingsPage.AppPace },
-            scrollState = pageScrolls.of(SettingsPage.DuringWorkAdvanced),
-        )
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, flags, onBack = back)
-        SettingsPage.UsageLimits -> UsageLimitsScreen(
-            onBack = back,
-            stepLimit = stepLimit, onStepLimit = { flags.setTaskStepLimit(it); stepLimit = it },
-            triggerRunMinutes = triggerRunMinutes, onTriggerRunMinutes = { flags.setTriggerRunMinutes(it); triggerRunMinutes = it },
-            sandboxBudgetMinutes = sandboxBudgetMinutes, onSandboxBudgetMinutes = { flags.setSandboxBudgetMinutes(it); sandboxBudgetMinutes = it },
-            attachmentMaxMb = attachmentMaxMb, onAttachmentMaxMb = { flags.setAttachmentMaxMb(it); attachmentMaxMb = it },
-            workspaceMaxGb = workspaceMaxGb, onWorkspaceMaxGb = { flags.setWorkspaceMaxGb(it); workspaceMaxGb = it },
-            tokenBudget = tokenBudget, onTokenBudget = { flags.setTaskTokenBudget(it); tokenBudget = it },
-            showTaskCost = showTaskCost, onShowTaskCost = { flags.setShowTaskCost(it); showTaskCost = it },
-        )
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
         SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back,
             onOpenChecklists = { page = SettingsPage.Checklists },
@@ -830,6 +802,8 @@ fun AdvancedSettingsContent(
     onOpenRoot: () -> Unit = {},
     showDeveloper: Boolean = false,
     onOpenDeveloper: () -> Unit = {},
+    externalSchedule: Boolean = false,
+    onExternalSchedule: (Boolean) -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
     PageScaffold(stringResource(R.string.settings_advanced), onBack, scrollState = scrollState) {
@@ -867,6 +841,15 @@ fun AdvancedSettingsContent(
             }
             if (showSelfCheck) {
                 ListRow(MikaIcons.ListChecks, stringResource(R.string.selfcheck_title), first = take(), onClick = onOpenSelfCheck) { RowChevron() }
+            }
+            // 允许外部脚本经广播建定时任务;默认关,开着时仍受每分钟限流并标记来源
+            ListRow(
+                MikaIcons.Code, stringResource(R.string.settings_external_schedule),
+                stringResource(R.string.settings_external_schedule_sub), first = take(),
+                onClick = { onExternalSchedule(!externalSchedule) },
+                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.EXTERNAL_SCHEDULE),
+            ) {
+                MikaSwitch(externalSchedule, onExternalSchedule, Modifier.testTag("work-external-schedule"))
             }
             if (showDeveloper) {
                 ListRow(MikaIcons.Code, stringResource(R.string.settings_developer), first = take(), onClick = onOpenDeveloper) { RowChevron() }

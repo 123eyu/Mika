@@ -25,10 +25,6 @@
     <string name="sandbox_not_prepared">Kurulmadı</string>
     <string name="settings_status">Durum</string>
     <string name="settings_a11y">Erişilebilirlik hizmeti</string>
-    <string name="settings_keep_on">Ekranı açık tut</string>
-    <string name="settings_mute">Kullanılan uygulamayı sessize al</string>
-    <string name="settings_animations_off">Sistem animasyonlarını kapat</string>
-    <string name="settings_animations_off_summary">Telefonun tamamında animasyon olmaz; görev bitince geri gelir</string>
     <string name="settings_pace">Çalışma hızı</string>
     <string name="settings_pace_fast">Hızlı (varsayılan)</string>
     <string name="settings_pace_fast_detail">Adımlar arasında durmaz</string>
@@ -45,7 +41,6 @@
     <string name="settings_pace_per_app_none">Eşleşen uygulama yok</string>
     <string name="settings_pace_per_app_pick">Seç</string>
     <string name="settings_pace_per_app_remove">Kaldır (genel hızı izle)</string>
-    <string name="settings_parallel">Telefonu aynı anda kullanan görevler</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
@@ -121,17 +116,6 @@
     <string name="skin_blur_strong">Güçlü</string>
     <string name="skin_accent_follow">Vurgu rengi görüntüden</string>
     <string name="skin_accent_follow_sub">Yukarıdaki vurgu rengi yerine, varsa görüntüdeki ana rengi kullanır</string>
-    <string name="settings_work_group_operating">Çalışırken</string>
-    <string name="settings_work_group_more">Daha fazla</string>
-    <string name="settings_work_advanced_sub">Çalışırken ekran ve ses, tempo ve diğerleri</string>
-    <string name="settings_usage_limits">Kullanım ve sınırlar</string>
-    <string name="settings_usage_limits_sub">Adım, süre, token, dosya boyutu</string>
-    <string name="settings_step_limit">Görev başına adım sınırı</string>
-    <string name="settings_step_limit_sub">Kapalı, sınırsız demektir. Sınıra ulaşıldığında görev durur ve nerede durduğunu söyler.</string>
-    <string name="settings_step_limit_off">Sınırsız</string>
-    <string name="settings_step_limit_custom">Özel (1–500)</string>
-    <string name="settings_step_limit_custom_apply">Kullan</string>
-    <string name="settings_step_limit_invalid">1 ile 500 arasında bir tam sayı girin.</string>
     <string name="mcp_servers_title">MCP sunucuları</string>
     <string name="mcp_servers_empty_sub">Araçlarını Mika\'ya sunmak için harici bir MCP sunucusu ekleyin.</string>
     <string name="mcp_servers_name">Ad</string>
@@ -241,36 +225,15 @@
     <string name="settings_keep_run_screens">Adım ekran görüntülerini kaydet</string>
     <string name="settings_extensions">Uzantılar</string>
     <string name="settings_advanced_other">Diğer</string>
-    <string name="settings_trigger_run_limit">Zamanlanmış görevler için süre sınırı</string>
-    <string name="settings_trigger_run_limit_sub">Zamanlanmış görevler siz uzaktayken çalışır. Kapalı, sınırsız demektir; süre dolduğunda görev durur ve süresinin bittiğini söyler.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="one">%1$d dakika</item>
-        <item quantity="other">%1$d dakika</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">Görev başına bilgi işlem ortamı süre sınırı</string>
-    <string name="settings_sandbox_budget_sub">Bir görevde ortam komutlarının toplam çalışma süresi (bağımlılık kurma, derleme gibi). Varsayılan 30 dakika; değişiklik sonraki görevden itibaren geçerli olur.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="one">%1$d dakika</item>
-        <item quantity="other">%1$d dakika</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">Yüklenen dosya başına sınır</string>
-    <string name="settings_attachment_file_limit_sub">Sohbet ekleri ve cihazdan dosya içe aktarmada kabul edilen en büyük tek dosya; WeChat görselleri ve bilgisayar bağlantısı dosyaları sabit sınırda kalır. Varsayılan 200 MB.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="one">%1$d MB</item>
         <item quantity="other">%1$d MB</item>
-    </plurals>
-    <string name="settings_workspace_size_limit">Çalışma alanı başına sınır</string>
-    <string name="settings_workspace_size_limit_sub">Her çalışma alanı için alan; oraya kaydedilen her şey sayılır: korumalı alanda oluşturulan dosyalar, sohbet ekleri, cihazdan dosya içe aktarma, sohbet uygulamalarından gelen görseller ve bilgisayardan gönderilen dosyalar. Varsayılan 4 GB.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="one">%1$d GB</item>
-        <item quantity="other">%1$d GB</item>
     </plurals>
     <string name="settings_search_hint">Ayarlarda ara</string>
     <string name="settings_search_empty">Eşleşen ayar yok</string>
     <string name="settings_splash_skip">Açılış reklamlarını atla</string>
     <string name="settings_splash_skip_sub">Bir uygulamayı kendiniz açtığınızda Mika «Geç»e dokunur</string>
-    <string name="settings_pip_operate_sub">Sohbetteki küçük pencerede dokun ve kaydır</string>
     <string name="settings_work_group_pocket">Cepteyken</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d öğe</item>

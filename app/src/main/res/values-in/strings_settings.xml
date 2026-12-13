@@ -25,10 +25,6 @@
     <string name="sandbox_not_prepared">Belum disiapkan</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Layanan aksesibilitas</string>
-    <string name="settings_keep_on">Biarkan layar menyala</string>
-    <string name="settings_mute">Bisukan aplikasi yang dipakai</string>
-    <string name="settings_animations_off">Matikan animasi sistem</string>
-    <string name="settings_animations_off_summary">Tanpa animasi di seluruh ponsel; dipulihkan setelah tugas selesai</string>
     <string name="settings_pace">Kecepatan pengoperasian</string>
     <string name="settings_pace_fast">Cepat (default)</string>
     <string name="settings_pace_fast_detail">Tanpa jeda antar langkah</string>
@@ -45,7 +41,6 @@
     <string name="settings_pace_per_app_none">Tidak ada aplikasi yang cocok</string>
     <string name="settings_pace_per_app_pick">Pilih</string>
     <string name="settings_pace_per_app_remove">Hapus (ikuti pace global)</string>
-    <string name="settings_parallel">Tugas yang memakai ponsel sekaligus</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>
@@ -120,17 +115,6 @@
     <string name="skin_blur_strong">Kuat</string>
     <string name="skin_accent_follow">Warna aksen dari gambar</string>
     <string name="skin_accent_follow_sub">Memakai warna utama gambar sebagai ganti warna aksen di atas, jika ada</string>
-    <string name="settings_work_group_operating">Saat bekerja</string>
-    <string name="settings_work_group_more">Lainnya</string>
-    <string name="settings_work_advanced_sub">Layar dan suara saat mengoperasikan, tempo, dan lainnya</string>
-    <string name="settings_usage_limits">Penggunaan dan batas</string>
-    <string name="settings_usage_limits_sub">Langkah, waktu, token, ukuran file</string>
-    <string name="settings_step_limit">Batas langkah per tugas</string>
-    <string name="settings_step_limit_sub">Mati berarti tanpa batas. Saat batas tercapai, tugas berhenti dan menyebutkan di mana berhentinya.</string>
-    <string name="settings_step_limit_off">Tanpa batas</string>
-    <string name="settings_step_limit_custom">Kustom (1–500)</string>
-    <string name="settings_step_limit_custom_apply">Pakai</string>
-    <string name="settings_step_limit_invalid">Masukkan bilangan bulat 1 sampai 500.</string>
     <string name="mcp_servers_title">Server MCP</string>
     <string name="mcp_servers_empty_sub">Tambahkan server MCP eksternal agar Mika dapat memakai alatnya.</string>
     <string name="mcp_servers_name">Nama</string>
@@ -239,32 +223,14 @@
     <string name="settings_keep_run_screens">Simpan tangkapan layar langkah</string>
     <string name="settings_extensions">Ekstensi</string>
     <string name="settings_advanced_other">Lainnya</string>
-    <string name="settings_trigger_run_limit">Batas waktu tugas terjadwal</string>
-    <string name="settings_trigger_run_limit_sub">Tugas terjadwal berjalan saat Anda tidak memantau. Mati berarti tanpa batas; saat waktunya habis, tugas berhenti dan menjelaskan bahwa waktunya habis.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="other">%1$d menit</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">Batas waktu lingkungan komputasi per tugas</string>
-    <string name="settings_sandbox_budget_sub">Total waktu menjalankan perintah lingkungan dalam satu tugas (memasang dependensi, build, dan sejenisnya). Default 30 menit; perubahan berlaku mulai tugas berikutnya.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="other">%1$d menit</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">Batas per berkas unggahan</string>
-    <string name="settings_attachment_file_limit_sub">Ukuran terbesar satu berkas dari lampiran obrolan dan impor berkas perangkat; gambar WeChat dan berkas dari komputer tetap dengan batas tetap. Bawaan 200 MB.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="other">%1$d MB</item>
-    </plurals>
-    <string name="settings_workspace_size_limit">Batas per ruang kerja</string>
-    <string name="settings_workspace_size_limit_sub">Ruang untuk setiap ruang kerja, semua yang disimpan di sana ikut dihitung: berkas yang dibuat di sandbox, lampiran obrolan, impor berkas perangkat, gambar dari aplikasi obrolan, dan berkas yang dikirim dari komputer. Bawaan 4 GB.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="other">%1$d GB</item>
     </plurals>
     <string name="settings_search_hint">Cari pengaturan</string>
     <string name="settings_search_empty">Tidak ada pengaturan yang cocok</string>
     <string name="settings_splash_skip">Lewati iklan pembuka</string>
     <string name="settings_splash_skip_sub">Saat Anda membuka aplikasi, Mika mengetuk «Lewati»</string>
-    <string name="settings_pip_operate_sub">Ketuk dan geser di jendela kecil dalam chat</string>
     <string name="settings_work_group_pocket">Di saku</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d item</item>

@@ -9,26 +9,15 @@ object SettingsFocusKey {
 
     // 任务运行
     const val AUTONOMOUS = "autonomous"
-    const val KEEP_SCREEN_ON = "keep_screen_on"
     const val POCKET_GUARD = "pocket_guard"
-    const val POCKET_COMPLETION_LOCK = "pocket_completion_lock"
-    const val MUTE_TARGET = "mute_target"
-    const val ANIMATIONS_OFF = "animations_off"
 
     // 任务运行 › 用量和上限
-    const val STEP_LIMIT = "step_limit"
-    const val TRIGGER_RUN_LIMIT = "trigger_run_limit"
-    const val SANDBOX_BUDGET = "sandbox_budget"
-    const val ATTACHMENT_LIMIT = "attachment_limit"
-    const val WORKSPACE_LIMIT = "workspace_limit"
     const val TOKEN_BUDGET = "token_budget"
     const val SHOW_TASK_COST = "show_task_cost"
 
     // 任务运行
-    const val PARALLEL_TASKS = "parallel_tasks"
     const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
     const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
-    const val PIP_OPERATE = "pip_operate"
     const val EXTERNAL_SCHEDULE = "external_schedule"
     const val OPERATING_PACE = "operating_pace"
 
@@ -69,22 +58,11 @@ object SettingsFocusKey {
     /** 全部页内定位标识,供单测核对索引没有漏标或拼错。 */
     val ALL: Set<String> = setOf(
         AUTONOMOUS,
-        KEEP_SCREEN_ON,
         POCKET_GUARD,
-        POCKET_COMPLETION_LOCK,
-        MUTE_TARGET,
-        ANIMATIONS_OFF,
-        STEP_LIMIT,
-        TRIGGER_RUN_LIMIT,
-        SANDBOX_BUDGET,
-        ATTACHMENT_LIMIT,
-        WORKSPACE_LIMIT,
         TOKEN_BUDGET,
         SHOW_TASK_COST,
-        PARALLEL_TASKS,
         LOCK_SCREEN_TASKS,
         LOCK_SCREEN_CREDENTIAL,
-        PIP_OPERATE,
         EXTERNAL_SCHEDULE,
         OPERATING_PACE,
         ACCESSIBILITY,

@@ -42,9 +42,7 @@ class SettingsNavigationTest {
             SettingsPage.Wechat, SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack,
         )) assertEquals("$page 应返回消息渠道", SettingsPage.MessagingChannels, page.parent())
 
-        assertEquals(SettingsPage.DuringWork, SettingsPage.DuringWorkAdvanced.parent())
-        assertEquals(SettingsPage.DuringWorkAdvanced, SettingsPage.AppPace.parent())
-        assertEquals(SettingsPage.DuringWork, SettingsPage.UsageLimits.parent())
+        assertEquals(SettingsPage.DuringWork, SettingsPage.AppPace.parent())
         assertEquals(SettingsPage.Capsule, SettingsPage.CapsuleEntries.parent())
         assertEquals(SettingsPage.Recommendations, SettingsPage.Checklists.parent())
         assertEquals(SettingsPage.Recommendations, SettingsPage.Workflows.parent())

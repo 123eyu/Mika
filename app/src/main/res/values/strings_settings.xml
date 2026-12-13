@@ -38,10 +38,6 @@
     <string name="sandbox_not_prepared">Not set up</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Accessibility service</string>
-    <string name="settings_keep_on">Keep screen on</string>
-    <string name="settings_mute">Mute the app being used</string>
-    <string name="settings_animations_off">Turn off system animations</string>
-    <string name="settings_animations_off_summary">No animations on the whole phone; restored when the task ends</string>
     <string name="settings_pace">Operating pace</string>
     <string name="settings_pace_fast">Fast (default)</string>
     <string name="settings_pace_fast_detail">No pause between steps</string>
@@ -58,7 +54,6 @@
     <string name="settings_pace_per_app_none">No matching apps</string>
     <string name="settings_pace_per_app_pick">Pick</string>
     <string name="settings_pace_per_app_remove">Remove (follow the global pace)</string>
-    <string name="settings_parallel">Phone tasks at once</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>
@@ -134,17 +129,6 @@
     <string name="skin_blur_strong">Strong</string>
     <string name="skin_accent_follow">Accent color from the image</string>
     <string name="skin_accent_follow_sub">Uses the main color in the image instead of the accent color above, when it has one</string>
-    <string name="settings_work_group_operating">While working</string>
-    <string name="settings_work_group_more">More</string>
-    <string name="settings_work_advanced_sub">Screen and sound while operating, pace, and more</string>
-    <string name="settings_usage_limits">Usage and limits</string>
-    <string name="settings_usage_limits_sub">Steps, time, tokens, file size</string>
-    <string name="settings_step_limit">Step limit per task</string>
-    <string name="settings_step_limit_sub">Off means no limit. When the limit is reached, the task stops and says where it stopped.</string>
-    <string name="settings_step_limit_off">No limit</string>
-    <string name="settings_step_limit_custom">Custom (1–500)</string>
-    <string name="settings_step_limit_custom_apply">Use</string>
-    <string name="settings_step_limit_invalid">Enter a whole number from 1 to 500.</string>
     <string name="mcp_servers_title">MCP servers</string>
     <string name="mcp_servers_empty_sub">Add an external MCP server to expose its tools to Mika.</string>
     <string name="mcp_servers_name">Name</string>
@@ -254,36 +238,15 @@
     <string name="settings_keep_run_screens">Save step screenshots</string>
     <string name="settings_extensions">Extensions</string>
     <string name="settings_advanced_other">Other</string>
-    <string name="settings_trigger_run_limit">Time limit for scheduled tasks</string>
-    <string name="settings_trigger_run_limit_sub">Scheduled tasks run while you’re away. Off means no limit; when time is up, the task stops and says it ran out of time.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">Sandbox time limit per task</string>
-    <string name="settings_sandbox_budget_sub">Total time sandbox commands may run in one task (installing dependencies, builds and the like). Default is 30 minutes; a change applies to the next task.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="one">%1$d minute</item>
-        <item quantity="other">%1$d minutes</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">Per-file upload limit</string>
-    <string name="settings_attachment_file_limit_sub">Largest single file accepted from chat attachments and device file imports. WeChat images and computer-link files keep their fixed limits. Default is 200 MB.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="one">%1$d MB</item>
         <item quantity="other">%1$d MB</item>
-    </plurals>
-    <string name="settings_workspace_size_limit">Per-workspace storage limit</string>
-    <string name="settings_workspace_size_limit_sub">Room for each workspace, counting everything saved there: files made in the sandbox, chat attachments, device file imports, images from chat apps and files sent from a computer. Default is 4 GB.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="one">%1$d GB</item>
-        <item quantity="other">%1$d GB</item>
     </plurals>
     <string name="settings_search_hint">Search settings</string>
     <string name="settings_search_empty">No matching settings</string>
     <string name="settings_splash_skip">Skip splash ads</string>
     <string name="settings_splash_skip_sub">When you open an app yourself, Mika taps Skip</string>
-    <string name="settings_pip_operate_sub">Tap and swipe in the small window in chat</string>
     <string name="settings_work_group_pocket">In your pocket</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d item</item>

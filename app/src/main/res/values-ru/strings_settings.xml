@@ -25,10 +25,6 @@
     <string name="sandbox_not_prepared">Не настроено</string>
     <string name="settings_status">Состояние</string>
     <string name="settings_a11y">Служба специальных возможностей</string>
-    <string name="settings_keep_on">Не выключать экран</string>
-    <string name="settings_mute">Отключать звук используемого приложения</string>
-    <string name="settings_animations_off">Отключать системную анимацию</string>
-    <string name="settings_animations_off_summary">Без анимации на всём телефоне; после задачи всё вернётся</string>
     <string name="settings_pace">Темп работы</string>
     <string name="settings_pace_fast">Быстрый (по умолчанию)</string>
     <string name="settings_pace_fast_detail">Без пауз между шагами</string>
@@ -45,7 +41,6 @@
     <string name="settings_pace_per_app_none">Нет подходящих приложений</string>
     <string name="settings_pace_per_app_pick">Выбрать</string>
     <string name="settings_pace_per_app_remove">Убрать (глобальный темп)</string>
-    <string name="settings_parallel">Задач с телефоном одновременно</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="few">%1$d</item>
@@ -123,17 +118,6 @@
     <string name="skin_blur_strong">Сильное</string>
     <string name="skin_accent_follow">Цвет акцента из изображения</string>
     <string name="skin_accent_follow_sub">Берёт основной цвет изображения вместо цвета акцента выше, если он есть</string>
-    <string name="settings_work_group_operating">Во время работы</string>
-    <string name="settings_work_group_more">Ещё</string>
-    <string name="settings_work_advanced_sub">Экран и звук во время работы, темп и прочее</string>
-    <string name="settings_usage_limits">Расход и лимиты</string>
-    <string name="settings_usage_limits_sub">Шаги, время, токены, размер файлов</string>
-    <string name="settings_step_limit">Лимит шагов на задачу</string>
-    <string name="settings_step_limit_sub">Выключено — без ограничения. При достижении лимита задача остановится и укажет, где остановилась.</string>
-    <string name="settings_step_limit_off">Без ограничения</string>
-    <string name="settings_step_limit_custom">Свой (1–500)</string>
-    <string name="settings_step_limit_custom_apply">Использовать</string>
-    <string name="settings_step_limit_invalid">Введите целое число от 1 до 500.</string>
     <string name="mcp_servers_title">MCP-серверы</string>
     <string name="mcp_servers_empty_sub">Добавьте внешний MCP-сервер, чтобы Mika могла использовать его инструменты.</string>
     <string name="mcp_servers_name">Имя</string>
@@ -245,44 +229,17 @@
     <string name="settings_keep_run_screens">Сохранять снимки шагов</string>
     <string name="settings_extensions">Расширения</string>
     <string name="settings_advanced_other">Прочее</string>
-    <string name="settings_trigger_run_limit">Время работы задач по расписанию</string>
-    <string name="settings_trigger_run_limit_sub">Задачи по расписанию выполняются без вашего присмотра. Выключено — без ограничения; когда время выйдет, задача остановится и сообщит, что время истекло.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="one">%1$d минута</item>
-        <item quantity="few">%1$d минуты</item>
-        <item quantity="many">%1$d минут</item>
-        <item quantity="other">%1$d минуты</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">Лимит времени среды вычислений на задачу</string>
-    <string name="settings_sandbox_budget_sub">Суммарное время выполнения команд среды в одной задаче (установка зависимостей, сборка и т. п.). По умолчанию 30 минут; изменение действует со следующей задачи.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="one">%1$d минута</item>
-        <item quantity="few">%1$d минуты</item>
-        <item quantity="many">%1$d минут</item>
-        <item quantity="other">%1$d минуты</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">Лимит на один загружаемый файл</string>
-    <string name="settings_attachment_file_limit_sub">Максимальный размер одного файла из вложений чата и импорта файлов с устройства; изображения WeChat и файлы с компьютера остаются с фиксированными лимитами. По умолчанию 200 МБ.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="one">%1$d МБ</item>
         <item quantity="few">%1$d МБ</item>
         <item quantity="many">%1$d МБ</item>
         <item quantity="other">%1$d МБ</item>
     </plurals>
-    <string name="settings_workspace_size_limit">Лимит на одно рабочее пространство</string>
-    <string name="settings_workspace_size_limit_sub">Место для каждой рабочей области; учитывается всё, что в неё сохраняется: файлы, созданные в песочнице, вложения чата, импорт файлов с устройства, изображения из мессенджеров и файлы, присланные с компьютера. По умолчанию 4 ГБ.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="one">%1$d ГБ</item>
-        <item quantity="few">%1$d ГБ</item>
-        <item quantity="many">%1$d ГБ</item>
-        <item quantity="other">%1$d ГБ</item>
-    </plurals>
     <string name="settings_search_hint">Поиск в настройках</string>
     <string name="settings_search_empty">Подходящие настройки не найдены</string>
     <string name="settings_splash_skip">Пропускать рекламу при запуске</string>
     <string name="settings_splash_skip_sub">Когда вы сами открываете приложение, Mika нажимает «Пропустить»</string>
-    <string name="settings_pip_operate_sub">Нажимайте и листайте в маленьком окне чата</string>
     <string name="settings_work_group_pocket">В кармане</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d запись</item>

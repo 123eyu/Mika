@@ -25,10 +25,6 @@
     <string name="sandbox_not_prepared">Sin configurar</string>
     <string name="settings_status">Estado</string>
     <string name="settings_a11y">Servicio de accesibilidad</string>
-    <string name="settings_keep_on">Mantener la pantalla encendida</string>
-    <string name="settings_mute">Silenciar la app en uso</string>
-    <string name="settings_animations_off">Desactivar animaciones del sistema</string>
-    <string name="settings_animations_off_summary">Sin animaciones en todo el teléfono; se restaura al terminar</string>
     <string name="settings_pace">Ritmo de manejo</string>
     <string name="settings_pace_fast">Rápido (predeterminado)</string>
     <string name="settings_pace_fast_detail">Sin pausa entre pasos</string>
@@ -45,7 +41,6 @@
     <string name="settings_pace_per_app_none">No hay apps que coincidan</string>
     <string name="settings_pace_per_app_pick">Elegir</string>
     <string name="settings_pace_per_app_remove">Quitar (seguir el ritmo global)</string>
-    <string name="settings_parallel">Tareas con el teléfono a la vez</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="many">%1$d</item>
@@ -122,17 +117,6 @@
     <string name="skin_blur_strong">Fuerte</string>
     <string name="skin_accent_follow">Color de énfasis de la imagen</string>
     <string name="skin_accent_follow_sub">Usa el color principal de la imagen en lugar del color de énfasis de arriba, si lo tiene</string>
-    <string name="settings_work_group_operating">Mientras trabaja</string>
-    <string name="settings_work_group_more">Más</string>
-    <string name="settings_work_advanced_sub">Pantalla y sonido al operar, ritmo y más</string>
-    <string name="settings_usage_limits">Uso y límites</string>
-    <string name="settings_usage_limits_sub">Pasos, tiempo, tokens, tamaño de archivo</string>
-    <string name="settings_step_limit">Límite de pasos por tarea</string>
-    <string name="settings_step_limit_sub">Desactivado significa sin límite. Al alcanzarlo, la tarea se detiene e indica dónde se detuvo.</string>
-    <string name="settings_step_limit_off">Sin límite</string>
-    <string name="settings_step_limit_custom">Personalizado (1–500)</string>
-    <string name="settings_step_limit_custom_apply">Usar</string>
-    <string name="settings_step_limit_invalid">Introduce un número entero de 1 a 500.</string>
     <string name="mcp_servers_title">Servidores MCP</string>
     <string name="mcp_servers_empty_sub">Añade un servidor MCP externo para que Mika use sus herramientas.</string>
     <string name="mcp_servers_name">Nombre</string>
@@ -243,40 +227,16 @@
     <string name="settings_keep_run_screens">Guardar capturas de los pasos</string>
     <string name="settings_extensions">Extensiones</string>
     <string name="settings_advanced_other">Otros</string>
-    <string name="settings_trigger_run_limit">Tiempo máximo de las tareas programadas</string>
-    <string name="settings_trigger_run_limit_sub">Las tareas programadas se ejecutan sin que estés pendiente. Desactivado significa sin límite; al acabarse el tiempo, la tarea se detiene e indica que se agotó el tiempo.</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="many">%1$d minutos</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">Límite de tiempo del entorno de cómputo por tarea</string>
-    <string name="settings_sandbox_budget_sub">Tiempo total que los comandos del entorno pueden ejecutarse en una tarea (instalar dependencias, compilar y similares). El predeterminado es 30 minutos; el cambio se aplica a partir de la siguiente tarea.</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="one">%1$d minuto</item>
-        <item quantity="many">%1$d minutos</item>
-        <item quantity="other">%1$d minutos</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">Límite por archivo subido</string>
-    <string name="settings_attachment_file_limit_sub">Tamaño máximo de un archivo al adjuntar en el chat o importar archivos del dispositivo; las imágenes de WeChat y los archivos del ordenador mantienen límites fijos. Por defecto, 200 MB.</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="one">%1$d MB</item>
         <item quantity="many">%1$d MB</item>
         <item quantity="other">%1$d MB</item>
     </plurals>
-    <string name="settings_workspace_size_limit">Límite por espacio de trabajo</string>
-    <string name="settings_workspace_size_limit_sub">Espacio para cada espacio de trabajo; cuenta todo lo que se guarda en él: archivos creados en el sandbox, adjuntos del chat, importaciones de archivos del dispositivo, imágenes de apps de chat y archivos enviados desde un ordenador. Por defecto, 4 GB.</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="one">%1$d GB</item>
-        <item quantity="many">%1$d GB</item>
-        <item quantity="other">%1$d GB</item>
-    </plurals>
     <string name="settings_search_hint">Buscar ajustes</string>
     <string name="settings_search_empty">No hay ajustes coincidentes</string>
     <string name="settings_splash_skip">Omitir anuncios de inicio</string>
     <string name="settings_splash_skip_sub">Al abrir tú una app, Mika pulsa «Omitir»</string>
-    <string name="settings_pip_operate_sub">Toca y desliza en la ventana pequeña del chat</string>
     <string name="settings_work_group_pocket">En el bolsillo</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d elemento</item>

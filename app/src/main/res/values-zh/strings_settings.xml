@@ -25,10 +25,6 @@
     <string name="sandbox_not_prepared">未准备</string>
     <string name="settings_status">状态</string>
     <string name="settings_a11y">无障碍服务</string>
-    <string name="settings_keep_on">屏幕保持常亮</string>
-    <string name="settings_mute">被操作的 App 静音</string>
-    <string name="settings_animations_off">关掉系统动画</string>
-    <string name="settings_animations_off_summary">整台手机生效，做完还原</string>
     <string name="settings_pace">操作节奏</string>
     <string name="settings_pace_fast">快（默认）</string>
     <string name="settings_pace_fast_detail">步与步之间不停</string>
@@ -45,7 +41,6 @@
     <string name="settings_pace_per_app_none">没有匹配的 App</string>
     <string name="settings_pace_per_app_pick">选它</string>
     <string name="settings_pace_per_app_remove">删除（跟随全局档位）</string>
-    <string name="settings_parallel">同时操作手机</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d 个</item>
     </plurals>
@@ -120,17 +115,6 @@
     <string name="skin_blur_strong">较强</string>
     <string name="skin_accent_follow">强调色跟随图片</string>
     <string name="skin_accent_follow_sub">用图上的主色代替上面选的强调色；图上没有明显颜色时照旧</string>
-    <string name="settings_work_group_operating">操作时</string>
-    <string name="settings_work_group_more">更多</string>
-    <string name="settings_work_advanced_sub">操作时的亮屏和静音、操作节奏等</string>
-    <string name="settings_usage_limits">用量和上限</string>
-    <string name="settings_usage_limits_sub">步数、时长、Token、文件大小</string>
-    <string name="settings_step_limit">每个任务的步数上限</string>
-    <string name="settings_step_limit_sub">关着表示不限制。到达上限时任务会停下，并说明停在哪一步。</string>
-    <string name="settings_step_limit_off">不限制</string>
-    <string name="settings_step_limit_custom">自定义（1–500）</string>
-    <string name="settings_step_limit_custom_apply">使用</string>
-    <string name="settings_step_limit_invalid">请输入 1 到 500 的整数。</string>
     <string name="mcp_servers_title">MCP 服务器</string>
     <string name="mcp_servers_empty_sub">添加外部 MCP 服务器，把它的工具交给 Mika。</string>
     <string name="mcp_servers_name">名称</string>
@@ -239,32 +223,14 @@
     <string name="settings_keep_run_screens">保存操作截图</string>
     <string name="settings_extensions">扩展</string>
     <string name="settings_advanced_other">其他</string>
-    <string name="settings_trigger_run_limit">定时任务最长运行时间</string>
-    <string name="settings_trigger_run_limit_sub">定时任务跑的时候没人看着。关着表示不限制；到时间任务会停下，并说明是超时。</string>
-    <plurals name="settings_trigger_run_minutes_n">
-        <item quantity="other">%1$d 分钟</item>
-    </plurals>
 
-    <string name="settings_sandbox_budget">每个任务的沙箱时间上限</string>
-    <string name="settings_sandbox_budget_sub">一个任务里沙箱命令累计最多能跑多久（装依赖、编译这类活）。默认 30 分钟；改了之后下一个任务起生效。</string>
-    <plurals name="settings_sandbox_budget_minutes_n">
-        <item quantity="other">%1$d 分钟</item>
-    </plurals>
-    <string name="settings_attachment_file_limit">单个上传文件上限</string>
-    <string name="settings_attachment_file_limit_sub">聊天附件与设备文件导入接受的单个文件最大体积；微信图片与电脑传输仍是固定限额。默认 200 MB。</string>
     <plurals name="settings_attachment_file_limit_mb_n">
         <item quantity="other">%1$d MB</item>
-    </plurals>
-    <string name="settings_workspace_size_limit">单个工作区上限</string>
-    <string name="settings_workspace_size_limit_sub">每个工作区可用的空间，存进去的都算：沙箱里生成的文件、聊天附件、设备文件导入、聊天渠道发来的图片与电脑传来的文件；默认 4 GB。</string>
-    <plurals name="settings_workspace_size_limit_gb_n">
-        <item quantity="other">%1$d GB</item>
     </plurals>
     <string name="settings_search_hint">搜索设置</string>
     <string name="settings_search_empty">没有匹配的设置项</string>
     <string name="settings_splash_skip">自动跳过开屏广告</string>
     <string name="settings_splash_skip_sub">你自己打开 App 时替你点「跳过」</string>
-    <string name="settings_pip_operate_sub">在对话里的小窗上点、滑</string>
     <string name="settings_work_group_pocket">放在口袋里</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d 条</item>
