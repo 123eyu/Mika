@@ -908,12 +908,12 @@ private fun sandboxValue(s: SandboxStatus): String = when (s) {
 }
 
 /**
- * 页面顶上的总状态:有问题时显示第一个问题的提示,带修复按钮;一切正常时不显示。
- * 焦点提醒改不了,只在手机操作页的「系统版本」一行里提示,不占这里。
+ * 页面顶上的总状态:有要先处理的问题时显示第一个([Prerequisites.Check.headline]),带修复按钮;否则不显示。
+ * 通知、焦点这类不挡任务的提醒不占这里:通知在偏好里的「通知」一行和通知页,焦点在手机操作页的「系统版本」一行。
  */
 @Composable
 private fun StatusSummary(check: Prerequisites.Check, onProblem: (Problem) -> Unit) {
-    val problem = check.problems.firstOrNull { it != Problem.FocusMayLeak }
+    val problem = check.headline
     // 一切正常时不占位置:那张卡点不了,只是多一行字;有事要处理时才出现。
     if (problem != null) {
         val copy = StatusCopy.banner(problem)

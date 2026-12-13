@@ -42,8 +42,8 @@
     <string name="settings_system_version">Версия системы</string>
     <string name="settings_android_focus">Android %1$s · В Android 12–13 фоновая работа может отнимать фокус у вашего экрана; рекомендуется Android 14 и новее</string>
     <string name="settings_android">Android %1$s</string>
-    <string name="settings_notif_master">Все уведомления</string>
-    <string name="settings_allowed">Разрешено</string>
+    <string name="settings_notif_master">Разрешите уведомления</string>
+    <string name="settings_notif_off_note">Включите, чтобы Mika сообщала, когда нужно подтвердить или ответить и когда задача готова.</string>
     <string name="settings_task_notifs">Уведомления о задачах</string>
     <string name="settings_live_task_updates">Уведомления о ходе задач</string>
     <string name="settings_live_task_updates_detail">Выберите, показывать ли текущие задачи в строке состояния</string>

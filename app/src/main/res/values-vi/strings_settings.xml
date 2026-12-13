@@ -36,8 +36,8 @@
     <string name="settings_system_version">Phiên bản hệ thống</string>
     <string name="settings_android_focus">Android %1$s · Trên Android 12–13, công việc nền có thể lấy mất tiêu điểm khỏi màn hình của bạn; nên dùng Android 14 trở lên</string>
     <string name="settings_android">Android %1$s</string>
-    <string name="settings_notif_master">Mọi thông báo</string>
-    <string name="settings_allowed">Đã cho phép</string>
+    <string name="settings_notif_master">Cho phép thông báo</string>
+    <string name="settings_notif_off_note">Bật để Mika báo khi cần bạn xác nhận hoặc trả lời, và khi tác vụ xong.</string>
     <string name="settings_task_notifs">Thông báo tác vụ</string>
     <string name="settings_live_task_updates">Cập nhật tác vụ trực tiếp</string>
     <string name="settings_live_task_updates_detail">Chọn có hiện các tác vụ đang chạy của bạn trên thanh trạng thái hay không</string>
