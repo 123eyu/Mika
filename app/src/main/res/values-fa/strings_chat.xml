@@ -351,4 +351,5 @@
     <string name="recommendations_home_group">صفحهٔ آغاز گفتگوی تازه</string>
     <string name="recommendations_edit_list">ویرایش</string>
     <string name="drawer_nav_drag_hint">برای مرتب‌سازی نگه دارید</string>
+    <string name="drawer_update">به‌روزرسانی</string>
 </resources>

@@ -411,4 +411,5 @@
     <string name="recommendations_home_group">بداية المحادثة الجديدة</string>
     <string name="recommendations_edit_list">تعديل</string>
     <string name="drawer_nav_drag_hint">اضغط مطولاً لإعادة الترتيب</string>
+    <string name="drawer_update">تحديث</string>
 </resources>

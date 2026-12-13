@@ -1050,6 +1050,8 @@ private fun MikaRoot(
     }
         }
         val permanent = LocalAdaptiveLayout.current.hasNavigation
+        // 侧栏「更新」按钮打开的新版说明:弹在侧栏上面,关掉还回到侧栏
+        var updateSheet by remember { mutableStateOf(false) }
         if (nav.current == Route.Chat || (permanent && sidebarPage)) {
             fun openFromSidebar(route: Route) {
                 if (permanent && nav.current != Route.Chat) nav.reset()
@@ -1065,7 +1067,7 @@ private fun MikaRoot(
                 search = ConversationStore.shared(context).search,
                 onSettings = { openFromSidebar(Route.Settings) },
                 onAbout = { openFromSidebar(Route.About) },
-                updateAvailable = AboutCopy.drawerDot(updateState),
+                onUpdate = updateState.update?.let { { updateSheet = true } },
                 reopen = nav.reopenDrawer,
                 onReopened = nav::drawerReopened,
                 onRegularChat = nav::reset,
@@ -1089,6 +1091,10 @@ private fun MikaRoot(
         } else {
             openDrawerAction[0] = {}
             movablePage(page)
+        }
+        if (updateSheet) updateState.update?.let { release ->
+            UpdateSheet(release, BuildConfig.VERSION_NAME, BuildConfig.BETA,
+                onOpenUrl = { openInBrowser(context, it) }, onDismiss = { updateSheet = false })
         }
     }
     }

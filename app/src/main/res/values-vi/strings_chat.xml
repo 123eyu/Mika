@@ -334,4 +334,5 @@
     <string name="recommendations_home_group">Trang đầu cuộc trò chuyện mới</string>
     <string name="recommendations_edit_list">Sửa</string>
     <string name="drawer_nav_drag_hint">Nhấn giữ để sắp xếp</string>
+    <string name="drawer_update">Cập nhật</string>
 </resources>

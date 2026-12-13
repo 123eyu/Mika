@@ -336,4 +336,5 @@
     <string name="recommendations_home_group">Beranda obrolan baru</string>
     <string name="recommendations_edit_list">Edit</string>
     <string name="drawer_nav_drag_hint">Tekan lama untuk mengurutkan</string>
+    <string name="drawer_update">Perbarui</string>
 </resources>

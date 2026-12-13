@@ -8,6 +8,7 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.DirectionalIcon
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
@@ -229,7 +230,24 @@ internal fun NavEntry(
     }
 }
 
-/** 侧栏右上角的设置:玻璃圆按钮,和底部「新对话」同一种材质、上下对齐;有要处理的问题或有新版时右上角一个小红点。 */
+/** 有新版时在设置左边:侧栏里唯一一块实心黑,写「更新」两个字;点开是新版说明和下载/安装,装上新版前一直在。 */
+@Composable
+internal fun UpdateButton(onClick: () -> Unit) {
+    val c = MikaTheme.colors
+    Row(
+        Modifier.height(36.dp).clip(CircleShape).background(c.ink)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = 11.dp, end = 14.dp)
+            .testTag("drawer-update"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(MikaIcons.Up, null, Modifier.size(16.dp), tint = c.surface)
+        Text(stringResource(R.string.drawer_update), style = MikaType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
+    }
+}
+
+/** 侧栏右上角的设置:玻璃圆按钮,和底部「新对话」同一种材质、上下对齐;有要处理的问题时右上角一个小红点(有新版走旁边的 [UpdateButton])。 */
 @Composable
 internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
     val c = MikaTheme.colors

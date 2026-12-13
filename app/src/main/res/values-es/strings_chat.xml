@@ -366,4 +366,5 @@
     <string name="recommendations_home_group">Inicio de chat nuevo</string>
     <string name="recommendations_edit_list">Editar</string>
     <string name="drawer_nav_drag_hint">Mantén pulsado para ordenar</string>
+    <string name="drawer_update">Actualizar</string>
 </resources>

@@ -94,8 +94,10 @@ fun ChatDrawer(
     onSettings: () -> Unit,
     onOpen: (DrawerConversation) -> Unit,
     onAbout: () -> Unit = {},
-    /** 有新版本、或有等你确认的技能:设置带小红点(设置首页里对应那一行也带)。 */
+    /** 有等你确认的技能:设置带小红点(设置首页里对应那一行也带)。 */
     aboutDot: Boolean = false,
+    /** 有新版:设置左边出「更新」按钮,点开新版说明。 */
+    onUpdate: (() -> Unit)? = null,
     /** 长按一条存过的对话:在它原地弹出操作菜单(置顶、改名、删除);带上那一行在窗口里的位置和大小。 */
     onActions: (DrawerConversation, Rect) -> Unit = { _, _ -> },
     /** 多选模式:每行左边出现勾选框,点一行是勾选;底部换成「已选 N 条 / 全选 / 删除」。 */
@@ -166,7 +168,10 @@ fun ChatDrawer(
             Spacer(Modifier.weight(1f))
             // 多选从长按菜单进;进去以后这里换成「取消」,返回键同样能退出
             if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
-            else SettingsButton(haze, dot = aboutDot || !readiness(check).second, onClick = onSettings)
+            else {
+                onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
+                SettingsButton(haze, dot = aboutDot || !readiness(check).second, onClick = onSettings)
+            }
         }
         Spacer(Modifier.height(10.dp))
         // 用户自己的东西和常用功能;设置里只放配置

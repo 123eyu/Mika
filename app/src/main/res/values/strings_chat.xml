@@ -351,4 +351,5 @@
     <string name="recommendations_home_group">New chat home</string>
     <string name="recommendations_edit_list">Edit</string>
     <string name="drawer_nav_drag_hint">Long-press to reorder</string>
+    <string name="drawer_update">Update</string>
 </resources>

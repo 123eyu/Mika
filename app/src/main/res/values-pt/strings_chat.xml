@@ -366,4 +366,5 @@
     <string name="recommendations_home_group">Início da nova conversa</string>
     <string name="recommendations_edit_list">Editar</string>
     <string name="drawer_nav_drag_hint">Toque longo para reordenar</string>
+    <string name="drawer_update">Atualizar</string>
 </resources>

@@ -351,4 +351,5 @@
     <string name="recommendations_home_group">Yeni sohbet ana sayfası</string>
     <string name="recommendations_edit_list">Düzenle</string>
     <string name="drawer_nav_drag_hint">Sıralamak için basılı tut</string>
+    <string name="drawer_update">Güncelle</string>
 </resources>

@@ -381,4 +381,5 @@
     <string name="recommendations_home_group">Начало нового чата</string>
     <string name="recommendations_edit_list">Изменить</string>
     <string name="drawer_nav_drag_hint">Удерживайте, чтобы переставить</string>
+    <string name="drawer_update">Обновить</string>
 </resources>

@@ -101,8 +101,8 @@ fun ChatWithDrawer(
     onCalls: () -> Unit = {},
     onSettings: () -> Unit,
     onAbout: () -> Unit = {},
-    /** 有新版本:侧栏「关于 Mika」带小红点。 */
-    updateAvailable: Boolean = false,
+    /** 有新版:侧栏顶部设置左边出「更新」按钮。 */
+    onUpdate: (() -> Unit)? = null,
     /** 从侧栏进去的页面刚退回来:当场打开侧栏,回到进去之前的样子。 */
     reopen: Boolean = false,
     onReopened: () -> Unit = {},
@@ -463,7 +463,8 @@ fun ChatWithDrawer(
                     onNew = { close { vm.newConversation(); onRegularChat() } },
                     onSettings = { leave(onSettings) },
                     onAbout = { leave(onAbout) },
-                    aboutDot = updateAvailable || skillsPending > 0,
+                    aboutDot = skillsPending > 0,
+                    onUpdate = onUpdate,
                     onActions = { item, bounds ->
                         if (item.id != null) acting = DrawerConversationAction(item, bounds, visibleSearch)
                     },
