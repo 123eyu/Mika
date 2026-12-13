@@ -350,8 +350,6 @@ fun SettingsScreen(
             slack = slack,
             onOpenProactive = { page = SettingsPage.Proactive },
             readNotices = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).proactive.enabled }.collectAsState().value,
-            onOpenAppAccess = { page = SettingsPage.AppAccess },
-            blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
@@ -427,6 +425,8 @@ fun SettingsScreen(
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
                 folders = remember { deviceDirectories.directories().map { it.name } },
                 onOpenFolders = { page = SettingsPage.DeviceDirectories },
+                blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
+                onOpenAppAccess = { page = SettingsPage.AppAccess },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
         }
@@ -624,9 +624,7 @@ internal fun SettingsContent(
     /** 「读取通知」的入口,在「能力」里;[readNotices] 开着没有写在那一行右边。 */
     onOpenProactive: () -> Unit = {},
     readNotices: Boolean = false,
-    onOpenAppAccess: () -> Unit = {},
     /** 应用访问里禁用了几个 App;有才在那一行右边写。 */
-    blockedApps: Int = 0,
     /** 「连接电脑」开着没有,写在那一行右边;为空时不显示这一行。在「远程」里。 */
     computerAccess: Boolean? = null,
     onOpenComputerAccess: () -> Unit = {},
@@ -690,15 +688,11 @@ internal fun SettingsContent(
         }
 
         // 侧栏放你打开来做事的入口(定时任务、小应用、文件……);Mika 在背后用、你偶尔来看和纠正的(记忆、技能、人格)在设置,见 docs/dev/ui.md「东西放哪」
-        // 能力:Mika 能做什么——操作手机、能碰哪些 App、能读通知、能用 MCP 服务器的工具、学会的技能
+        // 能力:Mika 能做什么——操作手机(能碰哪些 App 在手机操作页里)、能读通知、能用 MCP 服务器的工具、学会的技能
         GroupLabel(stringResource(R.string.settings_capabilities))
         GroupCard {
             ListRow(MikaIcons.Phone, stringResource(R.string.settings_phone_ops), first = true, onClick = onOpenPhoneOps) {
                 PhoneOpsPill(status)
-                RowChevron()
-            }
-            ListRow(MikaIcons.Apps, stringResource(R.string.appaccess_title), onClick = onOpenAppAccess) {
-                if (blockedApps > 0) RowValue(stringResource(R.string.appaccess_blocked_count, blockedApps))
                 RowChevron()
             }
             ListRow(MikaIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
