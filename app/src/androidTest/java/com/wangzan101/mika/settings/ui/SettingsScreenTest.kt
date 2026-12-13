@@ -737,18 +737,13 @@ class SettingsScreenTest {
         compose.onNodeWithText("有任务时显示").assertIsDisplayed()
     }
 
-    /** 网页搜索在首页模型组里,右边写开没开,点了进子页。 */
+    /** 网页搜索的入口收进了「模型」页,设置首页不再有这一行。 */
     @Test
-    fun webSearchRowSitsUnderModel() {
-        var opened = false
+    fun webSearchRowIsNotOnHome() {
         compose.setContent {
-            SettingsContent(
-                status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
-                webSearch = WebSearchConfig(), onOpenWebSearch = { opened = true },
-            )
+            SettingsContent(status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {})
         }
-        compose.onNode(hasText("网页搜索") and hasText("已关闭")).assertIsDisplayed().performClick()
-        assertTrue(opened)
+        compose.onNodeWithText("网页搜索").assertDoesNotExist()
     }
 
     /** 网页搜索子页:关着只有开关;开了列出服务商。缺必填的密钥时写明、不存,填上就存。 */

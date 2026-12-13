@@ -339,7 +339,13 @@
     <string name="provider_url_duplicate">Bu adrese sahip bir sağlayıcı zaten var</string>
     <string name="provider_url_save_failed">URL kaydedilemedi; tekrar deneyin</string>
     <string name="models_group_generate">Üretim</string>
-    <string name="models_group_more">Daha fazla</string>
     <string name="models_decision">Karar modeli</string>
     <string name="models_fallbacks">Yedek modeller</string>
+    <string name="models_advanced">Gelişmiş ayarlar</string>
+    <string name="models_advanced_sub">Hafif model, düşünme çabası, yedek modeller ve daha fazlası</string>
+    <string name="models_advanced_run">Modeller nasıl çalışır</string>
+    <string name="models_advanced_failover">Model başarısız olursa</string>
+    <string name="models_advanced_note">Burada hiçbir şeyi değiştirmeden de Mika sorunsuz çalışır.</string>
+    <string name="models_advanced_reasoning">Düşünme çabası</string>
+    <string name="models_group_web">Web</string>
 </resources>

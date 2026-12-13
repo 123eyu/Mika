@@ -335,7 +335,13 @@
     <string name="provider_url_duplicate">Penyedia dengan alamat ini sudah ada</string>
     <string name="provider_url_save_failed">Tidak dapat menyimpan URL; coba lagi</string>
     <string name="models_group_generate">Pembuatan</string>
-    <string name="models_group_more">Lainnya</string>
     <string name="models_decision">Model keputusan</string>
     <string name="models_fallbacks">Model cadangan</string>
+    <string name="models_advanced">Pengaturan lanjutan</string>
+    <string name="models_advanced_sub">Model ringan, tingkat berpikir, model cadangan, dan lainnya</string>
+    <string name="models_advanced_run">Cara model bekerja</string>
+    <string name="models_advanced_failover">Saat model gagal</string>
+    <string name="models_advanced_note">Mika tetap berjalan baik tanpa mengubah apa pun di sini.</string>
+    <string name="models_advanced_reasoning">Tingkat berpikir</string>
+    <string name="models_group_web">Web</string>
 </resources>

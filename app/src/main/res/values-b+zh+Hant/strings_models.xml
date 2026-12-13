@@ -337,7 +337,13 @@
     <string name="provider_url_duplicate">已存在使用這個網址的服務商</string>
     <string name="provider_url_save_failed">介面網址未儲存，請重試</string>
     <string name="models_group_generate">生成</string>
-    <string name="models_group_more">更多</string>
     <string name="models_decision">決策模型</string>
     <string name="models_fallbacks">備用模型</string>
+    <string name="models_advanced">進階設定</string>
+    <string name="models_advanced_sub">輕量模型、思考強度、備用模型等</string>
+    <string name="models_advanced_run">模型怎麼跑</string>
+    <string name="models_advanced_failover">出錯時換誰</string>
+    <string name="models_advanced_note">不改這裡的設定，Mika 也能正常運作。</string>
+    <string name="models_advanced_reasoning">思考強度</string>
+    <string name="models_group_web">上網</string>
 </resources>

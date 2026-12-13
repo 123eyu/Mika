@@ -342,7 +342,13 @@
     <string name="provider_url_duplicate">A provider with this address already exists</string>
     <string name="provider_url_save_failed">Couldn’t save the URL; try again</string>
     <string name="models_group_generate">Generate</string>
-    <string name="models_group_more">More</string>
     <string name="models_decision">Decision model</string>
     <string name="models_fallbacks">Backup models</string>
+    <string name="models_advanced">Advanced settings</string>
+    <string name="models_advanced_sub">Light model, thinking effort, backup models and more</string>
+    <string name="models_advanced_run">How models run</string>
+    <string name="models_advanced_failover">When a model fails</string>
+    <string name="models_advanced_note">Mika works fine without changing anything here.</string>
+    <string name="models_advanced_reasoning">Thinking effort</string>
+    <string name="models_group_web">Web</string>
 </resources>

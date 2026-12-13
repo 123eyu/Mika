@@ -339,7 +339,13 @@
     <string name="provider_url_duplicate">ارائه‌دهنده‌ای با این نشانی از قبل وجود دارد</string>
     <string name="provider_url_save_failed">نشانی ذخیره نشد؛ دوباره تلاش کنید</string>
     <string name="models_group_generate">تولید</string>
-    <string name="models_group_more">بیشتر</string>
     <string name="models_decision">مدل تصمیم</string>
     <string name="models_fallbacks">مدل‌های پشتیبان</string>
+    <string name="models_advanced">تنظیمات پیشرفته</string>
+    <string name="models_advanced_sub">مدل سبک، میزان تفکر، مدل‌های پشتیبان و موارد دیگر</string>
+    <string name="models_advanced_run">نحوه کار مدل‌ها</string>
+    <string name="models_advanced_failover">وقتی مدلی از کار می‌افتد</string>
+    <string name="models_advanced_note">Mika بدون تغییر چیزی در اینجا هم درست کار می‌کند.</string>
+    <string name="models_advanced_reasoning">میزان تفکر</string>
+    <string name="models_group_web">وب</string>
 </resources>

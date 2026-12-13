@@ -338,7 +338,13 @@
     <string name="provider_url_duplicate">已存在使用这个地址的服务商</string>
     <string name="provider_url_save_failed">接口地址没存下来，请重试</string>
     <string name="models_group_generate">生成</string>
-    <string name="models_group_more">更多</string>
     <string name="models_decision">决策模型</string>
     <string name="models_fallbacks">备用模型</string>
+    <string name="models_advanced">高级设置</string>
+    <string name="models_advanced_sub">轻量模型、思考强度、备用模型等</string>
+    <string name="models_advanced_run">模型怎么跑</string>
+    <string name="models_advanced_failover">出错时换谁</string>
+    <string name="models_advanced_note">不改这里的设置，Mika 也能正常工作。</string>
+    <string name="models_advanced_reasoning">思考强度</string>
+    <string name="models_group_web">上网</string>
 </resources>

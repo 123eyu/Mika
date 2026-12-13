@@ -362,7 +362,13 @@
     <string name="provider_url_duplicate">يوجد موفر بهذا العنوان بالفعل</string>
     <string name="provider_url_save_failed">تعذّر حفظ عنوان URL، يرجى المحاولة مرة أخرى</string>
     <string name="models_group_generate">التوليد</string>
-    <string name="models_group_more">المزيد</string>
     <string name="models_decision">نموذج القرار</string>
     <string name="models_fallbacks">نماذج احتياطية</string>
+    <string name="models_advanced">إعدادات متقدمة</string>
+    <string name="models_advanced_sub">النموذج الخفيف، مستوى التفكير، النماذج الاحتياطية وغيرها</string>
+    <string name="models_advanced_run">كيف تعمل النماذج</string>
+    <string name="models_advanced_failover">عند تعطّل النموذج</string>
+    <string name="models_advanced_note">يعمل Mika جيدًا دون تغيير أي شيء هنا.</string>
+    <string name="models_advanced_reasoning">مستوى التفكير</string>
+    <string name="models_group_web">الويب</string>
 </resources>

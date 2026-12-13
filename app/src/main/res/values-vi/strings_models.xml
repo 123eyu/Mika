@@ -336,7 +336,13 @@
     <string name="provider_url_duplicate">Đã có nhà cung cấp sử dụng địa chỉ này</string>
     <string name="provider_url_save_failed">Không thể lưu URL; hãy thử lại</string>
     <string name="models_group_generate">Tạo nội dung</string>
-    <string name="models_group_more">Khác</string>
     <string name="models_decision">Mô hình quyết định</string>
     <string name="models_fallbacks">Mô hình dự phòng</string>
+    <string name="models_advanced">Cài đặt nâng cao</string>
+    <string name="models_advanced_sub">Mô hình nhẹ, mức độ suy luận, mô hình dự phòng và hơn thế nữa</string>
+    <string name="models_advanced_run">Cách mô hình chạy</string>
+    <string name="models_advanced_failover">Khi mô hình gặp lỗi</string>
+    <string name="models_advanced_note">Mika vẫn hoạt động tốt mà không cần thay đổi gì ở đây.</string>
+    <string name="models_advanced_reasoning">Mức độ suy luận</string>
+    <string name="models_group_web">Web</string>
 </resources>

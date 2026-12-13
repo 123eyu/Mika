@@ -347,7 +347,13 @@
     <string name="provider_url_duplicate">Ya existe un proveedor con esta dirección</string>
     <string name="provider_url_save_failed">No se pudo guardar la URL; inténtalo de nuevo</string>
     <string name="models_group_generate">Generación</string>
-    <string name="models_group_more">Más</string>
     <string name="models_decision">Modelo de decisión</string>
     <string name="models_fallbacks">Modelos de respaldo</string>
+    <string name="models_advanced">Ajustes avanzados</string>
+    <string name="models_advanced_sub">Modelo ligero, nivel de razonamiento, modelos de respaldo y más</string>
+    <string name="models_advanced_run">Cómo funcionan los modelos</string>
+    <string name="models_advanced_failover">Si un modelo falla</string>
+    <string name="models_advanced_note">Mika funciona bien sin cambiar nada aquí.</string>
+    <string name="models_advanced_reasoning">Nivel de razonamiento</string>
+    <string name="models_group_web">Web</string>
 </resources>

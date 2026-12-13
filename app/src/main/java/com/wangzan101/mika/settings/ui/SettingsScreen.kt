@@ -366,7 +366,6 @@ fun SettingsScreen(
             mikaPaused = mikaPaused,
             onOpenPersonas = onOpenPersonas,
             onOpenAdvanced = { page = SettingsPage.Advanced },
-            webSearch = webSearch, onOpenWebSearch = { page = SettingsPage.WebSearch },
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
@@ -653,8 +652,6 @@ internal fun SettingsContent(
     onOpenPersonas: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     /** 网页搜索此刻的设置,写在「模型」组那一行右边;为空(还没读出来)时不显示这一行。 */
-    webSearch: WebSearchConfig? = null,
-    onOpenWebSearch: () -> Unit = {},
     versionName: String = "",
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
@@ -688,12 +685,7 @@ internal fun SettingsContent(
                 RowValue(mainModel ?: stringResource(R.string.settings_not_set))
                 RowChevron()
             }
-            // 网页搜索和模型一样是选一家服务、填密钥,也是 Mika 的一项能力:放在模型下面,一眼看到开没开
-            webSearch?.let { config ->
-                ListRow(MikaIcons.Search, stringResource(R.string.web_search_title), onClick = onOpenWebSearch) {
-                    RowValue(WebSearchCopy.value(config)); RowChevron()
-                }
-            }
+            // 网页搜索的入口在「模型」页里(设置搜索照样能直接搜到)
         }
 
         // 侧栏放你打开来做事的入口(定时任务、小应用、文件……);Mika 在背后用、你偶尔来看和纠正的(记忆、技能、人格)在设置,见 docs/dev/ui.md「东西放哪」

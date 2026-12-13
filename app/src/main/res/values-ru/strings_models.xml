@@ -352,7 +352,13 @@
     <string name="provider_url_duplicate">Провайдер с этим адресом уже существует</string>
     <string name="provider_url_save_failed">Не удалось сохранить URL; попробуйте снова</string>
     <string name="models_group_generate">Генерация</string>
-    <string name="models_group_more">Ещё</string>
     <string name="models_decision">Модель решений</string>
     <string name="models_fallbacks">Резервные модели</string>
+    <string name="models_advanced">Расширенные настройки</string>
+    <string name="models_advanced_sub">Лёгкая модель, глубина размышлений, резервные модели и другое</string>
+    <string name="models_advanced_run">Как работают модели</string>
+    <string name="models_advanced_failover">Если модель недоступна</string>
+    <string name="models_advanced_note">Mika хорошо работает и без изменений здесь.</string>
+    <string name="models_advanced_reasoning">Глубина размышлений</string>
+    <string name="models_group_web">Интернет</string>
 </resources>

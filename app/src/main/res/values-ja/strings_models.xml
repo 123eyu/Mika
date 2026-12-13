@@ -337,7 +337,13 @@
     <string name="provider_url_duplicate">このアドレスのプロバイダーはすでに存在します</string>
     <string name="provider_url_save_failed">URL を保存できませんでした。もう一度お試しください</string>
     <string name="models_group_generate">生成</string>
-    <string name="models_group_more">その他</string>
     <string name="models_decision">判断モデル</string>
     <string name="models_fallbacks">予備モデル</string>
+    <string name="models_advanced">詳細設定</string>
+    <string name="models_advanced_sub">軽量モデル、思考の深さ、予備モデルなど</string>
+    <string name="models_advanced_run">モデルの動かし方</string>
+    <string name="models_advanced_failover">モデルが失敗したとき</string>
+    <string name="models_advanced_note">ここを変更しなくても Mika は問題なく動きます。</string>
+    <string name="models_advanced_reasoning">思考の深さ</string>
+    <string name="models_group_web">ウェブ</string>
 </resources>

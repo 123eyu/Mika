@@ -335,7 +335,13 @@
     <string name="provider_url_duplicate">이 주소를 사용하는 공급자가 이미 있습니다</string>
     <string name="provider_url_save_failed">URL을 저장하지 못했습니다. 다시 시도하세요</string>
     <string name="models_group_generate">생성</string>
-    <string name="models_group_more">더 보기</string>
     <string name="models_decision">결정 모델</string>
     <string name="models_fallbacks">예비 모델</string>
+    <string name="models_advanced">고급 설정</string>
+    <string name="models_advanced_sub">경량 모델, 추론 강도, 예비 모델 등</string>
+    <string name="models_advanced_run">모델 실행 방식</string>
+    <string name="models_advanced_failover">모델이 실패할 때</string>
+    <string name="models_advanced_note">여기를 바꾸지 않아도 Mika는 잘 작동해요.</string>
+    <string name="models_advanced_reasoning">추론 강도</string>
+    <string name="models_group_web">웹</string>
 </resources>
