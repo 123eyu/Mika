@@ -34,6 +34,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import androidx.compose.ui.graphics.Color
+import com.wangzan101.mika.settings.McpHealth
+import com.wangzan101.mika.settings.McpServerConfig
+import com.wangzan101.mika.ui.components.GroupLabel
+import com.wangzan101.mika.ui.components.MikaSwitch
+import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.core.cap.mcp.McpCatalog
 import com.wangzan101.mika.core.cap.mcp.McpPreset
 import com.wangzan101.mika.i18n.AppLanguage
@@ -117,14 +123,21 @@ internal object McpCategory {
     }
 }
 
-/** 设置 › MCP 服务器 › 服务目录:搜索、按粗分类筛选、点开一条进引导式连接;自定义入口始终可见。 */
+/**
+ * 设置 › MCP 服务器:一页说完。从上到下:一句说明 → 自定义 MCP 服务器 → 已添加(加过才出现,每行开关和状态,点进去管理)
+ * → 服务目录(搜索、按粗分类筛选,点一条进引导式连接)。[testing] 为 true 时开着的服务器那一行写「正在测试」。
+ */
 @Composable
-fun McpCatalogScreen(
+fun McpServerListScreen(
     catalog: McpCatalog,
     onOpenPreset: (String) -> Unit,
     onCustomServer: () -> Unit,
     onBack: () -> Unit,
-    addedPresetIds: Set<String> = emptySet(),
+    servers: List<McpServerConfig> = emptyList(),
+    health: Map<String, McpHealth> = emptyMap(),
+    testing: Boolean = false,
+    onToggle: (McpServerConfig, Boolean) -> Unit = { _, _ -> },
+    onEdit: (McpServerConfig) -> Unit = {},
 ) {
     val context = LocalContext.current
     val langTag = remember(context) { AppLanguage.resolved(context).tag ?: "en" }
@@ -132,6 +145,7 @@ fun McpCatalogScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf(McpCategory.ALL) }
     val c = MikaTheme.colors
+    val addedPresetIds = servers.mapNotNull { it.presetId }.toSet()
 
     val availableCategories = remember(catalog) {
         val cats = catalog.presets.map { McpCategory.of(it) }.toSet()
@@ -150,21 +164,12 @@ fun McpCatalogScreen(
     KeyboardDismissArea {
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
-                TopBar(stringResource(R.string.mcp_catalog_title), MikaIcons.Back, onBack, stringResource(R.string.back))
-                Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)) {
-                    SearchField(
-                        query,
-                        { query = it },
-                        stringResource(R.string.mcp_catalog_search_hint),
-                        Modifier.testTag("mcp-catalog-search"),
-                        onClear = { query = "" },
-                    )
-                }
-                CategoryChips(availableCategories, category) { category = it }
+                TopBar(stringResource(R.string.mcp_servers_title), MikaIcons.Back, onBack, stringResource(R.string.back))
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                 ) {
+                    item(key = "intro") { PageIntro(stringResource(R.string.mcp_servers_empty_sub)) }
                     item(key = "custom") {
                         GroupCard {
                             ListRow(
@@ -178,6 +183,55 @@ fun McpCatalogScreen(
                             ) { RowChevron() }
                         }
                     }
+                    if (servers.isNotEmpty()) {
+                        item(key = "added-label") {
+                            GroupLabel(stringResource(R.string.mcp_servers_added, servers.size), Modifier.padding(top = 12.dp))
+                        }
+                        item(key = "added") {
+                            GroupCard {
+                                servers.forEachIndexed { i, server ->
+                                    val state = health[server.id]
+                                    val address = if (server.transport == "stdio") server.command else server.url
+                                    val (icon, brandTile) = mcpServerIcon(server, logos)
+                                    val (detail, detailColor) = when {
+                                        testing && server.enabled -> stringResource(R.string.mcp_servers_testing) to c.ink3
+                                        state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty()) to c.bad
+                                        !server.enabled -> stringResource(R.string.state_off) to c.ink3
+                                        state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size) to c.ok
+                                        else -> null to Color.Unspecified
+                                    }
+                                    ListRow(
+                                        icon = icon,
+                                        title = server.name,
+                                        subtitle = address.ifBlank { null },
+                                        first = i == 0,
+                                        brandTile = brandTile,
+                                        detail = detail,
+                                        detailColor = detailColor,
+                                        onClick = { onEdit(server) },
+                                        titleMaxLines = 1,
+                                        modifier = Modifier.testTag("mcp-server-${server.id}"),
+                                    ) {
+                                        MikaSwitch(server.enabled, { on -> onToggle(server, on) })
+                                        RowChevron()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    item(key = "catalog-label") {
+                        GroupLabel(stringResource(R.string.mcp_catalog_section, catalog.presets.size), Modifier.padding(top = 12.dp))
+                    }
+                    item(key = "search") {
+                        SearchField(
+                            query,
+                            { query = it },
+                            stringResource(R.string.mcp_catalog_search_hint),
+                            Modifier.testTag("mcp-catalog-search"),
+                            onClear = { query = "" },
+                        )
+                    }
+                    item(key = "chips") { CategoryChips(availableCategories, category) { category = it } }
                     if (filtered.isEmpty()) {
                         item(key = "empty") {
                             Column(
@@ -216,7 +270,7 @@ fun McpCatalogScreen(
                                     titleMaxLines = 1,
                                 ) {
                                     if (p.id in addedPresetIds) {
-                                        RowValue(stringResource(R.string.models_key_saved))
+                                        RowValue(stringResource(R.string.mcp_catalog_added))
                                     }
                                     RowChevron()
                                 }
@@ -232,8 +286,7 @@ fun McpCatalogScreen(
 @Composable
 private fun CategoryChips(categories: List<String>, selected: String, onSelect: (String) -> Unit) {
     LazyRow(
-        Modifier.fillMaxWidth().padding(top = 10.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp),
+        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = McpCategory.ALL) {

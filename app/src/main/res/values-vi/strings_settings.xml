@@ -157,7 +157,6 @@
     <string name="settings_step_limit_custom_apply">Dùng</string>
     <string name="settings_step_limit_invalid">Nhập một số nguyên từ 1 đến 500.</string>
     <string name="mcp_servers_title">Máy chủ MCP</string>
-    <string name="mcp_servers_empty">Chưa thêm máy chủ MCP</string>
     <string name="mcp_servers_empty_sub">Thêm máy chủ MCP bên ngoài để cung cấp công cụ của nó cho Mika.</string>
     <string name="mcp_servers_name">Tên</string>
     <string name="mcp_servers_url">URL máy chủ</string>
@@ -184,7 +183,6 @@
     <string name="mcp_servers_run_failed">Máy chủ MCP không khả dụng: %1$s</string>
     <string name="mcp_servers_status_ok">Khả dụng · %1$d công cụ</string>
     <string name="mcp_servers_status_fail">Kết nối thất bại: %1$s</string>
-    <string name="mcp_servers_refresh_all">Kiểm tra tất cả</string>
     <string name="mcp_servers_allowlist">Công cụ được phép (phân tách bằng dấu phẩy, trống = tất cả)</string>
     <string name="mcp_category_all">Tất cả</string>
     <string name="mcp_category_ai">AI</string>
@@ -197,12 +195,10 @@
     <string name="mcp_category_web">Tìm kiếm &amp; web</string>
     <string name="mcp_category_maps">Bản đồ</string>
     <string name="mcp_category_local">Trên thiết bị này</string>
-    <string name="mcp_catalog_title">Dịch vụ MCP</string>
     <string name="mcp_catalog_search_hint">Tìm kiếm dịch vụ</string>
     <string name="mcp_catalog_no_results">Không có dịch vụ khớp</string>
     <string name="mcp_catalog_no_results_sub">Thử từ khóa hoặc danh mục khác, hoặc thiết lập máy chủ tùy chỉnh.</string>
     <string name="mcp_catalog_custom">Máy chủ MCP tùy chỉnh</string>
-    <string name="mcp_catalog_browse">Duyệt danh mục dịch vụ</string>
     <string name="mcp_catalog_custom_server">Máy chủ tùy chỉnh</string>
     <string name="mcp_connect_auth_oauth">Đăng nhập bằng tài khoản của bạn</string>
     <string name="mcp_connect_auth_fields">Khóa API</string>
@@ -308,4 +304,7 @@
         <item quantity="other">%1$d chờ xác nhận</item>
     </plurals>
     <string name="appearance_images_group">Hình ảnh</string>
+    <string name="mcp_servers_added">Đã thêm · %1$d</string>
+    <string name="mcp_catalog_section">Danh mục dịch vụ · %1$d</string>
+    <string name="mcp_catalog_added">Đã thêm</string>
 </resources>

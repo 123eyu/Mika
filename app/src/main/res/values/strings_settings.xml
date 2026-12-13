@@ -174,7 +174,6 @@
     <string name="settings_step_limit_custom_apply">Use</string>
     <string name="settings_step_limit_invalid">Enter a whole number from 1 to 500.</string>
     <string name="mcp_servers_title">MCP servers</string>
-    <string name="mcp_servers_empty">No MCP server added</string>
     <string name="mcp_servers_empty_sub">Add an external MCP server to expose its tools to Mika.</string>
     <string name="mcp_servers_name">Name</string>
     <string name="mcp_servers_url">Server URL</string>
@@ -201,7 +200,6 @@
     <string name="mcp_servers_run_failed">MCP servers unavailable: %1$s</string>
     <string name="mcp_servers_status_ok">Available · %1$d tools</string>
     <string name="mcp_servers_status_fail">Connection failed: %1$s</string>
-    <string name="mcp_servers_refresh_all">Test all</string>
     <string name="mcp_servers_allowlist">Allowed tools (comma separated, empty = all)</string>
     <string name="mcp_category_all">All</string>
     <string name="mcp_category_ai">AI</string>
@@ -214,12 +212,10 @@
     <string name="mcp_category_web">Search &amp; web</string>
     <string name="mcp_category_maps">Maps</string>
     <string name="mcp_category_local">On this device</string>
-    <string name="mcp_catalog_title">MCP services</string>
     <string name="mcp_catalog_search_hint">Search services</string>
     <string name="mcp_catalog_no_results">No matching services</string>
     <string name="mcp_catalog_no_results_sub">Try another keyword or category, or set up a custom server.</string>
     <string name="mcp_catalog_custom">Custom MCP server</string>
-    <string name="mcp_catalog_browse">Browse service catalog</string>
     <string name="mcp_catalog_custom_server">Custom server</string>
     <string name="mcp_connect_auth_oauth">Sign in with your account</string>
     <string name="mcp_connect_auth_fields">API key</string>
@@ -334,4 +330,7 @@
         <item quantity="other">%1$d to review</item>
     </plurals>
     <string name="appearance_images_group">Images</string>
+    <string name="mcp_servers_added">Added · %1$d</string>
+    <string name="mcp_catalog_section">Service directory · %1$d</string>
+    <string name="mcp_catalog_added">Added</string>
 </resources>

@@ -161,7 +161,6 @@
     <string name="settings_step_limit_custom_apply">Kullan</string>
     <string name="settings_step_limit_invalid">1 ile 500 arasında bir tam sayı girin.</string>
     <string name="mcp_servers_title">MCP sunucuları</string>
-    <string name="mcp_servers_empty">MCP sunucusu eklenmedi</string>
     <string name="mcp_servers_empty_sub">Araçlarını Mika\'ya sunmak için harici bir MCP sunucusu ekleyin.</string>
     <string name="mcp_servers_name">Ad</string>
     <string name="mcp_servers_url">Sunucu URL\'si</string>
@@ -188,7 +187,6 @@
     <string name="mcp_servers_run_failed">MCP sunucuları kullanılamıyor: %1$s</string>
     <string name="mcp_servers_status_ok">Kullanılabilir · %1$d araç</string>
     <string name="mcp_servers_status_fail">Bağlantı başarısız: %1$s</string>
-    <string name="mcp_servers_refresh_all">Tümünü test et</string>
     <string name="mcp_servers_allowlist">İzin verilen araçlar (virgülle ayrılmış, boş = tümü)</string>
     <string name="mcp_category_all">Tümü</string>
     <string name="mcp_category_ai">Yapay zekâ</string>
@@ -201,12 +199,10 @@
     <string name="mcp_category_web">Arama ve web</string>
     <string name="mcp_category_maps">Haritalar</string>
     <string name="mcp_category_local">Bu cihazda</string>
-    <string name="mcp_catalog_title">MCP hizmetleri</string>
     <string name="mcp_catalog_search_hint">Hizmet ara</string>
     <string name="mcp_catalog_no_results">Eşleşen hizmet yok</string>
     <string name="mcp_catalog_no_results_sub">Başka bir anahtar sözcük veya kategori deneyin ya da özel bir sunucu kurun.</string>
     <string name="mcp_catalog_custom">Özel MCP sunucusu</string>
-    <string name="mcp_catalog_browse">Hizmet kataloğuna göz at</string>
     <string name="mcp_catalog_custom_server">Özel sunucu</string>
     <string name="mcp_connect_auth_oauth">Hesabınızla oturum açın</string>
     <string name="mcp_connect_auth_fields">API anahtarı</string>
@@ -321,4 +317,7 @@
         <item quantity="other">%1$d onay bekliyor</item>
     </plurals>
     <string name="appearance_images_group">Görseller</string>
+    <string name="mcp_servers_added">Eklenenler · %1$d</string>
+    <string name="mcp_catalog_section">Hizmet dizini · %1$d</string>
+    <string name="mcp_catalog_added">Eklendi</string>
 </resources>

@@ -16,6 +16,7 @@ import com.wangzan101.mika.core.cap.mcp.McpPackageSpec
 import com.wangzan101.mika.core.cap.mcp.McpPreset
 import com.wangzan101.mika.core.cap.mcp.McpPresetField
 import com.wangzan101.mika.settings.KeyCipher
+import com.wangzan101.mika.settings.McpServerConfig
 import com.wangzan101.mika.settings.McpServerStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,9 +27,10 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
-/** 目录浏览与引导式连接页面的 UI 冒烟:条目渲染、搜索过滤、自定义入口、预设页只呈现声明字段。 */
+/** MCP 服务器首页(目录在这页)与引导式连接页面的 UI 冒烟:条目渲染、搜索过滤、自定义入口、已添加一组、预设页只呈现声明字段。 */
 @RunWith(AndroidJUnit4::class)
-class McpCatalogScreenTest {
+class McpServerListScreenTest {
+    @get:Rule(order = Int.MIN_VALUE) val chinese = com.wangzan101.mika.ChineseUi()
     @get:Rule val compose = createComposeRule()
     @get:Rule val tmp = TemporaryFolder()
 
@@ -62,7 +64,7 @@ class McpCatalogScreenTest {
 
     @Test fun catalogShowsPresetsAndCustomEntryAndOpensPreset() {
         val opened = mutableListOf<String>()
-        compose.setContent { McpCatalogScreen(catalog(), onOpenPreset = { opened += it }, onCustomServer = {}, onBack = {}) }
+        compose.setContent { McpServerListScreen(catalog(), onOpenPreset = { opened += it }, onCustomServer = {}, onBack = {}) }
         compose.onNodeWithText("Acme").assertIsDisplayed()
         compose.onNodeWithText("Northwind").assertIsDisplayed()
         compose.onNodeWithTag("mcp-catalog-custom").assertIsDisplayed()
@@ -70,10 +72,30 @@ class McpCatalogScreenTest {
         assertEquals(listOf("acme"), opened)
     }
 
+    /** 加过的服务器排在目录上面一组,开关和点进去都交给调用方;目录里加过的那一条写「已添加」。 */
+    @Test fun addedServersSitAboveTheDirectory() {
+        val toggled = mutableListOf<Boolean>()
+        val edited = mutableListOf<String>()
+        val server = McpServerConfig(id = "s1", name = "Acme server", url = "https://example.com/mcp", presetId = "acme")
+        compose.setContent {
+            McpServerListScreen(
+                catalog(), onOpenPreset = {}, onCustomServer = {}, onBack = {},
+                servers = listOf(server), onToggle = { _, on -> toggled += on }, onEdit = { edited += it.id },
+            )
+        }
+        compose.onNodeWithText("已添加 · 1").assertIsDisplayed()
+        compose.onNodeWithText("服务目录 · 3").assertIsDisplayed()
+        compose.onNodeWithTag("mcp-server-s1").performClick()
+        assertEquals(listOf("s1"), edited)
+        compose.onAllNodesWithText("已添加").assertCountEquals(1)
+        compose.onAllNodesWithText("浏览服务目录").assertCountEquals(0)
+        compose.onAllNodesWithText("测试全部").assertCountEquals(0)
+    }
+
     @Test fun catalogSearchFiltersByName() {
-        compose.setContent { McpCatalogScreen(catalog(), onOpenPreset = {}, onCustomServer = {}, onBack = {}) }
+        compose.setContent { McpServerListScreen(catalog(), onOpenPreset = {}, onCustomServer = {}, onBack = {}) }
         compose.onNode(hasSetTextAction()).performTextInput("Acme")
-        compose.onNodeWithText("Acme").assertIsDisplayed()
+        compose.onNodeWithTag("mcp-preset-acme").assertIsDisplayed()
         compose.onAllNodesWithText("Northwind").assertCountEquals(0)
     }
 

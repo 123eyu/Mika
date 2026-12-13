@@ -157,7 +157,6 @@
     <string name="settings_step_limit_custom_apply">使用</string>
     <string name="settings_step_limit_invalid">請輸入 1 到 500 的整數。</string>
     <string name="mcp_servers_title">MCP 伺服器</string>
-    <string name="mcp_servers_empty">還沒有 MCP 伺服器</string>
     <string name="mcp_servers_empty_sub">新增外部 MCP 伺服器，把它的工具交給 Mika。</string>
     <string name="mcp_servers_name">名稱</string>
     <string name="mcp_servers_url">伺服器位址</string>
@@ -184,7 +183,6 @@
     <string name="mcp_servers_run_failed">MCP 伺服器連線失敗：%1$s</string>
     <string name="mcp_servers_status_ok">可用 · %1$d 個工具</string>
     <string name="mcp_servers_status_fail">連線失敗：%1$s</string>
-    <string name="mcp_servers_refresh_all">測試全部</string>
     <string name="mcp_servers_allowlist">允許的工具（英文逗號分隔，留空為全部）</string>
     <string name="mcp_category_all">全部</string>
     <string name="mcp_category_ai">AI</string>
@@ -197,12 +195,10 @@
     <string name="mcp_category_web">搜尋與網頁</string>
     <string name="mcp_category_maps">地圖</string>
     <string name="mcp_category_local">在本機執行</string>
-    <string name="mcp_catalog_title">MCP 服務</string>
     <string name="mcp_catalog_search_hint">搜尋服務</string>
     <string name="mcp_catalog_no_results">沒有相符的服務</string>
     <string name="mcp_catalog_no_results_sub">換個關鍵字或分類試試，或設定自訂伺服器。</string>
     <string name="mcp_catalog_custom">自訂 MCP 伺服器</string>
-    <string name="mcp_catalog_browse">瀏覽服務目錄</string>
     <string name="mcp_catalog_custom_server">自訂伺服器</string>
     <string name="mcp_connect_auth_oauth">使用帳號登入</string>
     <string name="mcp_connect_auth_fields">API 金鑰</string>
@@ -309,4 +305,7 @@
         <item quantity="other">%1$d 條待確認</item>
     </plurals>
     <string name="appearance_images_group">圖片</string>
+    <string name="mcp_servers_added">已新增 · %1$d</string>
+    <string name="mcp_catalog_section">服務目錄 · %1$d</string>
+    <string name="mcp_catalog_added">已新增</string>
 </resources>

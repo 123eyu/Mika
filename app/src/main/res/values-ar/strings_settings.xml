@@ -177,7 +177,6 @@
     <string name="settings_step_limit_custom_apply">استخدام</string>
     <string name="settings_step_limit_invalid">أدخل عددًا صحيحًا من 1 إلى 500.</string>
     <string name="mcp_servers_title">خوادم MCP</string>
-    <string name="mcp_servers_empty">لم يُضف أي خادم MCP</string>
     <string name="mcp_servers_empty_sub">أضف خادم MCP خارجيًا لإتاحة أدواته لـ Mika.</string>
     <string name="mcp_servers_name">الاسم</string>
     <string name="mcp_servers_url">عنوان URL للخادم</string>
@@ -204,7 +203,6 @@
     <string name="mcp_servers_run_failed">خوادم MCP غير متاحة: %1$s</string>
     <string name="mcp_servers_status_ok">متاح · %1$d أدوات</string>
     <string name="mcp_servers_status_fail">فشل الاتصال: %1$s</string>
-    <string name="mcp_servers_refresh_all">اختبار الكل</string>
     <string name="mcp_servers_allowlist">الأدوات المسموح بها (مفصولة بفواصل، فارغ = الكل)</string>
     <string name="mcp_category_all">الكل</string>
     <string name="mcp_category_ai">الذكاء الاصطناعي</string>
@@ -217,12 +215,10 @@
     <string name="mcp_category_web">البحث والويب</string>
     <string name="mcp_category_maps">الخرائط</string>
     <string name="mcp_category_local">على هذا الجهاز</string>
-    <string name="mcp_catalog_title">خدمات MCP</string>
     <string name="mcp_catalog_search_hint">البحث في الخدمات</string>
     <string name="mcp_catalog_no_results">لا توجد خدمات مطابقة</string>
     <string name="mcp_catalog_no_results_sub">جرّب كلمة أو فئة أخرى، أو أعد خادمًا مخصصًا.</string>
     <string name="mcp_catalog_custom">خادم MCP مخصص</string>
-    <string name="mcp_catalog_browse">تصفح كتالوج الخدمات</string>
     <string name="mcp_catalog_custom_server">خادم مخصص</string>
     <string name="mcp_connect_auth_oauth">سجّل الدخول بحسابك</string>
     <string name="mcp_connect_auth_fields">مفتاح API</string>
@@ -369,4 +365,7 @@
         <item quantity="other">%1$d للمراجعة</item>
     </plurals>
     <string name="appearance_images_group">الصور</string>
+    <string name="mcp_servers_added">المضافة · %1$d</string>
+    <string name="mcp_catalog_section">دليل الخدمات · %1$d</string>
+    <string name="mcp_catalog_added">مضاف</string>
 </resources>

@@ -165,7 +165,6 @@
     <string name="settings_step_limit_custom_apply">Usar</string>
     <string name="settings_step_limit_invalid">Digite um número inteiro de 1 a 500.</string>
     <string name="mcp_servers_title">Servidores MCP</string>
-    <string name="mcp_servers_empty">Ainda não há servidores MCP</string>
     <string name="mcp_servers_empty_sub">Adicione um servidor MCP externo para que o Mika use as ferramentas dele.</string>
     <string name="mcp_servers_name">Nome</string>
     <string name="mcp_servers_url">URL do servidor</string>
@@ -192,7 +191,6 @@
     <string name="mcp_servers_run_failed">Servidores MCP indisponíveis: %1$s</string>
     <string name="mcp_servers_status_ok">Disponível · %1$d ferramentas</string>
     <string name="mcp_servers_status_fail">Falha na conexão: %1$s</string>
-    <string name="mcp_servers_refresh_all">Testar tudo</string>
     <string name="mcp_servers_allowlist">Ferramentas permitidas (separadas por vírgulas, vazio = todas)</string>
     <string name="mcp_category_all">Todos</string>
     <string name="mcp_category_ai">IA</string>
@@ -205,12 +203,10 @@
     <string name="mcp_category_web">Busca e web</string>
     <string name="mcp_category_maps">Mapas</string>
     <string name="mcp_category_local">Neste dispositivo</string>
-    <string name="mcp_catalog_title">Serviços MCP</string>
     <string name="mcp_catalog_search_hint">Buscar serviços</string>
     <string name="mcp_catalog_no_results">Nenhum serviço correspondente</string>
     <string name="mcp_catalog_no_results_sub">Tente outra palavra ou categoria, ou configure um servidor personalizado.</string>
     <string name="mcp_catalog_custom">Servidor MCP personalizado</string>
-    <string name="mcp_catalog_browse">Navegar pelo catálogo de serviços</string>
     <string name="mcp_catalog_custom_server">Servidor personalizado</string>
     <string name="mcp_connect_auth_oauth">Entre com sua conta</string>
     <string name="mcp_connect_auth_fields">Chave de API</string>
@@ -333,4 +329,7 @@
         <item quantity="other">%1$d para revisar</item>
     </plurals>
     <string name="appearance_images_group">Imagens</string>
+    <string name="mcp_servers_added">Adicionados · %1$d</string>
+    <string name="mcp_catalog_section">Diretório de serviços · %1$d</string>
+    <string name="mcp_catalog_added">Adicionado</string>
 </resources>

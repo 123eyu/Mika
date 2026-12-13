@@ -157,7 +157,6 @@
     <string name="settings_step_limit_custom_apply">Pakai</string>
     <string name="settings_step_limit_invalid">Masukkan bilangan bulat 1 sampai 500.</string>
     <string name="mcp_servers_title">Server MCP</string>
-    <string name="mcp_servers_empty">Belum ada server MCP</string>
     <string name="mcp_servers_empty_sub">Tambahkan server MCP eksternal agar Mika dapat memakai alatnya.</string>
     <string name="mcp_servers_name">Nama</string>
     <string name="mcp_servers_url">URL server</string>
@@ -184,7 +183,6 @@
     <string name="mcp_servers_run_failed">Server MCP tidak tersedia: %1$s</string>
     <string name="mcp_servers_status_ok">Tersedia · %1$d alat</string>
     <string name="mcp_servers_status_fail">Gagal terhubung: %1$s</string>
-    <string name="mcp_servers_refresh_all">Uji semua</string>
     <string name="mcp_servers_allowlist">Alat yang diizinkan (dipisah koma, kosong = semua)</string>
     <string name="mcp_category_all">Semua</string>
     <string name="mcp_category_ai">AI</string>
@@ -197,12 +195,10 @@
     <string name="mcp_category_web">Pencarian &amp; web</string>
     <string name="mcp_category_maps">Peta</string>
     <string name="mcp_category_local">Di perangkat ini</string>
-    <string name="mcp_catalog_title">Layanan MCP</string>
     <string name="mcp_catalog_search_hint">Cari layanan</string>
     <string name="mcp_catalog_no_results">Tidak ada layanan yang cocok</string>
     <string name="mcp_catalog_no_results_sub">Coba kata kunci atau kategori lain, atau atur server kustom.</string>
     <string name="mcp_catalog_custom">Server MCP kustom</string>
-    <string name="mcp_catalog_browse">Jelajahi katalog layanan</string>
     <string name="mcp_catalog_custom_server">Server kustom</string>
     <string name="mcp_connect_auth_oauth">Masuk dengan akun Anda</string>
     <string name="mcp_connect_auth_fields">Kunci API</string>
@@ -309,4 +305,7 @@
         <item quantity="other">%1$d perlu ditinjau</item>
     </plurals>
     <string name="appearance_images_group">Gambar</string>
+    <string name="mcp_servers_added">Ditambahkan · %1$d</string>
+    <string name="mcp_catalog_section">Direktori layanan · %1$d</string>
+    <string name="mcp_catalog_added">Ditambahkan</string>
 </resources>

@@ -172,7 +172,6 @@
     <string name="settings_step_limit_custom_apply">اعمال</string>
     <string name="settings_step_limit_invalid">یک عدد صحیح از ۱ تا ۵۰۰ وارد کنید.</string>
     <string name="mcp_servers_title">سرورهای MCP</string>
-    <string name="mcp_servers_empty">سرور MCP اضافه نشده است</string>
     <string name="mcp_servers_empty_sub">یک سرور MCP خارجی اضافه کنید تا ابزارهای آن در اختیار میکا قرار گیرند.</string>
     <string name="mcp_servers_name">نام</string>
     <string name="mcp_servers_url">نشانی سرور</string>
@@ -199,7 +198,6 @@
     <string name="mcp_servers_run_failed">سرورهای MCP در دسترس نیستند: %1$s</string>
     <string name="mcp_servers_status_ok">در دسترس · %1$d ابزار</string>
     <string name="mcp_servers_status_fail">اتصال ناموفق بود: %1$s</string>
-    <string name="mcp_servers_refresh_all">آزمون همه</string>
     <string name="mcp_servers_allowlist">ابزارهای مجاز (با ویرگول جدا کنید؛ خالی یعنی همه)</string>
     <string name="mcp_category_all">همه</string>
     <string name="mcp_category_ai">هوش مصنوعی</string>
@@ -212,12 +210,10 @@
     <string name="mcp_category_web">جست‌وجو و وب</string>
     <string name="mcp_category_maps">نقشه‌ها</string>
     <string name="mcp_category_local">روی این دستگاه</string>
-    <string name="mcp_catalog_title">سرویس‌های MCP</string>
     <string name="mcp_catalog_search_hint">جست‌وجوی سرویس‌ها</string>
     <string name="mcp_catalog_no_results">سرویس مطابقی یافت نشد</string>
     <string name="mcp_catalog_no_results_sub">کلمه یا دسته دیگری را امتحان کنید یا یک سرور سفارشی راه‌اندازی کنید.</string>
     <string name="mcp_catalog_custom">سرور MCP سفارشی</string>
-    <string name="mcp_catalog_browse">مرور فهرست سرویس‌ها</string>
     <string name="mcp_catalog_custom_server">سرور سفارشی</string>
     <string name="mcp_connect_auth_oauth">با حساب خود وارد شوید</string>
     <string name="mcp_connect_auth_fields">کلید API</string>
@@ -332,4 +328,7 @@
         <item quantity="other">%1$d در انتظار بررسی</item>
     </plurals>
     <string name="appearance_images_group">تصویرها</string>
+    <string name="mcp_servers_added">افزوده‌شده · %1$d</string>
+    <string name="mcp_catalog_section">فهرست سرویس‌ها · %1$d</string>
+    <string name="mcp_catalog_added">افزوده شد</string>
 </resources>
