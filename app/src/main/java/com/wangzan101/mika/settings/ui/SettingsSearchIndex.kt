@@ -116,9 +116,7 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Language, SettingsFocusKey.APP_LANGUAGE, R.string.language_title, listOf(PREFERENCES, R.string.settings_language_appearance)),
 
         SettingsSearchEntry("personas", SettingsDestination.Personas, R.string.persona_title, listOf(PREFERENCES), SettingsRequirement.Personas),
-        SettingsSearchEntry("notifications", Page(SettingsPage.Notifications), R.string.notifications_title, listOf(PREFERENCES)),
-        pageItem(SettingsPage.Notifications, SettingsFocusKey.SCHEDULED_QUIET, R.string.settings_scheduled_quiet, listOf(PREFERENCES, R.string.notifications_title)),
-        pageItem(SettingsPage.Notifications, SettingsFocusKey.LIVE_TASK_UPDATES, R.string.settings_live_task_updates, listOf(PREFERENCES, R.string.notifications_title), SettingsRequirement.LiveTaskUpdates),
+        SettingsSearchEntry("notifications", SettingsDestination.Notifications, R.string.notifications_title, listOf(PREFERENCES)),
 
         SettingsSearchEntry("backup", Page(SettingsPage.Backup), R.string.backup_title, listOf(DATA)),
         SettingsSearchEntry("auto_archive", SettingsDestination.AutoArchive, R.string.settings_auto_archive, listOf(DATA)),

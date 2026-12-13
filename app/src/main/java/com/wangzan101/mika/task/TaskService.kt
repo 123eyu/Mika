@@ -45,7 +45,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
-import java.time.LocalTime
 import com.wangzan101.mika.core.cap.web.KeptPageClose
 
 /**
@@ -55,8 +54,6 @@ import com.wangzan101.mika.core.cap.web.KeptPageClose
 internal fun Notification.Builder.alertQuietly(): Notification.Builder =
     setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
 
-internal fun Notification.Builder.applyScheduledQuietHours(context: Context): Notification.Builder =
-    if (FeatureFlags.get(context).scheduledQuietHours().isQuietAt(LocalTime.now())) alertQuietly() else this
 
 private const val QUIET_GROUP = "com.wangzan101.mika.quiet"
 
@@ -92,8 +89,7 @@ class TaskService : Service() {
         }
     }
     internal val outbox get() = (application as com.wangzan101.mika.MikaApp).outbox
-    internal val localChannel by lazy { localDeliveryChannel(scheduled = false) }
-    internal val scheduledLocalChannel by lazy { localDeliveryChannel(scheduled = true) }
+    internal val localChannel by lazy { localDeliveryChannel() }
 
     /** 前台常驻通知属于哪个任务;收尾后留着,直到换成别的任务。 */
     @Volatile internal var foreground: TaskRun? = null
@@ -372,7 +368,7 @@ class TaskService : Service() {
          * 结果与提示发成通知(服务里的与 App 启动时恢复用的共用);[resultId] 是结果通知的编号。
          * [ownResult] 为 false 时结果不发通知:前台正跟着这次运行,由它汇报(见 [ownResultNotice])。
          */
-        internal fun notifyDelivery(context: Context, delivery: Delivery, resultId: Int, scheduled: Boolean = false, ownResult: Boolean = true): SendOutcome {
+        internal fun notifyDelivery(context: Context, delivery: Delivery, resultId: Int, ownResult: Boolean = true): SendOutcome {
             val nm = context.getSystemService(NotificationManager::class.java)
             when (delivery) {
                 // Mika 在前台(用户正看着聊天页)时不弹任务完成通知,结果只在应用内展示;切到别的 App 才保留通知(#731)。
@@ -383,12 +379,10 @@ class TaskService : Service() {
                     .setStyle(Notification.BigTextStyle().bigText(delivery.text))
                     .setContentIntent(openApp(context, delivery.threadId))
                     .setAutoCancel(true)
-                    .apply { if (scheduled) applyScheduledQuietHours(context) }
                     .build())
                 is Delivery.Notice -> nm.notify(nextResultId(), Notification.Builder(context, CHANNEL_RESULT)
                     .setSmallIcon(R.drawable.ic_notification).setContentTitle("Mika")
                     .setContentText(delivery.text).setContentIntent(openApp(context, delivery.threadId)).setAutoCancel(true)
-                    .apply { if (scheduled) applyScheduledQuietHours(context) }
                     .build())
                 is Delivery.Ask, is Delivery.Progress, is Delivery.Image -> {}
             }

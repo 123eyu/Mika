@@ -54,8 +54,6 @@ object SettingsFocusKey {
     const val CAPSULE_HOLD_TO_TALK = "capsule_hold_to_talk"
 
     // 通知
-    const val SCHEDULED_QUIET = "scheduled_quiet"
-    const val LIVE_TASK_UPDATES = "live_task_updates"
 
     // 恢复与修复
 
@@ -104,8 +102,6 @@ object SettingsFocusKey {
         CAPSULE_HIDE_FULLSCREEN,
         CAPSULE_QUICK_SETTINGS,
         CAPSULE_HOLD_TO_TALK,
-        SCHEDULED_QUIET,
-        LIVE_TASK_UPDATES,
         SANDBOX_NETWORK,
         SANDBOX_USAGE,
         SANDBOX_RESET,

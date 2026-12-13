@@ -25,11 +25,6 @@
     <string name="sandbox_not_prepared">Не настроено</string>
     <string name="settings_status">Состояние</string>
     <string name="settings_a11y">Служба специальных возможностей</string>
-    <string name="settings_notif_master">Разрешите уведомления</string>
-    <string name="settings_notif_off_note">Включите, чтобы Mika сообщала, когда нужно подтвердить или ответить и когда задача готова.</string>
-    <string name="settings_task_notifs">Уведомления о задачах</string>
-    <string name="settings_live_task_updates">Уведомления о ходе задач</string>
-    <string name="settings_live_task_updates_detail">Выберите, показывать ли текущие задачи в строке состояния</string>
     <string name="settings_keep_on">Не выключать экран</string>
     <string name="settings_mute">Отключать звук используемого приложения</string>
     <string name="settings_animations_off">Отключать системную анимацию</string>
@@ -241,10 +236,6 @@
         <item quantity="many">%1$d дней</item>
         <item quantity="other">%1$d дня</item>
     </plurals>
-    <string name="settings_scheduled_quiet">Тихие часы для запланированных задач</string>
-    <string name="settings_scheduled_quiet_start">Время начала</string>
-    <string name="settings_scheduled_quiet_end">Время окончания</string>
-    <string name="settings_scheduled_quiet_equal">Чтобы отключить звук уведомлений, выберите разное время начала и окончания.</string>
     <string name="settings_preferences">Настройки</string>
     <string name="settings_capabilities">Возможности</string>
     <string name="settings_remote">Удалённо</string>

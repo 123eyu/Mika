@@ -25,11 +25,6 @@
     <string name="sandbox_not_prepared">Chưa thiết lập</string>
     <string name="settings_status">Trạng thái</string>
     <string name="settings_a11y">Dịch vụ trợ năng</string>
-    <string name="settings_notif_master">Cho phép thông báo</string>
-    <string name="settings_notif_off_note">Bật để Mika báo khi cần bạn xác nhận hoặc trả lời, và khi tác vụ xong.</string>
-    <string name="settings_task_notifs">Thông báo tác vụ</string>
-    <string name="settings_live_task_updates">Cập nhật tác vụ trực tiếp</string>
-    <string name="settings_live_task_updates_detail">Chọn có hiện các tác vụ đang chạy của bạn trên thanh trạng thái hay không</string>
     <string name="settings_keep_on">Giữ màn hình bật</string>
     <string name="settings_mute">Tắt tiếng ứng dụng đang dùng</string>
     <string name="settings_animations_off">Tắt hiệu ứng hệ thống</string>
@@ -235,10 +230,6 @@
     <plurals name="settings_auto_archive_days">
         <item quantity="other">%1$d ngày</item>
     </plurals>
-    <string name="settings_scheduled_quiet">Giờ yên lặng cho tác vụ đã lên lịch</string>
-    <string name="settings_scheduled_quiet_start">Thời gian bắt đầu</string>
-    <string name="settings_scheduled_quiet_end">Thời gian kết thúc</string>
-    <string name="settings_scheduled_quiet_equal">Chọn thời gian bắt đầu và kết thúc khác nhau để tắt tiếng thông báo.</string>
     <string name="settings_preferences">Tùy chọn</string>
     <string name="settings_capabilities">Khả năng</string>
     <string name="settings_remote">Từ xa</string>

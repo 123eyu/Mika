@@ -15,6 +15,8 @@ internal sealed interface SettingsDestination {
     data object Files : SettingsDestination
     data object MiniApps : SettingsDestination
     data object Personas : SettingsDestination
+    /** 通知:没有自己的页,关着时去授权、开着时打开系统里 Mika 的通知设置。 */
+    data object Notifications : SettingsDestination
     data object Memory : SettingsDestination
     data object Skills : SettingsDestination
     data object AutoArchive : SettingsDestination
@@ -41,8 +43,6 @@ internal enum class SettingsRequirement {
     Memory,
     /** 接入了模型下的子页路由。 */
     ModelSubPages,
-    /** Android 16+ 的实时任务通知。 */
-    LiveTaskUpdates,
 }
 
 /**

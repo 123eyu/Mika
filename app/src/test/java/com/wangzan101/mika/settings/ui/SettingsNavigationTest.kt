@@ -34,7 +34,7 @@ class SettingsNavigationTest {
         for (page in listOf(
             SettingsPage.Advanced, SettingsPage.PhoneOps,
             SettingsPage.Calls, SettingsPage.MessagingChannels, SettingsPage.DuringWork, SettingsPage.Capsule,
-            SettingsPage.Language, SettingsPage.Notifications, SettingsPage.Recommendations,
+            SettingsPage.Language, SettingsPage.Recommendations,
             SettingsPage.Proactive, SettingsPage.Backup, SettingsPage.Pause,
         )) assertEquals("$page 应返回设置首页", SettingsPage.Home, page.parent())
 

@@ -302,11 +302,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 没结束的运行的善后(标中断、补送、告知):进程里只做一次,App 启动和任务服务启动都调它。 */
     val runRecovery: RunRecovery by lazy {
         val app = this
-        fun localChannel(scheduled: Boolean) = LocalChannel { _, delivery ->
+        val local = LocalChannel { _, delivery ->
             TaskService.ensureChannels(app)
-            TaskService.notifyDelivery(app, delivery, TaskService.nextResultId(), scheduled)
+            TaskService.notifyDelivery(app, delivery, TaskService.nextResultId())
         }
-        val local = localChannel(scheduled = false)
         val labels = com.wangzan101.mika.ui.ToolLabels()
         RunRecovery(runStore, outbox, { id -> if (id == LocalChannel.ID) local else channels.channelFor(id) }, object : TriggerOutcomes {
             override fun interrupted(key: String, reason: String) = TriggerRuntime.interrupted(app, key, reason)
@@ -315,7 +314,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }, conversations, scope, records = com.wangzan101.mika.record.RunStore(app).reader(), label = labels::label,
             appLabel = { com.wangzan101.mika.task.ConfirmationNotifier.appLabel(app, it) },
             languageTag = { com.wangzan101.mika.i18n.AppLanguage.resolved(app).tag },
-            scheduledLocalChannel = localChannel(scheduled = true),
             // 上个进程里任务等用户时发的「需要你」通知:任务已经不在,一并撤掉
             clearStaleNotices = { TaskService.clearStaleAttention(app) })
     }

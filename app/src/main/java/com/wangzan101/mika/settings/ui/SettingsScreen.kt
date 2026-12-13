@@ -299,7 +299,6 @@ fun SettingsScreen(
         if (onOpenPersonas != null) add(SettingsRequirement.Personas)
         if (onOpenMemory != null) add(SettingsRequirement.Memory)
         if (onOpenModelRoute != null) add(SettingsRequirement.ModelSubPages)
-        if (status.sdkInt >= 36) add(SettingsRequirement.LiveTaskUpdates)
     }
     val openSearchResult: (SettingsDestination) -> Unit = { d ->
         // 每次跳转先丢掉上一次没用掉的定位请求,只有页内条目才发新的
@@ -319,6 +318,7 @@ fun SettingsScreen(
             SettingsDestination.Files -> onOpenFiles()
             SettingsDestination.MiniApps -> onOpenMiniApps()
             SettingsDestination.Personas -> onOpenPersonas?.invoke()
+            SettingsDestination.Notifications -> fix(notificationsFix(status))
             SettingsDestination.Memory -> onOpenMemory?.invoke()
             SettingsDestination.Skills -> onOpenSkills?.invoke()
             SettingsDestination.AutoArchive -> editingAutoArchive = true
@@ -356,7 +356,7 @@ fun SettingsScreen(
             onOpenMemory = onOpenMemory, onOpenSkills = onOpenSkills,
             onOpenDuringWork = { page = SettingsPage.DuringWork },
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
-            onOpenNotifications = { page = SettingsPage.Notifications },
+            onOpenNotifications = { fix(notificationsFix(status)) },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             autoArchiveDays = autoArchiveDays,
             onOpenAutoArchive = { editingAutoArchive = true },
@@ -431,7 +431,6 @@ fun SettingsScreen(
             )
         }
         SettingsPage.Calls -> CallSettingsScreen((context.applicationContext as com.wangzan101.mika.MikaApp).calls, onBack = back, onOpenVoiceCatalog = onOpenVoiceCatalog)
-        SettingsPage.Notifications -> NotificationsScreen(status, onFix = ::fix, onBack = back)
         SettingsPage.DuringWork -> DuringWorkScreen(
             onBack = back,
             autonomous = autonomous, onAutonomous = onAutonomous,
@@ -746,9 +745,8 @@ internal fun SettingsContent(
                 }
             }
             val (notifText, notifTone) = StatusCopy.notificationSummary(status.notificationOverview().summary)
-            ListRow(MikaIcons.Bell, StatusCopy.NOTIFICATIONS, onClick = onOpenNotifications) {
+            ListRow(MikaIcons.Bell, StatusCopy.NOTIFICATIONS, onClick = onOpenNotifications, modifier = Modifier.testTag("settings-notifications")) {
                 RowValue(notifText, notifTone)
-                RowChevron()
             }
         }
 
@@ -912,4 +910,15 @@ private fun StatusSummary(check: Prerequisites.Check, onProblem: (Problem) -> Un
             MikaButton(copy.link, { onProblem(problem) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
         }
     }
+}
+
+/**
+ * 设置首页「通知」一行点了去哪(通知没有自己的页,都交给系统):关着时去授权;「需要你处理」或「任务结果」
+ * 不会弹出时直接打开那一种通知的系统设置;其余打开系统里 Mika 的通知设置,几种通知都在那里。
+ */
+internal fun notificationsFix(status: SystemStatus): Fix = when {
+    !status.notificationsAllowed -> Fix.AllowNotifications
+    status.attentionLowered -> Fix.OpenAttentionChannel
+    status.resultLowered -> Fix.OpenResultChannel
+    else -> Fix.AllowNotifications
 }

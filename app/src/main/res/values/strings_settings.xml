@@ -38,11 +38,6 @@
     <string name="sandbox_not_prepared">Not set up</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Accessibility service</string>
-    <string name="settings_notif_master">Allow notifications</string>
-    <string name="settings_notif_off_note">Turn on to be told when Mika needs you to confirm or answer, and when a task is done.</string>
-    <string name="settings_task_notifs">Task notifications</string>
-    <string name="settings_live_task_updates">Live task updates</string>
-    <string name="settings_live_task_updates_detail">Choose whether to show your running tasks in the status bar</string>
     <string name="settings_keep_on">Keep screen on</string>
     <string name="settings_mute">Mute the app being used</string>
     <string name="settings_animations_off">Turn off system animations</string>
@@ -250,10 +245,6 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="settings_scheduled_quiet">Scheduled task quiet hours</string>
-    <string name="settings_scheduled_quiet_start">Start time</string>
-    <string name="settings_scheduled_quiet_end">End time</string>
-    <string name="settings_scheduled_quiet_equal">Choose different start and end times to silence notifications.</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_capabilities">Capabilities</string>
     <string name="settings_remote">Remote</string>

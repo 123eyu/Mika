@@ -22,7 +22,7 @@ import com.wangzan101.mika.task.TaskService.Companion.notifyDelivery
 import com.wangzan101.mika.task.TaskService.Companion.start
 
 // 任务服务:并发名额、追问排队与渠道回执
-internal fun TaskService.localDeliveryChannel(scheduled: Boolean) = LocalChannel { _, delivery ->
+internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
     if (delivery is Delivery.Ask) {
         center.byConversation(delivery.threadId)?.let(::refreshNotifications)
         SendOutcome.Delivered
@@ -31,7 +31,7 @@ internal fun TaskService.localDeliveryChannel(scheduled: Boolean) = LocalChannel
         val resultId = nextResultId()
         val own = delivery !is Delivery.Result ||
             ownResultNotice(delivery, run?.key, run?.state?.value ?: TaskState.Idle, (application as MikaApp).deskReportsEnding)
-        notifyDelivery(this, delivery, resultId, scheduled, ownResult = own)
+        notifyDelivery(this, delivery, resultId, ownResult = own)
     }
 }
 
@@ -108,8 +108,8 @@ internal fun TaskService.startFollowUp(item: QueuedFollowUp) {
     }.onFailure { center.followUps.add(item) }
 }
 
-internal fun TaskService.channelFor(peer: ChannelPeer, scheduled: Boolean = false): Channel = when (peer.channelId) {
-    LocalChannel.ID -> if (scheduled) scheduledLocalChannel else localChannel
+internal fun TaskService.channelFor(peer: ChannelPeer): Channel = when (peer.channelId) {
+    LocalChannel.ID -> localChannel
     else -> checkNotNull((application as com.wangzan101.mika.MikaApp).channels.channelFor(peer.channelId)) {
         "unknown channel ${peer.channelId}"
     }

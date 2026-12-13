@@ -25,11 +25,6 @@
     <string name="sandbox_not_prepared">Belum disiapkan</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Layanan aksesibilitas</string>
-    <string name="settings_notif_master">Izinkan notifikasi</string>
-    <string name="settings_notif_off_note">Aktifkan agar Mika memberi tahu saat perlu konfirmasi atau jawaban Anda, dan saat tugas selesai.</string>
-    <string name="settings_task_notifs">Notifikasi tugas</string>
-    <string name="settings_live_task_updates">Pembaruan tugas langsung</string>
-    <string name="settings_live_task_updates_detail">Pilih apakah tugas yang sedang berjalan ditampilkan di bilah status</string>
     <string name="settings_keep_on">Biarkan layar menyala</string>
     <string name="settings_mute">Bisukan aplikasi yang dipakai</string>
     <string name="settings_animations_off">Matikan animasi sistem</string>
@@ -235,10 +230,6 @@
     <plurals name="settings_auto_archive_days">
         <item quantity="other">%1$d hari</item>
     </plurals>
-    <string name="settings_scheduled_quiet">Jam hening tugas terjadwal</string>
-    <string name="settings_scheduled_quiet_start">Waktu mulai</string>
-    <string name="settings_scheduled_quiet_end">Waktu selesai</string>
-    <string name="settings_scheduled_quiet_equal">Pilih waktu mulai dan selesai yang berbeda untuk membisukan notifikasi.</string>
     <string name="settings_preferences">Preferensi</string>
     <string name="settings_capabilities">Kemampuan</string>
     <string name="settings_remote">Jarak jauh</string>

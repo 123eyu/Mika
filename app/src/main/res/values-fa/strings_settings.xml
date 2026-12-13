@@ -36,11 +36,6 @@
     <string name="sandbox_not_prepared">راه‌اندازی نشده</string>
     <string name="settings_status">وضعیت</string>
     <string name="settings_a11y">سرویس دسترس‌پذیری</string>
-    <string name="settings_notif_master">اجازه به اعلان‌ها</string>
-    <string name="settings_notif_off_note">روشنش کنید تا Mika وقتی به تأیید یا پاسخ شما نیاز دارد و وقتی کاری تمام شد خبرتان کند.</string>
-    <string name="settings_task_notifs">اعلان‌های کار</string>
-    <string name="settings_live_task_updates">اعلان زندهٔ کارها</string>
-    <string name="settings_live_task_updates_detail">انتخاب کنید که کارهای در حال اجرا در نوار وضعیت نمایش داده شوند یا نه</string>
     <string name="settings_keep_on">روشن نگه داشتن صفحه</string>
     <string name="settings_mute">بی‌صدا کردن برنامهٔ در حال استفاده</string>
     <string name="settings_animations_off">خاموش کردن پویانمایی سیستم</string>
@@ -247,10 +242,6 @@
         <item quantity="one">%1$d روز</item>
         <item quantity="other">%1$d روز</item>
     </plurals>
-    <string name="settings_scheduled_quiet">ساعات سکوت کارهای زمان‌بندی‌شده</string>
-    <string name="settings_scheduled_quiet_start">زمان شروع</string>
-    <string name="settings_scheduled_quiet_end">زمان پایان</string>
-    <string name="settings_scheduled_quiet_equal">برای بی‌صدا کردن اعلان‌ها، زمان شروع و پایان متفاوتی انتخاب کنید.</string>
     <string name="settings_show_task_cost">نمایش هزینه کار</string>
     <string name="settings_preferences">ترجیحات</string>
     <string name="settings_capabilities">توانایی‌ها</string>

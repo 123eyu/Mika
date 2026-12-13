@@ -207,49 +207,6 @@ class SettingsScreenTest {
         compose.onNodeWithText("不支持").assertIsDisplayed()
     }
 
-    /** 通知页:总开关允许、一个频道被调低、进度被关时,各行显示状态,点各行交给 onFix。 */
-    @Test
-    fun notificationsPageShowsChannelsAndOpensThem() {
-        val fixes = mutableListOf<Fix>()
-        compose.setContent {
-            NotificationsScreen(
-                ready.copy(attentionImportance = 4, resultImportance = 2, progressImportance = 0), onFix = { fixes += it }, onBack = {},
-            )
-        }
-        compose.onNodeWithTag("notif-allow-switch").assertIsOn()
-        compose.onNodeWithText("需要你接管、确认、回答时").assertIsDisplayed()
-        compose.onNodeWithText("会弹出").assertIsDisplayed()
-        compose.onNodeWithText("只进通知栏").assertIsDisplayed()
-        compose.onNodeWithText("已关闭").assertIsDisplayed()
-        compose.onNodeWithText(StatusCopy.NOTIF_FOOTER).assertExists()
-        compose.onNodeWithText("实时任务通知").assertDoesNotExist()
-        compose.onNodeWithText("需要你处理").performClick()
-        compose.onNodeWithText("任务结果").performClick()
-        compose.onNodeWithText("任务进度").performClick()
-        assertEquals(listOf(Fix.OpenAttentionChannel, Fix.OpenResultChannel, Fix.OpenProgressChannel), fixes)
-    }
-
-    @Test
-    fun notificationsPageOpensLiveUpdatesOnAndroid16() {
-        val fixes = mutableListOf<Fix>()
-        compose.setContent { NotificationsScreen(ready.copy(sdkInt = 36), onFix = { fixes += it }, onBack = {}) }
-        compose.onNodeWithText("实时任务通知").performScrollTo().performClick()
-        assertEquals(listOf(Fix.OpenLiveTaskSettings), fixes)
-    }
-
-    /** 总开关关着:给「去打开」,三个频道都显示已关闭。 */
-    @Test
-    fun notificationsPageWhenAppOff() {
-        val fixes = mutableListOf<Fix>()
-        compose.setContent { NotificationsScreen(ready.copy(notificationsAllowed = false), onFix = { fixes += it }, onBack = {}) }
-        // 关着时只留「允许通知」开关:三类通知和免打扰都用不上,不摆出来;点开关去授权
-        compose.onNodeWithTag("notif-allow-switch").assertIsOff()
-        compose.onAllNodesWithText("需要你处理").assertCountEquals(0)
-        compose.onAllNodesWithTag("scheduled-quiet-switch").assertCountEquals(0)
-        compose.onNodeWithTag("notif-allow-switch").performClick()
-        assertEquals(listOf(Fix.AllowNotifications), fixes)
-    }
-
     /** 任务运行页必有的「同时操作手机的任务」一行:不测它的用例给默认的 2 个座位。 */
     private val seats get() = ParallelSetting(2, ParallelCapability.detect(34, lowRam = false, userMax = 2))
 
@@ -587,15 +544,6 @@ class SettingsScreenTest {
         compose.onNodeWithTag("work-usage-limits").performClick()
         compose.onNodeWithTag("work-advanced").performScrollTo().performClick()
         assertEquals(11, opened)
-    }
-
-    /** 通知:总开关与免打扰的复述说明删掉,频道触发时机保留。 */
-    @Test
-    fun notificationsOmitsRedundantSubtitles() {
-        compose.setContent { NotificationsScreen(ready, onFix = {}, onBack = {}) }
-        compose.onAllNodesWithText("允许 Mika 发通知").assertCountEquals(0)
-        compose.onAllNodesWithText("静默显示在通知栏", substring = true).assertCountEquals(0)
-        compose.onNodeWithText("需要你接管、确认、回答时").assertIsDisplayed()
     }
 
     /** 悬浮胶囊:两条滑杆说明删掉,三模式差异说明保留。 */
