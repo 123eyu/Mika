@@ -38,7 +38,7 @@
     <string name="task_no_a11y">Mika\'nın erişilebilirlik hizmeti kapalı. Sistem ayarlarında Erişilebilirlik altında Mika\'yı açın.</string>
     <string name="task_a11y_not_running">Mika\'nın erişilebilirlik hizmeti etkin, ancak Android onu bağlamadı. Sistem ayarlarında Erişilebilirlik altında Mika\'yı kapatıp yeniden açın. Android engelliyorsa, önce Mika\'nın uygulama bilgisinde kısıtlı ayarlara izin verin.</string>
     <string name="task_error">Görev hatası: %1$s</string>
-    <string name="task_app_blocked">\“%1$s\” devre dışı, bu yüzden Mika onu okuyamıyor veya çalıştıramıyor. Ayarlar › Uygulama erişimi\'nde izin verin ve tekrar deneyin.</string>
+    <string name="task_app_blocked">\“%1$s\” devre dışı, bu yüzden Mika onu okuyamıyor veya çalıştıramıyor. Ayarlar › Telefon kontrolü › Uygulama erişimi\'nde izin verin ve tekrar deneyin.</string>
     <string name="task_app_this_app">Bu uygulama</string>
     <string name="task_app_protected">Bu ekranı kendiniz halletmeniz gerekiyor; Mika onu otomatikleştiremez.</string>
     <string name="task_app_unverified">Hangi uygulamanın önde olduğu doğrulanamadı, bu yüzden daha fazla işlem yapılmadı. Tekrar deneyin ya da önce hedef uygulamayı açın.</string>

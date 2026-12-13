@@ -36,7 +36,7 @@
     <string name="task_no_a11y">Dịch vụ hỗ trợ tiếp cận của Mika đang tắt. Bật Mika trong mục Hỗ trợ tiếp cận trong cài đặt hệ thống.</string>
     <string name="task_a11y_not_running">Dịch vụ hỗ trợ tiếp cận của Mika đã được bật, nhưng Android chưa kết nối nó. Tắt rồi bật lại Mika trong mục Hỗ trợ tiếp cận trong cài đặt hệ thống. Nếu Android chặn nó, hãy cho phép cài đặt bị hạn chế trong thông tin ứng dụng của Mika trước.</string>
     <string name="task_error">Lỗi tác vụ: %1$s</string>
-    <string name="task_app_blocked">“%1$s” đang bị tắt, nên Mika không thể đọc hoặc thao tác nó. Cho phép nó trong Cài đặt › Quyền truy cập ứng dụng và thử lại.</string>
+    <string name="task_app_blocked">“%1$s” đang bị tắt, nên Mika không thể đọc hoặc thao tác nó. Cho phép nó trong Cài đặt › Điều khiển điện thoại › Quyền truy cập ứng dụng và thử lại.</string>
     <string name="task_app_this_app">Ứng dụng này</string>
     <string name="task_app_protected">Màn hình này cần bạn tự xử lý; Mika không thể tự động hóa nó.</string>
     <string name="task_app_unverified">Không xác nhận được ứng dụng nào ở phía trước, nên không làm gì thêm. Thử lại, hoặc mở ứng dụng đích trước.</string>

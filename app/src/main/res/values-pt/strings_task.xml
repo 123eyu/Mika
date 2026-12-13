@@ -40,7 +40,7 @@
     <string name="task_no_a11y">O serviço de acessibilidade do Mika está desativado. Ative o Mika em Acessibilidade nas configurações do sistema.</string>
     <string name="task_a11y_not_running">O serviço de acessibilidade do Mika está ativado, mas o Android ainda não se conectou a ele. Desative o Mika e ative-o novamente em Acessibilidade nas configurações do sistema. Se o Android impedir isso, permita primeiro as configurações restritas nas informações do Mika.</string>
     <string name="task_error">Erro na tarefa: %1$s</string>
-    <string name="task_app_blocked">“%1$s” está desativado, então o Mika não pode lê-lo nem operá-lo. Permita-o em Configurações › Acesso a apps e tente de novo.</string>
+    <string name="task_app_blocked">“%1$s” está desativado, então o Mika não pode lê-lo nem operá-lo. Permita-o em Configurações › Controle do celular › Acesso a apps e tente de novo.</string>
     <string name="task_app_this_app">Este app</string>
     <string name="task_app_protected">Esta tela precisa que você mesmo cuide dela; o Mika não pode automatizá-la.</string>
     <string name="task_app_unverified">Não foi possível confirmar qual app está na frente, então nada mais foi feito. Tente de novo ou abra primeiro o app desejado.</string>
