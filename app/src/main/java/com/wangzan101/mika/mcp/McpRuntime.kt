@@ -148,7 +148,7 @@ class McpRuntime(
      * 等下次打开 Mika 的界面再起。
      */
     fun ensureRunning() {
-        if (!active || com.wangzan101.mika.settings.FeatureFlags.get(context).quitRequested()) return
+        if (!active) return
         runCatching { context.startForegroundService(Intent(context, McpService::class.java)) }
             .onFailure { e ->
                 MikaLog.w(TAG, "could not start computer access service", e)
@@ -161,7 +161,6 @@ class McpRuntime(
      * 本地监听和远程通道均未启用或未能启动时返回 false。
      */
     @Synchronized internal fun sync(): Boolean {
-        if (com.wangzan101.mika.settings.FeatureFlags.get(context).quitRequested()) return false
         val want = listen()
         // 端口改了也要重绑(RemoteHost 绑精确端口,boundPort 就是实际监听的口)
         if (host != null && (hostListen != want || host!!.boundPort != settings.port)) stopListener()

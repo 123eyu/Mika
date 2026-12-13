@@ -136,8 +136,6 @@
     <string name="plans_preauth_call_invalid">Informe um número de telefone: de 7 a 15 dígitos, pode começar com +</string>
     <string name="plans_completed_n">Concluído %1$d</string>
     <string name="plans_none_completed">Nenhuma tarefa pontual concluída ainda</string>
-    <string name="plans_exit_after_title">Sair do Mika após as tarefas agendadas</string>
-    <string name="plans_exit_after_sub">Fecha quando não há mais nada em execução. A próxima tarefa agendada roda no horário.</string>
     <string name="plans_screen_off_unsupported">Este telefone não pode executar bloqueado (anterior ao Android 13). As etapas no telefone aguardam até você desbloquear</string>
     <string name="plans_screen_off_unsupported_value">Não compatível</string>
 </resources>

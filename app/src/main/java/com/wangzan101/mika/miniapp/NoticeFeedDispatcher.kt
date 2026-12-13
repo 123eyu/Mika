@@ -235,7 +235,7 @@ class NoticeFeedDispatcher(
 
         /**
          * 进程里的那一个。建它不读盘（小应用运行时的构造只是摆好对象），读登记、清单、问模型都在后台办的时候才做。
-         * 总开关关着、完全退出期间、没有开着的通知类数据来源时 [apps] 给空（设计稿：关掉时通知分发不写）；
+         * 总开关关着、没有开着的通知类数据来源时 [apps] 给空（设计稿：关掉时通知分发不写）；
          * 只列有开着的数据来源的小应用，别的不读清单。
          */
         fun get(context: Context): NoticeFeedDispatcher = instance ?: synchronized(this) {

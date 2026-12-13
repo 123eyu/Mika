@@ -134,8 +134,6 @@
     <string name="plans_preauth_call_invalid">請填電話號碼：7–15 位數字，可以 + 開頭</string>
     <string name="plans_completed_n">完成 %1$d</string>
     <string name="plans_none_completed">目前沒有已完成的單次任務</string>
-    <string name="plans_exit_after_title">排程任務跑完後退出 Mika</string>
-    <string name="plans_exit_after_sub">跑完、沒有別的任務時自動退出，下一個定時任務照常執行。</string>
     <string name="plans_screen_off_unsupported">這台手機鎖定時無法自動執行（Android 13 以下）。手機步驟會等你解鎖後再做</string>
     <string name="plans_screen_off_unsupported_value">不支援</string>
 </resources>

@@ -325,8 +325,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // 用户先前点了「完全退出」:打开 Mika 就回来,胶囊和退出时略过的启动工作在这里补上
-        com.wangzan101.mika.MikaQuit.resume(this)
         // 主人亲手打开 Mika:清掉「系统里被主动停止」的记录,按已有授权重新排上来电待命的周期检查
         CallStandbyRecoveryJob.onOwnerOpenedApp(application as MikaApp)
         monitor.start()
@@ -1067,7 +1065,7 @@ private fun MikaRoot(
     // 盖在最上面、只留「关闭 Mika」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
     val restored by BackupRestoreGate.restored.collectAsState()
     restored?.let { manifest ->
-        BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaQuit.quit(context) })
+        BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaRestart.closeForRestore(context) })
     }
 }
 

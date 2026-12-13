@@ -137,8 +137,6 @@
     <string name="plans_preauth_call_invalid">Введите номер телефона: от 7 до 15 цифр, можно начать с +</string>
     <string name="plans_completed_n">Выполнено %1$d</string>
     <string name="plans_none_completed">Завершённых разовых заданий пока нет</string>
-    <string name="plans_exit_after_title">Выходить из Mika после запланированных задач</string>
-    <string name="plans_exit_after_sub">Закрывается, если больше ничего не выполняется. Следующая запланированная задача запустится вовремя.</string>
     <string name="plans_screen_off_unsupported">Этот телефон не может работать на заблокированном экране (ниже Android 13). Шаги на телефоне подождут, пока вы его разблокируете</string>
     <string name="plans_screen_off_unsupported_value">Не поддерживается</string>
 </resources>

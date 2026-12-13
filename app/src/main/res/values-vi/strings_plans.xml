@@ -134,8 +134,6 @@
     <string name="plans_preauth_call_invalid">Nhập số điện thoại: 7–15 chữ số, có thể bắt đầu bằng +</string>
     <string name="plans_completed_n">Xong %1$d</string>
     <string name="plans_none_completed">Chưa có nhiệm vụ một lần nào hoàn thành</string>
-    <string name="plans_exit_after_title">Thoát Mika sau khi tác vụ hẹn giờ xong</string>
-    <string name="plans_exit_after_sub">Tự thoát khi không còn việc gì chạy. Tác vụ hẹn giờ tiếp theo vẫn chạy đúng giờ.</string>
     <string name="plans_screen_off_unsupported">Điện thoại này không thể tự chạy khi đang khóa (dưới Android 13). Các bước trên điện thoại sẽ chờ bạn mở khóa</string>
     <string name="plans_screen_off_unsupported_value">Không hỗ trợ</string>
 </resources>

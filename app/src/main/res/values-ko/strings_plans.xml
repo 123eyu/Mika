@@ -134,8 +134,6 @@
     <string name="plans_preauth_call_invalid">전화번호를 입력하세요: 숫자 7–15자리, + 로 시작 가능</string>
     <string name="plans_completed_n">완료 %1$d</string>
     <string name="plans_none_completed">완료된 일회성 작업이 없습니다</string>
-    <string name="plans_exit_after_title">예약 작업이 끝나면 Mika 종료</string>
-    <string name="plans_exit_after_sub">다른 작업이 없으면 종료합니다. 다음 예약 작업은 제시간에 실행됩니다.</string>
     <string name="plans_screen_off_unsupported">이 휴대전화는 잠금 상태에서 자동 실행할 수 없습니다(Android 13 미만). 휴대전화 단계는 잠금을 해제할 때까지 기다립니다</string>
     <string name="plans_screen_off_unsupported_value">지원 안 됨</string>
 </resources>

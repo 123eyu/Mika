@@ -134,8 +134,6 @@
     <string name="plans_preauth_call_invalid">Masukkan nomor telepon: 7–15 digit, boleh diawali +</string>
     <string name="plans_completed_n">Selesai %1$d</string>
     <string name="plans_none_completed">Belum ada tugas sekali yang selesai</string>
-    <string name="plans_exit_after_title">Keluar dari Mika setelah tugas terjadwal selesai</string>
-    <string name="plans_exit_after_sub">Keluar jika tidak ada yang berjalan. Tugas terjadwal berikutnya tetap berjalan tepat waktu.</string>
     <string name="plans_screen_off_unsupported">Ponsel ini tidak bisa berjalan saat terkunci (di bawah Android 13). Langkah ponsel menunggu hingga Anda membuka kunci</string>
     <string name="plans_screen_off_unsupported_value">Tidak didukung</string>
 </resources>

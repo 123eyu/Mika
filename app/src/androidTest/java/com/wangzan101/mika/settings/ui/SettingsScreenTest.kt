@@ -169,7 +169,7 @@ class SettingsScreenTest {
                 showDeveloper = true, onOpenDeveloper = { opened += "dev" },
             )
         }
-        for (t in listOf("恢复与修复", "环境变量", "网页搜索", "完全退出 Mika", "手机目录")) compose.onAllNodesWithText(t).assertCountEquals(0)
+        for (t in listOf("恢复与修复", "环境变量", "网页搜索", "手机目录")) compose.onAllNodesWithText(t).assertCountEquals(0)
         for (t in listOf("插件", "文件与计算环境", "网络代理", "兼容性自检", "开发者选项")) {
             scrollTo(t)
             compose.onNodeWithText(t).performClick()

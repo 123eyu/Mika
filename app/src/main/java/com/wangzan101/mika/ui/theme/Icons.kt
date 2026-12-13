@@ -46,7 +46,7 @@ object MikaIcons {
     val ListChecks = stroke("list-checks", "M3 17 l2 2 l4 -4", "M3 7 l2 2 l4 -4", "M13 6 h8 M13 12 h8 M13 18 h8")
     /** 加入清单:清单右边一个加号。 */
     val ListPlus = stroke("list-plus", "M11 12 H3 M16 6 H3 M16 18 H3", "M18 9 v6 M21 12 h-6")
-    /** 完全退出:电源键。 */
+    /** 电源键(电脑连接关着)。 */
     val Power = stroke("power", "M12 3 v8", "M18.36 6.64 a8 8 0 1 1 -12.73 0")
     val Search = stroke("search", "M4 11 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0", "M20 20 l-4 -4")
     /** 刷新:差一点闭合的圆,右上角一个箭头。 */

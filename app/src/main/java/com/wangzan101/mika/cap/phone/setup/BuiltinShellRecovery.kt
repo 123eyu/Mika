@@ -31,7 +31,6 @@ import com.wangzan101.mika.core.device.shell.RecoveryPolicy
 import com.wangzan101.mika.core.device.shell.RestoreOutcome
 import com.wangzan101.mika.core.device.shell.ShellCommandRunner
 import com.wangzan101.mika.core.device.shell.ShellTransport
-import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.RecoverySettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +41,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -76,7 +74,6 @@ class BuiltinShellRecovery(
         restart = { gap -> if (canWriteSecure()) restartDirectly(gap) else permissions.restartAccessibility(gap) },
         consent = { settings.consent.value },
         direct = ::canWriteSecure,
-        allowed = { !FeatureFlags.get(app).quitRequested() },
     )
 
     private fun canWriteSecure() =
@@ -125,9 +122,7 @@ class BuiltinShellRecovery(
     fun start() {
         if (started) return
         started = true
-        // 完全退出期间不动系统设置;重新打开时这个流会重新判断
-        val active = FeatureFlags.get(app).quitChanges().map { quit -> !quit }
-        scope.launch { permissions.applyWhenRunning(control.status, active) }
+        scope.launch { permissions.applyWhenRunning(control.status) }
         val service = accessibility
         // 启动时看一眼:被强行停止后系统会把服务从列表里拿掉,或者在列表里却迟迟不绑定;记下来给诊断信息
         val initial = service.value
@@ -139,7 +134,7 @@ class BuiltinShellRecovery(
             }
         }
         scope.launch { service.collect { if (it.connected) settings.accessibilitySeen = true } }
-        scope.launch { accessibilityRepair.watch(service, control.status, userUnlocked, active) }
+        scope.launch { accessibilityRepair.watch(service, control.status, userUnlocked) }
     }
 
     /**

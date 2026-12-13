@@ -172,8 +172,6 @@ fun SettingsScreen(
     val pageScrolls = rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }
     val focusHost = remember { FocusTargetHost() }
     var explaining by remember { mutableStateOf<Problem?>(null) }
-    // 「完全退出」先问一句:任务、胶囊和通知都会停
-    var confirmingQuit by remember { mutableStateOf(false) }
 
     LaunchedEffect(openPage) {
         if (openPage != null) {
@@ -305,7 +303,6 @@ fun SettingsScreen(
             SettingsDestination.Skills -> onOpenSkills?.invoke()
             SettingsDestination.AutoArchive -> editingAutoArchive = true
             SettingsDestination.Proxy -> editingProxy = true
-            SettingsDestination.Quit -> confirmingQuit = true
             SettingsDestination.About -> onOpenAbout()
         }
     }
@@ -343,7 +340,6 @@ fun SettingsScreen(
             autoArchiveDays = autoArchiveDays,
             onOpenAutoArchive = { editingAutoArchive = true },
             onOpenBackup = { page = SettingsPage.Backup },
-            onQuit = { confirmingQuit = true },
             onOpenPersonas = onOpenPersonas,
             onOpenAdvanced = { page = SettingsPage.Advanced },
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
@@ -541,20 +537,6 @@ fun SettingsScreen(
         )
     }
 
-    if (confirmingQuit) {
-        MikaDialog(
-            onDismissRequest = { confirmingQuit = false },
-            title = { Text(stringResource(R.string.quit_title)) },
-            text = { Text(stringResource(R.string.quit_confirm_body)) },
-            confirmButton = {
-                TextButton({ confirmingQuit = false; com.wangzan101.mika.MikaQuit.quit(context) }) {
-                    Text(stringResource(R.string.quit_confirm_action), color = MikaTheme.colors.bad)
-                }
-            },
-            dismissButton = { TextButton({ confirmingQuit = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-
     if (editingAutoArchive) {
         AutoArchiveDialog(
             current = autoArchiveDays,
@@ -611,8 +593,6 @@ internal fun SettingsContent(
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
     onOpenBackup: (() -> Unit)? = null,
-    /** 「完全退出 Mika」:点了先弹确认框;为空时不显示这一行。 */
-    onQuit: (() -> Unit)? = null,
     onOpenPersonas: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     /** 网页搜索此刻的设置,写在「模型」组那一行右边;为空(还没读出来)时不显示这一行。 */
@@ -756,13 +736,6 @@ internal fun SettingsContent(
         GroupLabel(stringResource(R.string.settings_system))
         GroupCard {
             ListRow(MikaIcons.More, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
-            // 完全退出是少用的总闸,放在高级和关于之间
-            onQuit?.let {
-                ListRow(
-                    MikaIcons.Power, stringResource(R.string.quit_title), stringResource(R.string.quit_row_sub),
-                    titleColor = MikaTheme.colors.bad, onClick = it, modifier = Modifier.testTag("settings-quit"),
-                )
-            }
             ListRow(MikaIcons.Info, stringResource(R.string.settings_about), onClick = onOpenAbout) {
                 TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
                 RowChevron()
@@ -773,7 +746,7 @@ internal fun SettingsContent(
 
 /**
  * 高级:只留真正高级的。扩展(插件、文件与计算环境、root)和其他(网络代理、兼容性自检、开发者选项)。
- * 用户平时会找的都放回它该在的页:网页搜索在首页模型组,保持在线的开关和文件夹在手机操作,环境变量在插件,完全退出在设置首页「系统」组。
+ * 用户平时会找的都放回它该在的页:网页搜索在首页模型组,保持在线的开关和文件夹在手机操作,环境变量在插件。
  */
 @Composable
 fun AdvancedSettingsContent(

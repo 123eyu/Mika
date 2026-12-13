@@ -139,8 +139,6 @@
     <string name="plans_preauth_call_invalid">أدخل رقم هاتف: من 7 إلى 15 رقمًا، ويمكن أن يبدأ بـ +</string>
     <string name="plans_completed_n">منجز %1$d</string>
     <string name="plans_none_completed">لا توجد مهام فردية منجزة حتى الآن</string>
-    <string name="plans_exit_after_title">الخروج من Mika بعد انتهاء المهام المجدولة</string>
-    <string name="plans_exit_after_sub">يُغلق عندما لا يعمل شيء آخر. تعمل المهمة المجدولة التالية في موعدها.</string>
     <string name="plans_screen_off_unsupported">لا يمكن لهذا الهاتف العمل وهو مقفل (أقدم من Android 13). تنتظر خطوات الهاتف حتى تفتح القفل</string>
     <string name="plans_screen_off_unsupported_value">غير مدعوم</string>
 </resources>

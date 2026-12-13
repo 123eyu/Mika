@@ -135,8 +135,6 @@
     <string name="plans_preauth_call_invalid">یک شماره تلفن وارد کنید: ۷ تا ۱۵ رقم، می‌تواند با + شروع شود</string>
     <string name="plans_completed_n">انجام شده %1$d</string>
     <string name="plans_none_completed">هیچ کار یکباره انجام نشده است</string>
-    <string name="plans_exit_after_title">خروج از Mika پس از پایان کارهای زمان‌بندی‌شده</string>
-    <string name="plans_exit_after_sub">وقتی کار دیگری در حال اجرا نیست بسته می‌شود. کار زمان‌بندی‌شدهٔ بعدی سر وقت اجرا می‌شود.</string>
     <string name="plans_screen_off_unsupported">این گوشی وقتی قفل است نمی‌تواند خودکار اجرا شود (پایین‌تر از Android 13). مراحل گوشی تا باز کردن قفل منتظر می‌مانند</string>
     <string name="plans_screen_off_unsupported_value">پشتیبانی نمی‌شود</string>
 </resources>

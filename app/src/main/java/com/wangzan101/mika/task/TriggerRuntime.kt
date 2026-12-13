@@ -34,7 +34,6 @@ import com.wangzan101.mika.core.run.RunId
 import com.wangzan101.mika.core.run.RunPhase
 import com.wangzan101.mika.core.run.StoredRun
 import com.wangzan101.mika.core.run.neverStartedScheduled
-import com.wangzan101.mika.settings.FeatureFlags
 import java.io.File
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
@@ -87,24 +86,10 @@ object TriggerRuntime {
     }
 
     @Synchronized fun rearm(context: Context) {
-        if (FeatureFlags.get(context).schedulesSuspended()) arm(context, null)
-        else engine(context, store(context)).rearm(System.currentTimeMillis())
+        engine(context, store(context)).rearm(System.currentTimeMillis())
     }
 
-    /** 完全退出时只撤系统闹钟,不改计划与待处理账本;下次打开 App 由 [rearm] 接着排。 */
-    @Synchronized fun suspendAlarms(context: Context) = arm(context, null)
-
     @Synchronized fun fire(context: Context) {
-        // 已发出的广播可能晚于退出到达:不要认领时段,也不要发提醒,重新打开后仍可按原账本恢复
-        val flags = FeatureFlags.get(context)
-        if (flags.quitRequested()) {
-            if (!flags.quitKeepsSchedules()) {
-                arm(context, null)
-                return
-            }
-            // 定时任务跑完后自动退出的:下一个定时任务到点,Mika 自己恢复再开跑
-            com.wangzan101.mika.MikaQuit.resumeForSchedule(context)
-        }
         engine(context, store(context)).fire(System.currentTimeMillis())
     }
 
@@ -256,15 +241,13 @@ object TriggerRuntime {
 
     /**
      * 这个时段派出去的任务一次都没开始执行(派出后任务服务还没登记、或它还排着队时进程被回收/重启,或排着队时任务服务没了):按原来的时段重新派发,当它还在排队。
-     * 重派照常先留交接记录([startTrigger]),旧记录由它替下;派不出去、或用户已经「完全退出」时按「未能启动」交代(窗口记 Failed),
+     * 重派照常先留交接记录([startTrigger]),旧记录由它替下;派不出去时按「未能启动」交代(窗口记 Failed),
      * 不写成「结果待确认」,也不把窗口留在进行中(留着的话 claimDue/claimNow 会一直跳过这个计划)。
      */
     private fun restartQueued(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, window: TriggerWindow) {
         // 条件计划在检查阶段派的是只读检查;检查通过后的动作那一次按 ActionDispatched 认
         val checking = window.state != TriggerWindowState.ActionDispatched
         try {
-            // 完全退出:这一次不再开跑(任务服务门口也会拒绝),和派不出去一样按「未能启动」交代
-            check(!FeatureFlags.get(context).quitRequested()) { "Mika quit before the queued run started" }
             startTrigger(context, trigger, window.key, checking)
         } catch (error: Exception) {
             runCatching { reportStartFailure(context, store, trigger, window.key, error) }
@@ -368,7 +351,7 @@ object TriggerRuntime {
         val intent = Intent(context, TriggerAlarmReceiver::class.java).setAction(ACTION)
         val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         alarms.cancel(pending)
-        val at = atMs?.takeUnless { FeatureFlags.get(context).schedulesSuspended() }
+        val at = atMs
         if (at != null) {
             if (canScheduleExactly(context)) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
             else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
