@@ -124,7 +124,9 @@ class WorkflowServiceDeviceTest {
             WorkflowStep(title = "缩短", instruction = "TEXT_FIXTURE_TWO 缩短上一句。"),
         ))
         testTasks.modelFactory = { _, _ -> model }
-        testTasks.lightModelFactory = { _, _ -> model }
+        // 不配轻量模型:开着「轻量步骤」的机器上,轻量模型只回文字会被退回、改问主模型,一步会数成两次;
+        // 判结局退回主模型,假模型按角色分辨
+        testTasks.lightModelFactory = { _, _ -> null }
         testTasks.visionModelFactory = { _, _ -> null }
         var id: String? = null
         try {
