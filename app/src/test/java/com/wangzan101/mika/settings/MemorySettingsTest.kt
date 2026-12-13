@@ -14,15 +14,15 @@ class MemorySettingsTest {
         assertTrue(MemorySettings(File(tmp.root, "memory.json")).switches.value.learnSkills)
     }
 
-    @Test fun olderSettingsUpgradeOnceThenUserChoiceSticks() {
+    /** 「从做过的事里学」不再给开关:以前存成关的也按开着,存别的开关时不会把它写回去。 */
+    @Test fun learnSkillsIgnoresOldSavedOff() {
         val file = File(tmp.root, "memory.json")
-        // 旧版本存下的:当时默认关
-        file.writeText("""{"useMemory":true,"autoRemember":false,"learnSkills":false}""")
+        file.writeText("""{"useMemory":true,"autoRemember":false,"learnSkills":false,"learnDefaultApplied":true}""")
         val settings = MemorySettings(file)
         assertTrue(settings.switches.value.learnSkills)
         assertFalse(settings.switches.value.autoRemember)
         settings.update { it.copy(learnSkills = false) }
-        assertFalse(MemorySettings(file).switches.value.learnSkills)
+        assertTrue(MemorySettings(file).switches.value.learnSkills)
     }
 
     // 「让 Mika 自己归纳着记」默认关;旧文件里没有这一项也是关;打开后记得住

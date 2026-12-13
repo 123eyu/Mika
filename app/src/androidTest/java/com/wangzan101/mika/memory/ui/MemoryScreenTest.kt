@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -154,30 +155,16 @@ class MemoryScreenTest {
         compose.onNodeWithText("点外卖先比价").assertDoesNotExist()
     }
 
-    /** Explicit device smoke test: runs against the public sample repository only when requested. */
-    @Test fun liveMarketSkillGoesToTrial() {
-        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("liveSkillMarket") == "true")
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val files = PersonalSkillFiles(File(context.cacheDir, "market-test-" + java.util.UUID.randomUUID()))
-        fun capture(page: String) {
-            File(context.cacheDir, "market-$page.png").outputStream().use { output ->
-                compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, output)
-            }
+    /** 要你拿主意的合成一组「等你确认」,每条写清是哪一种;导入在我的技能卡片里;没有技能市场、学习开关、「获取技能」「认路」组名。 */
+    @Test fun skillsPageHasOnePendingGroupAndImportInMySkills() {
+        store.add(MemoryKind.procedure, "点外卖先比价", emptyList(), MemorySource("user_said", "以后点外卖先比价", atMs = 1)).getOrThrow()
+        showSkills()
+        compose.onNodeWithText("等你确认 · 1").assertExists()
+        compose.onNodeWithText("新学的做法", substring = true).assertExists()
+        compose.onNodeWithTag("skills-import").performScrollTo().assertExists()
+        listOf("技能市场", "获取技能", "认路", "开关", "从做过的事里学（技能和 App 知识）", "等你批准的记忆").forEach {
+            compose.onAllNodesWithText(it).assertCountEquals(0)
         }
-        showSkills(skills = files)
-        compose.onNodeWithText("导入技能").assertExists()
-        compose.onNodeWithText("技能市场").performScrollTo().performClick()
-        val title = "会议纪要转行动清单"
-        compose.waitUntil(30_000) { compose.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty() }
-        capture("list")
-        compose.onNodeWithText(title).performScrollTo().performClick()
-        compose.waitUntil(30_000) { compose.onAllNodesWithText("加入试用").fetchSemanticsNodes().isNotEmpty() }
-        capture("preview")
-        compose.onNodeWithText("加入试用").performScrollTo().performClick()
-        // 市场来的技能和别的导入一样,点了加入就直接试用
-        compose.waitUntil(10_000) { files.list().size == 1 }
-        assertEquals("meeting-action-list", files.list().single().name)
-        assertEquals(com.wangzan101.mika.core.learn.skills.SkillStatus.trial, files.list().single().status)
     }
 
     /** 网站登录从记忆页进。 */

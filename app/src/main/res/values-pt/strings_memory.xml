@@ -16,7 +16,6 @@
     <string name="memory_empty">Nada guardado ainda</string>
     <string name="not_found">Nada encontrado</string>
     <string name="memory_add">Escreva uma você mesmo</string>
-    <string name="memory_pending_title">Memória aguardando sua aprovação</string>
     <string name="memory_switches">Opções</string>
     <string name="memory_use">Usar memória</string>
     <string name="memory_use_sub">Desativado, o Mika não lê nem salva memória</string>
@@ -24,8 +23,6 @@
     <string name="memory_auto_sub">Organizado a partir das suas próprias palavras após cada tarefa</string>
     <string name="memory_infer">Deixar o Mika guardar as próprias conclusões</string>
     <string name="memory_infer_sub">Quando você pedir para lembrar, também guarda as próprias conclusões, marcadas como não suas</string>
-    <string name="memory_learn">Aprender com tarefas anteriores (habilidades e notas de apps)</string>
-    <string name="memory_learn_sub">O que o Mika aprende só é usado depois que você aceitar</string>
     <string name="memory_tasks">Lembrar tarefas anteriores</string>
     <string name="memory_tasks_sub">Guarda um pequeno resumo de cada tarefa concluída para relembrar da próxima vez</string>
     <string name="memory_tasks_title">Tarefas anteriores</string>
@@ -59,11 +56,9 @@
     <string name="memory_said">Você disse em %1$s: “%2$s”</string>
     <string name="memory_inferred">Conclusão do Mika em %1$s, a seu pedido: “%2$s”</string>
     <string name="verify_returned">Devolvida pela verificação</string>
-    <string name="skills_drafts">Rascunhos de novas habilidades — testados depois que você aceitar</string>
     <string name="skills_accept_try">Aceitar e testar</string>
     <string name="skills_hide_full">Ocultar texto completo</string>
     <string name="skills_view_full">Ver texto completo</string>
-    <string name="skills_app_drafts">Atualizações de conhecimento sobre apps</string>
     <string name="skills_mine">Minhas habilidades</string>
     <string name="skills_empty">Nenhuma habilidade aprendida ainda</string>
     <string name="skills_suspended">Pausada</string>
@@ -80,21 +75,18 @@
     <string name="skills_archived">Arquivada</string>
     <string name="skills_archive">Arquivar</string>
     <string name="skills_changed_lines">Linhas alteradas:</string>
-    <string name="skills_get">Obter habilidades</string>
-    <string name="skills_share">Compartilhar habilidade</string>
     <string name="skills_edit_full">Editar texto completo</string>
     <string name="skills_import">Importar uma habilidade</string>
-    <string name="skills_import_hint">Ela vai primeiro para “Para revisar” e só é usada depois que você ler e aceitar.</string>
-    <string name="skills_import_confirm">Importar</string>
     <string name="skill_imported">Importada. Revise em “Para revisar”.</string>
     <string name="skills_imported">Importada</string>
     <string name="skill_builtin_name">Já existe uma habilidade integrada com esse nome. Mude o nome e tente de novo.</string>
     <string name="skill_draft_pending">Já há um rascunho com esse nome esperando revisão. Resolva esse primeiro.</string>
-    <string name="market_title">Mercado de habilidades</string>
-    <string name="market_source">Fonte das habilidades</string>
     <string name="memory_from_notices">Aprendido com as notificações</string>
     <string name="memory_from_notices_row">Assuntos e contatos</string>
     <string name="memory_your_accounts">Suas contas</string>
-    <string name="skills_routes_group">Caminhos</string>
     <string name="memory_clear">Limpar memória</string>
+    <string name="skills_pending">Aguardando você · %1$d</string>
+    <string name="skills_pending_skill">Habilidade nova</string>
+    <string name="skills_pending_procedure">Método novo</string>
+    <string name="skills_pending_memory">Para lembrar</string>
 </resources>

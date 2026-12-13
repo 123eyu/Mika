@@ -190,8 +190,8 @@ The apps and websites that already have usage knowledge are listed in the collap
 ## Skills
 
 - A skill is Mika's write-up of how to do a kind of job. Under Settings › Capabilities › Skills you can view, enable or pause, edit the full text, share (as text or zip), restore the previous version and delete; skills that came from a source can check for updates.
-- With "Learn from past tasks (skills and app notes)" on, Mika turns jobs it finished into new skill drafts under "To review"; once you accept one it goes on trial. A way of working you ask Mika to write down is saved as a skill too.
-- Get skills › Import a skill: paste a GitHub link (owner/repo works too), a link to a SKILL.md or zip file, or the full text of a skill, or pick a local file or folder; it goes straight to trial. Skill market lets you pick skills from the "Skill source" you set.
+- Mika turns jobs it finished into new skill drafts and app notes, listed under "Waiting for you" at the top of the Skills page; once you accept one it goes on trial, and nothing you don't accept is used. A way of working you ask Mika to write down is saved as a skill too.
+- "Import a skill", the last row under My skills: paste a GitHub link (owner/repo works too), a link to a SKILL.md or zip file, or the full text of a skill, or pick a local file or folder; it goes straight to trial.
 
 ## Plugins and environment variables
 

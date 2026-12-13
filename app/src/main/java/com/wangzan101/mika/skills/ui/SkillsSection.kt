@@ -55,50 +55,67 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.memory.ui.AppKnowledgeRow
 import com.wangzan101.mika.memory.ui.MemoryViewModel
+import com.wangzan101.mika.memory.ui.Row
+import com.wangzan101.mika.ui.components.TileTone
+import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.memory.ui.SkillRow
 import com.wangzan101.mika.memory.ui.SkillsUi
 
 /**
- * 技能相关的两块内容。[pending] 为假是「技能」段:已收下的个人技能(开关即启用/停用)和在用的 App 知识;
- * 为真是「待确认」段里的部分:新技能草稿(看全文、改一改再收下、收下、不要)和 App 知识草稿。
- * 个人技能可以分享全文出去,别人分享来的全文从「导入技能」粘进来,先进「待确认」(#165)。
+ * 技能页上和技能有关的两块。[pending] 为真是最上面的「等你确认」:新学的做法和记忆([memories],由 [memoryRow] 画)、
+ * 新技能草稿、App 知识草稿合成一组,每条一句写清是哪一种,点这一条展开全文;没有就不出现。
+ * [pending] 为假是「我的技能」:每个技能一个开关,点开有全文、编辑、分享、查更新等;卡片最后一行「导入技能」。
  */
 @Composable
-internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean, onMarket: () -> Unit = {}, onImport: (() -> Unit)? = null) {
+internal fun SkillsSection(
+    vm: MemoryViewModel,
+    ui: SkillsUi,
+    pending: Boolean,
+    onImport: () -> Unit = {},
+    memories: List<Row> = emptyList(),
+    memoryRow: @Composable (Row, Boolean) -> Unit = { _, _ -> },
+) {
     var viewing by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<SkillRow?>(null) }
     var acting by remember { mutableStateOf<SkillRow?>(null) }
     var editingSkill by remember { mutableStateOf<SkillRow?>(null) }
-    var importing by remember { mutableStateOf(false) }
     var updating by remember { mutableStateOf<SkillRow?>(null) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun toggle(id: String) { viewing = if (viewing == id) null else id }
 
     if (pending) {
-        if (ui.drafts.isNotEmpty()) {
-            GroupLabel(stringResource(R.string.skills_drafts))
+        val appDrafts = ui.appKnowledge.filter { it.stage == AppKnowledgeStage.Draft }
+        val total = memories.size + ui.drafts.size + appDrafts.size
+        if (total > 0) {
+            GroupLabel(stringResource(R.string.skills_pending, total))
             GroupCard {
+                memories.forEachIndexed { i, r ->
+                    Column {
+                        memoryRow(r, i == 0)
+                        RowActions {
+                            MikaButton(stringResource(R.string.ok_yes), { vm.approve(r.id) }, size = ButtonSize.Small)
+                            MikaButton(stringResource(R.string.no_thanks), { vm.reject(r.id) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+                        }
+                    }
+                }
                 ui.drafts.forEachIndexed { i, d ->
                     Column(Modifier.testTag("skill-row")) {
-                        ListRow(null, d.display, d.description.ifBlank { null }, first = i == 0,
+                        val kind = stringResource(R.string.skills_pending_skill)
+                        ListRow(null, d.display, listOfNotNull(kind, d.description.ifBlank { null }).joinToString(" · "),
+                            first = memories.isEmpty() && i == 0,
                             detail = stringResource(R.string.skills_imported).takeIf { d.imported }, onClick = { toggle(d.id) })
                         SkillBody(d, expanded = viewing == d.id)
                         RowActions {
                             MikaButton(stringResource(R.string.skills_accept_try), { vm.approveSkill(d.id) }, size = ButtonSize.Small)
                             MikaButton(stringResource(R.string.edit_it), { editing = d }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-                            MikaButton(if (viewing == d.id) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full), { toggle(d.id) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
                             MikaButton(stringResource(R.string.no_thanks), { vm.rejectSkill(d.id) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
                         }
                     }
                 }
-            }
-        }
-        val drafts = ui.appKnowledge.filter { it.stage == AppKnowledgeStage.Draft }
-        if (drafts.isNotEmpty()) {
-            GroupLabel(stringResource(R.string.skills_app_drafts))
-            GroupCard {
-                drafts.forEachIndexed { i, row -> AppKnowledgeItem(vm, row, i == 0, viewing == row.id) { toggle(row.id) } }
+                appDrafts.forEachIndexed { i, row ->
+                    AppKnowledgeItem(vm, row, memories.isEmpty() && ui.drafts.isEmpty() && i == 0, viewing == row.id, pending = true) { toggle(row.id) }
+                }
             }
         }
     } else {
@@ -117,22 +134,8 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean, 
                     SkillBody(s, expanded = viewing == s.id)
                 }
             }
-        }
-        GroupLabel(stringResource(R.string.skills_get))
-        GroupCard {
-            ListRow(null, stringResource(R.string.skills_import), first = true, onClick = { onImport?.invoke() ?: run { importing = true } }) {
-                RowChevron()
-            }
-            ListRow(null, stringResource(R.string.market_title), onClick = onMarket) {
-                RowChevron()
-            }
-        }
-        val inUse = ui.appKnowledge.filter { it.stage != AppKnowledgeStage.Draft }
-        if (inUse.isNotEmpty()) {
-            GroupLabel(stringResource(R.string.skills_app_knowledge))
-            GroupCard {
-                inUse.forEachIndexed { i, row -> AppKnowledgeItem(vm, row, i == 0, viewing == row.id) { toggle(row.id) } }
-            }
+            ListRow(MikaIcons.Plus, stringResource(R.string.skills_import), titleColor = MikaTheme.colors.ink, tone = TileTone.Accent, onClick = onImport,
+                modifier = Modifier.testTag("skills-import")) { RowChevron() }
         }
     }
 
@@ -142,24 +145,25 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean, 
             listOfNotNull(
                 SheetAction(if (viewing == s.id) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full)) { toggle(s.id) },
                 SheetAction(stringResource(R.string.skills_edit_full)) { editingSkill = s },
-                // 原样导入的技能带着附件,只分享成 zip;Mika 自己的技能两种都行
-                if (!s.standard) SheetAction(stringResource(R.string.skills_share)) {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, s.display).putExtra(Intent.EXTRA_TEXT, SkillImport.shareable(s.markdown))
-                    context.startActivity(Intent.createChooser(send, null))
-                } else null,
-                SheetAction(stringResource(R.string.skill_share_zip)) {
-                    val flow = vm.importFlow
-                    val skill = vm.skill(s.name)
-                    if (flow != null && skill != null) scope.launch {
-                        val file = withContext(Dispatchers.IO) {
-                            File(context.cacheDir, "skill-share").apply { deleteRecursively(); mkdirs() }
-                                .let { File(it, "${s.name}.zip") }.apply { writeBytes(flow.exportZip(skill)) }
-                        }
-                        val uri = FileProvider.getUriForFile(context, AttachFilesProvider.authority(context.packageName), file)
-                        val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                // 原样导入的技能带着附件,分享成 zip;Mika 自己的技能只有文字,分享全文
+                SheetAction(stringResource(R.string.share)) {
+                    if (!s.standard) {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(Intent.EXTRA_SUBJECT, s.display).putExtra(Intent.EXTRA_TEXT, SkillImport.shareable(s.markdown))
                         context.startActivity(Intent.createChooser(send, null))
+                    } else {
+                        val flow = vm.importFlow
+                        val skill = vm.skill(s.name)
+                        if (flow != null && skill != null) scope.launch {
+                            val file = withContext(Dispatchers.IO) {
+                                File(context.cacheDir, "skill-share").apply { deleteRecursively(); mkdirs() }
+                                    .let { File(it, "${s.name}.zip") }.apply { writeBytes(flow.exportZip(skill)) }
+                            }
+                            val uri = FileProvider.getUriForFile(context, AttachFilesProvider.authority(context.packageName), file)
+                            val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            context.startActivity(Intent.createChooser(send, null))
+                        }
                     }
                 },
                 if (s.canUpdate) SheetAction(stringResource(R.string.skill_check_update)) { updating = s } else null,
@@ -171,30 +175,6 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean, 
     }
 
     updating?.let { s -> UpdateDialog(vm, s) { updating = null } }
-
-    if (importing) {
-        var text by remember { mutableStateOf("") }
-        var problem by remember { mutableStateOf<String?>(null) }
-        MikaDialog(
-            onDismissRequest = { importing = false },
-            title = { Text(stringResource(R.string.skills_import)) },
-            text = {
-                KeyboardDismissArea {
-                    Column {
-                        Text(stringResource(R.string.skills_import_hint), style = MikaType.Hint, color = MikaTheme.colors.ink3)
-                        MikaTextField(text, { text = it; problem = null }, Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 240.dp).keepsKeyboard().testTag("skill-import"))
-                        problem?.let { Text(it, Modifier.padding(top = 6.dp), style = MikaType.Hint, color = MikaTheme.colors.bad) }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton({ problem = vm.importSkill(text); if (problem == null) importing = false }, enabled = text.isNotBlank()) {
-                    Text(stringResource(R.string.skills_import_confirm))
-                }
-            },
-            dismissButton = { TextButton({ importing = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 
     editingSkill?.let { sk ->
         var text by remember(sk.name) { mutableStateOf(sk.markdown) }
@@ -231,24 +211,37 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean, 
     }
 }
 
-/** 一条 App 知识:点开看全文;草稿可收下试用,没核实的可归档;被试用中的修订暂时顶替的那份只看不动。 */
+/** 「App 知识」:试用中和用它办成过事的那几份;点一条展开全文。没有就不出现。 */
 @Composable
-private fun AppKnowledgeItem(vm: MemoryViewModel, row: AppKnowledgeRow, first: Boolean, expanded: Boolean, onToggle: () -> Unit) {
+internal fun AppKnowledgeSection(vm: MemoryViewModel, ui: SkillsUi) {
+    val inUse = ui.appKnowledge.filter { it.stage != AppKnowledgeStage.Draft }
+    if (inUse.isEmpty()) return
+    var viewing by remember { mutableStateOf<String?>(null) }
+    GroupLabel(stringResource(R.string.skills_app_knowledge))
+    GroupCard {
+        inUse.forEachIndexed { i, row -> AppKnowledgeItem(vm, row, i == 0, viewing == row.id) { viewing = if (viewing == row.id) null else row.id } }
+    }
+}
+
+/** 一条 App 知识:点开看全文;草稿可收下试用,没核实的可归档;被试用中的修订暂时顶替的那份只看不动。[pending] 时说明前加「App 知识」。 */
+@Composable
+private fun AppKnowledgeItem(vm: MemoryViewModel, row: AppKnowledgeRow, first: Boolean, expanded: Boolean, pending: Boolean = false, onToggle: () -> Unit) {
     val stage = if (row.replaced) tr(R.string.skills_app_replaced) else when (row.stage) {
         AppKnowledgeStage.Draft -> tr(if (row.revision) R.string.skills_app_revision else R.string.skills_app_addition)
         AppKnowledgeStage.Trial -> stringResource(R.string.skills_trial)
         AppKnowledgeStage.Verified -> tr(R.string.skills_verified)
         AppKnowledgeStage.Archived -> tr(R.string.skills_archived)
     }
+    val subtitle = if (pending) stringResource(R.string.skills_app_knowledge) + " · " + stage else stage
+    val showArchive = row.stage != AppKnowledgeStage.Verified && !row.replaced
     Column {
-        ListRow(null, row.name, stage, first = first, onClick = onToggle)
+        ListRow(null, row.name, subtitle, first = first, onClick = onToggle)
         ChangesAndText(row.changedLines, expanded) {
             Text(row.markdown, Modifier.padding(top = 6.dp), style = MikaType.Hint, color = MikaTheme.colors.ink2)
         }
-        RowActions {
-            MikaButton(if (expanded) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full), onToggle, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        if (row.stage == AppKnowledgeStage.Draft || showArchive) RowActions {
             if (row.stage == AppKnowledgeStage.Draft) MikaButton(stringResource(R.string.skills_accept_try), { vm.approveAppDraft(row.id) }, size = ButtonSize.Small)
-            if (row.stage != AppKnowledgeStage.Verified && !row.replaced) MikaButton(stringResource(R.string.skills_archive), { vm.rejectAppDraft(row.id) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+            if (showArchive) MikaButton(stringResource(R.string.skills_archive), { vm.rejectAppDraft(row.id) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
         }
     }
 }

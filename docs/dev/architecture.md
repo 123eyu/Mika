@@ -506,9 +506,8 @@ REST 和长连接都经 `NetProxy`。
   - 加入:导入页点「加入试用」直接进试用;`skill_import` 进「待确认」(链接必须出自用户本次的话)。「让 Mika 改写」把原文交给对话,按「写技能」改成一份新的 Mika 技能。
   - 运行:导入技能的文件经 `SkillsSync.imported` 同步到沙箱 `/opt/mika/skills/imported/<名字>/`,另生成一份 `scripts/manifest.json`(`SkillDeps.manifest`:按扩展名和 shebang 定解释器,扫 Python import、`requirements.txt`、`package.json`、正文里提到的命令)。头一次跑它的脚本时补装缺的 `apk:` / `py:` / `npm:` 依赖(见 [`skill-scripts.md`](skill-scripts.md))。
   - 查更新、分享:从链接导入的能「查更新」(跟默认分支或导入时的标签,不钉 commit),列出改了的行和文件,点「更新」整份换掉,旧版归档,本机改过的先提醒会被覆盖。
-    「分享为 zip」导出标准目录(`<名字>/SKILL.md` 加附件),Mika 自己的技能把 Mika 才有的头部字段挪进 `metadata`(`SkillImport.standardMarkdown`)。
-    Mika 格式的技能另可「分享技能」发全文(`SkillImport.shareable` 去掉 `source`、`learned_from`、`updates`);个人代理页里的「导入技能」仍是粘全文进「待确认」的老入口(`SkillImport.prepare`)。
-  - 技能市场(设置 → 能力 → 技能 → 获取技能)只是一个记住的来源,打开即按上面同一条流程读取、挑选、预览、加入。
+    「分享」只有一项:原样导入的(带附件)导出标准目录 zip(`<名字>/SKILL.md` 加附件,`SkillImportFlow.exportZip`);
+    Mika 格式的技能发全文(`SkillImport.shareable` 去掉 `source`、`learned_from`、`updates`)。
 - **直接改已收下的技能**(`MemoryViewModel.editSkill`):点一份个人技能可以「编辑全文」,编辑框预填当前 SKILL.md,保存前过 `SkillDrafter.validate`,不过把原因留在框里;头部名字对齐目录名,来源、结果、状态都不动,旧版由 `PersonalSkills.update` 先归档,「恢复上一版」照常可用;恢复之后再点一次,回到恢复前的那份(`PersonalSkillFiles.revisions` 只列归档目录还在的版本)。
 - **个人技能自学**(`core/learn/skills/`、`app/task/RunLearning.kt`):任务办成后(`LearnGate`,不要求跑过最终核查),按条件起草一份个人技能(动作够多、没有跳过的接管、用户没自己办完、没有不同意的确认、不是回放出来的,见 `Eligibility`);起草时把已有的个人技能(连同待确认的草稿)逐行列给模型,这次的事是其中哪一份的同一类事由模型在头部写 `updates: <名字>`,代码只核对确有这份:指向已收下的就作为它的更新起草(收下时覆盖它,带着原文指纹核对),指向待确认的草稿就换掉那份草稿,名字对不上的当作新的一份(新的一份不能占已有的名字);草稿要用户在技能页里收下才试用,试用时办成转为正式,失败就停用;正式技能近 3 次里有 2 次不好也停用(`SkillOutcomes`,结局没判成的不算)。
   开关「从办成的任务里学技能」默认开(旧设置在 `MemorySettings` 读时升级一次,之后用户关掉就保持关闭)。

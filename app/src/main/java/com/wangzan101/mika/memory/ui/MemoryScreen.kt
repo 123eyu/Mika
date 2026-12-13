@@ -41,15 +41,11 @@ import com.wangzan101.mika.core.learn.memory.TaskMemory
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.ui.components.ActionSheet
 import com.wangzan101.mika.ui.components.BarIconButton
-import com.wangzan101.mika.ui.components.ButtonKind
-import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
-import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SearchField
@@ -66,10 +62,9 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.browser.ui.WebSitesState
 import com.wangzan101.mika.settings.ui.RoutesScreen
 import com.wangzan101.mika.settings.ui.WebSitesScreen
-import com.wangzan101.mika.settings.ui.models.edit
 import com.wangzan101.mika.skills.ui.SkillImportRequest
 import com.wangzan101.mika.skills.ui.SkillImportScreen
-import com.wangzan101.mika.skills.ui.SkillMarketScreen
+import com.wangzan101.mika.skills.ui.AppKnowledgeSection
 import com.wangzan101.mika.skills.ui.SkillsSection
 import com.wangzan101.mika.proactive.ProactiveLearnScreen
 import com.wangzan101.mika.ui.Route
@@ -227,8 +222,8 @@ fun MemoryScreen(
 }
 
 /**
- * 设置 › 能力 › 技能:Mika 会做什么。待确认(新学的做法、技能草稿、App 知识)放最上面,有才出现;
- * 然后是我的技能和获取技能、做法、记住的操作路线;开关只有「从做过的事里学」。
+ * 设置 › 能力 › 技能:Mika 会做什么。「等你确认」(新学的做法、技能草稿、App 知识草稿合成一组)放最上面,有才出现;
+ * 然后是我的技能(最后一行导入技能)、做法、App 知识、记住的操作路线。从做过的事里学一直开着,学到的要你收下才会用。
  */
 @Composable
 fun SkillsScreen(
@@ -239,48 +234,30 @@ fun SkillsScreen(
     /** 系统分享来的技能文件:进来就打开导入页预览它。 */
     importRequest: SkillImportRequest? = null,
 ) {
-    BackHandler(onBack = onBack)
-    var market by rememberSaveable { mutableStateOf(false) }
     var importing by rememberSaveable(importRequest) { mutableStateOf(importRequest != null) }
-    if (market) {
-        SkillMarketScreen(vm, onBack = { market = false })
-        return
-    }
+    // 导入页开着时返回键先回到技能页(导入页里还有自己的预览层,它自己接返回键)
+    BackHandler { if (importing) importing = false else onBack() }
     if (importing) {
         SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
         return
     }
     val ui by vm.ui.collectAsState()
     SubPage(stringResource(R.string.memory_skills), onBack) {
-        if (ui.pending.isNotEmpty()) {
-            GroupLabel(stringResource(R.string.memory_pending_title))
-            GroupCard {
-                ui.pending.forEachIndexed { i, r ->
-                    Column {
-                        MemoryRow(r, first = i == 0, onClick = null)
-                        RowActions {
-                            MikaButton(stringResource(R.string.ok_yes), { vm.approve(r.id) }, size = ButtonSize.Small)
-                            MikaButton(stringResource(R.string.no_thanks), { vm.reject(r.id) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-                        }
-                    }
-                }
-            }
+        SkillsSection(vm, ui.skills, pending = true, memories = ui.pending) { r, first ->
+            // 等你确认里每条写清是哪一种:新学的做法,或要记住的事
+            val kind = stringResource(if (r.kind == MemoryKind.procedure) R.string.skills_pending_procedure else R.string.skills_pending_memory)
+            MemoryRow(r.copy(source = kind + " · " + r.source), first = first, onClick = null)
         }
-        SkillsSection(vm, ui.skills, pending = true)
-        SkillsSection(vm, ui.skills, pending = false, onMarket = { market = true }, onImport = { importing = true })
+        SkillsSection(vm, ui.skills, pending = false, onImport = { importing = true })
         MemoryEntries(vm, ui, PROCEDURE_KINDS, allowAdd = false, showEmpty = false)
+        AppKnowledgeSection(vm, ui.skills)
         routes?.let {
-            GroupLabel(stringResource(R.string.skills_routes_group))
-            GroupCard {
+            GroupCard(Modifier.padding(top = 12.dp)) {
                 ListRow(MikaIcons.Route, stringResource(R.string.settings_routes), first = true, onClick = onOpenRoutes) {
                     RowValue(trPlural(R.plurals.settings_count_routes, it))
                     RowChevron()
                 }
             }
-        }
-        GroupLabel(stringResource(R.string.memory_switches))
-        GroupCard {
-            SwitchRow(stringResource(R.string.memory_learn), stringResource(R.string.memory_learn_sub), ui.switches.learnSkills, first = true) { on -> vm.setSwitches { it.copy(learnSkills = on) } }
         }
     }
     MemoryMessage(vm, ui.message)
