@@ -78,7 +78,6 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, R.string.device_access_credential, listOf(PREFERENCES, R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.TOKEN_BUDGET, R.string.settings_task_token_budget, listOf(PREFERENCES, R.string.settings_during_work)),
         pageItem(SettingsPage.DuringWork, SettingsFocusKey.SHOW_TASK_COST, R.string.settings_show_task_cost, listOf(PREFERENCES, R.string.settings_during_work)),
-        pageItem(SettingsPage.Advanced, SettingsFocusKey.EXTERNAL_SCHEDULE, R.string.settings_external_schedule, listOf(ADVANCED, R.string.settings_advanced_other)),
 
         SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), R.string.capsule_settings_title, listOf(PREFERENCES)),
         pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, R.string.capsule_idle_opacity, listOf(PREFERENCES, R.string.capsule_settings_title)),
@@ -123,7 +122,7 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_NETWORK, R.string.sandbox_network, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_USAGE, R.string.sandbox_usage, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, R.string.sandbox_reset, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
-        SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), R.string.selfcheck_title, listOf(ADVANCED, R.string.settings_advanced_other), SettingsRequirement.Recovery),
+        SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), R.string.selfcheck_title, listOf(CAPABILITIES, R.string.settings_phone_ops), SettingsRequirement.Recovery),
         SettingsSearchEntry("developer", Page(SettingsPage.Developer), R.string.settings_developer, listOf(ADVANCED, R.string.settings_advanced_other), SettingsRequirement.Developer),
         SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), R.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
 

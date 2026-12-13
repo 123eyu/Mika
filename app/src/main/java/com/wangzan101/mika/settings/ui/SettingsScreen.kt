@@ -217,7 +217,6 @@ fun SettingsScreen(
     var showTaskCost by remember { mutableStateOf(flags.showTaskCost()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
     var tokenBudget by remember { mutableStateOf(flags.taskTokenBudget()) }
-    var externalSchedule by remember { mutableStateOf(flags.externalSchedule()) }
     var autoArchiveDays by remember { mutableStateOf(flags.autoArchiveDays()) }
     var editingAutoArchive by remember { mutableStateOf(false) }
     val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
@@ -351,10 +350,8 @@ fun SettingsScreen(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
             sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
             pluginsCount = pluginRecords.size, onOpenPlugins = { page = SettingsPage.Plugins },
-            showSelfCheck = status.sdkInt >= Prerequisites.MIN_SDK, onOpenSelfCheck = { page = SettingsPage.SelfCheck },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
-            externalSchedule = externalSchedule, onExternalSchedule = { flags.setExternalSchedule(it); externalSchedule = it },
             onBack = back,
             scrollState = pageScrolls.of(SettingsPage.Advanced),
         )
@@ -403,6 +400,7 @@ fun SettingsScreen(
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
                 folders = remember { deviceDirectories.directories().map { it.name } },
                 onOpenFolders = { page = SettingsPage.DeviceDirectories },
+                onOpenSelfCheck = { page = SettingsPage.SelfCheck },
                 blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
                 onOpenAppAccess = { page = SettingsPage.AppAccess },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
@@ -745,7 +743,7 @@ internal fun SettingsContent(
 }
 
 /**
- * 高级:只留真正高级的。扩展(插件、文件与计算环境、root)和其他(网络代理、兼容性自检、开发者选项)。
+ * 高级:只留真正高级的。扩展(插件、文件与计算环境、root)和其他(网络代理、开发者选项)。
  * 用户平时会找的都放回它该在的页:网页搜索在首页模型组,保持在线的开关和文件夹在手机操作,环境变量在插件。
  */
 @Composable
@@ -758,15 +756,11 @@ fun AdvancedSettingsContent(
     onOpenSandbox: () -> Unit = {},
     pluginsCount: Int? = null,
     onOpenPlugins: () -> Unit = {},
-    showSelfCheck: Boolean = true,
-    onOpenSelfCheck: () -> Unit = {},
     showRoot: Boolean = false,
     rootCommands: Boolean = false,
     onOpenRoot: () -> Unit = {},
     showDeveloper: Boolean = false,
     onOpenDeveloper: () -> Unit = {},
-    externalSchedule: Boolean = false,
-    onExternalSchedule: (Boolean) -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
     PageScaffold(stringResource(R.string.settings_advanced), onBack, scrollState = scrollState) {
@@ -801,18 +795,6 @@ fun AdvancedSettingsContent(
                 ListRow(MikaIcons.Cloud, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {
                     RowValue(NetProxyCopy.value(it)); RowChevron()
                 }
-            }
-            if (showSelfCheck) {
-                ListRow(MikaIcons.ListChecks, stringResource(R.string.selfcheck_title), first = take(), onClick = onOpenSelfCheck) { RowChevron() }
-            }
-            // 允许外部脚本经广播建定时任务;默认关,开着时仍受每分钟限流并标记来源
-            ListRow(
-                MikaIcons.Code, stringResource(R.string.settings_external_schedule),
-                stringResource(R.string.settings_external_schedule_sub), first = take(),
-                onClick = { onExternalSchedule(!externalSchedule) },
-                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.EXTERNAL_SCHEDULE),
-            ) {
-                MikaSwitch(externalSchedule, onExternalSchedule, Modifier.testTag("work-external-schedule"))
             }
             if (showDeveloper) {
                 ListRow(MikaIcons.Code, stringResource(R.string.settings_developer), first = take(), onClick = onOpenDeveloper) { RowChevron() }

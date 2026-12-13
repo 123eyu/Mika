@@ -156,7 +156,7 @@ class SettingsScreenTest {
         for (t in listOf("定时任务", "文件", "小应用", "记忆与技能", "常用任务", "应用访问")) compose.onAllNodesWithText(t).assertCountEquals(0)
     }
 
-    /** 高级只留两组:扩展(插件、文件与计算环境)和其他(网络代理、兼容性自检、开发者选项),各行打开原来的子页。 */
+    /** 高级只留两组:扩展(插件、文件与计算环境)和其他(网络代理、开发者选项),各行打开原来的子页;兼容性自检和脚本建定时任务不在这里。 */
     @Test
     fun advancedRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
@@ -164,17 +164,16 @@ class SettingsScreenTest {
             AdvancedSettingsContent(
                 onBack = {}, proxy = "", onOpenProxy = { opened += "proxy" },
                 sandbox = SandboxStatus.Ready(network = false), onOpenSandbox = { opened += "sandbox" },
-                onOpenSelfCheck = { opened += "selfcheck" },
                 pluginsCount = 0, onOpenPlugins = { opened += "plugins" },
                 showDeveloper = true, onOpenDeveloper = { opened += "dev" },
             )
         }
-        for (t in listOf("恢复与修复", "环境变量", "网页搜索", "手机目录")) compose.onAllNodesWithText(t).assertCountEquals(0)
-        for (t in listOf("插件", "文件与计算环境", "网络代理", "兼容性自检", "开发者选项")) {
+        for (t in listOf("恢复与修复", "环境变量", "网页搜索", "手机目录", "兼容性自检", "允许脚本创建定时任务")) compose.onAllNodesWithText(t).assertCountEquals(0)
+        for (t in listOf("插件", "文件与计算环境", "网络代理", "开发者选项")) {
             scrollTo(t)
             compose.onNodeWithText(t).performClick()
         }
-        assertEquals(listOf("plugins", "sandbox", "proxy", "selfcheck", "dev"), opened)
+        assertEquals(listOf("plugins", "sandbox", "proxy", "dev"), opened)
     }
 
     /** 发布版的高级与其他里没有开发者选项。 */
@@ -422,6 +421,7 @@ class SettingsScreenTest {
                 onGrantShizuku = { opened += 100 }, onOpenShizukuGuide = { opened += 10 },
                 splashSkip = true, onSplashSkip = {}, folders = listOf("Download"), onOpenFolders = { opened += 10000 },
                 blockedApps = 2, onOpenAppAccess = { opened += 100000 },
+                onOpenSelfCheck = { opened += 1000000 },
             )
         }
         compose.onNodeWithText("可以操作这台手机").assertIsDisplayed()
@@ -439,13 +439,15 @@ class SettingsScreenTest {
         // 应用访问在「平时」一组,写禁用了几个,点了打开应用访问页
         compose.onNodeWithText("已禁用 2 个").performScrollTo().assertExists()
         compose.onNodeWithTag("phone-app-access").performScrollTo().performClick()
-        assertEquals(110011, opened)
+        // 页尾兼容性自检,点了打开自检页
+        compose.onNodeWithTag("phone-self-check").performScrollTo().performClick()
+        assertEquals(1110011, opened)
         // Shizuku 在跑没授权:点了去授权,不再有选启动方式的开关
         status = status.copy(shizuku = ShizukuPlatformState(installed = true, running = true, permissionGranted = false))
         compose.onNodeWithText("运行中 · 待授权", substring = true).assertExists()
         compose.onAllNodesWithTag("helper-start-prefer").assertCountEquals(0)
         compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()
-        assertEquals(110111, opened)
+        assertEquals(1110111, opened)
         // 无障碍没开:状态卡写问题
         status = ready.copy(accessibility = AccessibilityState.Off)
         compose.onAllNodesWithText("可以操作这台手机").assertCountEquals(0)

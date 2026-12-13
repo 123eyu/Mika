@@ -48,10 +48,11 @@ class SettingsNavigationTest {
         assertEquals(SettingsPage.Recommendations, SettingsPage.Workflows.parent())
 
         for (page in listOf(
-            SettingsPage.Sandbox, SettingsPage.Plugins, SettingsPage.SelfCheck,
+            SettingsPage.Sandbox, SettingsPage.Plugins,
             SettingsPage.Root, SettingsPage.Developer,
         )) assertEquals("$page 应返回高级", SettingsPage.Advanced, page.parent())
         // 连接电脑(远程)、MCP 服务器(能力)都在设置首页上,返回设置首页
+        assertEquals(SettingsPage.PhoneOps, SettingsPage.SelfCheck.parent())
         assertEquals(SettingsPage.Home, SettingsPage.ComputerAccess.parent())
         assertEquals(SettingsPage.Home, SettingsPage.McpServers.parent())
 

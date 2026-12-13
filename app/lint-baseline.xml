@@ -290,17 +290,6 @@
     <issue
         id="ApplySharedPref"
         message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
-        errorLine1="        prefs.edit().putBoolean(EXTERNAL_SCHEDULE, on).commit()"
-        errorLine2="                                                       ~~~~~~~~">
-        <location
-            file="src/main/java/com/wangzan101/mika/settings/FeatureFlags.kt"
-            line="348"
-            column="56"/>
-    </issue>
-
-    <issue
-        id="ApplySharedPref"
-        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
         errorLine1="        prefs.edit().putBoolean(DEVICE_FILES, on).commit()"
         errorLine2="                                                  ~~~~~~~~">
         <location

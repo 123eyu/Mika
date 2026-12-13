@@ -245,16 +245,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     fun pipOperate(): Boolean = true
 
 
-    /**
-     * 允许外部脚本经广播(com.wangzan101.mika.SCHEDULE)建定时任务;默认关。
-     * 开着时仍受限流(每分钟几条)并标记来源为「外部脚本」,出事能追溯。
-     */
-    fun externalSchedule(): Boolean = prefs.getBoolean(EXTERNAL_SCHEDULE, false)
-
-    fun setExternalSchedule(on: Boolean) {
-        prefs.edit().putBoolean(EXTERNAL_SCHEDULE, on).commit()
-    }
-
     /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭(默认)。 */
     fun autoArchiveDays(): Int = prefs.getInt(AUTO_ARCHIVE_DAYS, 0).takeIf { it in AutoArchive.DAYS } ?: 0
 
@@ -429,7 +419,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val OPERATING_PACE = "operating_pace"
         private const val APP_PACE_OVERRIDES = "app_pace_overrides"
         private const val AUTO_ARCHIVE_DAYS = "auto_archive_days"
-        private const val EXTERNAL_SCHEDULE = "external_schedule"
         private const val PROACTIVE = "proactive"
         private const val PERSONA = "persona"
         private const val THEME_MODE = "theme_mode"

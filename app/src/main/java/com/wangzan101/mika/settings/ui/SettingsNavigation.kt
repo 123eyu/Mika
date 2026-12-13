@@ -18,10 +18,10 @@ internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.AppPace -> SettingsPage.DuringWork
     SettingsPage.CapsuleEntries -> SettingsPage.Capsule
     SettingsPage.Checklists, SettingsPage.Workflows -> SettingsPage.Recommendations
-    SettingsPage.Sandbox, SettingsPage.Plugins, SettingsPage.SelfCheck,
+    SettingsPage.Sandbox, SettingsPage.Plugins,
     SettingsPage.Root, SettingsPage.Developer -> SettingsPage.Advanced
     SettingsPage.EnvVars -> SettingsPage.Plugins
-    SettingsPage.DeviceDirectories, SettingsPage.AppAccess -> SettingsPage.PhoneOps
+    SettingsPage.DeviceDirectories, SettingsPage.AppAccess, SettingsPage.SelfCheck -> SettingsPage.PhoneOps
     SettingsPage.RunStats, SettingsPage.ProactiveDiag -> SettingsPage.Developer
 }
 

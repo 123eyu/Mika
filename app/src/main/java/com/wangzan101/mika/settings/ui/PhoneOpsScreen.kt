@@ -72,6 +72,8 @@ fun PhoneOpsScreen(
     /** Mika 能读的文件夹(名字);为空时不显示这一行。 */
     folders: List<String>? = null,
     onOpenFolders: () -> Unit = {},
+    /** 页尾「兼容性自检」:手机操作不好用时来这里跑一遍。 */
+    onOpenSelfCheck: () -> Unit = {},
     /** 「应用访问」一行:禁用了几个 App(0 不写);为空时不显示。 */
     blockedApps: Int? = null,
     onOpenAppAccess: () -> Unit = {},
@@ -116,6 +118,14 @@ fun PhoneOpsScreen(
                     names.joinToString(stringResource(R.string.phone_data_list_separator)).ifEmpty { null },
                     first = true,
                     onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
+                ) { RowChevron() }
+            }
+        }
+        if (modern) {
+            GroupCard(Modifier.padding(top = 12.dp)) {
+                ListRow(
+                    MikaIcons.ListChecks, stringResource(R.string.selfcheck_title), first = true,
+                    onClick = onOpenSelfCheck, modifier = Modifier.testTag("phone-self-check"),
                 ) { RowChevron() }
             }
         }

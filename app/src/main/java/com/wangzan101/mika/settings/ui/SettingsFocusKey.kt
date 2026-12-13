@@ -18,7 +18,6 @@ object SettingsFocusKey {
     // 任务运行
     const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
     const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
-    const val EXTERNAL_SCHEDULE = "external_schedule"
     const val OPERATING_PACE = "operating_pace"
 
     // 手机操作
@@ -63,7 +62,6 @@ object SettingsFocusKey {
         SHOW_TASK_COST,
         LOCK_SCREEN_TASKS,
         LOCK_SCREEN_CREDENTIAL,
-        EXTERNAL_SCHEDULE,
         OPERATING_PACE,
         ACCESSIBILITY,
         SHIZUKU,
