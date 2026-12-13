@@ -387,7 +387,7 @@ class MainActivity : ComponentActivity() {
             Fix.OpenPairingChannel -> openChannelSettings(PairingNotifier.ensureChannel(this).id)
             Fix.AddModel -> Unit // 设置页自己处理
             // 换页由 MikaRoot 处理
-            Fix.OpenPhoneSetup, Fix.OpenPhoneHelper, Fix.RepairPhoneHelper, Fix.OpenPause -> Unit
+            Fix.OpenPhoneSetup, Fix.OpenPhoneHelper, Fix.RepairPhoneHelper -> Unit
             Fix.RetryPhoneHelper -> phone.pairing.scope.launch {
                 phone.sharedShell.reconnect()
                 phone.shellControl.retry()
@@ -536,7 +536,7 @@ private fun MikaRoot(
     var setupRepair by rememberSaveable { mutableStateOf(false) }
     // 首次上手正在走哪一步;为空时不在上手流程里。配置模型页从哪儿来就回哪儿去
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
-    // 别处要直接打开的设置子页(手机操作、暂停、侧栏的常用任务);设置页接手后清空
+    // 别处要直接打开的设置子页(手机操作、侧栏的常用任务);设置页接手后清空
     var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
@@ -548,11 +548,6 @@ private fun MikaRoot(
             // Shizuku 没装、没授权:去手机操作页,Shizuku 那一行就在连接方式里
             Fix.OpenPhoneHelper -> {
                 settingsOpen = SettingsPage.PhoneOps
-                nav.push(Route.Settings)
-            }
-            // 「暂停 Mika」是设置里的一页:直接打开它。
-            Fix.OpenPause -> {
-                settingsOpen = SettingsPage.Pause
                 nav.push(Route.Settings)
             }
             else -> activityFix(fix)

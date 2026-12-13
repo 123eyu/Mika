@@ -210,7 +210,6 @@
     <string name="mcp_custom_budget">بودجه هزینه هر کار</string>
     <string name="quit_title">خروج کامل از میکا</string>
     <string name="quit_row_sub">کارها را متوقف و کپسول را پنهان می‌کند؛ با باز کردن Mika برمی‌گردد</string>
-    <string name="pause_quit_label">فقط فعلاً خارج شو</string>
     <string name="quit_confirm_body">کارهای در حال اجرا متوقف می‌شوند و کپسول شناور و اعلان‌ها ناپدید می‌شوند. با باز کردن دوبارهٔ میکا همه‌چیز برمی‌گردد.</string>
     <string name="quit_confirm_action">خروج</string>
     <string name="settings_task_token_budget">سقف توکن برای هر کار</string>

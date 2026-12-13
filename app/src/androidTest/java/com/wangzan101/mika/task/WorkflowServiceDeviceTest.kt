@@ -12,9 +12,7 @@ import com.wangzan101.mika.cap.phone.a11y.DeviceSupport
 import com.wangzan101.mika.cap.phone.a11y.DeviceSupport.pollUntil
 import com.wangzan101.mika.core.agent.RunOutcome
 import com.wangzan101.mika.core.model.*
-import com.wangzan101.mika.core.run.PauseFlag
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.settings.MikaPause
 import com.wangzan101.mika.workflow.*
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.*
@@ -55,21 +53,6 @@ class WorkflowServiceDeviceTest {
                 }?.notification?.actions?.firstOrNull { it.title.toString() == tr(R.string.chat_stop) }
             })
             stop.actionIntent.send()
-        }
-    }
-
-    @Test fun globalPauseDuringTextOutcomeJudgmentReleasesTheRun() {
-        val pause = MikaPause.get(InstrumentationRegistry.getInstrumentation().targetContext)
-        assertFalse(pause.paused())
-        try {
-            checkTextWorkflow("请您今天发一下报告，谢谢。", RunOutcome.Done, PauseFlag.REASON) { app, _ ->
-                // 和暂停 Mika 使用同一标记及两个任务入口，避免测试改动系统设置。
-                assertTrue(pause.set(true))
-                TaskService.pauseAll(app)
-                app.workflows.haltForPause()
-            }
-        } finally {
-            assertTrue(pause.set(false))
         }
     }
 

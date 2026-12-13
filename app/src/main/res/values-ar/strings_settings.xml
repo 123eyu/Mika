@@ -204,7 +204,6 @@
     <string name="settings_show_task_cost">عرض تكلفة المهمة</string>
     <string name="quit_title">إنهاء Mika تمامًا</string>
     <string name="quit_row_sub">يوقف المهام ويخفي الكبسولة؛ تعود عند فتح Mika</string>
-    <string name="pause_quit_label">الخروج الآن فقط</string>
     <string name="quit_confirm_body">ستتوقف المهام الجارية، وستختفي الكبسولة العائمة والإشعارات. افتح Mika مرة أخرى ليعود كل شيء.</string>
     <string name="quit_confirm_action">إنهاء</string>
     <string name="settings_task_token_budget">ميزانية Token لكل مهمة</string>

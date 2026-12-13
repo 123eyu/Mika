@@ -153,10 +153,6 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 - Settings › Preferences › Language & appearance lets you follow the system or always use light or dark, change the accent color and pick a background image from your photos. You can also replace the Logo with your own picture: the floating capsule and the logo inside the app change, the home-screen icon does not.
 
-## Pause Mika
-
-- When you want Mika fully stopped for a while, tap "Pause Mika" on the Settings home page, then "Pause". Pausing stops every running and queued task, skips plans that come due, and turns away new tasks from chat, computers and message channels. It also turns off Mika's accessibility service and wireless debugging and stops the phone helper. Nothing is uninstalled or deleted and the wireless-debugging pairing stays saved; tapping "Resume" on the same page reconnects with it.
-
 ## Use it from WeChat, Telegram, Discord or Slack
 
 - Under Settings › Capabilities › Messaging channels you can connect WeChat, Telegram, Discord or Slack, message Mika from any device and run tasks remotely; it does the work on the phone and sends text and image results back.

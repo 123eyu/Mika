@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ui.copyMessage
-import com.wangzan101.mika.core.run.PauseFlag
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
@@ -116,7 +115,6 @@ private fun stepProblem(problem: String): String {
         "interrupted" -> R.string.workflow_interrupted
         "stopped" -> R.string.workflow_stopped
         "start_failed" -> R.string.workflow_start_failed
-        PauseFlag.REASON -> R.string.workflow_stopped_paused
         "result_too_long" -> R.string.workflow_result_too_long
         else -> null
     }
@@ -132,7 +130,6 @@ private fun workflowError(problem: WorkflowProblem) = stringResource(when (probl
     WorkflowProblem.Read -> R.string.workflow_read_failed
     WorkflowProblem.Write -> R.string.recommendations_save_failed
     WorkflowProblem.ResultTooLong -> R.string.workflow_result_too_long
-    WorkflowProblem.Paused -> R.string.pause_blocked_workflow
 })
 
 private fun blankWorkflowTemplate() = WorkflowTemplate(UUID.randomUUID().toString(), 0, "", listOf(

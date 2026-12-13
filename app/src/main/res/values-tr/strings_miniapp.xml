@@ -40,7 +40,6 @@
     <string name="miniapp_suggestion">Mika öneriyor: %1$s</string>
     <string name="miniapp_suggestion_yes">Tamam</string>
     <string name="miniapp_suggestion_no">Gerek yok</string>
-    <string name="miniapp_paused">Mika duraklatıldı. Burada yine görüntüleyip kayıt ekleyebilirsin; Mika\'ya veya yapay zekâya verilen işler devam ettirince yapılır.</string>
     <string name="miniapp_unavailable">Bu mini uygulama artık yok</string>
     <string name="dev_miniapp_samples">Örnek mini uygulamaları yükle</string>
     <string name="dev_miniapp_samples_sub">Defter, fiyat takibi, teslim kodları</string>

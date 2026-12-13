@@ -63,7 +63,7 @@ class McpRuntime(
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
-        paused = com.wangzan101.mika.settings.MikaPause.get(context), log = taskLog,
+        log = taskLog,
         // 小应用的工具:每次请求现取端口,取不到也只是没有这些工具
         miniapps = {
             runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).port }

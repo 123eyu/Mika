@@ -224,7 +224,7 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
     }
     val copy = StatusCopy.banner(problem)
     val calm = problem == Problem.FocusMayLeak ||
-        (problem as? Problem.PhoneHelper)?.status.let { it == BuiltinShellStatus.Paused || it == BuiltinShellStatus.Connecting }
+        (problem as? Problem.PhoneHelper)?.status == BuiltinShellStatus.Connecting
     StateCard(
         MikaIcons.Exclaim, copy.title, copy.detail, if (calm) TileTone.Neutral else TileTone.Bad,
         Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),

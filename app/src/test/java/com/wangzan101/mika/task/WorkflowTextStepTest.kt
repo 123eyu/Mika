@@ -4,7 +4,6 @@ import com.wangzan101.mika.core.agent.FailKind
 import com.wangzan101.mika.core.agent.JudgedOutcome
 import com.wangzan101.mika.core.agent.RunOutcome
 import com.wangzan101.mika.core.agent.TaskState
-import com.wangzan101.mika.core.run.PauseFlag
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
@@ -26,46 +25,38 @@ class WorkflowTextStepTest {
         assertFalse(shouldJudgeOutcome(TaskState.Failed("err", FailKind.GaveUp), handsOn = true, workflowAttemptId = "attempt-1"))
     }
 
-    @Test fun workflowStepCompletionHandlesVerdictsStopsAndPause() {
+    @Test fun workflowStepCompletionHandlesVerdictsAndStops() {
         assertEquals(
             WorkflowStepCompletion(true, "请您今天发一下报告，谢谢。", ""),
-            workflowStepCompletion(TaskState.Succeeded("请您今天发一下报告，谢谢。"), JudgedOutcome(RunOutcome.Done), stopPressed = false, paused = false),
+            workflowStepCompletion(TaskState.Succeeded("请您今天发一下报告，谢谢。"), JudgedOutcome(RunOutcome.Done), stopPressed = false),
         )
         assertEquals(
             WorkflowStepCompletion(false, "只改写了第一句。", "第二句未改写"),
-            workflowStepCompletion(TaskState.Succeeded("只改写了第一句。"), JudgedOutcome(RunOutcome.Partial, "第二句未改写"), stopPressed = false, paused = false),
+            workflowStepCompletion(TaskState.Succeeded("只改写了第一句。"), JudgedOutcome(RunOutcome.Partial, "第二句未改写"), stopPressed = false),
         )
         assertEquals(
             WorkflowStepCompletion(false, "请先提供原句。", "缺少原句"),
-            workflowStepCompletion(TaskState.Succeeded("请先提供原句。"), JudgedOutcome(RunOutcome.NotPossible, "缺少原句"), stopPressed = false, paused = false),
+            workflowStepCompletion(TaskState.Succeeded("请先提供原句。"), JudgedOutcome(RunOutcome.NotPossible, "缺少原句"), stopPressed = false),
         )
         assertEquals(
             WorkflowStepCompletion(false, "答案", ""),
-            workflowStepCompletion(TaskState.Succeeded("答案"), JudgedOutcome(RunOutcome.Unknown), stopPressed = false, paused = false),
+            workflowStepCompletion(TaskState.Succeeded("答案"), JudgedOutcome(RunOutcome.Unknown), stopPressed = false),
         )
         assertEquals(
             WorkflowStepCompletion(false, "答案", ""),
-            workflowStepCompletion(TaskState.Succeeded("答案"), judged = null, stopPressed = false, paused = false),
+            workflowStepCompletion(TaskState.Succeeded("答案"), judged = null, stopPressed = false),
         )
         assertEquals(
             WorkflowStepCompletion(false, "答案", "stopped"),
-            workflowStepCompletion(TaskState.Succeeded("答案"), JudgedOutcome(RunOutcome.Done), stopPressed = true, paused = false),
-        )
-        assertEquals(
-            WorkflowStepCompletion(false, "答案", PauseFlag.REASON),
-            workflowStepCompletion(TaskState.Succeeded("答案"), JudgedOutcome(RunOutcome.Done), stopPressed = false, paused = true),
+            workflowStepCompletion(TaskState.Succeeded("答案"), JudgedOutcome(RunOutcome.Done), stopPressed = true),
         )
         assertEquals(
             WorkflowStepCompletion(false, "", "stopped"),
-            workflowStepCompletion(TaskState.Cancelled, judged = null, stopPressed = true, paused = false),
-        )
-        assertEquals(
-            WorkflowStepCompletion(false, "", PauseFlag.REASON),
-            workflowStepCompletion(TaskState.Cancelled, judged = null, stopPressed = true, paused = true),
+            workflowStepCompletion(TaskState.Cancelled, judged = null, stopPressed = true),
         )
         assertEquals(
             WorkflowStepCompletion(false, "", "failed"),
-            workflowStepCompletion(TaskState.Failed("failed", FailKind.GaveUp), judged = null, stopPressed = false, paused = false),
+            workflowStepCompletion(TaskState.Failed("failed", FailKind.GaveUp), judged = null, stopPressed = false),
         )
     }
 

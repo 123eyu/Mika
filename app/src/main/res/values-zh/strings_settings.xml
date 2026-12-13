@@ -199,7 +199,6 @@
     <string name="settings_show_task_cost">显示任务费用</string>
     <string name="quit_title">完全退出 Mika</string>
     <string name="quit_row_sub">停下任务、收起悬浮胶囊；下次打开就回来</string>
-    <string name="pause_quit_label">只是现在退出</string>
     <string name="quit_confirm_body">正在进行的任务会停止，悬浮胶囊和通知都会收起。下次打开 Mika 就回来。</string>
     <string name="quit_confirm_action">退出</string>
     <string name="settings_task_token_budget">每个任务的 Token 预算</string>

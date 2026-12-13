@@ -199,7 +199,6 @@
     <string name="settings_show_task_cost">タスクの費用を表示</string>
     <string name="quit_title">Mika を完全に終了</string>
     <string name="quit_row_sub">タスクを止めてカプセルを閉じます。次に開けば戻ります</string>
-    <string name="pause_quit_label">今だけ終了</string>
     <string name="quit_confirm_body">実行中のタスクは停止し、フローティングカプセルと通知は消えます。次に Mika を開くと元に戻ります。</string>
     <string name="quit_confirm_action">終了</string>
     <string name="settings_task_token_budget">タスクごとの Token 予算</string>

@@ -201,7 +201,6 @@
     <string name="settings_show_task_cost">Mostrar coste de la tarea</string>
     <string name="quit_title">Salir de Mika por completo</string>
     <string name="quit_row_sub">Detiene las tareas y oculta la cápsula; vuelve al abrir Mika</string>
-    <string name="pause_quit_label">Solo salir por ahora</string>
     <string name="quit_confirm_body">Las tareas en curso se detendrán, y la cápsula flotante y las notificaciones desaparecerán. Al volver a abrir Mika, todo vuelve.</string>
     <string name="quit_confirm_action">Salir</string>
     <string name="settings_task_token_budget">Presupuesto de tokens por tarea</string>

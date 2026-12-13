@@ -109,8 +109,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("auto_archive", SettingsDestination.AutoArchive, R.string.settings_auto_archive, listOf(DATA)),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, listOf(SYSTEM)),
-        SettingsSearchEntry("pause", Page(SettingsPage.Pause), R.string.pause_title, listOf(SYSTEM)),
-        SettingsSearchEntry("quit", SettingsDestination.Quit, R.string.quit_title, listOf(SYSTEM, R.string.pause_title)),
+        SettingsSearchEntry("quit", SettingsDestination.Quit, R.string.quit_title, listOf(SYSTEM)),
         SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), R.string.mcp_title, listOf(REMOTE)),
         pageItem(SettingsPage.ComputerAccess, SettingsFocusKey.MCP_HISTORY, R.string.mcp_history_title, listOf(REMOTE, R.string.mcp_title)),
         pageItem(SettingsPage.ComputerAccess, SettingsFocusKey.REMOTE_DEVICE_ACCESS, R.string.device_access_title, listOf(REMOTE, R.string.mcp_title)),

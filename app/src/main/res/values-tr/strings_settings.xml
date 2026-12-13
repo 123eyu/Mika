@@ -200,7 +200,6 @@
     <string name="settings_show_task_cost">Görev maliyetini göster</string>
     <string name="quit_title">Mika\'yı tamamen kapat</string>
     <string name="quit_row_sub">Görevleri durdurur ve kapsülü gizler; Mika\'yı açınca geri gelir</string>
-    <string name="pause_quit_label">Şimdilik çık</string>
     <string name="quit_confirm_body">Çalışan görevler durur, yüzen kapsül ve bildirimler kaybolur. Mika\'yı tekrar açınca her şey geri gelir.</string>
     <string name="quit_confirm_action">Kapat</string>
     <string name="settings_task_token_budget">Görev başına token bütçesi</string>

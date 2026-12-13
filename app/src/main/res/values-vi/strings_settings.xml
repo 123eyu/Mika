@@ -199,7 +199,6 @@
     <string name="settings_show_task_cost">Hiện chi phí tác vụ</string>
     <string name="quit_title">Thoát Mika hoàn toàn</string>
     <string name="quit_row_sub">Dừng tác vụ và ẩn viên nang; mở Mika là quay lại</string>
-    <string name="pause_quit_label">Chỉ thoát lúc này</string>
     <string name="quit_confirm_body">Các tác vụ đang chạy sẽ dừng, và viên nang nổi cùng thông báo sẽ biến mất. Mở Mika lại và mọi thứ trở lại.</string>
     <string name="quit_confirm_action">Thoát</string>
     <string name="settings_task_token_budget">Ngân sách token mỗi tác vụ</string>

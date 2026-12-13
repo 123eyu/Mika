@@ -243,26 +243,6 @@ REST 和长连接都经 `NetProxy`。
 渠道回调在实际解锁时动态复核授权,不会沿用已撤销的权限。
 此开关不修改 `DeviceAccessSettings.enabled` 或锁屏凭据,仍须满足已有本机设备访问许可,也不改变 `RunOrigin.Channel` 及付款、接管规则。
 
-### 暂停 Mika
-
-用户在设置 › 「暂停 Mika」里亲手让 Mika 整个停下,直到亲手恢复。界面只承诺下面这些,不说别的 App 会怎样。
-
-- **唯一的真相来源**:`MikaPause`(`app/settings/MikaPause.kt`)一个持久标记,先同步写盘(`commit`,在 IO 线程上)再改内存,写不进去就什么都不动、界面照实说。各处只读它(core 里经 `PauseFlag`,`core/run/PauseFlag.kt`),不各自另存;内置助手的 `BuiltinShellStatus.Paused` 只是它的投影(`BuiltinShellEngine.pauseChanged` 只通知引擎重新投影,引擎每次都现读标记)。进程被杀后重启读到的就是最后一次写成的。
-- **暂停做什么**(`MikaPauseControl.pause`,`app/task/MikaPauseControl.kt`;开始了就做完,不随界面离开而取消):先写标记;`TaskService.pauseAll` 清空持久排队、停下在跑和排着的任务(排着的记已取消,在跑的走正常取消,收尾时各自了结定时、电脑、工作流和渠道);`WorkflowRuntime.haltForPause` 让在进行的工作流到下一步就停;停下内置助手和配对监听;关掉 Mika 的无障碍服务(服务在跑时 `disableSelf`,否则请用户去系统设置)和无线调试(有修改系统设置的授权时写开关,否则请用户去开发者选项)。
-  配对钥匙、端口缓存和「已配对」标记一律不动。
-- **暂停期间挡住的入口**(都在发起处和异步交接处重读标记):
-  - 任务服务门口:`TaskService.begin/startNew`(`pausedBlocks` → `finishPausedStart`)、排队取下一件(`drainReady`)、`queueFollowUp`/`deferMessage`、`enqueueFollowUp`/`drainFollowUps`。被挡的请求各自了结,不留到恢复后自动跑。
-  - 对话界面与悬浮胶囊发送(`ChatSendOps.send`、`CapsuleController.send`):提示已暂停,不入队,输入框里的话留着不清。
-  - 定时(`TriggerEngine.fire`、`TriggerRuntime.checked`):到期的窗口记为跳过(`PauseFlag.REASON`,计划页显示「Mika 暂停期间跳过」),推进到下一次,恢复后不补跑;「立即执行」报错。
-  - 渠道(`ChannelGateway`):新消息不开任务也不留暗队列,先确认收到,再经 `Outbox` 尽力回一句「Mika 已暂停,这条没有开始办」(编号 `paused:<渠道>:<消息>`);回复发不出去也不影响确认,渠道不重交。服务门口才挡下的渠道消息(`finishPausedStart`)同样先确认再回。暂停期间的确认回复不处理。
-  - 电脑交来的任务(`RemoteTaskHub.launch/startOwned`):报 `UNAVAILABLE` 和一句说明(`PauseFlag.REMOTE_MESSAGE`),不开始也不排队。
-    电脑那边别的会动手机的请求走同一个守卫 `PauseFlag.refuseRemote()`(`core/remote/RemoteTaskService.kt`,暂停开关经 `RemoteEndpoints` 注入):回答、追加要求(`RemoteTaskService.answer/steer`),拨号、接听、亮屏、解锁和小应用写入(`core/mcp/PhoneTools.kt`,MCP 与 HTTP `/api/v1` 共用);读状态、挂断、交还听筒照常。
-  - 工作流(`WorkflowRuntime.start/resume/resolve`):报 `WorkflowProblem.Paused`;派下一步前(`advance`)再查一次。
-  - 内置助手:看门狗、重试、配对发现与配对、Wi-Fi/无线调试变化都不起助手;正在启动时暂停会取消这次启动(每次连接前也复查),这次启动自己打开的无线调试关回去;电脑晚交接来的助手(`HelperHub.offer` 回 `Reject.Paused`,引擎收到时也当场停掉)和 Shizuku 绑定都拒绝;暂停期间不读配对码、不弹配对通知。
-  - 自动修复(`BuiltinShellRecovery`、`RecoveryPermissions`、`AccessibilityRepair`):不重开无障碍、不应用待开的能力、开机不自动恢复;无障碍重启的间隙里用户暂停了就不再加回。
-- **恢复**(`MikaPauseControl.resume`):先清标记;助手配对过且能写开关时打开无线调试,助手按已有配对重连,不用新的配对码;定时重新排闹钟(`TriggerRuntime.rearm`)。暂停期间跳过的定时、回绝的消息和任务都不补跑;停在「已暂停」的工作流由用户点继续。无障碍服务由自动修复(`AccessibilityRepair`,App 能写系统设置或助手连上时)打开;恢复页先等它有结果(`awaitAccessibilityRepair`),修不成才把它和其他 App 做不成的步骤列成直达系统设置的按钮(`planResumeSteps`)。
-- 不挡的:来电待命与主动学习不在暂停范围内(暂停只承诺上面这些)。
-
 ### 进程重启后
 
 - `RunRecovery`(`app/task/RunRecovery.kt`)是运行善后的单一入口,对象是「中断了、还没告知过用户」的运行。
@@ -465,11 +445,10 @@ REST 和长连接都经 `NetProxy`。
 - **结果回原对话**:到点的任务就在创建它的对话里运行,结果、提醒和失败说明都写回那个对话,通知点开就是它。
 - **运行时长与连续失败**:定时任务最长运行时间(`FeatureFlags.triggerRunMinutes`,Mika 内部定为不限制,设置里不放出来):定时触发的运行(含条件检查)跑过这个时间就停下,结局记 `FailKind.TimeLimit`,和 Token 预算用完一样不算进技能灵不灵。
   结果通知发出前按这个计划自己的时段记录往前数接连失败了几次(`failureStreakBefore`,送达过或结果不明就停,条件没满足而跳过的不算),连上这次到 3 次及以上时通知标题写明「已连续失败 N 次」,正文末尾提醒可以去定时任务页暂停或修改。
-- **熄屏执行**:系统闹钟是 `setExactAndAllowWhileIdle`(没有精确闹钟授权时退回 `setAndAllowWhileIdle`,安卓 12 起这种闹钟可能起不了前台服务,起不了就按启动失败照实告知),闹钟广播 `goAsync` 期间系统撑着 CPU;派发方 `TaskService.startTrigger` 先拿 `TriggerHandoffWake`(进程一把 PARTIAL 锁,60 秒上限),服务处理完这次启动(开跑、排队或因暂停不开)就放开。
+- **熄屏执行**:系统闹钟是 `setExactAndAllowWhileIdle`(没有精确闹钟授权时退回 `setAndAllowWhileIdle`,安卓 12 起这种闹钟可能起不了前台服务,起不了就按启动失败照实告知),闹钟广播 `goAsync` 期间系统撑着 CPU;派发方 `TaskService.startTrigger` 先拿 `TriggerHandoffWake`(进程一把 PARTIAL 锁,60 秒上限),服务处理完这次启动(开跑或排队)就放开。
   任务开跑当场拿自己那份 CPU 锁(`TaskService.cpuWake`,`SharedWakeLock` 分份;`KeepAwake(keepThroughEnd = true)` 按任务状态拿放:等你处理过了宽限就放开,终态后撑到结果送达、任务协程结束);工作流认领步骤到交给任务之间另持一份。
   留着的网页不持有 CPU 锁。
   亮屏只经解锁流程(内置助手的唤醒键)做,不给任何界面加 turnScreenOn/showWhenLocked。
-- **暂停 Mika 时**:到期的窗口一律记为跳过(`PauseFlag.REASON`),照常推进到下一次;`whenIdle` 的也不等恢复;恢复后不补跑(见 §2「暂停 Mika」)。
 - **进程中途被杀**:提醒重新送达(按编号去重);那次还没登记(账本里只剩派发前的交接记录)或只是排着队、一次都没开始执行的任务不当成结果不明,也不提示用户去核实,按原来的时段重新派发,当它还在排队(进程重启和任务服务销毁两条路一样,都由 `RunStore.interruptUnfinished` 统一留下这种运行;派不出去或用户已「完全退出」时按「未能启动」交代,窗口记 Failed,不留在进行中);其他已认领的窗口标为结果不明,在原对话里说明并通知「Mika 不会自动重复操作」。
 - **计划页**(`app/task/ui/PlansScreen.kt`):分「进行中」「已停用」两段,每条三行(做什么、重复规则与下次时间或状态、上次结果:跳过的分「条件未满足」「条件未变化」「冷却期内」,那次检查记下了值时一起显示),右边开关即暂停与恢复;点一行升起操作面板:看对话、执行记录、立即执行、编辑、复制为新计划、删除；右上角可以直接新建。
   编辑器(`PlanEditorDialog`,草稿 `PlanDraft` 是唯一真源)不用打字:日期、钟点走选择器(`PlanTimePicker.kt`,12/24 小时制跟系统设置,上午/下午的写法和位置跟界面语言,钟点格式由 `PlanTimeFormat.timePattern` 从语言的短时间格式换算),每天/每周可加多个钟点,快捷时间从点下的那一刻算;时区选择(`PlanTimezonePicker.kt`)按界面语言显示城市名,本地化名字在后台建一次索引,可按城市、编号或偏移(「+8」「GMT+5:30」)搜;预览接下来三次。
@@ -834,7 +813,6 @@ REST 和长连接都经 `NetProxy`。
 
 - **执行**(`WorkflowRuntime`):每一步作为一件任务交给 `TaskService`,在自己的对话里跑,提示里带这一步的说明、输入和上一步的结果;一步办完才派下一步。办不成或要用户处理时停下待确认,用户看过执行对话后可以重试这一步、填写已有结果或继续;也可以「此步完成后暂停」。
 - **存储**(`WorkflowStore`):模板和执行记在一份明文文件里(随系统备份带走),先写盘再派单。进程中途没了,正在跑的那一步不重放,标成中断等用户决定。
-- **暂停 Mika 时**:不开始、不继续,已在进行的到下一步就停(见 §2「暂停 Mika」)。
 
 ## 23. 插件
 

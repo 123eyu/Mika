@@ -74,7 +74,6 @@ import com.wangzan101.mika.ui.components.PageScrolls
 import com.wangzan101.mika.ui.components.PillTone
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
-import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TileTone
@@ -147,7 +146,7 @@ fun SettingsScreen(
     /** 人格设置;为空时不显示入口。 */
     onOpenPersonas: (() -> Unit)? = null,
     /**
-     * 别处要直接打开的子页(修复里的「去手机操作」、助手已暂停提示的「去暂停页」、侧栏的「常用任务」)。
+     * 别处要直接打开的子页(修复里的「去手机操作」、侧栏的「常用任务」)。
      * 这样打开的页返回时回到原来的地方,不先退到设置首页;从它再点进去的下一层照常一层层返回。
      */
     openPage: SettingsPage? = null,
@@ -189,7 +188,6 @@ fun SettingsScreen(
         Fix.AddModel -> onOpenModels()
         // Shizuku 待授权之类:到手机操作页,亮出 Shizuku 那一行
         Fix.OpenPhoneHelper -> { focusHost.request(SettingsFocusKey.SHIZUKU); page = SettingsPage.PhoneOps }
-        Fix.OpenPause -> { focusHost.clear(); page = SettingsPage.Pause }
         else -> onFix(f)
     }
     val onProblem: (Problem) -> Unit = { p -> StatusCopy.directFix(p)?.let(::fix) ?: run { explaining = p } }
@@ -208,7 +206,6 @@ fun SettingsScreen(
     val telegramState by telegram.state.collectAsState()
     val discord = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).discord }
     val slack = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).slack }
-    val mikaPaused by com.wangzan101.mika.settings.MikaPause.get(context).state.collectAsState()
     val flags = remember { FeatureFlags.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
     val pocketPrefs = remember { context.getSharedPreferences(com.wangzan101.mika.pocket.PocketGuardManager.PREFS, 0) }
@@ -346,8 +343,7 @@ fun SettingsScreen(
             autoArchiveDays = autoArchiveDays,
             onOpenAutoArchive = { editingAutoArchive = true },
             onOpenBackup = { page = SettingsPage.Backup },
-            onOpenPause = { page = SettingsPage.Pause },
-            mikaPaused = mikaPaused,
+            onQuit = { confirmingQuit = true },
             onOpenPersonas = onOpenPersonas,
             onOpenAdvanced = { page = SettingsPage.Advanced },
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
@@ -502,7 +498,6 @@ fun SettingsScreen(
         SettingsPage.Proactive -> com.wangzan101.mika.proactive.ProactiveScreen(onBack = back)
         SettingsPage.ProactiveDiag -> com.wangzan101.mika.proactive.ui.ProactiveDiagScreen(onBack = back)
         SettingsPage.Backup -> BackupScreen(onBack = back)
-        SettingsPage.Pause -> PauseScreen(onBack = back, onFix = ::fix, onQuit = { confirmingQuit = true })
     }
     }
     }
@@ -616,9 +611,8 @@ internal fun SettingsContent(
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
     onOpenBackup: (() -> Unit)? = null,
-    /** 「暂停 Mika」页的入口;暂停着时首页这一行写「已暂停」。 */
-    onOpenPause: (() -> Unit)? = null,
-    mikaPaused: Boolean = false,
+    /** 「完全退出 Mika」:点了先弹确认框;为空时不显示这一行。 */
+    onQuit: (() -> Unit)? = null,
     onOpenPersonas: (() -> Unit)? = null,
     onOpenAdvanced: () -> Unit = {},
     /** 网页搜索此刻的设置,写在「模型」组那一行右边;为空(还没读出来)时不显示这一行。 */
@@ -762,16 +756,12 @@ internal fun SettingsContent(
         GroupLabel(stringResource(R.string.settings_system))
         GroupCard {
             ListRow(MikaIcons.More, stringResource(R.string.settings_advanced), first = true, onClick = onOpenAdvanced) { RowChevron() }
-            // 暂停是少用的总闸,放在高级和关于之间
-            onOpenPause?.let {
-                ListRow(MikaIcons.Pause, stringResource(R.string.pause_title), onClick = it) {
-                    // 暂停着才上色:那时 Mika 什么都不做,要让人看见
-                    RowValue(
-                        stringResource(if (mikaPaused) R.string.pause_helper_paused else R.string.pause_state_active),
-                        if (mikaPaused) ValueTone.Warn else ValueTone.Plain,
-                    )
-                    RowChevron()
-                }
+            // 完全退出是少用的总闸,放在高级和关于之间
+            onQuit?.let {
+                ListRow(
+                    MikaIcons.Power, stringResource(R.string.quit_title), stringResource(R.string.quit_row_sub),
+                    titleColor = MikaTheme.colors.bad, onClick = it, modifier = Modifier.testTag("settings-quit"),
+                )
             }
             ListRow(MikaIcons.Info, stringResource(R.string.settings_about), onClick = onOpenAbout) {
                 TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
@@ -783,7 +773,7 @@ internal fun SettingsContent(
 
 /**
  * 高级:只留真正高级的。扩展(插件、文件与计算环境、root)和其他(网络代理、兼容性自检、开发者选项)。
- * 用户平时会找的都放回它该在的页:网页搜索在首页模型组,保持在线的开关和文件夹在手机操作,环境变量在插件,完全退出在暂停 Mika。
+ * 用户平时会找的都放回它该在的页:网页搜索在首页模型组,保持在线的开关和文件夹在手机操作,环境变量在插件,完全退出在设置首页「系统」组。
  */
 @Composable
 fun AdvancedSettingsContent(

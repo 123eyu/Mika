@@ -22,7 +22,6 @@ import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.DeliveryState
 import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.RunId
-import com.wangzan101.mika.core.run.PauseFlag
 import com.wangzan101.mika.core.run.RunProvenance
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.settings.FeatureFlags
@@ -69,10 +68,6 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
     triggerActionGoal: String? = null, triggerThreadId: String? = null, mcpExternalId: String? = null, messageId: String? = null,
     channelPeer: ChannelPeer? = null, channelMessageId: String? = null, triggerCondition: String? = null, workflowAttemptId: String? = null,
     brief: String? = null, preauthorizedCallNumber: String? = null, miniappScope: String? = null, miniappFeed: String? = null) {
-    if (pausedBlocks()) {
-        finishPausedStart(provenance, triggerKey, mcpExternalId, workflowAttemptId, channelPeer, channelMessageId, followUp = null)
-        return
-    }
     if (teachingBlocks()) {
         finishRejectedStart(triggerKey, mcpExternalId)
         if (provenance.origin == RunOrigin.Ui) {
@@ -125,10 +120,6 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
     followUp: QueuedFollowUp? = null, triggerCondition: String? = null,
     channelPeer: ChannelPeer? = null, channelMessageId: String? = null, workflowAttemptId: String? = null,
     brief: String? = null, preauthorizedCallNumber: String? = null, miniappScope: String? = null, miniappFeed: String? = null) {
-    if (pausedBlocks()) {
-        finishPausedStart(provenance, triggerKey, mcpExternalId, workflowAttemptId, channelPeer, channelMessageId, followUp)
-        return
-    }
     if (teachingBlocks()) {
         finishRejectedStart(triggerKey, mcpExternalId)
         if (followUp != null) center.followUps.add(followUp)
@@ -300,14 +291,13 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
         // Sequential workflows must know whether the step actually completed before dispatching the next one.
         // Reuse the existing outcome judge once; unknown/partial results remain for the user to resolve.
-        val pausedBeforeJudge = run.workflowAttemptId != null && pausedBlocks()
-        val workflowJudged = if (run.workflowAttemptId != null && end is TaskState.Succeeded && !pausedBeforeJudge) {
+        val workflowJudged = if (run.workflowAttemptId != null && end is TaskState.Succeeded) {
             run.settleWorkflowOutcome(end, store)
         } else null
         run.workflowAttemptId?.let { attempt ->
             withContext(Dispatchers.IO) {
-                // 用户停下这一步时记下原因:暂停 Mika 引起的沿用暂停的说法,其余(界面、渠道、胶囊等)记为被用户停止
-                val completion = workflowStepCompletion(end, workflowJudged, run.stopPressed, pausedBeforeJudge || pausedBlocks())
+                // 用户停下这一步时(界面、渠道、胶囊等)记为被用户停止
+                val completion = workflowStepCompletion(end, workflowJudged, run.stopPressed)
                 (application as com.wangzan101.mika.MikaApp).workflows.complete(
                     attempt, completion.successful, completion.result, completion.problem,
                 )
@@ -390,11 +380,10 @@ internal fun workflowStepCompletion(
     end: TaskState,
     judged: JudgedOutcome?,
     stopPressed: Boolean,
-    paused: Boolean,
 ): WorkflowStepCompletion {
-    val stopped = end == TaskState.Cancelled || (end is TaskState.Succeeded && (stopPressed || paused))
+    val stopped = end == TaskState.Cancelled || (end is TaskState.Succeeded && stopPressed)
     val problem = when {
-        stopped -> if (paused) PauseFlag.REASON else "stopped"
+        stopped -> "stopped"
         end is TaskState.Failed -> end.reason
         else -> judged?.reason.orEmpty()
     }

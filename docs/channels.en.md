@@ -10,7 +10,6 @@ What all channels have in common:
 - By default private chats only, and only with the account you paired or linked; group chats, channels and other people are ignored. Telegram, Discord and Slack can be opened up to groups from their own page (see "Use Mika in groups" below); WeChat and Feishu stay private-chat only.
 - Each channel page has a "Receive … messages" switch. Turn it off to pause that channel, on to resume.
 - To let tasks run while the phone is locked, turn on the channel's remote wake/unlock switch (off by default). Before that, open Settings › Connect a computer, turn on "Remote wake and unlock" under "Allow computers", and save your lock-screen PIN or password.
-- While Mika is paused, new tasks from messaging channels are not accepted.
 - Messages sent to Discord or Slack while Mika was offline (no network, or the app was stopped) are picked up after it reconnects; replies inside a Slack thread are not, nor are @mentions in groups or channels. WeChat and Telegram are polled, so offline messages arrive as usual.
 - Long replies are split into several messages to fit each channel's limit, preferably at paragraph and sentence breaks. Formatting in replies (bold, headings, links, lists, code) is converted per channel: Discord shows it as is, Slack gets its own format, WeChat and Telegram get plain text with the markup removed (links become "text (URL)").
 - Only text and images are handled for now. For other kinds of messages Mika replies that it can't handle them yet.
