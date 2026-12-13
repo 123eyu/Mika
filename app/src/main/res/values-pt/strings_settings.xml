@@ -27,6 +27,7 @@
     <string name="settings_a11y">Serviço de acessibilidade</string>
     <string name="settings_pace">Ritmo de operação</string>
     <string name="settings_pace_fast">Rápido (recomendado)</string>
+    <string name="settings_pace_fast_short">Rápido</string>
     <string name="settings_pace_fast_detail">Sem pausa entre passos</string>
     <string name="settings_pace_standard">Padrão</string>
     <string name="settings_pace_standard_detail">Digita como uma pessoa, com pausas curtas</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">Olha cada tela um instante antes de tocar</string>
     <string name="settings_pace_per_app">Ritmo por aplicativo</string>
     <string name="settings_pace_per_app_sub">Mais devagar em apps que pedem verificação</string>
-    <string name="settings_pace_per_app_intro">Os apps desta lista usam o próprio ritmo; todo o resto segue o ritmo global (agora %1$s).</string>
-    <string name="settings_pace_per_app_empty">Ainda não há apps com ritmo próprio.</string>
-    <string name="settings_pace_per_app_add">Adicionar um app</string>
     <string name="settings_pace_per_app_search">Pesquisar apps</string>
-    <string name="settings_pace_per_app_none">Nenhum app correspondente</string>
-    <string name="settings_pace_per_app_pick">Escolher</string>
-    <string name="settings_pace_per_app_remove">Remover (seguir o ritmo global)</string>
+    <string name="settings_pace_per_app_custom">Definidos por app</string>
+    <string name="settings_pace_per_app_others">Outros apps · seguem o ritmo geral (%1$s)</string>
+    <string name="settings_pace_follow_global">Ritmo geral</string>
+    <string name="settings_pace_follow_global_now">Ritmo geral (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="many">%1$d</item>

@@ -27,6 +27,7 @@
     <string name="settings_a11y">접근성 서비스</string>
     <string name="settings_pace">조작 속도</string>
     <string name="settings_pace_fast">빠르게 (기본값)</string>
+    <string name="settings_pace_fast_short">빠르게</string>
     <string name="settings_pace_fast_detail">단계 사이에 멈추지 않음</string>
     <string name="settings_pace_standard">보통</string>
     <string name="settings_pace_standard_detail">사람처럼 입력하고 잠깐씩 멈춤</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">화면마다 잠깐 본 뒤 탭</string>
     <string name="settings_pace_per_app">앱별 속도</string>
     <string name="settings_pace_per_app_sub">너무 빠르면 인증을 요구하는 앱만 느리게</string>
-    <string name="settings_pace_per_app_intro">이 목록의 앱은 각자의 속도로 동작하고, 나머지는 전역 속도(현재 %1$s)를 따릅니다.</string>
-    <string name="settings_pace_per_app_empty">아직 앱별로 설정된 앱이 없습니다.</string>
-    <string name="settings_pace_per_app_add">앱 추가</string>
     <string name="settings_pace_per_app_search">앱 검색</string>
-    <string name="settings_pace_per_app_none">일치하는 앱이 없습니다</string>
-    <string name="settings_pace_per_app_pick">선택</string>
-    <string name="settings_pace_per_app_remove">삭제(전역 속도 따르기)</string>
+    <string name="settings_pace_per_app_custom">개별 설정</string>
+    <string name="settings_pace_per_app_others">기타 앱 · 전체 설정 따름 (%1$s)</string>
+    <string name="settings_pace_follow_global">전체 설정 따름</string>
+    <string name="settings_pace_follow_global_now">전체 설정 따름 (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>

@@ -27,6 +27,7 @@
     <string name="settings_a11y">ユーザー補助サービス</string>
     <string name="settings_pace">操作のペース</string>
     <string name="settings_pace_fast">速い(デフォルト)</string>
+    <string name="settings_pace_fast_short">速い</string>
     <string name="settings_pace_fast_detail">ステップ間で止まりません</string>
     <string name="settings_pace_standard">標準</string>
     <string name="settings_pace_standard_detail">人のように入力し、少し間を置きます</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">画面ごとに少し見てからタップ</string>
     <string name="settings_pace_per_app">アプリごとのペース</string>
     <string name="settings_pace_per_app_sub">速すぎると確認を求めるアプリだけ遅くする</string>
-    <string name="settings_pace_per_app_intro">このリストのアプリは各自のペースで動き、それ以外は全体設定（現在 %1$s）に従います。</string>
-    <string name="settings_pace_per_app_empty">アプリごとの設定はまだありません。</string>
-    <string name="settings_pace_per_app_add">アプリを追加</string>
     <string name="settings_pace_per_app_search">アプリを検索</string>
-    <string name="settings_pace_per_app_none">該当するアプリはありません</string>
-    <string name="settings_pace_per_app_pick">選択</string>
-    <string name="settings_pace_per_app_remove">削除（全体設定に従う）</string>
+    <string name="settings_pace_per_app_custom">個別に設定</string>
+    <string name="settings_pace_per_app_others">その他のアプリ · 全体設定に従う（%1$s）</string>
+    <string name="settings_pace_follow_global">全体設定に従う</string>
+    <string name="settings_pace_follow_global_now">全体設定に従う（%1$s）</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>

@@ -27,6 +27,7 @@
     <string name="settings_a11y">Layanan aksesibilitas</string>
     <string name="settings_pace">Kecepatan pengoperasian</string>
     <string name="settings_pace_fast">Cepat (default)</string>
+    <string name="settings_pace_fast_short">Cepat</string>
     <string name="settings_pace_fast_detail">Tanpa jeda antar langkah</string>
     <string name="settings_pace_standard">Standar</string>
     <string name="settings_pace_standard_detail">Mengetik seperti orang, jeda singkat</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">Melihat tiap layar sebentar sebelum mengetuk</string>
     <string name="settings_pace_per_app">Pace per aplikasi</string>
     <string name="settings_pace_per_app_sub">Perlambat aplikasi yang minta verifikasi bila terlalu cepat</string>
-    <string name="settings_pace_per_app_intro">Aplikasi dalam daftar ini memakai pace sendiri; sisanya mengikuti pace global (sekarang %1$s).</string>
-    <string name="settings_pace_per_app_empty">Belum ada aplikasi yang diatur per aplikasi.</string>
-    <string name="settings_pace_per_app_add">Tambah aplikasi</string>
     <string name="settings_pace_per_app_search">Cari aplikasi</string>
-    <string name="settings_pace_per_app_none">Tidak ada aplikasi yang cocok</string>
-    <string name="settings_pace_per_app_pick">Pilih</string>
-    <string name="settings_pace_per_app_remove">Hapus (ikuti pace global)</string>
+    <string name="settings_pace_per_app_custom">Diatur per aplikasi</string>
+    <string name="settings_pace_per_app_others">Aplikasi lain · ikuti tempo umum (%1$s)</string>
+    <string name="settings_pace_follow_global">Ikuti tempo umum</string>
+    <string name="settings_pace_follow_global_now">Ikuti tempo umum (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>

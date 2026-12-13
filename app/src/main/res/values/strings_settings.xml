@@ -40,6 +40,7 @@
     <string name="settings_a11y">Accessibility service</string>
     <string name="settings_pace">Operating pace</string>
     <string name="settings_pace_fast">Fast (default)</string>
+    <string name="settings_pace_fast_short">Fast</string>
     <string name="settings_pace_fast_detail">No pause between steps</string>
     <string name="settings_pace_standard">Standard</string>
     <string name="settings_pace_standard_detail">Types like a person, short pauses</string>
@@ -47,13 +48,11 @@
     <string name="settings_pace_human_detail">Looks at each screen a moment before tapping</string>
     <string name="settings_pace_per_app">Per-app pace</string>
     <string name="settings_pace_per_app_sub">Slow down apps that ask to verify when it\'s too fast</string>
-    <string name="settings_pace_per_app_intro">Apps in this list use their own pace; everything else follows the global pace (now %1$s).</string>
-    <string name="settings_pace_per_app_empty">No apps are set per-app yet.</string>
-    <string name="settings_pace_per_app_add">Add an app</string>
     <string name="settings_pace_per_app_search">Search apps</string>
-    <string name="settings_pace_per_app_none">No matching apps</string>
-    <string name="settings_pace_per_app_pick">Pick</string>
-    <string name="settings_pace_per_app_remove">Remove (follow the global pace)</string>
+    <string name="settings_pace_per_app_custom">Set per app</string>
+    <string name="settings_pace_per_app_others">Other apps · follow global (%1$s)</string>
+    <string name="settings_pace_follow_global">Follow global</string>
+    <string name="settings_pace_follow_global_now">Follow global (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>

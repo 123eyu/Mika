@@ -38,6 +38,7 @@
     <string name="settings_a11y">سرویس دسترس‌پذیری</string>
     <string name="settings_pace">سرعت انجام کار</string>
     <string name="settings_pace_fast">سریع (پیش‌فرض)</string>
+    <string name="settings_pace_fast_short">سریع</string>
     <string name="settings_pace_fast_detail">بدون مکث بین مراحل</string>
     <string name="settings_pace_standard">معمولی</string>
     <string name="settings_pace_standard_detail">مثل آدم تایپ می‌کند، کمی مکث</string>
@@ -45,13 +46,11 @@
     <string name="settings_pace_human_detail">هر صفحه را کمی نگاه می‌کند بعد می‌زند</string>
     <string name="settings_pace_per_app">سرعت به‌ازای هر برنامه</string>
     <string name="settings_pace_per_app_sub">کُند کردن برنامه‌هایی که در سرعت بالا تأیید می‌خواهند</string>
-    <string name="settings_pace_per_app_intro">برنامه‌های این فهرست سرعت خودشان را دارند؛ بقیه از سرعت کلی پیروی می‌کنند (الان %1$s).</string>
-    <string name="settings_pace_per_app_empty">هنوز برنامه‌ای با سرعت جدا تنظیم نشده است.</string>
-    <string name="settings_pace_per_app_add">افزودن برنامه</string>
     <string name="settings_pace_per_app_search">جست‌وجوی برنامه‌ها</string>
-    <string name="settings_pace_per_app_none">برنامه‌ای پیدا نشد</string>
-    <string name="settings_pace_per_app_pick">انتخاب</string>
-    <string name="settings_pace_per_app_remove">حذف (پیروی از سرعت کلی)</string>
+    <string name="settings_pace_per_app_custom">تنظیم جداگانه</string>
+    <string name="settings_pace_per_app_others">برنامه‌های دیگر · پیروی از سرعت کلی (%1$s)</string>
+    <string name="settings_pace_follow_global">سرعت کلی</string>
+    <string name="settings_pace_follow_global_now">سرعت کلی (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="other">%1$d</item>

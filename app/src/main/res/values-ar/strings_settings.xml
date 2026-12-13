@@ -27,6 +27,7 @@
     <string name="settings_a11y">خدمة تسهيل الاستخدام</string>
     <string name="settings_pace">سرعة التشغيل</string>
     <string name="settings_pace_fast">سريع (افتراضي)</string>
+    <string name="settings_pace_fast_short">سريع</string>
     <string name="settings_pace_fast_detail">بلا توقف بين الخطوات</string>
     <string name="settings_pace_standard">عادي</string>
     <string name="settings_pace_standard_detail">يكتب كالإنسان مع توقفات قصيرة</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">ينظر إلى كل شاشة لحظة قبل اللمس</string>
     <string name="settings_pace_per_app">سرعة لكل تطبيق</string>
     <string name="settings_pace_per_app_sub">إبطاء التطبيقات التي تطلب التحقق عند السرعة</string>
-    <string name="settings_pace_per_app_intro">التطبيقات في هذه القائمة تستخدم سرعتها الخاصة؛ وكل ما عداها يتبع السرعة العامة (حاليًا %1$s).</string>
-    <string name="settings_pace_per_app_empty">لا توجد تطبيقات مضبوطة بعد.</string>
-    <string name="settings_pace_per_app_add">إضافة تطبيق</string>
     <string name="settings_pace_per_app_search">ابحث في التطبيقات</string>
-    <string name="settings_pace_per_app_none">لا تطبيقات مطابقة</string>
-    <string name="settings_pace_per_app_pick">اختيار</string>
-    <string name="settings_pace_per_app_remove">إزالة (يتبع السرعة العامة)</string>
+    <string name="settings_pace_per_app_custom">مضبوطة لكل تطبيق</string>
+    <string name="settings_pace_per_app_others">تطبيقات أخرى · تتبع الإيقاع العام (%1$s)</string>
+    <string name="settings_pace_follow_global">الإيقاع العام</string>
+    <string name="settings_pace_follow_global_now">الإيقاع العام (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="zero">%1$d</item>
         <item quantity="one">%1$d</item>

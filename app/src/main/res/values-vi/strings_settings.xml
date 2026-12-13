@@ -27,6 +27,7 @@
     <string name="settings_a11y">Dịch vụ trợ năng</string>
     <string name="settings_pace">Nhịp độ thao tác</string>
     <string name="settings_pace_fast">Nhanh (mặc định)</string>
+    <string name="settings_pace_fast_short">Nhanh</string>
     <string name="settings_pace_fast_detail">Không dừng giữa các bước</string>
     <string name="settings_pace_standard">Tiêu chuẩn</string>
     <string name="settings_pace_standard_detail">Gõ như người, dừng một chút</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">Xem mỗi màn hình một lúc rồi mới chạm</string>
     <string name="settings_pace_per_app">Nhịp độ theo ứng dụng</string>
     <string name="settings_pace_per_app_sub">Làm chậm riêng app đòi xác minh khi thao tác quá nhanh</string>
-    <string name="settings_pace_per_app_intro">Các ứng dụng trong danh sách này dùng nhịp độ riêng; mọi ứng dụng khác theo nhịp độ toàn cục (hiện là %1$s).</string>
-    <string name="settings_pace_per_app_empty">Chưa có ứng dụng nào được đặt nhịp độ riêng.</string>
-    <string name="settings_pace_per_app_add">Thêm ứng dụng</string>
     <string name="settings_pace_per_app_search">Tìm kiếm ứng dụng</string>
-    <string name="settings_pace_per_app_none">Không có ứng dụng khớp</string>
-    <string name="settings_pace_per_app_pick">Chọn</string>
-    <string name="settings_pace_per_app_remove">Xóa (theo nhịp độ toàn cục)</string>
+    <string name="settings_pace_per_app_custom">Đặt riêng</string>
+    <string name="settings_pace_per_app_others">Ứng dụng khác · theo nhịp chung (%1$s)</string>
+    <string name="settings_pace_follow_global">Theo nhịp chung</string>
+    <string name="settings_pace_follow_global_now">Theo nhịp chung (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d</item>
     </plurals>

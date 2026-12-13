@@ -27,6 +27,7 @@
     <string name="settings_a11y">无障碍服务</string>
     <string name="settings_pace">操作节奏</string>
     <string name="settings_pace_fast">快（默认）</string>
+    <string name="settings_pace_fast_short">快</string>
     <string name="settings_pace_fast_detail">步与步之间不停</string>
     <string name="settings_pace_standard">标准</string>
     <string name="settings_pace_standard_detail">像人打字，稍作停顿</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">每一屏先看一会儿再点</string>
     <string name="settings_pace_per_app">按应用设置</string>
     <string name="settings_pace_per_app_sub">给操作太快会要求验证的 App 单独放慢</string>
-    <string name="settings_pace_per_app_intro">列表里的 App 按自己的档位执行；未列入的跟随全局档位（现在是 %1$s）。</string>
-    <string name="settings_pace_per_app_empty">还没有按应用设置的 App。</string>
-    <string name="settings_pace_per_app_add">添加 App</string>
     <string name="settings_pace_per_app_search">搜索 App</string>
-    <string name="settings_pace_per_app_none">没有匹配的 App</string>
-    <string name="settings_pace_per_app_pick">选它</string>
-    <string name="settings_pace_per_app_remove">删除（跟随全局档位）</string>
+    <string name="settings_pace_per_app_custom">单独设置</string>
+    <string name="settings_pace_per_app_others">其他 App · 跟随全局（%1$s）</string>
+    <string name="settings_pace_follow_global">跟随全局</string>
+    <string name="settings_pace_follow_global_now">跟随全局（%1$s）</string>
     <plurals name="settings_count_tasks">
         <item quantity="other">%1$d 个</item>
     </plurals>

@@ -27,6 +27,7 @@
     <string name="settings_a11y">Служба специальных возможностей</string>
     <string name="settings_pace">Темп работы</string>
     <string name="settings_pace_fast">Быстрый (по умолчанию)</string>
+    <string name="settings_pace_fast_short">Быстрый</string>
     <string name="settings_pace_fast_detail">Без пауз между шагами</string>
     <string name="settings_pace_standard">Стандартный</string>
     <string name="settings_pace_standard_detail">Печатает как человек, с короткими паузами</string>
@@ -34,13 +35,11 @@
     <string name="settings_pace_human_detail">Смотрит на каждый экран, прежде чем нажать</string>
     <string name="settings_pace_per_app">Темп по приложениям</string>
     <string name="settings_pace_per_app_sub">Медленнее в приложениях, которые просят подтверждение</string>
-    <string name="settings_pace_per_app_intro">Приложения из этого списка идут в своём темпе; все остальные — в глобальном (сейчас %1$s).</string>
-    <string name="settings_pace_per_app_empty">Пока нет приложений с отдельным темпом.</string>
-    <string name="settings_pace_per_app_add">Добавить приложение</string>
     <string name="settings_pace_per_app_search">Поиск приложений</string>
-    <string name="settings_pace_per_app_none">Нет подходящих приложений</string>
-    <string name="settings_pace_per_app_pick">Выбрать</string>
-    <string name="settings_pace_per_app_remove">Убрать (глобальный темп)</string>
+    <string name="settings_pace_per_app_custom">Настроены отдельно</string>
+    <string name="settings_pace_per_app_others">Другие приложения · общий темп (%1$s)</string>
+    <string name="settings_pace_follow_global">Общий темп</string>
+    <string name="settings_pace_follow_global_now">Общий темп (%1$s)</string>
     <plurals name="settings_count_tasks">
         <item quantity="one">%1$d</item>
         <item quantity="few">%1$d</item>
