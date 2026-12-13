@@ -56,7 +56,6 @@
     <string name="memory_said">%1$s tarihinde söylediniz: \“%2$s\”</string>
     <string name="memory_inferred">Mika\'nın %1$s tarihinde, isteğiniz üzerine vardığı sonuç: \“%2$s\”</string>
     <string name="verify_returned">Denetim tarafından geri gönderildi</string>
-    <string name="skills_accept_try">Kabul et ve dene</string>
     <string name="skills_hide_full">Tam metni gizle</string>
     <string name="skills_view_full">Tam metni görüntüle</string>
     <string name="skills_mine">Becerilerim</string>
@@ -65,19 +64,10 @@
     <string name="skills_trial">Denemede, henüz onunla görev yapılmadı</string>
     <string name="skills_user_created">İsteğiniz üzerine yazıldı</string>
     <string name="skills_recent">Son: %1$s</string>
-    <string name="skills_app_knowledge">Uygulama bilgisi</string>
     <string name="skills_restore_prev">Önceki sürümü geri yükle</string>
-    <string name="skills_edit_title">Düzenle, sonra dene</string>
-    <string name="skills_app_addition">Yeni notlar, henüz kullanımda değil</string>
-    <string name="skills_app_revision">Düzeltme, henüz kullanımda değil</string>
-    <string name="skills_app_replaced">Denemedeki düzeltmeyle geçici olarak değiştirildi</string>
-    <string name="skills_verified">Bir görevde işe yaradı</string>
-    <string name="skills_archived">Arşivlendi</string>
-    <string name="skills_archive">Arşivle</string>
     <string name="skills_changed_lines">Değişen satırlar:</string>
     <string name="skills_edit_full">Tüm metni düzenle</string>
     <string name="skills_import">Bir beceri içe aktar</string>
-    <string name="skill_imported">İçe aktarıldı. \“İncelenecek\” altında inceleyin.</string>
     <string name="skills_imported">İçe aktarıldı</string>
     <string name="skill_builtin_name">Yerleşik bir beceri zaten bu ada sahip. Yeniden adlandırıp tekrar deneyin.</string>
     <string name="skill_draft_pending">Bu ada sahip bir taslak zaten incelemeyi bekliyor. Önce onu ele alın.</string>
@@ -85,8 +75,4 @@
     <string name="memory_from_notices_row">Konular ve kişiler</string>
     <string name="memory_your_accounts">Hesaplarınız</string>
     <string name="memory_clear">Belleği temizle</string>
-    <string name="skills_pending">Onayını bekliyor · %1$d</string>
-    <string name="skills_pending_skill">Yeni beceri</string>
-    <string name="skills_pending_procedure">Yeni yöntem</string>
-    <string name="skills_pending_memory">Hatırlanacak</string>
 </resources>

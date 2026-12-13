@@ -70,7 +70,7 @@ class SettingsScreenTest {
                 onOpenLanguage = { opened += "language" }, onOpenAppAccess = { opened += "access" },
                 computerAccess = false, onOpenComputerAccess = { opened += "computer" },
                 mcpServersCount = 0, onOpenMcpServers = { opened += "mcp" },
-                memorySummary = com.wangzan101.mika.memory.ui.MemorySummary(memories = 12, skills = 3, pending = 2),
+                memorySummary = com.wangzan101.mika.memory.ui.MemorySummary(memories = 12, skills = 3),
                 onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" },
                 onOpenAdvanced = { opened += "advanced" },
                 versionName = "0.1.0", onOpenAbout = { opened += "about" },
@@ -149,8 +149,8 @@ class SettingsScreenTest {
             homeRow(t).performClick()
         }
         assertEquals(listOf("models", "phone", "access", "proactive", "mcp", "skills", "messaging", "computer", "work", "capsule", "language", "notifications", "memory", "advanced", "about"), opened)
-        // 有等你确认的技能时行尾写条数,记忆写有几条
-        compose.onNodeWithText("2 条待确认").assertExists()
+        // 技能写有几个,记忆写有几条
+        compose.onNodeWithText("3 个").assertExists()
         compose.onNodeWithText("12 条").assertExists()
         for (t in listOf("定时任务", "文件", "小应用", "记忆与技能", "常用任务")) compose.onAllNodesWithText(t).assertCountEquals(0)
     }
@@ -351,66 +351,6 @@ class SettingsScreenTest {
         compose.onNodeWithText("贴边自动隐藏").assertDoesNotExist()
         compose.onNodeWithTag("capsule-idle-opacity").assertDoesNotExist()
         compose.onNodeWithText("不用胶囊也能叫出 Mika").performScrollTo().assertIsDisplayed()
-    }
-
-    /** 「全部清除」先问一句;确认后清空,条数变成 0、按钮消失;取消则不动。 */
-    @Test
-    fun clearRoutesAsksThenEmpties() {
-        val route = com.wangzan101.mika.core.learn.replay.Route(
-            id = "r", template = "去京东签到", slots = 0, packages = emptyList(), appVersions = emptyMap(), steps = emptyList(), lastUsedMs = 0L,
-        )
-        var routes by mutableStateOf(List(3) { route.copy(id = "r$it") })
-        var cleared = 0
-        compose.setContent { RoutesScreen(routes, onClear = { cleared++; routes = emptyList() }, onBack = {}) }
-        compose.onNodeWithText("已记住的操作路线").assertIsDisplayed()
-        compose.onNodeWithText("3 条", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("全部清除").performClick()
-        compose.clickInDialog("取消")
-        assertEquals(0, cleared)
-        compose.onNodeWithText("全部清除").performClick()
-        compose.awaitOne("清除全部已记住的操作路线？", inDialog = true).assertIsDisplayed()
-        compose.clickInDialog("清除")
-        assertEquals(1, cleared)
-        compose.onNodeWithText("0 条", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("全部清除").assertDoesNotExist()
-    }
-
-    /** 停用的路线在列表里看得见、写着停用,可以重新启用;删一条只删这一条,先问一句。 */
-    @Test
-    fun routesShowDisabledAndAllowDeleteAndRestore() {
-        val route = com.wangzan101.mika.core.learn.replay.Route(
-            id = "r", template = "去京东签到", slots = 0, packages = emptyList(), appVersions = emptyMap(), steps = emptyList(), lastUsedMs = 0L,
-        )
-        var routes by mutableStateOf(listOf(route.copy(id = "a", template = "路线甲"), route.copy(id = "b", template = "路线乙", disabled = true)))
-        val deleted = mutableListOf<String>()
-        val restored = mutableListOf<String>()
-        compose.setContent {
-            RoutesScreen(routes, onClear = {}, onBack = {},
-                onDelete = { r -> deleted += r.id; routes = routes.filterNot { it.id == r.id } },
-                onRestore = { r -> restored += r.id; routes = routes.map { if (it.id == r.id) it.copy(disabled = false) else it } })
-        }
-        compose.onNodeWithText("路线乙").assertIsDisplayed()
-        compose.onNodeWithText("多次对不上，已自动停用。重新启用前不会自己照着做。").assertIsDisplayed()
-        // 点一条打开操作面板;停用的那条才有「重新启用」
-        compose.onNodeWithText("路线乙").performClick()
-        compose.awaitOne("重新启用").performClick()
-        compose.runOnIdle { assertEquals(listOf("b"), restored) }
-        // 面板随手势收起后再点下一条
-        compose.waitUntil(5_000) { compose.onAllNodesWithText("删除").fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("路线甲").performClick()
-        compose.awaitOne("删除").assertIsDisplayed()
-        compose.onNodeWithText("重新启用").assertDoesNotExist()
-        // 删一条:先问,取消不动;确认后只少这一条
-        compose.onNodeWithText("删除").performClick()
-        compose.awaitOne("删除这条路线？", inDialog = true).assertIsDisplayed()
-        compose.clickInDialog("取消")
-        compose.runOnIdle { assertTrue(deleted.isEmpty()) }
-        compose.onNodeWithText("路线乙").performClick()
-        compose.awaitOne("删除").performClick()
-        compose.clickInDialog("删除")
-        compose.runOnIdle { assertEquals(listOf("b"), deleted) }
-        compose.onNodeWithText("路线乙").assertDoesNotExist()
-        compose.onNodeWithText("1 条", substring = true).assertIsDisplayed()
     }
 
     /** 开发者选项:速度、实验两组开关,点一下打开对应那一项。 */

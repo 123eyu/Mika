@@ -7,9 +7,6 @@
     <string name="parallel_low_ram">Điện thoại này có ít bộ nhớ, nên mỗi lần chỉ thao tác một ứng dụng</string>
     <string name="skill_suspended">Kỹ năng này gần đây không hoạt động tốt, nên đã bị tạm dừng: %1$s</string>
     <string name="skill_verified">Kỹ năng đã hoạt động, nay được dùng thường xuyên: %1$s</string>
-    <string name="skill_learned">Mika đã học một kỹ năng: %1$s</string>
-    <string name="skill_app_draft">Mika đã ghi chú vài thông tin về %1$s để bạn xem xét</string>
-    <string name="skill_app_revised">Mika đã sửa lại ghi chú của nó về %1$s để bạn xem xét</string>
     <string name="recovered_result">Kết quả tác vụ đã khôi phục</string>
     <string name="recover_delivery_failed">Tác vụ trước đã hoàn thành, nhưng thông báo kết quả của nó bị lỗi. Kiểm tra phần trò chuyện.</string>
     <string name="recover_maybe_delivered">Kết quả trước có thể đã được gửi rồi. Kiểm tra phần trò chuyện trước để tránh làm hai lần.</string>
@@ -82,4 +79,5 @@
     <string name="task_video_submitted">Đã gửi tác vụ video</string>
     <string name="task_video_queued">Tác vụ video đang chờ</string>
     <string name="task_video_running">Đang tạo video…</string>
+    <string name="skill_learned_trial">Mika đã học một kỹ năng, đang dùng thử: %1$s</string>
 </resources>

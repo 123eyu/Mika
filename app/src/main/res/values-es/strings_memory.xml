@@ -56,7 +56,6 @@
     <string name="memory_said">Dijiste el %1$s: “%2$s”</string>
     <string name="memory_inferred">Conclusión de Mika del %1$s, a petición tuya: «%2$s»</string>
     <string name="verify_returned">Devuelto por la verificación</string>
-    <string name="skills_accept_try">Aceptar y probar</string>
     <string name="skills_hide_full">Ocultar texto completo</string>
     <string name="skills_view_full">Ver texto completo</string>
     <string name="skills_mine">Mis habilidades</string>
@@ -65,19 +64,10 @@
     <string name="skills_trial">A prueba, aún sin ninguna tarea hecha con ella</string>
     <string name="skills_user_created">Escrita a petición tuya</string>
     <string name="skills_recent">Reciente: %1$s</string>
-    <string name="skills_app_knowledge">Conocimiento de apps</string>
     <string name="skills_restore_prev">Restaurar versión anterior</string>
-    <string name="skills_edit_title">Editar y probar</string>
-    <string name="skills_app_addition">Notas nuevas, aún sin usar</string>
-    <string name="skills_app_revision">Revisión, aún sin usar</string>
-    <string name="skills_app_replaced">Reemplazado temporalmente por la revisión a prueba</string>
-    <string name="skills_verified">Funcionó en una tarea</string>
-    <string name="skills_archived">Archivada</string>
-    <string name="skills_archive">Archivar</string>
     <string name="skills_changed_lines">Líneas modificadas:</string>
     <string name="skills_edit_full">Editar texto completo</string>
     <string name="skills_import">Importar una habilidad</string>
-    <string name="skill_imported">Importada. Revísala en «Por revisar».</string>
     <string name="skills_imported">Importada</string>
     <string name="skill_builtin_name">Ya hay una habilidad integrada con este nombre. Cámbialo y vuelve a intentarlo.</string>
     <string name="skill_draft_pending">Ya hay un borrador con este nombre esperando revisión. Resuelve ese primero.</string>
@@ -85,8 +75,4 @@
     <string name="memory_from_notices_row">Temas y contactos</string>
     <string name="memory_your_accounts">Tus cuentas</string>
     <string name="memory_clear">Borrar memoria</string>
-    <string name="skills_pending">Pendiente de ti · %1$d</string>
-    <string name="skills_pending_skill">Habilidad nueva</string>
-    <string name="skills_pending_procedure">Método nuevo</string>
-    <string name="skills_pending_memory">Para recordar</string>
 </resources>

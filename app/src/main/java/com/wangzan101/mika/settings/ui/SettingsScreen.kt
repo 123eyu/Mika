@@ -1,5 +1,11 @@
 package com.wangzan101.mika.settings.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.wangzan101.mika.core.agent.SpeedFlags
+import com.wangzan101.mika.ui.components.focusHighlightTarget
+import com.wangzan101.mika.telegram.ui.TelegramEntryStatus
+import com.wangzan101.mika.wechat.ui.WechatEntryStatus
 import android.app.ActivityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
@@ -27,8 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -36,7 +40,6 @@ import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.web.WebProxy
 import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.capsule.CapsuleSetup
-import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.sandbox.SandboxStatus
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
@@ -78,11 +81,9 @@ import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.StatusPill
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.channel.ChannelConnectionState
-import com.wangzan101.mika.telegram.ui.TelegramEntryStatus
 import com.wangzan101.mika.telegram.ui.TelegramSettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -110,7 +111,6 @@ import com.wangzan101.mika.ui.openInBrowser
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.memory.ui.MemorySummary
 import com.wangzan101.mika.memory.ui.rememberMemorySummary
-import com.wangzan101.mika.wechat.ui.WechatEntryStatus
 import com.wangzan101.mika.wechat.ui.WechatSettingsScreen
 import com.wangzan101.mika.workflow.ui.WorkflowsScreen
 
@@ -709,13 +709,10 @@ internal fun SettingsContent(
                     RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                 }
             }
-            // 技能是 Mika 会做的事:有等你确认的写条数带红点,没有写有几个
+            // 技能是 Mika 会做的事:写有几个
             onOpenSkills?.let { open ->
                 ListRow(MikaIcons.Wrench, stringResource(R.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
-                    memorySummary?.let { s ->
-                        if (s.pending > 0) TrailingValue(AboutCopy.CheckValue(pluralStringResource(R.plurals.settings_skills_pending, s.pending, s.pending), dot = true))
-                        else RowValue(pluralStringResource(R.plurals.settings_skills_count, s.skills, s.skills))
-                    }
+                    memorySummary?.let { s -> RowValue(pluralStringResource(R.plurals.settings_skills_count, s.skills, s.skills)) }
                     RowChevron()
                 }
             }

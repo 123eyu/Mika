@@ -59,7 +59,7 @@ class MemoryViewModelTest {
     @Test fun memoriesListAllKindsWithKind() = runTest {
         val vm = vm()
         assertEquals(
-            setOf("用户住在张江", "用户点外卖不要香菜", "用户喝咖啡不加糖"),
+            setOf("用户住在张江", "用户点外卖不要香菜", "用户喝咖啡不加糖", "点外卖先比价"),
             vm.ui.value.rows.map { it.content }.toSet(),
         )
         assertEquals(MemoryKind.fact, vm.ui.value.rows.first { it.content == "用户住在张江" }.kind)
@@ -67,33 +67,11 @@ class MemoryViewModelTest {
         assertEquals("你在 10 月 23 日说：『以后点外卖都不要香菜』", vm.ui.value.rows.first { it.kind == MemoryKind.preference }.source)
     }
 
-    @Test fun pendingCollectsProceduresAndCounts() = runTest {
+    /** 做法是用户亲口要求的,和偏好一样直接记下、列在记忆里,不等批准。 */
+    @Test fun proceduresAreListedWithoutApproval() = runTest {
         val vm = vm()
         runCurrent()
-        assertEquals(listOf("点外卖先比价"), vm.ui.value.pending.map { it.content })
-        assertEquals(1, vm.ui.value.pendingCount)
-        assertEquals(3, vm.ui.value.rows.size)
-        vm.approve(vm.ui.value.pending.single().id); runCurrent()
-        assertTrue(vm.ui.value.pending.isEmpty())
-        assertEquals(0, vm.ui.value.pendingCount)
-        assertTrue("点外卖先比价" in vm.ui.value.rows.map { it.content })
-    }
-
-    /** 设置页的「不要」和结果卡片走同一套:改已有做法的退回原来那份,全新的才删掉并通知对话里的提示。 */
-    @Test fun rejectRevertsAnEditedProcedureAndDeletesANewOne() = runTest {
-        val forgotten = mutableListOf<String>()
-        settingsFile = File(tmp.newFolder(), "memory_settings.json")
-        val vm = MemoryViewModel(store, MemorySettings(settingsFile), null, backgroundScope, broken, onForgotten = { forgotten += it }).also { runCurrent() }
-        val edited = store.add(MemoryKind.procedure, "订奶茶去冰", emptyList(), said).getOrThrow().item
-        store.approve(edited.id)
-        store.update(edited.id, "订奶茶去冰少糖", emptyList(), said).getOrThrow()
-        val fresh = store.items.value.first { it.content == "点外卖先比价" }
-
-        vm.reject(edited.id); vm.reject(fresh.id); runCurrent()
-        assertEquals(listOf(fresh.id), forgotten)
-        assertTrue(vm.ui.value.pending.isEmpty())
-        assertTrue("订奶茶去冰" in vm.ui.value.rows.map { it.content })
-        assertFalse("点外卖先比价" in vm.ui.value.rows.map { it.content })
+        assertEquals(MemoryKind.procedure, vm.ui.value.rows.single { it.content == "点外卖先比价" }.kind)
     }
 
     @Test fun searchUsesIndex() = runTest {
@@ -101,8 +79,8 @@ class MemoryViewModelTest {
         vm.search("咖啡"); runCurrent()
         assertEquals(listOf("用户喝咖啡不加糖"), vm.ui.value.rows.map { it.content })
         vm.search(""); runCurrent()
-        // 空查询按更新时间倒序
-        assertEquals(3, vm.ui.value.rows.size)
+        // 空查询按更新时间倒序(做法也在里面)
+        assertEquals(4, vm.ui.value.rows.size)
     }
 
     // 设置页的搜索是用户主动查找:同一个词在好几条记忆里都有,也要都列出来,不能显示「没有找到」
@@ -134,7 +112,7 @@ class MemoryViewModelTest {
         assertEquals("一条记忆要写 1 到 200 个字", vm.save(null, MemoryKind.fact, "字".repeat(201), emptyList()))
         assertEquals("一条记忆要写 1 到 200 个字", vm.save(null, MemoryKind.fact, "   ", emptyList()))
         assertEquals(null, vm.ui.value.message)
-        assertEquals(3, vm.ui.value.rows.size)
+        assertEquals(4, vm.ui.value.rows.size)
         // 改一条:同样把原因返回去,原内容不动
         val id = vm.ui.value.rows.first { it.kind == MemoryKind.fact }.id
         assertEquals("一条记忆要写 1 到 200 个字", vm.save(id, MemoryKind.fact, "   ", emptyList()))
@@ -146,7 +124,7 @@ class MemoryViewModelTest {
         assertEquals(null, vm.save(null, MemoryKind.fact, "用户的妈妈叫老妈", listOf("妈妈")))
         assertEquals(null, vm.save(id, MemoryKind.fact, "用户住在张江高科", listOf("家")))
         runCurrent()
-        assertEquals(5, vm.ui.value.rows.size)
+        assertEquals(6, vm.ui.value.rows.size)
         assertEquals("你手写的", vm.ui.value.rows.first { it.content == "用户的妈妈叫老妈" }.source)
         assertEquals("用户住在张江高科", vm.ui.value.rows.first { it.id == id }.content)
         assertEquals(null, vm.ui.value.message)
@@ -188,34 +166,6 @@ class MemoryViewModelTest {
         MemoryViewModel(store, MemorySettings(File(tmp.newFolder(), "s.json")), skills, backgroundScope, builtinSkillNames = builtin)
             .also { runCurrent() }
 
-    @Test fun approveWithEdit() = runTest {
-        val skills = com.wangzan101.mika.task.MapSkills()
-        skills.putPending("d1", com.wangzan101.mika.core.learn.skills.PersonalSkill("meeting-notes", skillMd("meeting-notes", "## 步骤\n1. 点搜索"), com.wangzan101.mika.core.learn.skills.SkillStatus.pending, "r1", null, 0, emptyList()))
-        val vm = skillsVm(skills)
-        assertEquals(listOf("d1"), vm.ui.value.skills.drafts.map { it.id })
-        // 改过的全文同样过校验:缺小节、提到没有的工具都不收
-        vm.approveSkill("d1", skillMd("meeting-notes", "## 步骤\n1. 点搜索框")); runCurrent()
-        assertTrue(vm.ui.value.message!!.contains("五个小节"))
-        vm.dismissMessage()
-        vm.approveSkill("d1", fullMd("meeting-notes", "用 `missing_tool` 打开")); runCurrent()
-        assertEquals("里面提到了 Mika 没有的工具", vm.ui.value.message)
-        assertEquals(1, vm.ui.value.skills.drafts.size)
-        vm.approveSkill("d1", fullMd("renamed", "1. 用 `phone_tap` 点搜索框")); runCurrent()
-        assertTrue(vm.ui.value.skills.drafts.isEmpty())
-        val got = skills.get("meeting-notes")!!
-        assertTrue(got.markdown.contains("点搜索框"))
-        assertTrue(got.markdown.startsWith("---\nname: meeting-notes\n"))
-        assertEquals(listOf("meeting-notes"), vm.ui.value.skills.installed.map { it.name })
-    }
-
-    @Test fun updateDraftShowsChangedLines() = runTest {
-        val old = com.wangzan101.mika.core.learn.skills.PersonalSkill("meeting-notes", skillMd("meeting-notes", "## 步骤\n1. 点搜索\n2. 整理待办"), com.wangzan101.mika.core.learn.skills.SkillStatus.active, "r0", null, 0, emptyList())
-        val skills = com.wangzan101.mika.task.MapSkills(old)
-        skills.putPending("d2", old.copy(markdown = skillMd("meeting-notes", "## 步骤\n1. 点搜索\n2. 补充负责人"), replacesDraftOf = "meeting-notes"))
-        val vm = skillsVm(skills)
-        assertEquals(listOf("+ 2. 补充负责人", "- 2. 整理待办"), vm.ui.value.skills.drafts.single().changedLines)
-    }
-
     @Test fun restoreSuspended() = runTest {
         val s = com.wangzan101.mika.core.learn.skills.PersonalSkill("meeting-notes", skillMd("meeting-notes", "## 步骤\n1. 点搜索"), com.wangzan101.mika.core.learn.skills.SkillStatus.suspended, "r0", null, 0, listOf("failed", "verified", "unverified"))
         val skills = com.wangzan101.mika.task.MapSkills(s)
@@ -246,45 +196,5 @@ class MemoryViewModelTest {
         assertTrue(got.markdown.startsWith("---\nname: meeting-notes\n"))
         assertTrue(got.markdown.contains("先确认日期"))
         assertEquals(listOf(s.status, s.source, s.outcomes, s.createdAt), listOf(got.status, got.source, got.outcomes, got.createdAt))
-    }
-
-    // ---- 导入别人分享的技能(#165) ----
-
-    @Test fun importedSkillWaitsInPendingThenTrial() = runTest {
-        val skills = com.wangzan101.mika.task.MapSkills()
-        val vm = skillsVm(skills)
-        assertEquals(null, vm.importSkill(fullMd("meeting-notes", "1. 用 `phone_tap` 点搜索框"))); runCurrent()
-        assertEquals("已导入，到「待确认」里看看再收下。", vm.ui.value.message)
-        val draft = vm.ui.value.skills.drafts.single()
-        assertTrue(draft.imported)
-        assertTrue(skills.get("meeting-notes") == null)
-        vm.approveSkill(draft.id); runCurrent()
-        val got = skills.get("meeting-notes")!!
-        assertTrue(got.imported)
-        assertTrue(vm.ui.value.skills.installed.single().imported)
-    }
-
-    @Test fun importRefusesBadOrClashingSkills() = runTest {
-        val vm = skillsVm(com.wangzan101.mika.task.MapSkills(), builtin = setOf("meeting-notes"))
-        assertEquals("和内置技能重名了，改个名字再试。", vm.importSkill(fullMd("meeting-notes", "1. 点搜索框")))
-        assertTrue(vm.importSkill(skillMd("other", "## 步骤\n1. 点搜索框"))!!.contains("五个小节"))
-        // 原因由导入框自己显示,页面上不另弹提示
-        assertEquals(null, vm.ui.value.message)
-        assertTrue(vm.ui.value.skills.drafts.isEmpty())
-    }
-
-    @Test fun importedDraftIsCheckedEvenWhenNotEdited() = runTest {
-        val skills = com.wangzan101.mika.task.MapSkills()
-        val imported = com.wangzan101.mika.core.learn.skills.PersonalSkill("meeting-notes", fullMd("meeting-notes", "用 `missing_tool` 打开"),
-            com.wangzan101.mika.core.learn.skills.SkillStatus.pending, null, null, 0, emptyList(), source = com.wangzan101.mika.core.learn.skills.PersonalSkill.SOURCE_IMPORTED)
-        skills.putPending("d1", imported)
-        skills.putPending("d2", imported.copy(name = "learned", markdown = fullMd("learned", "用 `missing_tool` 打开"), learnedFrom = "r1", source = null))
-        val vm = skillsVm(skills)
-        vm.approveSkill("d1"); runCurrent()
-        assertEquals("里面提到了 Mika 没有的工具", vm.ui.value.message)
-        assertTrue(skills.get("meeting-notes") == null)
-        // 自学的草稿起草时已经按那次运行的工具查过,没改过就照旧收下
-        vm.approveSkill("d2"); runCurrent()
-        assertTrue(skills.get("learned") != null)
     }
 }

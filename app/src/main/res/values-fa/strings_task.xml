@@ -7,9 +7,6 @@
     <string name="parallel_low_ram">حافظهٔ این گوشی کم است، بنابراین هر بار فقط با یک برنامه کار می‌شود</string>
     <string name="skill_suspended">این مهارت اخیراً درست کار نکرده است، بنابراین موقتاً متوقف شده است: %1$s</string>
     <string name="skill_verified">مهارت موفق بود و اکنون به‌طور معمول استفاده می‌شود: %1$s</string>
-    <string name="skill_learned">میکا مهارتی یاد گرفت: %1$s</string>
-    <string name="skill_app_draft">میکا چند نکته دربارهٔ %1$s یادداشت کرد تا بررسی کنید</string>
-    <string name="skill_app_revised">میکا یادداشت‌های مربوط به %1$s را برای بررسی شما بازبینی کرد</string>
     <string name="recovered_result">نتیجهٔ بازیابی‌شدهٔ کار</string>
     <string name="recover_delivery_failed">آخرین کار پایان یافت، اما ارسال اعلان نتیجه ناموفق بود. گفتگو را بررسی کنید.</string>
     <string name="recover_maybe_delivered">ممکن است آخرین نتیجه قبلاً ارسال شده باشد. ابتدا گفتگو را بررسی کنید تا کار دوباره انجام نشود.</string>
@@ -86,4 +83,5 @@
     <string name="task_video_submitted">کار ویدیو ارسال شد</string>
     <string name="task_video_queued">کار ویدیو در صف است</string>
     <string name="task_video_running">در حال ساخت ویدیو…</string>
+    <string name="skill_learned_trial">میکا مهارتی یاد گرفت که فعلاً آزمایشی است: %1$s</string>
 </resources>

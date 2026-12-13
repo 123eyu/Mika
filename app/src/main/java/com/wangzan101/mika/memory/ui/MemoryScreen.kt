@@ -60,22 +60,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wangzan101.mika.browser.ui.WebSitesState
-import com.wangzan101.mika.settings.ui.RoutesScreen
 import com.wangzan101.mika.settings.ui.WebSitesScreen
 import com.wangzan101.mika.skills.ui.SkillImportRequest
 import com.wangzan101.mika.skills.ui.SkillImportScreen
-import com.wangzan101.mika.skills.ui.AppKnowledgeSection
 import com.wangzan101.mika.skills.ui.SkillsSection
 import com.wangzan101.mika.proactive.ProactiveLearnScreen
-import com.wangzan101.mika.ui.Route
-import com.wangzan101.mika.core.learn.replay.Route as LearnedRoute
 
 
 /** 记忆页按类别分组的顺序和小标题:关于你、偏好。做法是「怎么做一件事」,在技能页。 */
-private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences))
-private val PROCEDURE_KINDS get() = listOf(MemoryKind.procedure to tr(R.string.memory_procedures))
+// 做法(用户要求「以后都这样做」)也是记忆,放在偏好下面
+private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences),
+    MemoryKind.procedure to tr(R.string.memory_procedures))
 
-private enum class MemoryDataPage { Home, WebSites, Routes, Learned }
+private enum class MemoryDataPage { Home, WebSites, Learned }
 
 /** 记忆页、技能页的 VM 只在这里构造(两页共用)。记忆和个人技能的首次加载会读盘解密。 */
 @Composable
@@ -90,7 +87,6 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
                 wipe = { runtime.scope.launch(Dispatchers.IO) { runtime.wipeMemory() } },
                 onForgotten = { id -> runtime.scope.launch(Dispatchers.IO) { runtime.stripMemory(setOf(id)) } },
                 runnableScripts = bundled.runnableScripts(),
-                appDrafts = runtime.appKnowledge(),
                 builtinSkillNames = bundled.items.map { it.name }.toSet(),
                 onSkillRetired = { app.teach.forget(it) },
                 taskMemory = runtime.taskMemory(),
@@ -103,21 +99,15 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
 enum class MemoryPart { Memory, Skills }
 
 /**
- * 记忆或技能页,外加从它们进的下一层:网站登录(记忆)、操作路线(技能)、从通知里认识的(记忆,即读取通知的「Mika 知道了什么」)。
+ * 记忆或技能页,外加从记忆页进的下一层:网站登录、从通知里认识的(即读取通知的「Mika 知道了什么」)。
  */
 @Composable
 fun MemoryDataScreen(
     vm: MemoryViewModel,
     webSites: WebSitesState,
-    routes: List<LearnedRoute>?,
-    onClearRoutes: () -> Unit,
     onBack: () -> Unit,
     part: MemoryPart = MemoryPart.Memory,
     importRequest: SkillImportRequest? = null,
-    /** 收下导入的路线;第二个参数为真表示覆盖本机同一路线。 */
-    onImportRoute: (LearnedRoute, Boolean) -> Unit = { _, _ -> },
-    onDeleteRoute: (LearnedRoute) -> Unit = {},
-    onRestoreRoute: (LearnedRoute) -> Unit = {},
 ) {
     var page by rememberSaveable { mutableStateOf(MemoryDataPage.Home) }
     val toHome = { page = MemoryDataPage.Home }
@@ -129,17 +119,9 @@ fun MemoryDataScreen(
                 webSitesCount = webSites.sites.size, onOpenWebSites = { page = MemoryDataPage.WebSites },
                 onOpenLearned = { page = MemoryDataPage.Learned },
             )
-            MemoryPart.Skills -> SkillsScreen(
-                vm, onBack,
-                routes = routes?.size, onOpenRoutes = { page = MemoryDataPage.Routes },
-                importRequest = importRequest,
-            )
+            MemoryPart.Skills -> SkillsScreen(vm, onBack, importRequest = importRequest)
         }
         MemoryDataPage.WebSites -> WebSitesScreen(webSites, onBack = toHome)
-        MemoryDataPage.Routes -> RoutesScreen(
-            routes, onClear = onClearRoutes, onBack = toHome, onImport = onImportRoute,
-            onDelete = onDeleteRoute, onRestore = onRestoreRoute,
-        )
         MemoryDataPage.Learned -> ProactiveLearnScreen(onBack = toHome)
     }
 }
@@ -222,15 +204,13 @@ fun MemoryScreen(
 }
 
 /**
- * 设置 › 能力 › 技能:Mika 会做什么。「等你确认」(新学的做法、技能草稿、App 知识草稿合成一组)放最上面,有才出现;
- * 然后是我的技能(最后一行导入技能)、做法、App 知识、记住的操作路线。从做过的事里学一直开着,学到的要你收下才会用。
+ * 设置 › 能力 › 技能:Mika 会做什么。只有我的技能(最后一行导入技能);Mika 自己起草的技能直接进来试用。
+ * 做法在记忆页;App 知识和操作路线是 Mika 自己的经验,自己记、自己用,不在这里出现。
  */
 @Composable
 fun SkillsScreen(
     vm: MemoryViewModel,
     onBack: () -> Unit,
-    routes: Int? = null,
-    onOpenRoutes: () -> Unit = {},
     /** 系统分享来的技能文件:进来就打开导入页预览它。 */
     importRequest: SkillImportRequest? = null,
 ) {
@@ -243,22 +223,7 @@ fun SkillsScreen(
     }
     val ui by vm.ui.collectAsState()
     SubPage(stringResource(R.string.memory_skills), onBack) {
-        SkillsSection(vm, ui.skills, pending = true, memories = ui.pending) { r, first ->
-            // 等你确认里每条写清是哪一种:新学的做法,或要记住的事
-            val kind = stringResource(if (r.kind == MemoryKind.procedure) R.string.skills_pending_procedure else R.string.skills_pending_memory)
-            MemoryRow(r.copy(source = kind + " · " + r.source), first = first, onClick = null)
-        }
-        SkillsSection(vm, ui.skills, pending = false, onImport = { importing = true })
-        MemoryEntries(vm, ui, PROCEDURE_KINDS, allowAdd = false, showEmpty = false)
-        AppKnowledgeSection(vm, ui.skills)
-        routes?.let {
-            GroupCard(Modifier.padding(top = 12.dp)) {
-                ListRow(MikaIcons.Route, stringResource(R.string.settings_routes), first = true, onClick = onOpenRoutes) {
-                    RowValue(trPlural(R.plurals.settings_count_routes, it))
-                    RowChevron()
-                }
-            }
-        }
+        SkillsSection(vm, ui.skills, onImport = { importing = true })
     }
     MemoryMessage(vm, ui.message)
 }

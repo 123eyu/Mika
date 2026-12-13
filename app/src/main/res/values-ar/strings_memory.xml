@@ -56,7 +56,6 @@
     <string name="memory_said">قلت في %1$s: «%2$s»</string>
     <string name="memory_inferred">استنتاج Mika في %1$s بطلب منك: «%2$s»</string>
     <string name="verify_returned">أعادها التحقق</string>
-    <string name="skills_accept_try">قبول وتجربة</string>
     <string name="skills_hide_full">إخفاء النص الكامل</string>
     <string name="skills_view_full">عرض النص الكامل</string>
     <string name="skills_mine">مهاراتي</string>
@@ -65,19 +64,10 @@
     <string name="skills_trial">قيد التجربة، ولم تُنجز بها أي مهمة بعد</string>
     <string name="skills_user_created">كُتبت بناءً على طلبك</string>
     <string name="skills_recent">الأحدث: %1$s</string>
-    <string name="skills_app_knowledge">معرفة التطبيقات</string>
     <string name="skills_restore_prev">استعادة الإصدار السابق</string>
-    <string name="skills_edit_title">عدّل ثم جرّب</string>
-    <string name="skills_app_addition">ملاحظات جديدة، غير مستخدمة بعد</string>
-    <string name="skills_app_revision">مراجعة، غير مستخدمة بعد</string>
-    <string name="skills_app_replaced">استُبدلت مؤقتًا بالمراجعة قيد التجربة</string>
-    <string name="skills_verified">نجحت في مهمة</string>
-    <string name="skills_archived">مؤرشفة</string>
-    <string name="skills_archive">أرشفة</string>
     <string name="skills_changed_lines">الأسطر المتغيرة:</string>
     <string name="skills_edit_full">تعديل النص الكامل</string>
     <string name="skills_import">استيراد مهارة</string>
-    <string name="skill_imported">تم الاستيراد. راجعها في قسم «للمراجعة» قبل قبولها.</string>
     <string name="skills_imported">مستوردة</string>
     <string name="skill_builtin_name">توجد مهارة مدمجة بهذا الاسم بالفعل. غيّر الاسم وحاول مجددًا.</string>
     <string name="skill_draft_pending">توجد مسودة بهذا الاسم بانتظار المراجعة بالفعل. تعامل معها أولًا.</string>
@@ -85,8 +75,4 @@
     <string name="memory_from_notices_row">المواضيع وجهات الاتصال</string>
     <string name="memory_your_accounts">حساباتك</string>
     <string name="memory_clear">مسح الذاكرة</string>
-    <string name="skills_pending">بانتظار تأكيدك · %1$d</string>
-    <string name="skills_pending_skill">مهارة جديدة</string>
-    <string name="skills_pending_procedure">طريقة جديدة</string>
-    <string name="skills_pending_memory">للتذكّر</string>
 </resources>

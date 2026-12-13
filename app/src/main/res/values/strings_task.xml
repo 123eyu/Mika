@@ -7,9 +7,6 @@
     <string name="parallel_low_ram">This phone has little memory, so it operates one app at a time</string>
     <string name="skill_suspended">This skill hasn’t been working lately, so it’s paused: %1$s</string>
     <string name="skill_verified">Skill worked, now in regular use: %1$s</string>
-    <string name="skill_learned">Mika learned a skill: %1$s</string>
-    <string name="skill_app_draft">Mika noted a few facts about %1$s for you to review</string>
-    <string name="skill_app_revised">Mika revised its notes on %1$s for you to review</string>
     <string name="recovered_result">Recovered task result</string>
     <string name="recover_delivery_failed">The last task finished, but its result notification failed. Check the chat.</string>
     <string name="recover_maybe_delivered">The last result may already have been delivered. Check the chat first to avoid doing it twice.</string>
@@ -86,4 +83,5 @@
     <string name="task_video_submitted">Video job submitted</string>
     <string name="task_video_queued">Video job queued</string>
     <string name="task_video_running">Generating video…</string>
+    <string name="skill_learned_trial">Mika learned a skill, now on trial: %1$s</string>
 </resources>

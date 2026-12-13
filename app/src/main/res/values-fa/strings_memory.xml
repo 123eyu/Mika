@@ -56,7 +56,6 @@
     <string name="memory_said">شما در %1$s گفتید: «%2$s»</string>
     <string name="memory_inferred">برداشت Mika در %1$s به درخواست شما: «%2$s»</string>
     <string name="verify_returned">بازگردانده‌شده توسط بررسی</string>
-    <string name="skills_accept_try">پذیرش و آزمون</string>
     <string name="skills_hide_full">پنهان کردن متن کامل</string>
     <string name="skills_view_full">مشاهدهٔ متن کامل</string>
     <string name="skills_mine">مهارت‌های من</string>
@@ -65,19 +64,10 @@
     <string name="skills_trial">در حال آزمایش؛ هنوز کاری با آن انجام نشده است</string>
     <string name="skills_user_created">نوشته‌شده به درخواست شما</string>
     <string name="skills_recent">اخیر: %1$s</string>
-    <string name="skills_app_knowledge">دانش برنامه</string>
     <string name="skills_restore_prev">بازیابی نسخهٔ قبلی</string>
-    <string name="skills_edit_title">ویرایش و سپس آزمون</string>
-    <string name="skills_app_addition">یادداشت‌های جدید؛ هنوز استفاده نمی‌شوند</string>
-    <string name="skills_app_revision">نسخهٔ بازبینی‌شده؛ هنوز استفاده نمی‌شود</string>
-    <string name="skills_app_replaced">موقتاً با نسخهٔ بازبینی‌شدهٔ در حال آزمایش جایگزین شده است</string>
-    <string name="skills_verified">در یک کار موفق بود</string>
-    <string name="skills_archived">بایگانی‌شده</string>
-    <string name="skills_archive">بایگانی</string>
     <string name="skills_changed_lines">خط‌های تغییرکرده:</string>
     <string name="skills_edit_full">ویرایش متن کامل</string>
     <string name="skills_import">وارد کردن مهارت</string>
-    <string name="skill_imported">وارد شد. آن را در بخش «در انتظار بررسی» بررسی کنید.</string>
     <string name="skills_imported">وارد شد</string>
     <string name="skill_builtin_name">یک مهارت داخلی از قبل این نام را دارد. نام را تغییر دهید و دوباره تلاش کنید.</string>
     <string name="skill_draft_pending">پیش‌نویسی با این نام از قبل در انتظار بررسی است. ابتدا به آن رسیدگی کنید.</string>
@@ -85,8 +75,4 @@
     <string name="memory_from_notices_row">موضوع‌ها و مخاطبان</string>
     <string name="memory_your_accounts">حساب‌های شما</string>
     <string name="memory_clear">پاک کردن حافظه</string>
-    <string name="skills_pending">منتظر تأیید شما · %1$d</string>
-    <string name="skills_pending_skill">مهارت تازه</string>
-    <string name="skills_pending_procedure">روش تازه</string>
-    <string name="skills_pending_memory">برای به‌خاطر سپردن</string>
 </resources>
