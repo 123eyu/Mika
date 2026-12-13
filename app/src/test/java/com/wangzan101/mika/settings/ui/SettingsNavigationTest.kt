@@ -19,13 +19,12 @@ class SettingsNavigationTest {
         assertEquals(SettingsPage.Recommendations, SettingsPage.Workflows.backTo(SettingsPage.Recommendations))
     }
 
-    /** 设置里跨分支跳过去的页(内置助手 › root → 高级 › root),返回回到跳出的那页,不退到 parent 那一支。 */
+    /** 设置里跨分支跳过去的页(手机操作 › root → 高级 › root),返回回到跳出的那页,不退到 parent 那一支。 */
     @Test
     fun aPageJumpedToReturnsToWhereTheJumpStarted() {
-        val jump = SettingsJump(SettingsPage.Helper, SettingsPage.Root)
-        assertEquals(SettingsPage.Helper, SettingsPage.Root.backTo(null, jump))
+        val jump = SettingsJump(SettingsPage.PhoneOps, SettingsPage.Root)
+        assertEquals(SettingsPage.PhoneOps, SettingsPage.Root.backTo(null, jump))
         assertEquals(SettingsPage.Advanced, SettingsPage.Root.backTo(null))
-        assertEquals(SettingsPage.PhoneOps, SettingsPage.Helper.backTo(null, jump))
     }
 
     @Test
@@ -61,7 +60,6 @@ class SettingsNavigationTest {
         // 用户平时会找的放回各自的页:网页搜索在首页,文件夹在手机操作,环境变量在插件
         assertEquals(SettingsPage.Home, SettingsPage.WebSearch.parent())
         assertEquals(SettingsPage.PhoneOps, SettingsPage.DeviceDirectories.parent())
-        assertEquals(SettingsPage.PhoneOps, SettingsPage.Helper.parent())
         assertEquals(SettingsPage.Plugins, SettingsPage.EnvVars.parent())
         assertEquals(SettingsPage.Developer, SettingsPage.RunStats.parent())
     }

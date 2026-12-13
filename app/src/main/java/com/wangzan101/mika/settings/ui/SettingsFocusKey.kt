@@ -35,6 +35,7 @@ object SettingsFocusKey {
     // 手机操作
     const val ACCESSIBILITY = "accessibility"
     const val SHIZUKU = "shizuku"
+    const val WIRELESS = "wireless_debugging"
     const val SPLASH_SKIP = "splash_skip"
 
     // 语言与外观
@@ -90,6 +91,7 @@ object SettingsFocusKey {
         OPERATING_PACE,
         ACCESSIBILITY,
         SHIZUKU,
+        WIRELESS,
         SPLASH_SKIP,
         APPEARANCE,
         ACCENT_COLOR,

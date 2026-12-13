@@ -107,11 +107,6 @@
     <string name="phone_no_wifi_line">Wi-Fi yok; herhangi bir Wi-Fi\'a katıldığınızda devam eder</string>
     <string name="phone_wifi_not_allowed_line">Kablosuz hata ayıklamayı bir kez kendiniz açın ve \“Bu ağda her zaman izin ver\”i işaretleyin</string>
     <string name="phone_repair_sub">Bağlanmıyorsa veya telefon ayarlarını değiştirdikten sonra</string>
-    <string name="phone_unpair">Eşleştirmeyi kaldır</string>
-    <string name="phone_unpair_sub">Eşleştirmeyi sil ve telefon kontrolünü durdur</string>
-    <string name="phone_unpair_title">Bağlantı kesilsin ve izinler geri alınsın mı?</string>
-    <string name="phone_unpair_body">Mika eşleştirmeyi siler, sanal ekranda uygulamaları kullanmayı bırakır ve bağlı kalmak için verilen izinleri (erişilebilirliği açma, pil optimizasyonundan muafiyet gibi) iptal eder. Web ve dosya görevleri etkilenmez. Uygulamaları daha sonra tekrar kullanmak için bir kez daha eşleştirmeniz gerekir. Sistem ayarlarında \“Kablosuz hata ayıklama → Eşleştirilmiş cihazlar\” altından Mika\'yı da kaldırabilirsiniz.</string>
-    <string name="phone_unpair_confirm">Bağlantıyı kes</string>
     <string name="phone_degraded">Telefon kontrolü hazır değil, bu yüzden Mika bu sefer uygulamaları kullanamıyor; web ve dosyalar her zamanki gibi çalışır.</string>
     <string name="phone_channel">Eşleştirme</string>
     <string name="phone_notify_enter_title">Eşleştirme kodunu girin</string>
@@ -217,10 +212,7 @@
     <string name="phone_wireless_paired">Eşlendi</string>
     <string name="phone_wireless_not_paired">Eşlenmedi</string>
     <string name="phone_start_usb">Bilgisayardan başlat (USB)</string>
-    <string name="phone_helper_group_wireless">Başlatma yöntemi</string>
-    <string name="phone_helper_group_other">Diğer başlatma yolları</string>
     <string name="phone_root_none">Bu telefonda yok</string>
-    <string name="phone_unpair_wireless">Bağlantıyı kes ve izinleri geri al</string>
     <string name="phone_helper_via">%1$s üzerinden bağlı</string>
     <string name="phone_connection">Bağlantı</string>
     <string name="phone_ops_ready">Mika bu telefonu kullanabilir</string>

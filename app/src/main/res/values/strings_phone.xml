@@ -107,11 +107,6 @@
     <string name="phone_no_wifi_line">No Wi-Fi; resumes once you join any Wi-Fi</string>
     <string name="phone_wifi_not_allowed_line">Turn on Wireless debugging once yourself and tick “Always allow on this network”</string>
     <string name="phone_repair_sub">If it won’t connect, or after changing phone settings</string>
-    <string name="phone_unpair">Unpair</string>
-    <string name="phone_unpair_sub">Delete the pairing and stop phone control</string>
-    <string name="phone_unpair_title">Disconnect and revoke permissions?</string>
-    <string name="phone_unpair_body">Mika will delete the pairing, stop using apps on the virtual screen, and revoke the permissions it set up to stay online (such as turning on accessibility for you and ignoring battery optimization). Web and file tasks aren’t affected. To use apps again later, you’ll need to pair once more. You can also remove Mika under “Wireless debugging → Paired devices” in system settings.</string>
-    <string name="phone_unpair_confirm">Disconnect</string>
     <string name="phone_degraded">Phone control isn’t ready, so Mika can’t use apps this time; web and files work as usual.</string>
     <string name="phone_channel">Pairing</string>
     <string name="phone_notify_enter_title">Enter pairing code</string>
@@ -217,10 +212,7 @@
     <string name="phone_wireless_paired">Paired</string>
     <string name="phone_wireless_not_paired">Not paired</string>
     <string name="phone_start_usb">Start from a computer (USB)</string>
-    <string name="phone_helper_group_wireless">Startup method</string>
-    <string name="phone_helper_group_other">Other ways to start</string>
     <string name="phone_root_none">Not on this phone</string>
-    <string name="phone_unpair_wireless">Disconnect and revoke permissions</string>
     <string name="phone_helper_via">Connected via %1$s</string>
     <string name="phone_connection">Connection</string>
     <string name="phone_ops_ready">Mika can use this phone</string>

@@ -4,6 +4,11 @@ import com.wangzan101.mika.ui.components.MikaSwitch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.wangzan101.mika.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.Box
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.ButtonKind
@@ -36,9 +41,12 @@ import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.memory.ui.Link
 
 /**
- * 设置 › 手机操作:用户要管的只有三件事——能不能操作这台手机(不能就修好)、Mika 能读哪些文件夹、要不要替你跳过开屏广告。
- * - 顶上一张状态卡:无障碍、内置助手、系统版本合在一起说,就绪写经哪条路连着;有问题写哪里坏了,给和设置首页同一个修复按钮。
- * - 「连接方式」([HelperScreen]):启动方式和断开,出问题时才要进去。
+ * 设置 › 手机操作:一页说完,不再分二级页。从上往下:
+ * - 状态卡:无障碍、内置助手、系统版本合在一起说,就绪写经哪条路连着;有问题写哪里坏了,给和设置首页同一个修复按钮。
+ * - 连接方式:无线调试(写配对状态,点了重新配对)、用电脑启动(点开显示命令)、Shizuku(点了授权或看教程)、root。
+ *   Shizuku 不用选:装好并授权就优先用,用不了退回无线调试。断开在系统的无线调试、Shizuku 里做,这里不放。
+ * - 平时:自动跳过开屏广告。
+ * - 文件夹:Mika 能读的文件夹。
  * 保持在线那几项(替我打开无障碍、不受省电限制、重启后自动恢复、自动打开无线调试)一直开着,不给开关;
  * 手机数据的权限连上后自动补齐,也不占一行。
  */
@@ -48,9 +56,16 @@ fun PhoneOpsScreen(
     androidRelease: String,
     onProblem: (Problem) -> Unit,
     onBack: () -> Unit,
-    /** 连接方式页:状态、无线调试、其他启动方式、断开都在那页。 */
-    onOpenHelper: () -> Unit = {},
     onRefreshShizuku: () -> Unit = {},
+    /** 无线调试一行:点了重新配对。 */
+    onRepair: () -> Unit = {},
+    rootPresent: Boolean = false,
+    /** 「用电脑启动」展开后显示的命令和复制。 */
+    usbCommand: String = "",
+    onCopyUsbCommand: () -> Unit = {},
+    onGrantShizuku: () -> Unit = {},
+    onOpenShizukuGuide: () -> Unit = {},
+    onOpenRoot: () -> Unit = {},
     /** 「自动跳过开屏广告」:你自己打开 App 时 Mika 经无障碍替你点跳过;为空时不显示。 */
     splashSkip: Boolean = true,
     onSplashSkip: ((Boolean) -> Unit)? = null,
@@ -64,34 +79,10 @@ fun PhoneOpsScreen(
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         PhoneOpsStatusCard(status, check.problems, onProblem)
-        GroupCard(Modifier.padding(top = 8.dp)) {
-            // 安卓 12 以下手机操作不可用(状态卡已说明),不列连接方式
-            if (modern) {
-                val helper = status.builtinShell
-                val (hText, hTone) = PhoneSetupCopy.statusValue(helper)
-                val via = if (helper == BuiltinShellStatus.Running) helperChannel(status) else null
-                ListRow(
-                    MikaIcons.Link, stringResource(R.string.phone_connection),
-                    if (helper is BuiltinShellStatus.Failed) PhoneSetupCopy.failure(helper.reason).title else via,
-                    first = true,
-                    tone = if (hTone == ValueTone.Bad) TileTone.Bad else TileTone.Neutral,
-                    onClick = onOpenHelper,
-                    modifier = Modifier.testTag("phone-helper"),
-                ) {
-                    RowValue(hText, hTone)
-                    RowChevron()
-                }
-            }
-            folders?.let { names ->
-                ListRow(
-                    MikaIcons.Folder, stringResource(R.string.device_dirs_entry),
-                    names.joinToString(stringResource(R.string.phone_data_list_separator)).ifEmpty { null },
-                    first = !modern,
-                    onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
-                ) { RowChevron() }
-            }
-        }
+        // 安卓 12 以下手机操作不可用(状态卡已说明),不列连接方式和开屏广告
         if (modern) {
+            GroupLabel(stringResource(R.string.phone_connection))
+            ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
             onSplashSkip?.let { change ->
                 GroupLabel(stringResource(R.string.phone_ops_group_during))
                 GroupCard {
@@ -104,6 +95,100 @@ fun PhoneOpsScreen(
                         MikaSwitch(splashSkip, change, Modifier.semantics { contentDescription = label })
                     }
                 }
+            }
+        }
+        folders?.let { names ->
+            GroupCard(Modifier.padding(top = 12.dp)) {
+                ListRow(
+                    MikaIcons.Folder, stringResource(R.string.device_dirs_entry),
+                    names.joinToString(stringResource(R.string.phone_data_list_separator)).ifEmpty { null },
+                    first = true,
+                    onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
+                ) { RowChevron() }
+            }
+        }
+    }
+}
+
+/** 连接方式一组:四条启动内置助手的路,右边写各自在这台手机上的状态;标题和状态已经说清的不再写副标题。 */
+@Composable
+private fun ConnectionRows(
+    status: SystemStatus,
+    rootPresent: Boolean,
+    usbCommand: String,
+    onCopyUsbCommand: () -> Unit,
+    onRepair: () -> Unit,
+    onGrantShizuku: () -> Unit,
+    onOpenShizukuGuide: () -> Unit,
+    onOpenRoot: () -> Unit,
+) {
+    var usbOpen by rememberSaveable { mutableStateOf(false) }
+    val helper = status.builtinShell
+    val paired = status.wirelessPaired ?: (helper != BuiltinShellStatus.NotPaired)
+    val shizuku = status.shizuku
+    val installed = shizuku.installed || shizuku.running
+    GroupCard {
+        // 点了就是重新配对:配对状态和重新配对是同一件事,不分两行
+        ListRow(
+            MikaIcons.Globe, stringResource(R.string.phone_transport_wireless), first = true, onClick = onRepair,
+            modifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
+        ) {
+            RowValue(
+                when {
+                    helper == BuiltinShellStatus.WirelessDebuggingOff -> stringResource(R.string.phone_wireless_off)
+                    paired -> stringResource(R.string.phone_wireless_paired)
+                    else -> stringResource(R.string.phone_wireless_not_paired)
+                },
+                // 助手经别的路(USB、Shizuku、root)连着时,没配对无线调试不算问题
+                if (paired || helper == BuiltinShellStatus.Running) ValueTone.Plain else ValueTone.Bad,
+            )
+            RowChevron()
+        }
+        ListRow(
+            MikaIcons.Desktop, stringResource(R.string.phone_start_usb),
+            onClick = { usbOpen = !usbOpen }, modifier = Modifier.testTag("helper-start-usb"),
+        ) { RowChevron() }
+        if (usbOpen) {
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
+                UsbStartCard(status.helperRestart, usbCommand, onCopyUsbCommand)
+            }
+        }
+        // Shizuku 在跑却没就绪(多半是没授权),才算出了问题
+        val bad = !shizuku.ready && shizuku.running
+        ListRow(
+            MikaIcons.Shield, stringResource(R.string.phone_shizuku_group),
+            tone = if (shizuku.ready) TileTone.Ok else if (bad) TileTone.Bad else TileTone.Neutral,
+            // 要授权就授权、装了就打开它、没装就看教程
+            onClick = if (installed) onGrantShizuku else onOpenShizukuGuide,
+            modifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
+        ) {
+            RowValue(
+                stringResource(
+                    when {
+                        !installed -> R.string.phone_shizuku_not_installed
+                        !shizuku.running -> R.string.phone_shizuku_not_running
+                        !shizuku.permissionGranted -> R.string.phone_shizuku_perm_needed
+                        else -> R.string.phone_shizuku_ready
+                    }
+                ),
+                when {
+                    shizuku.ready -> ValueTone.Ok
+                    bad -> ValueTone.Bad
+                    else -> ValueTone.Plain
+                },
+            )
+            RowChevron()
+        }
+        // root 常驻:没有的手机也看得到有这条路
+        ListRow(
+            MikaIcons.Key, PhoneSetupCopy.ROOT_GROUP,
+            onClick = if (rootPresent) onOpenRoot else null, modifier = Modifier.testTag("helper-start-root"),
+        ) {
+            if (rootPresent) {
+                RowValue(PhoneSetupCopy.ROOT_AVAILABLE)
+                RowChevron()
+            } else {
+                RowValue(stringResource(R.string.phone_root_none))
             }
         }
     }
@@ -121,7 +206,7 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
         val via = if (status.builtinShell == BuiltinShellStatus.Running) helperChannel(status) else null
         StateCard(
             MikaIcons.Check, stringResource(R.string.phone_ops_ready),
-            via?.let { stringResource(R.string.phone_helper_via, it) }, TileTone.Ok, Modifier.testTag("phone-ops-status"),
+            via?.let { stringResource(R.string.phone_helper_via, it) }, TileTone.Ok, Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
         )
         return
     }
@@ -130,13 +215,13 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
         (problem as? Problem.PhoneHelper)?.status.let { it == BuiltinShellStatus.Paused || it == BuiltinShellStatus.Connecting }
     StateCard(
         MikaIcons.Exclaim, copy.title, copy.detail, if (calm) TileTone.Neutral else TileTone.Bad,
-        Modifier.testTag("phone-ops-status"),
+        Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
     ) {
         MikaButton(copy.link, { onProblem(problem) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
     }
 }
 
-/** 内置助手此刻经哪条路连着(手机操作页和连接方式页共用):Shizuku 就绪就走它,否则看它是怎么起的;说不准就不写。 */
+/** 内置助手此刻经哪条路连着(手机操作页状态卡用):Shizuku 就绪就走它,否则看它是怎么起的;说不准就不写。 */
 @Composable
 internal fun helperChannel(status: SystemStatus): String? = when {
     status.shizuku.ready -> stringResource(R.string.phone_transport_shizuku)

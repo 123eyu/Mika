@@ -374,11 +374,6 @@ object PhoneSetupCopy {
 
     val REPAIR: String get() = tr(R.string.phone_repair)
     val REPAIR_SUBTITLE: String get() = tr(R.string.phone_repair_sub)
-    val UNPAIR: String get() = tr(R.string.phone_unpair)
-    val UNPAIR_SUBTITLE: String get() = tr(R.string.phone_unpair_sub)
-    val UNPAIR_TITLE: String get() = tr(R.string.phone_unpair_title)
-    val UNPAIR_BODY: String get() = tr(R.string.phone_unpair_body)
-    val UNPAIR_CONFIRM: String get() = tr(R.string.phone_unpair_confirm)
 
     // ---------- 对话页(手机操作不可用时) ----------
 

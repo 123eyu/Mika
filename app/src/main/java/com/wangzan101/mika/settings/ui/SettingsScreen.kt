@@ -190,7 +190,8 @@ fun SettingsScreen(
 
     fun fix(f: Fix) = when (f) {
         Fix.AddModel -> onOpenModels()
-        Fix.OpenPhoneHelper -> { focusHost.clear(); page = SettingsPage.Helper }
+        // Shizuku 待授权之类:到手机操作页,亮出 Shizuku 那一行
+        Fix.OpenPhoneHelper -> { focusHost.request(SettingsFocusKey.SHIZUKU); page = SettingsPage.PhoneOps }
         Fix.OpenPause -> { focusHost.clear(); page = SettingsPage.Pause }
         else -> onFix(f)
     }
@@ -399,39 +400,33 @@ fun SettingsScreen(
         SettingsPage.Telegram -> TelegramSettingsScreen(telegram, onBack = back)
         SettingsPage.Discord -> com.wangzan101.mika.discord.ui.DiscordSettingsScreen(discord, onBack = back)
         SettingsPage.Slack -> com.wangzan101.mika.slack.ui.SlackSettingsScreen(slack, onBack = back)
-        SettingsPage.PhoneOps -> PhoneOpsScreen(
-            status, androidRelease, onProblem, onBack = back,
-            onOpenHelper = { page = SettingsPage.Helper },
-            onRefreshShizuku = { shellManager.refreshShizukuAsync() },
-            splashSkip = splashSkip,
-            onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
-            folders = remember { deviceDirectories.directories().map { it.name } },
-            onOpenFolders = { page = SettingsPage.DeviceDirectories },
-            scrollState = pageScrolls.of(SettingsPage.PhoneOps),
-        )
-        SettingsPage.Helper -> {
+        SettingsPage.PhoneOps -> {
             // 打开这一页时把「用电脑启动」的脚本备好(助手不在时带新口令),和设置向导一样
             LaunchedEffect(Unit) { shellManager.usbScript.refresh() }
             val usbCommand = remember { shellManager.usbScript.command() }
-            HelperScreen(
-                status, rootPresent = rootState.suPresent,
+            PhoneOpsScreen(
+                status, androidRelease, onProblem, onBack = back,
+                onRefreshShizuku = { shellManager.refreshShizukuAsync() },
+                onRepair = { onFix(Fix.RepairPhoneHelper) },
+                rootPresent = rootState.suPresent,
                 usbCommand = usbCommand,
                 onCopyUsbCommand = {
                     context.getSystemService(android.content.ClipboardManager::class.java)
                         .setPrimaryClip(android.content.ClipData.newPlainText(PhoneSetupCopy.USB_TITLE, usbCommand))
                     android.widget.Toast.makeText(context, PhoneSetupCopy.USB_COPIED, android.widget.Toast.LENGTH_SHORT).show()
                 },
-                onProblem = onProblem,
-                onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) },
                 onGrantShizuku = {
                     if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
                         openInBrowser(context, SHIZUKU_SETUP_GUIDE_URL)
                     }
                 },
                 onOpenShizukuGuide = { openInBrowser(context, SHIZUKU_SETUP_GUIDE_URL) },
-                onRefreshShizuku = { shellManager.refreshShizukuAsync() },
-                onOpenRoot = { setJump(SettingsJump(SettingsPage.Helper, SettingsPage.Root)); page = SettingsPage.Root },
-                onBack = back,
+                onOpenRoot = { setJump(SettingsJump(SettingsPage.PhoneOps, SettingsPage.Root)); page = SettingsPage.Root },
+                splashSkip = splashSkip,
+                onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
+                folders = remember { deviceDirectories.directories().map { it.name } },
+                onOpenFolders = { page = SettingsPage.DeviceDirectories },
+                scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
         }
         SettingsPage.Calls -> CallSettingsScreen((context.applicationContext as com.wangzan101.mika.MikaApp).calls, onBack = back, onOpenVoiceCatalog = onOpenVoiceCatalog)

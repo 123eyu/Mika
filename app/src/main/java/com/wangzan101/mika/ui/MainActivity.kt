@@ -406,7 +406,6 @@ class MainActivity : ComponentActivity() {
                 phone.sharedShell.reconnect()
                 phone.shellControl.retry()
             }
-            Fix.UnpairPhoneHelper -> phone.pairing.scope.launch { phone.recovery.unpair() }
             Fix.OpenAboutPhone -> openFirst(DeveloperSettings.aboutPhone())
             Fix.OpenDeveloperOptions -> openFirst(DeveloperSettings.developerOptionsPage())
             Fix.OpenUsbDebugging -> openFirst(DeveloperSettings.usbDebuggingPage())
@@ -560,9 +559,9 @@ private fun MikaRoot(
                 setupRepair = fix == Fix.RepairPhoneHelper
                 nav.push(Route.PhoneSetup)
             }
-            // Shizuku 没装、没授权:去内置助手页里 Shizuku 那一行
+            // Shizuku 没装、没授权:去手机操作页,Shizuku 那一行就在连接方式里
             Fix.OpenPhoneHelper -> {
-                settingsOpen = SettingsPage.Helper
+                settingsOpen = SettingsPage.PhoneOps
                 nav.push(Route.Settings)
             }
             // 「暂停 Mika」是设置里的一页:直接打开它。
