@@ -260,7 +260,7 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   内容由应用写进同一个下载目录,超过 20 MB 的给一句提示);网页要选文件、摄像头、麦克风、定位时,用户自己看的标签弹系统选择器或问用户(同意后把对应的 Android 权限授给网页),Agent 的标签照旧拒绝。
   网页视图放在进程里:转屏、离开浏览器页再回来都接着用(离开时视图摘下、等界面回话的选文件和权限请求作废),只在用户关掉标签时关;借给任务的那一页离开时交给任务(见下)。离开时留着的标签里在播的视频、音频暂停,回来后要自己再点播放。
   从常用网站打开、Mika 叫用户去登录(`openFavorite`)时,此刻看着网页就开在新标签里,不换掉用户正在看的页。
-  清缓存(这里和设置 › 存储)经 `WebSites.clearCache`:缓存整个网页配置共用,有开着的标签用它清,没有就临时开一个看不见的标签清。
+  清缓存(这里和设置 › 备份与数据 › 存储占用)经 `WebSites.clearCache`:缓存整个网页配置共用,有开着的标签用它清,没有就临时开一个看不见的标签清。
 - **在浏览器页上问 Mika**(`app/browser/ui/BrowserPageAsk.kt` 的界面和 `PageChat`,`app/browser/PageLoans.kt`、`PageConversations.kt`、`PageAskModel.kt`):网页(不是起始页)底下多一条「✦ 问问 Mika，或让它在这页做点什么…」(PageAskBar);选中网页上的文字时,文字选择菜单里多一项「问 Mika」(`PageFrame` 包一层网页内核的选择菜单回调,点了先读出选中的字再收起菜单),选中的字挂在输入框上面,随这句话带上。
   - **这句话怎么写**:最前面一段英文说明是哪一页(`core/agent/AttachedPage.kt`:`[Web page I'm viewing in Mika's browser. It is attached to this task as your current web tab.]`、Title、URL、选中的字每行以「| 」开头、`[End of page]`),空一行后是用户的原话。
     原样存进对话、交给任务,模型看到的就是这样;只有从浏览器页开始的任务带它(插话里带着新选中的字时也写成同样一段)。

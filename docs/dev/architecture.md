@@ -798,7 +798,7 @@ REST 和长连接都经 `NetProxy`。
 
 ## 21. 通知主动学习
 
-设置 ›「主动能力」打开后,Mika 读用户勾选的 App 的通知(`app/proactive/NoticeListenerService.kt`,运行时 `ProactiveRuntime`),判定、提醒、归纳的逻辑在 `core/proactive/`。
+设置 ›「读取通知」打开后,Mika 读用户勾选的 App 的通知(`app/proactive/NoticeListenerService.kt`,运行时 `ProactiveRuntime`),判定、提醒、归纳的逻辑在 `core/proactive/`。
 
 - **筛选**(`NoticeFilter`):先看包名(白名单、不是 Mika 自己、没被应用访问禁用),不在白名单里的连内容都不读;再看通知特征和有没有内容,去重后进内存里的收件箱(`NoticeInbox`)。锁屏期间的在解锁后补收(`CatchUp`)。
 - **判定**(`NoticeTriage`,批次与冷却在 `TriagePlanner`):按 App 分批请一次模型,判成忽略、记下或值得提醒;通知文字一律当不可信数据包好,工具列表为空、不重试。值得提醒的只在胶囊上给条数,用户点开时才写成对话里 Mika 的一条消息(`NoticeTalk`,不调模型)。
@@ -809,7 +809,7 @@ REST 和长连接都经 `NetProxy`。
 
 ## 22. 流程
 
-流程(`app/workflow/`,入口在对话「＋」和设置 › 数据 › 常用任务)把几步固定的事存成模板(`WorkflowTemplate`,每步一句说明),用一段输入开始一次执行(`WorkflowRun`)。
+流程(`app/workflow/`,入口在对话「＋」和侧栏 › 常用任务)把几步固定的事存成模板(`WorkflowTemplate`,每步一句说明),用一段输入开始一次执行(`WorkflowRun`)。
 
 - **执行**(`WorkflowRuntime`):每一步作为一件任务交给 `TaskService`,在自己的对话里跑,提示里带这一步的说明、输入和上一步的结果;一步办完才派下一步。办不成或要用户处理时停下待确认,用户看过执行对话后可以重试这一步、填写已有结果或继续;也可以「此步完成后暂停」。
 - **存储**(`WorkflowStore`):模板和执行记在一份明文文件里(随系统备份带走),先写盘再派单。进程中途没了,正在跑的那一步不重放,标成中断等用户决定。
@@ -833,7 +833,7 @@ REST 和长连接都经 `NetProxy`。
 
 ## 25. 备份
 
-设置 › 数据里的备份(`app/backup/`,页面 `backup/ui/BackupScreen.kt`)把 App 数据导出成一个 zip、再从 zip 导入,用户说明见 [备份、导出与导入](../backup-export-import.md)。
+设置 › 备份与数据里的备份(`app/backup/`,页面 `backup/ui/BackupScreen.kt`)把 App 数据导出成一个 zip、再从 zip 导入,用户说明见 [备份、导出与导入](../backup-export-import.md)。
 
 - **格式**(`BackupEngine`、`BackupManifest`):不加密的 zip,根目录 `manifest.json` 记格式版本,条目放在 `files/` 和 `shared_prefs/` 两个目录下;整个包不超过 128 MB。
 - **内容**:遍历整个 `filesDir` 和 `shared_prefs`;不带沙箱、文件库附件、语音包、通话录音、运行截图和个人助手的回放(太大或换机无用,语音包恢复后重新下载)。
