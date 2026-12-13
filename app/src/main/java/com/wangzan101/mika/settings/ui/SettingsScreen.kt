@@ -107,7 +107,6 @@ import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.memory.ui.MemorySummary
 import com.wangzan101.mika.memory.ui.rememberMemorySummary
 import com.wangzan101.mika.wechat.ui.WechatSettingsScreen
-import com.wangzan101.mika.workflow.ui.WorkflowsScreen
 
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
 
@@ -153,7 +152,6 @@ fun SettingsScreen(
     /** 模型下的子页(用量、语音输入、朗读、通话方式、语音服务、图片/视频模型),由 Activity 路由打开。 */
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
     /** 打开流程某一步的执行对话(流程页的「查看执行对话」)。 */
-    onOpenConversation: ((String) -> Unit)? = null,
 ) {
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
@@ -192,7 +190,6 @@ fun SettingsScreen(
     val context = LocalContext.current
     val recommendedTasks = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).recommendedTasks }
     val savedChecklists = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).savedChecklists }
-    val workflows = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).workflows }
     val shellManager = remember { com.wangzan101.mika.cap.phone.PhoneServices.of(context).shellManager }
     val root = remember { shellManager.root }
     val rootState by root.state.collectAsState()
@@ -421,10 +418,8 @@ fun SettingsScreen(
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
         SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back,
-            onOpenChecklists = { page = SettingsPage.Checklists },
-            onOpenWorkflows = { page = SettingsPage.Workflows })
+            onOpenChecklists = { page = SettingsPage.Checklists })
         SettingsPage.Checklists -> SavedChecklistsScreen(savedChecklists, onBack = back)
-        SettingsPage.Workflows -> WorkflowsScreen(workflows, onBack = back, onOpenConversation = onOpenConversation)
         SettingsPage.Capsule -> CapsuleScreen(
             capsuleMode, onMode = {
                 flags.setCapsuleMode(it)

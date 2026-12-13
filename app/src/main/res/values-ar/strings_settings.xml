@@ -40,14 +40,6 @@
     <string name="settings_pace_per_app_others">تطبيقات أخرى · تتبع الإيقاع العام (%1$s)</string>
     <string name="settings_pace_follow_global">الإيقاع العام</string>
     <string name="settings_pace_follow_global_now">الإيقاع العام (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="zero">%1$d</item>
-        <item quantity="one">%1$d</item>
-        <item quantity="two">%1$d</item>
-        <item quantity="few">%1$d</item>
-        <item quantity="many">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">الكبسولة العائمة</string>
     <string name="capsule_settings_sub">اعرض تقدم المهمة على الشاشة أثناء استخدام تطبيقات أخرى</string>
     <string name="capsule_settings_background">تغلق بعض الهواتف التطبيقات في الخلفية. إذا اختفت الكبسولة، اسمح لـ Mika بالعمل في الخلفية والبدء تلقائيًا من إعدادات النظام في هاتفك.</string>

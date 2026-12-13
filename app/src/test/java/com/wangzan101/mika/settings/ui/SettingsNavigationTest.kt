@@ -16,7 +16,6 @@ class SettingsNavigationTest {
             assertEquals("$page 直接打开时返回离开设置", null, page.backTo(page))
             assertEquals("$page 从设置首页进来时回首页", SettingsPage.Home, page.backTo(null))
         }
-        assertEquals(SettingsPage.Recommendations, SettingsPage.Workflows.backTo(SettingsPage.Recommendations))
     }
 
     /** 设置里跨分支跳过去的页(手机操作 › root → 高级 › root),返回回到跳出的那页,不退到 parent 那一支。 */
@@ -45,7 +44,6 @@ class SettingsNavigationTest {
         assertEquals(SettingsPage.DuringWork, SettingsPage.AppPace.parent())
         assertEquals(SettingsPage.Capsule, SettingsPage.CapsuleEntries.parent())
         assertEquals(SettingsPage.Recommendations, SettingsPage.Checklists.parent())
-        assertEquals(SettingsPage.Recommendations, SettingsPage.Workflows.parent())
 
         for (page in listOf(
             SettingsPage.Sandbox, SettingsPage.Plugins,

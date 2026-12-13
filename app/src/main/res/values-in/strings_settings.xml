@@ -40,9 +40,6 @@
     <string name="settings_pace_per_app_others">Aplikasi lain · ikuti tempo umum (%1$s)</string>
     <string name="settings_pace_follow_global">Ikuti tempo umum</string>
     <string name="settings_pace_follow_global_now">Ikuti tempo umum (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Kapsul mengambang</string>
     <string name="capsule_settings_sub">Lihat kemajuan tugas di layar saat memakai aplikasi lain</string>
     <string name="capsule_settings_background">Beberapa ponsel menutup aplikasi di latar belakang. Jika kapsul menghilang, izinkan Mika berjalan di latar belakang dan mulai otomatis di setelan sistem ponsel Anda.</string>

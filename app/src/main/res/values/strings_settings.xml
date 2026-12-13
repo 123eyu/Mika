@@ -53,10 +53,6 @@
     <string name="settings_pace_per_app_others">Other apps · follow global (%1$s)</string>
     <string name="settings_pace_follow_global">Follow global</string>
     <string name="settings_pace_follow_global_now">Follow global (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="one">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Floating capsule</string>
     <string name="capsule_settings_sub">See task progress on screen while using other apps</string>
     <string name="capsule_settings_background">Some phones close apps in the background. If the capsule disappears, allow Mika to run in the background and to start automatically in your phone’s system settings.</string>

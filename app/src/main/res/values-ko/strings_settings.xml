@@ -40,9 +40,6 @@
     <string name="settings_pace_per_app_others">기타 앱 · 전체 설정 따름 (%1$s)</string>
     <string name="settings_pace_follow_global">전체 설정 따름</string>
     <string name="settings_pace_follow_global_now">전체 설정 따름 (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">플로팅 캡슐</string>
     <string name="capsule_settings_sub">다른 앱을 쓰는 동안에도 화면에서 작업 진행 상황을 확인해요</string>
     <string name="capsule_settings_background">일부 휴대전화는 백그라운드의 앱을 종료해요. 캡슐이 사라지면 휴대전화 시스템 설정에서 Mika의 백그라운드 실행과 자동 시작을 허용하세요.</string>

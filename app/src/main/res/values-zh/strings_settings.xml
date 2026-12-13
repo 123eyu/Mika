@@ -40,9 +40,6 @@
     <string name="settings_pace_per_app_others">其他 App · 跟随全局（%1$s）</string>
     <string name="settings_pace_follow_global">跟随全局</string>
     <string name="settings_pace_follow_global_now">跟随全局（%1$s）</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d 个</item>
-    </plurals>
     <string name="capsule_settings_title">悬浮胶囊</string>
     <string name="capsule_settings_sub">用别的 App 时，在屏幕上看任务进展</string>
     <string name="capsule_settings_background">有的手机会关掉后台的 App；胶囊不见了的话，请在系统设置里允许 Mika 后台运行、自启动。</string>

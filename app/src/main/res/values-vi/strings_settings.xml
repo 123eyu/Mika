@@ -40,9 +40,6 @@
     <string name="settings_pace_per_app_others">Ứng dụng khác · theo nhịp chung (%1$s)</string>
     <string name="settings_pace_follow_global">Theo nhịp chung</string>
     <string name="settings_pace_follow_global_now">Theo nhịp chung (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Viên nang nổi</string>
     <string name="capsule_settings_sub">Xem tiến trình tác vụ trên màn hình khi dùng ứng dụng khác</string>
     <string name="capsule_settings_background">Một số điện thoại đóng ứng dụng chạy nền. Nếu viên nang biến mất, hãy cho phép Mika chạy nền và tự khởi động trong cài đặt hệ thống của điện thoại.</string>

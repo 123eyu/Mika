@@ -40,11 +40,6 @@
     <string name="settings_pace_per_app_others">Otras apps · siguen el ritmo general (%1$s)</string>
     <string name="settings_pace_follow_global">Ritmo general</string>
     <string name="settings_pace_follow_global_now">Ritmo general (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="one">%1$d</item>
-        <item quantity="many">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Cápsula flotante</string>
     <string name="capsule_settings_sub">Ve el progreso de las tareas en pantalla mientras usas otras apps</string>
     <string name="capsule_settings_background">Algunos teléfonos cierran las apps en segundo plano. Si la cápsula desaparece, permite que Mika se ejecute en segundo plano y se inicie automáticamente en los ajustes del sistema de tu teléfono.</string>

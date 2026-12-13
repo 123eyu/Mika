@@ -40,9 +40,6 @@
     <string name="settings_pace_per_app_others">その他のアプリ · 全体設定に従う（%1$s）</string>
     <string name="settings_pace_follow_global">全体設定に従う</string>
     <string name="settings_pace_follow_global_now">全体設定に従う（%1$s）</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">フローティングカプセル</string>
     <string name="capsule_settings_sub">ほかのアプリを使っている間も、画面上でタスクの進行状況を確認できます</string>
     <string name="capsule_settings_background">スマホによっては、バックグラウンドのアプリが終了されます。カプセルが消える場合は、スマホのシステム設定で、Mika のバックグラウンド実行と自動起動を許可してください。</string>

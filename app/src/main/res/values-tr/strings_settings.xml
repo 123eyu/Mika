@@ -40,10 +40,6 @@
     <string name="settings_pace_per_app_others">Diğer uygulamalar · genel tempo (%1$s)</string>
     <string name="settings_pace_follow_global">Genel tempo</string>
     <string name="settings_pace_follow_global_now">Genel tempo (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="one">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Yüzen kapsül</string>
     <string name="capsule_settings_sub">Diğer uygulamaları kullanırken görev ilerlemesini ekranda görün</string>
     <string name="capsule_settings_background">Bazı telefonlar uygulamaları arka planda kapatır. Kapsül kaybolursa, telefonunuzun sistem ayarlarında Mika\'nın arka planda çalışmasına ve otomatik başlamasına izin verin.</string>

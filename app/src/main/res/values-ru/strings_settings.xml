@@ -40,12 +40,6 @@
     <string name="settings_pace_per_app_others">Другие приложения · общий темп (%1$s)</string>
     <string name="settings_pace_follow_global">Общий темп</string>
     <string name="settings_pace_follow_global_now">Общий темп (%1$s)</string>
-    <plurals name="settings_count_tasks">
-        <item quantity="one">%1$d</item>
-        <item quantity="few">%1$d</item>
-        <item quantity="many">%1$d</item>
-        <item quantity="other">%1$d</item>
-    </plurals>
     <string name="capsule_settings_title">Плавающая капсула</string>
     <string name="capsule_settings_sub">Показывает ход задачи на экране, пока вы пользуетесь другими приложениями</string>
     <string name="capsule_settings_background">Некоторые телефоны закрывают приложения в фоне. Если капсула пропадает, разрешите Mika работать в фоне и запускаться автоматически в системных настройках телефона.</string>
