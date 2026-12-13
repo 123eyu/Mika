@@ -188,7 +188,6 @@ fun ProactiveLearnScreen(onBack: () -> Unit) {
     val removedDays by runtime.learnDigestRemovedDays.collectAsState()
     val consent by runtime.consent.collectAsState()
     val limit by runtime.triageLimit.collectAsState()
-    val digestOn by runtime.learnDigest.collectAsState()
     val notes by runtime.learnDigestNotes.collectAsState()
     val days by runtime.learnDigestDays.collectAsState()
     val weeks by runtime.learnDigestWeeks.collectAsState()
@@ -236,7 +235,7 @@ fun ProactiveLearnScreen(onBack: () -> Unit) {
     fun monthText(epochDay: Long): String = monthFormat.format(java.util.Date(java.time.LocalDate.ofEpochDay(epochDay).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()))
     val gate = TriageGate.of(enabled, consent, target)
     // 已经归纳出的东西关了开关也还留着(只是不再做新的)。「归纳到现在」那几行只在真能做的时候给
-    val canMake = enabled && digestOn && gate == TriageGate.Ready
+    val canMake = enabled && gate == TriageGate.Ready
     val blockedNote = makeBlocked(budgetOut, state.status)?.let { stringResource(it) }
     val today = java.time.LocalDate.now().toEpochDay()
     val data = remember(today, canMake, notes, days, weeks, months) { KnowData(today, canMake, notes, days, weeks, months) }

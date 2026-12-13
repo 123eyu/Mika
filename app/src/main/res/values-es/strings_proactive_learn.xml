@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">¿Eliminar todos los temas, contactos y resúmenes que Mika ha reunido, y el texto de notificaciones guardado? No se puede deshacer. Mika volverá a reunir a partir de las notificaciones nuevas.</string>
     <string name="proactive_learn_clear_app">Borrar lo que vino de %1$s</string>
     <string name="proactive_learn_clear_app_body">¿Quitar todo lo recogido de %1$s? Se eliminan los temas que solo ella respaldaba, sus contactos, su texto de notificaciones y las líneas de resumen sacadas de ella.</string>
-    <string name="proactive_learn_sensitive">Inferencias sensibles</string>
-    <string name="proactive_learn_sensitive_sub">Salud, finanzas (deudas, ingresos), religión, política, sexualidad y si un contacto es tu pareja. Desactivado por defecto: no se guarda nada de estos ámbitos.</string>
-    <string name="proactive_learn_sensitive_on_body">Son inferencias sensibles hechas a partir de tus notificaciones. Como todos los temas, salen de enviar el texto de las notificaciones al modelo que confirmaste y se guardan cifradas en este teléfono. Nunca se guardan contraseñas, códigos, números de tarjeta o de identidad ni direcciones exactas. Eso vale para temas, contactos y frases de resumen; con el resumen del día activado, el texto de las notificaciones se guarda tal cual hasta 2 días.</string>
-    <string name="proactive_learn_sensitive_on_confirm">Permitir</string>
-    <string name="proactive_learn_sensitive_off_title">¿Desactivar las inferencias sensibles?</string>
-    <string name="proactive_learn_sensitive_off_body">¿Eliminar los temas sensibles ya guardados o conservarlos sin añadir más?</string>
-    <string name="proactive_learn_sensitive_keep">Conservar sin añadir</string>
     <string name="proactive_learn_sensitive_tag">sensible</string>
     <string name="proactive_learn_contacts">Personas y grupos</string>
     <string name="proactive_learn_contacts_empty">Nada todavía</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">Volver a permitir los contactos eliminados</string>
     <string name="proactive_learn_contacts_blocked">%1$d conversaciones eliminadas no se registran</string>
     <string name="proactive_learn_contacts_feed">Contactos %1$d · nombres %2$d · clasificaciones de contacto aceptadas %3$d, rechazadas %4$d</string>
-    <string name="proactive_learn_digest_body">Para resumir tu día, Mika necesita conservar lo que decían las notificaciones. Con esto activado, el título y el texto de las notificaciones de las apps que se resumen se guardan cifrados en este teléfono hasta dos días y luego se eliminan. Se envían al modelo que confirmaste para resumirlos. Las notas sacadas de ellos se conservan 8 días y el resumen de cada día 35 días. Los resúmenes semanales se hacen a partir de los diarios y se conservan 26 semanas; los mensuales, a partir de los semanales, 2 años.\n\nAl desactivarlo se eliminan los textos guardados; las notas y resúmenes ya hechos se quedan y puedes borrarlos en «Lo que Mika ha reunido». Si desmarcas una app, se eliminan sus textos y también las notas y las líneas de los resúmenes hechas a partir de ella.</string>
     <string name="proactive_learn_digest_today">Mensajes de hoy</string>
     <string name="proactive_learn_digest_empty">Hoy todavía no hay nada resumido. Las notas aparecen cuando llega un lote de notificaciones.</string>
     <string name="proactive_learn_day_today">Resumen de hoy</string>

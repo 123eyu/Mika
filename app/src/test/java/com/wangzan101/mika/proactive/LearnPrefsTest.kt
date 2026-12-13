@@ -9,13 +9,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LearnPrefsTest {
-    // 没同意过;敏感类推断默认关;任务里可以问通知默认开;自动带进任务默认关;名单没改过、不是自动选的
+    // 没同意过;名单没改过、不是自动选的
     @Test fun defaults() {
         val p = ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
         assertNull(p.consent)
-        assertFalse(p.learnSensitive)
-        assertTrue(p.learnDigest)
-        assertFalse(p.learnCarry)
         assertFalse(p.appsEdited)
         assertFalse(p.appsAuto)
     }
@@ -23,12 +20,8 @@ class LearnPrefsTest {
     @Test fun switchesSurvive() {
         val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
         val p = ProactivePrefs(raw)
-        p.learnSensitive = true
-        p.learnCarry = true
         p.appsAuto = true
         val back = ProactivePrefs(raw)
-        assertTrue(back.learnSensitive)
-        assertTrue(back.learnCarry)
         assertTrue(back.appsAuto)
     }
 

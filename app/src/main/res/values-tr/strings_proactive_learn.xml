@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">Mika\'nın topladığı her konu, kişi ve özet ile saklanan bildirim metinleri silinsin mi? Bu geri alınamaz. Mika, yeni bildirimlerden yeniden toplamaya başlar.</string>
     <string name="proactive_learn_clear_app">%1$s\'ten gelenleri temizle</string>
     <string name="proactive_learn_clear_app_body">%1$s\'ten toplanan her şey kaldırılsın mı? Yalnızca onun desteklediği konular, kişileri, bildirim metinleri ve ondan yapılan özet satırları silinir.</string>
-    <string name="proactive_learn_sensitive">Hassas çıkarımlar</string>
-    <string name="proactive_learn_sensitive_sub">Sağlık, mali durum (borç, gelir), din, siyaset, cinsellik ve bir kişinin partneriniz olup olmadığı. Varsayılan olarak kapalı: bu alanlarda hiçbir şey tutulmaz.</string>
-    <string name="proactive_learn_sensitive_on_body">Bunlar bildirimlerinizden yapılan hassas çıkarımlardır. Her konu gibi, bildirim metnini onayladığınız modele göndermekten gelirler ve bu telefonda şifrelenmiş saklanırlar. Parolalar, kodlar, kart ve kimlik numaraları ile tam adresler asla tutulmaz. Bu, konular, kişiler ve özet cümleleri için geçerlidir; Görevler bildirimleri sorabilir açıkken bildirim metni olduğu gibi 2 güne kadar saklanır.</string>
-    <string name="proactive_learn_sensitive_on_confirm">İzin ver</string>
-    <string name="proactive_learn_sensitive_off_title">Hassas çıkarımlar kapatılsın mı?</string>
-    <string name="proactive_learn_sensitive_off_body">Zaten saklanan hassas konular silinsin mi, yoksa daha fazla eklemeden tutulsun mu?</string>
-    <string name="proactive_learn_sensitive_keep">Tut, daha fazla ekleme</string>
     <string name="proactive_learn_sensitive_tag">hassas</string>
     <string name="proactive_learn_contacts">Kişiler ve gruplar</string>
     <string name="proactive_learn_contacts_empty">Henüz bir şey yok</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">Silinen kişilere tekrar izin ver</string>
     <string name="proactive_learn_contacts_blocked">%1$d silinen konuşma kaydedilmiyor</string>
     <string name="proactive_learn_contacts_feed">Kişiler %1$d · adlar %2$d · tutulan kişi kaydı %3$d, reddedilen %4$d</string>
-    <string name="proactive_learn_digest_body">Gününüzü özetlemek için Mika\'nın bildirimlerin ne söylediğini tutması gerekir. Bu açıkken, damıtılan uygulamaların bildirimlerinin başlığı ve metni bu telefonda şifrelenmiş olarak iki güne kadar saklanır ve sonra silinir. Özetlenmek üzere onayladığınız modele gönderilirler. Onlardan yapılan notlar 8 gün, her günün özeti 35 gün tutulur. Haftalık özetler günlüklerden yapılır ve 26 hafta tutulur; aylık özetler haftalıklardan yapılır ve 2 yıl tutulur.\n\nBunu kapatmak saklanan metinleri siler; önceden yapılmış notlar ve özetler kalır ve bunları \“Mika\'nın topladıkları\” altında silebilirsiniz. Bir uygulamanın seçimini kaldırmak metinlerini ve ayrıca ondan yapılan notları ve özet satırlarını siler.</string>
     <string name="proactive_learn_digest_today">Bugünün mesajları</string>
     <string name="proactive_learn_digest_empty">Bugün henüz bir şey özetlenmedi. Notlar, bir grup bildirim geldikten sonra görünür.</string>
     <string name="proactive_learn_day_today">Bugünün özeti</string>

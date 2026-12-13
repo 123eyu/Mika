@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">Mika が集めたトピック、連絡先、各まとめ、保存してある通知テキストをすべて削除しますか？元に戻せません。その後は新しい通知からまた集めます。</string>
     <string name="proactive_learn_clear_app">%1$s からの分を消去</string>
     <string name="proactive_learn_clear_app_body">%1$s から集めた内容をすべて削除しますか？このアプリだけが根拠のトピック、その連絡先、その通知テキスト、そこから作ったまとめの文をすべて削除します。</string>
-    <string name="proactive_learn_sensitive">センシティブな推測</string>
-    <string name="proactive_learn_sensitive_sub">健康、お金(借金、収入)、宗教、政治、性的指向、そして連絡先があなたのパートナーかどうか。既定ではオフ:これらの分野は何も残しません。</string>
-    <string name="proactive_learn_sensitive_on_body">通知から推測したセンシティブな内容です。他のトピックと同じく、通知テキストを確認済みのモデルに送って得たもので、このスマホに暗号化して保存されます。パスワード、確認コード、カード番号、身分証番号、正確な住所は決して保存しません。これはトピック、連絡先、まとめの文についての説明です。「タスクで通知について聞ける」がオンのときは、通知テキストがそのまま最長 2 日間保存されます。</string>
-    <string name="proactive_learn_sensitive_on_confirm">許可</string>
-    <string name="proactive_learn_sensitive_off_title">センシティブな推測をオフにしますか?</string>
-    <string name="proactive_learn_sensitive_off_body">保存済みのセンシティブなトピックを削除しますか?それとも残して、これ以上増やさないようにしますか?</string>
-    <string name="proactive_learn_sensitive_keep">残して増やさない</string>
     <string name="proactive_learn_sensitive_tag">センシティブ</string>
     <string name="proactive_learn_contacts">人とグループ</string>
     <string name="proactive_learn_contacts_empty">まだありません</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">削除した連絡先を再び許可</string>
     <string name="proactive_learn_contacts_blocked">削除した %1$d 件の会話は記録しません</string>
     <string name="proactive_learn_contacts_feed">連絡先 %1$d · 名前 %2$d · 連絡先の分類 採用 %3$d、却下 %4$d</string>
-    <string name="proactive_learn_digest_body">1 日の通知をまとめるには、通知の内容を残しておく必要があります。オンにすると、まとめの対象アプリの通知のタイトルと本文が暗号化されてこの端末に最長 2 日間保存され、その後削除されます。まとめるときに、確認したモデルに送信されます。そこから作った文は 8 日、日ごとのまとめは 35 日保持します。週ごとのまとめは日ごとのまとめから作り、26 週間保持します。月ごとのまとめは週ごとのまとめから作り、2 年間保持します。\n\nオフにすると、保存したテキストは削除されます。すでに作った文と各まとめは残り、「Mika が把握していること」から削除できます。アプリのチェックを外すと、そのアプリのテキストに加えて、そこから作った文と、各まとめの中のそのアプリ由来の文も削除されます。</string>
     <string name="proactive_learn_digest_today">今日のメッセージ</string>
     <string name="proactive_learn_digest_empty">今日はまだまとめがありません。通知がある程度たまると、ここに表示されます。</string>
     <string name="proactive_learn_day_today">今日のまとめ</string>

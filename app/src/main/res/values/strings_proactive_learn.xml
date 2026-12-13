@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">Delete every topic, contact and digest Mika has gathered, and the stored notification text? This cannot be undone. Mika will start gathering again from new notifications.</string>
     <string name="proactive_learn_clear_app">Clear what came from %1$s</string>
     <string name="proactive_learn_clear_app_body">Remove everything gathered from %1$s? Topics only it supported, its contacts, its notification text and the digest lines made from it are all deleted.</string>
-    <string name="proactive_learn_sensitive">Sensitive inferences</string>
-    <string name="proactive_learn_sensitive_sub">Health, finances (debt, income), religion, politics, sexuality, and whether a contact is your partner. Off by default: nothing in these areas is kept.</string>
-    <string name="proactive_learn_sensitive_on_body">These are sensitive inferences made from your notifications. Like every topic, they come from sending notification text to the model you confirmed, and they are stored encrypted on this phone. Passwords, codes, card and ID numbers and exact addresses are never kept. That applies to topics, contacts and digest sentences; with Tasks can ask about notifications on, notification text is stored as it is for up to 2 days.</string>
-    <string name="proactive_learn_sensitive_on_confirm">Allow</string>
-    <string name="proactive_learn_sensitive_off_title">Turn off sensitive inferences?</string>
-    <string name="proactive_learn_sensitive_off_body">Delete the sensitive topics already stored, or keep them without adding more?</string>
-    <string name="proactive_learn_sensitive_keep">Keep, add no more</string>
     <string name="proactive_learn_sensitive_tag">sensitive</string>
     <string name="proactive_learn_contacts">People and groups</string>
     <string name="proactive_learn_contacts_empty">Nothing yet</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">Allow deleted contacts again</string>
     <string name="proactive_learn_contacts_blocked">%1$d deleted conversations are not recorded</string>
     <string name="proactive_learn_contacts_feed">Contacts %1$d · names %2$d · contact entries kept %3$d, rejected %4$d</string>
-    <string name="proactive_learn_digest_body">To sum up your day, Mika needs to keep what the notifications said. With this on, the title and text of notifications from the apps being distilled are stored on this phone, encrypted, for up to two days, and then deleted. They are sent to the model you confirmed to be summed up. The notes made from them are kept 8 days, and each day\'s digest 35 days. Weekly digests are made from the daily ones and kept 26 weeks; monthly digests are made from the weekly ones and kept 2 years.\n\nTurning this off deletes the stored texts; notes and digests already made stay, and you can delete them under “What Mika has gathered”. Unchecking an app deletes its texts and also the notes and digest lines made from it.</string>
     <string name="proactive_learn_digest_today">Today\'s messages</string>
     <string name="proactive_learn_digest_empty">Nothing summed up yet today. Notes appear after a batch of notifications has come in.</string>
     <string name="proactive_learn_day_today">Today\'s digest</string>

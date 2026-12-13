@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">刪掉 Mika 攢下的所有話題、聯絡人、各級歸納和存著的通知原文？刪掉就找不回來了。之後還會從新的通知裡重新攢。</string>
     <string name="proactive_learn_clear_app">清空來自 %1$s 的</string>
     <string name="proactive_learn_clear_app_body">去掉從 %1$s 歸納來的全部內容？只有它支持的話題、它的聯絡人、它的通知原文，以及各級歸納裡來自它的句子都會刪除。</string>
-    <string name="proactive_learn_sensitive">敏感類推斷</string>
-    <string name="proactive_learn_sensitive_sub">健康、財務（債務、收入）、宗教、政治、性取向，以及某個聯絡人是不是你的伴侶。預設關閉：這些方面的一概不留。</string>
-    <string name="proactive_learn_sensitive_on_body">這些是從你的通知裡推斷出的敏感內容。和所有話題一樣，它們來自把通知文字發給你確認過的模型，並加密存在本機。密碼、驗證碼、卡號、證件號和精確地址無論如何都不會保留。這說的是話題、聯絡人和歸納出的句子；「任務裡可以問通知」開著時，通知原文會原樣存最多 2 天。</string>
-    <string name="proactive_learn_sensitive_on_confirm">允許</string>
-    <string name="proactive_learn_sensitive_off_title">關掉敏感類推斷？</string>
-    <string name="proactive_learn_sensitive_off_body">已存的敏感話題要刪除，還是保留但不再增加？</string>
-    <string name="proactive_learn_sensitive_keep">保留但不再增加</string>
     <string name="proactive_learn_sensitive_tag">敏感</string>
     <string name="proactive_learn_contacts">聯絡人</string>
     <string name="proactive_learn_contacts_empty">還沒有</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">重新允許已刪除的聯絡人</string>
     <string name="proactive_learn_contacts_blocked">%1$d 個刪掉的對話不再記錄</string>
     <string name="proactive_learn_contacts_feed">聯絡人 %1$d · 名字 %2$d · 聯絡人歸類採納 %3$d，丟棄 %4$d</string>
-    <string name="proactive_learn_digest_body">要歸納一天的訊息，Mika 得把通知說了什麼留下來。開啟後，歸納的 App 的通知標題和內文會加密儲存在本機，最多兩天，到期刪除；歸納時會傳送給你確認過的模型。歸納出的句子留 8 天，每天的歸納留 35 天。每週的歸納由每天的歸納合成，留 26 週；每月的歸納由每週的歸納合成，留 2 年。\n\n關掉這個開關，存著的原文一併刪掉；已經歸納出的句子和各級歸納留著，要刪到「Mika 知道了什麼」裡刪。取消勾選某個 App，它的原文、從它歸納出的句子和各級歸納裡來自它的句子都會刪掉。</string>
     <string name="proactive_learn_digest_today">今天的訊息</string>
     <string name="proactive_learn_digest_empty">今天還沒有歸納。攢夠一批通知之後會出現在這裡。</string>
     <string name="proactive_learn_day_today">今天的歸納</string>

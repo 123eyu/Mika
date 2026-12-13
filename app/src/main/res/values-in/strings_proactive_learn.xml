@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">Hapus semua topik, kontak, dan ringkasan yang dikumpulkan Mika, beserta teks notifikasi yang tersimpan? Ini tidak dapat dibatalkan. Mika akan mulai mengumpulkan lagi dari notifikasi baru.</string>
     <string name="proactive_learn_clear_app">Hapus yang berasal dari %1$s</string>
     <string name="proactive_learn_clear_app_body">Hapus semua yang dikumpulkan dari %1$s? Topik yang hanya didukung olehnya, kontaknya, teks notifikasinya, dan baris ringkasan yang dibuat darinya semuanya dihapus.</string>
-    <string name="proactive_learn_sensitive">Inferensi sensitif</string>
-    <string name="proactive_learn_sensitive_sub">Kesehatan, keuangan (utang, penghasilan), agama, politik, seksualitas, dan apakah sebuah kontak adalah pasanganmu. Mati secara default: tidak ada yang disimpan dari bidang ini.</string>
-    <string name="proactive_learn_sensitive_on_body">Ini adalah inferensi sensitif dari notifikasi Anda. Seperti semua topik, ini berasal dari pengiriman teks notifikasi ke model yang Anda konfirmasi dan disimpan terenkripsi di ponsel ini. Kata sandi, kode verifikasi, nomor kartu atau identitas, dan alamat lengkap tidak pernah disimpan. Ini berlaku untuk topik, kontak, dan kalimat ringkasan; saat ringkasan harian aktif, teks notifikasi disimpan apa adanya hingga 2 hari.</string>
-    <string name="proactive_learn_sensitive_on_confirm">Izinkan</string>
-    <string name="proactive_learn_sensitive_off_title">Matikan inferensi sensitif?</string>
-    <string name="proactive_learn_sensitive_off_body">Hapus topik sensitif yang sudah tersimpan, atau simpan tanpa menambah lagi?</string>
-    <string name="proactive_learn_sensitive_keep">Simpan, jangan tambah</string>
     <string name="proactive_learn_sensitive_tag">sensitif</string>
     <string name="proactive_learn_contacts">Orang dan grup</string>
     <string name="proactive_learn_contacts_empty">Belum ada</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">Izinkan lagi kontak yang dihapus</string>
     <string name="proactive_learn_contacts_blocked">%1$d percakapan yang dihapus tidak dicatat</string>
     <string name="proactive_learn_contacts_feed">Kontak %1$d · nama %2$d · klasifikasi kontak diterima %3$d, ditolak %4$d</string>
-    <string name="proactive_learn_digest_body">Untuk merangkum hari Anda, Mika perlu menyimpan isi notifikasi. Jika diaktifkan, judul dan isi notifikasi dari aplikasi yang dirangkum disimpan terenkripsi di ponsel ini hingga dua hari, lalu dihapus. Teks itu dikirim ke model yang Anda konfirmasi untuk dirangkum. Catatan yang dibuat darinya disimpan 8 hari, dan ringkasan tiap hari 35 hari. Ringkasan mingguan dibuat dari ringkasan harian dan disimpan 26 minggu; ringkasan bulanan dibuat dari ringkasan mingguan dan disimpan 2 tahun.\n\nMenonaktifkan ini menghapus teks yang tersimpan; catatan dan ringkasan yang sudah dibuat tetap ada dan dapat dihapus di “Yang telah dikumpulkan Mika”. Membatalkan pilihan sebuah aplikasi menghapus teksnya serta catatan dan baris ringkasan yang dibuat darinya.</string>
     <string name="proactive_learn_digest_today">Pesan hari ini</string>
     <string name="proactive_learn_digest_empty">Belum ada yang dirangkum hari ini. Catatan muncul setelah sekumpulan notifikasi masuk.</string>
     <string name="proactive_learn_day_today">Ringkasan hari ini</string>

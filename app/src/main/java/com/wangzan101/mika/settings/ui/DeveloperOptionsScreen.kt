@@ -78,6 +78,8 @@ fun DeveloperOptionsScreen(
     grounding: GroundingSetting? = null,
     onGrounding: (Boolean) -> Unit = {},
     onOpenRunStats: (() -> Unit)? = null,
+    /** 「读取通知诊断」;为 null 时不显示这一行。 */
+    onOpenProactiveDiag: (() -> Unit)? = null,
     /** 「小应用库自检」：返回失败项，空即全过；为 null 时不显示这一行。 */
     onMiniAppSelfTest: (suspend () -> List<String>)? = null,
     /** 「装入样板小应用」：装好后由它打开账本；抛错时这一行显示原因。为 null 时不显示。 */
@@ -105,6 +107,9 @@ fun DeveloperOptionsScreen(
             TraceSettingsRows()
             if (onOpenRunStats != null) {
                 ListRow(null, RunMetricsCopy.STATS_TITLE, onClick = onOpenRunStats) { RowChevron() }
+            }
+            if (onOpenProactiveDiag != null) {
+                ListRow(null, tr(R.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }
             }
         }
         if (onMiniAppSelfTest != null || onInstallMiniAppSamples != null) {

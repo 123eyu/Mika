@@ -27,13 +27,6 @@
     <string name="proactive_learn_clear_all_body">همهٔ موضوع‌ها، مخاطبان و خلاصه‌هایی که Mika گردآورده و متن ذخیره‌شدهٔ اعلان‌ها پاک شود؟ این کار برگشت‌پذیر نیست. Mika دوباره از اعلان‌های تازه گردآوری را آغاز می‌کند.</string>
     <string name="proactive_learn_clear_app">پاک کردن آنچه از %1$s آمده</string>
     <string name="proactive_learn_clear_app_body">هرچه از %1$s گردآوری شده پاک شود؟ موضوع‌هایی که فقط همین برنامه پشتیبانشان بوده، مخاطبانش، متن اعلان‌هایش و سطرهای خلاصهٔ ساخته‌شده از آن همگی پاک می‌شوند.</string>
-    <string name="proactive_learn_sensitive">استنباط‌های حساس</string>
-    <string name="proactive_learn_sensitive_sub">سلامت، امور مالی (بدهی، درآمد)، دین، سیاست، گرایش جنسی، و اینکه آیا یک مخاطب شریک زندگی توست. به‌طور پیش‌فرض خاموش: چیزی از این حوزه‌ها نگه داشته نمی‌شود.</string>
-    <string name="proactive_learn_sensitive_on_body">این‌ها استنباط‌های حساس از اعلان‌های شماست. مثل همهٔ موضوع‌ها، از فرستادن متن اعلان‌ها به مدلی که تأیید کرده‌اید به دست می‌آیند و رمزگذاری‌شده روی این گوشی ذخیره می‌شوند. گذرواژه، کد تأیید، شمارهٔ کارت یا هویت و نشانی دقیق هرگز نگه داشته نمی‌شود. این دربارهٔ موضوع‌ها، مخاطبان و جمله‌های خلاصه است؛ وقتی کارها می‌توانند دربارهٔ اعلان‌ها بپرسند روشن است، متن اعلان‌ها همان‌طور که هست تا ۲ روز ذخیره می‌شود.</string>
-    <string name="proactive_learn_sensitive_on_confirm">اجازه</string>
-    <string name="proactive_learn_sensitive_off_title">استنباط‌های حساس خاموش شود؟</string>
-    <string name="proactive_learn_sensitive_off_body">موضوع‌های حساسِ ذخیره‌شده حذف شوند، یا نگه داشته شوند بی‌آنکه بیشتر شوند؟</string>
-    <string name="proactive_learn_sensitive_keep">نگه دار، اضافه نکن</string>
     <string name="proactive_learn_sensitive_tag">حساس</string>
     <string name="proactive_learn_contacts">افراد و گروه‌ها</string>
     <string name="proactive_learn_contacts_empty">هنوز چیزی نیست</string>
@@ -57,7 +50,6 @@
     <string name="proactive_learn_contacts_allow_again">اجازهٔ دوباره به مخاطبان حذف‌شده</string>
     <string name="proactive_learn_contacts_blocked">%1$d گفتگوی حذف‌شده ثبت نمی‌شود</string>
     <string name="proactive_learn_contacts_feed">مخاطبان %1$d · نام‌ها %2$d · دسته‌بندی مخاطب پذیرفته %3$d، ردشده %4$d</string>
-    <string name="proactive_learn_digest_body">برای خلاصه‌کردن روز شما، Mika باید متن اعلان‌ها را نگه دارد. با روشن‌کردن این گزینه، عنوان و متن اعلان‌های برنامه‌هایی که خلاصه می‌شوند به‌صورت رمزگذاری‌شده تا دو روز در این گوشی ذخیره و سپس پاک می‌شود. این متن‌ها برای خلاصه‌شدن به مدلی که تأیید کرده‌اید فرستاده می‌شوند. یادداشت‌های ساخته‌شده از آن‌ها ۸ روز و خلاصهٔ هر روز ۳۵ روز نگه داشته می‌شود. خلاصه‌های هفتگی از خلاصه‌های روزانه ساخته و ۲۶ هفته نگه داشته می‌شوند؛ خلاصه‌های ماهانه از خلاصه‌های هفتگی ساخته و ۲ سال نگه داشته می‌شوند.\n\nبا خاموش‌کردن، متن‌های ذخیره‌شده پاک می‌شوند؛ یادداشت‌ها و خلاصه‌های ساخته‌شده می‌مانند و می‌توانید آن‌ها را در «آنچه Mika گردآورده» پاک کنید. اگر تیک برنامه‌ای را بردارید، متن‌هایش و همچنین یادداشت‌ها و سطرهای خلاصه‌ای که از آن ساخته شده‌اند پاک می‌شوند.</string>
     <string name="proactive_learn_digest_today">پیام‌های امروز</string>
     <string name="proactive_learn_digest_empty">امروز هنوز چیزی خلاصه نشده است. یادداشت‌ها پس از رسیدن دسته‌ای از اعلان‌ها نمایش داده می‌شوند.</string>
     <string name="proactive_learn_day_today">خلاصهٔ امروز</string>

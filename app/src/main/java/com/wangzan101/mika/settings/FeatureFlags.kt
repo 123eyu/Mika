@@ -131,14 +131,8 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putLong(TASK_TOKEN_BUDGET, limit?.takeIf(TokenBudgetLimits::valid) ?: 0L).commit()
     }
 
-    /** 主动能力每天(本地日历日,各服务商合计)允许已报告的 Token;没设或不合法时按默认值,没有「不限制」。 */
-    fun proactiveDailyTokenBudget(): Long =
-        ProactiveBudget.limitOf(prefs.getLong(PROACTIVE_DAILY_TOKEN_BUDGET, 0L))
-
-    /** 不在 [TokenBudgetLimits] 范围内的值(含 null)存成「没设」,读出来就是默认值。 */
-    fun setProactiveDailyTokenBudget(limit: Long?) {
-        prefs.edit().putLong(PROACTIVE_DAILY_TOKEN_BUDGET, limit?.takeIf(TokenBudgetLimits::valid) ?: 0L).commit()
-    }
+    /** 主动能力每天(本地日历日,各服务商合计)允许已报告的 Token:Mika 内部定的默认值,不给调;以前改过的也按默认。 */
+    fun proactiveDailyTokenBudget(): Long = ProactiveBudget.limitOf(0L)
 
     /** 干活时屏幕保持常亮;默认开,用户可以关。 */
     fun keepScreenOn(): Boolean = prefs.getBoolean(KEEP_SCREEN_ON, true)
@@ -534,7 +528,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private const val ATTACHMENT_FILE_LIMIT = "attachment_file_limit_mb"
         private const val WORKSPACE_LIMIT = "workspace_limit_gb"
         private const val TASK_TOKEN_BUDGET = "task_token_budget"
-        private const val PROACTIVE_DAILY_TOKEN_BUDGET = "proactive_daily_token_budget"
         private const val KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEEP_RUN_SCREENS = "keep_run_screens"
         private const val SHOW_TASK_COST = "show_task_cost"
