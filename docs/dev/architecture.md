@@ -510,7 +510,7 @@ REST 和长连接都经 `NetProxy`。
     Mika 格式的技能发全文(`SkillImport.shareable` 去掉 `source`、`learned_from`、`updates`)。
 - **直接改已收下的技能**(`MemoryViewModel.editSkill`):点一份个人技能可以「编辑全文」,编辑框预填当前 SKILL.md,保存前过 `SkillDrafter.validate`,不过把原因留在框里;头部名字对齐目录名,来源、结果、状态都不动,旧版由 `PersonalSkills.update` 先归档,「恢复上一版」照常可用;恢复之后再点一次,回到恢复前的那份(`PersonalSkillFiles.revisions` 只列归档目录还在的版本)。
 - **个人技能自学**(`core/learn/skills/`、`app/task/RunLearning.kt`):任务办成后(`LearnGate`,不要求跑过最终核查),按条件起草一份个人技能(动作够多、没有跳过的接管、用户没自己办完、没有不同意的确认、不是回放出来的,见 `Eligibility`);起草时把已有的个人技能(连同待确认的草稿)逐行列给模型,这次的事是其中哪一份的同一类事由模型在头部写 `updates: <名字>`,代码只核对确有这份:指向已收下的就作为它的更新起草(收下时覆盖它,带着原文指纹核对),指向待确认的草稿就换掉那份草稿,名字对不上的当作新的一份(新的一份不能占已有的名字);草稿起草好直接收下进试用(不等用户确认,出现在技能页「我的技能」里,结果卡片说一声),试用时办成转为正式,失败就停用;正式技能近 3 次里有 2 次不好也停用(`SkillOutcomes`,结局没判成的不算)。
-  一直学,不给开关(`MemorySettings` 不存也不读 `learnSkills`);访客模式和评测按次关掉。
+  一直学,不给开关(`MemorySwitches`);访客模式和评测按次关掉。
 - **教 Mika**(`core/learn/teach/`、`app/teach/`、[`teach-mika.md`](teach-mika.md)):对话「＋」和空闲胶囊都能进入。
   确认一句目标并点「开始示范」后,才从无障碍事件记下点击、长按、输入、滚动和窗口切换;连续的滚动和输入会合并。
   采集和暂停时屏幕上方有一条无障碍浮层(`TeachChip`,与悬浮胶囊同类窗口,不申请通知或悬浮窗权限),写着正在学习或已暂停,并能暂停或结束;加不上就不开始,中途消失或无障碍断开就停下并不再记录。
@@ -552,13 +552,13 @@ REST 和长连接都经 `NetProxy`。
   三类都记下即用、可撤销(做法以前要用户批准,存成待批准的读进来按生效处理,见 `MemoryStore`);记忆页按这三类分组列出。
   只从用户自己说的话里记(`UserUtterances`,带着屏幕、浏览器页的页面说明、引的 Mika 的回答、附件时只收用户打的字,引的他自己说过的话也收,`UserWords.said`),不从屏幕和网页内容里记。用户亲口让记、内容又出自他自己的话的(`memory_save`、`memory_edit`、设置里手写、`profile_edit`、自动提取里引的是让它记的那句)照存,密码、号码也一样(`MemoryStore.add(userAsked = true)`);没开口让记的自动提取和 Mika 自己归纳的(`inferred`)才由 `SensitiveFilter` 挡密码、验证码、卡号、证件号。技能同理:用户亲口让存、自己写和改的不查(`SkillDrafter.validate(userAsked = true)`),自学和导入的草稿照查。
   按这些规矩不收的写入是对那一条的答复,结果里标 `counts_as_failure=false`,不计入操作连续失败。
-  开关「让 Mika 自己归纳着记」(默认关)打开后,用户本轮亲口让它记(认界面各语言里让它记的说法,见 `core/general/MemoryRequests.kt`)、引的又是让它记的那半句时,内容里带着用户没说过的具体值的也收,来源记成 `inferred`:开局注入、`memory_search` 的结果和记忆页都标明不是用户说的,交给核查时算工具查到的事实、不算用户给的事实。
+  「让 Mika 自己归纳着记」(`MemoryStore.inferenceAllowed`,现在固定关,不给开关)打开时,用户本轮亲口让它记(认界面各语言里让它记的说法,见 `core/general/MemoryRequests.kt`)、引的又是让它记的那半句时,内容里带着用户没说过的具体值的也收,来源记成 `inferred`:开局注入、`memory_search` 的结果和记忆页都标明不是用户说的,交给核查时算工具查到的事实、不算用户给的事实。
   工具 `memory_save`、`memory_search`、`memory_edit`;保存的引文只认本次用户原话,唯一例外是上一轮用户明确确认了紧挨着的再上一轮助手建议或提问,且本轮要求保存时已讨论的内容;更新和删除不放宽到上一轮,必须用本轮明确请求和 `memory_search` 最近一次结果里的稳定编号;多候选时本轮引文还须包含该精确编号,未搜索、编号不在候选、编号重复或目标不清时不改,变更进现有结果卡并可撤销。
   任务结束后 `MemoryExtractor` 在后台从用户原话里提取(读过网页的运行不提取;还要求这次运行由对话界面发起、交出了回答,`RunLearning`)。
   开局注入记忆(`MemoryContext`):记忆总量在 `FULL_MAX_TOKENS` 以内就一条不落全给(置顶在前,其余按更新时间倒序),超了才退回只带置顶与检索到的相关条目(`MemoryIndex` 的 BM25),全量时做法也全给,检索时做法按相关度最多带 `MAX_PROCEDURES` 条;产品路径(`AgentLoop`)用自动模式,`Mode.Relevant` 保留老行为。
   另有单独的用户画像(`ProfileStore`,工具 `profile_edit`,改动从下一个任务起生效)。
   记忆、画像和任务摘要明文存储(`app/memory/EncryptedMemoryFile.kt` 经 `PlainData.codec`),随安卓系统备份换机带走(见「备份」)。
-  开关「使用记忆」「自动记住我说过的事」默认开,「让 Mika 自己归纳着记」默认关。
+  记忆没有开关:一直用、一直记、一直记任务摘要,只有访客模式和评测按次关掉(`MemorySwitches`);以前存的 `memory_settings.json` 不再读。记忆页没有全部清除,一条一条删;任务摘要不在页面上列,只给 Mika 查(`task_memory_search` 等)。
 - **模型**:四种接口——OpenAI 兼容(Chat Completions)、OpenAI Responses、Anthropic、Gemini(`core/model/`);另可用 ChatGPT 账号登录、用套餐额度(见下「Responses 与用 ChatGPT 登录」)。
   模型分三个用途 `ModelRole`:主模型、看图模型、轻量模型。
   语音转文字是第四种用途,但不在 `ModelRole` 里,另外存在统一的语音目录里(见 [voice-input.md](voice-input.md))。

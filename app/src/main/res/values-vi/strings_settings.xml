@@ -13,10 +13,6 @@
     <string name="settings_phone_ops">Điều khiển điện thoại</string>
     <string name="settings_during_work">Tác vụ đang chạy</string>
     <string name="settings_saved_data">Dữ liệu đã lưu</string>
-    <string name="settings_web_logins">Thông tin đăng nhập trang web</string>
-    <plurals name="settings_count_sites">
-        <item quantity="other">%1$d trang web</item>
-    </plurals>
     <string name="settings_advanced">Nâng cao</string>
     <string name="settings_sandbox">Tệp &amp; môi trường tính toán</string>
     <string name="settings_developer">Tùy chọn nhà phát triển</string>

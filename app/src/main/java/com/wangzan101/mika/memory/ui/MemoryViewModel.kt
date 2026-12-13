@@ -11,8 +11,6 @@ import com.wangzan101.mika.core.learn.memory.MemoryRejected
 import com.wangzan101.mika.core.learn.memory.MemorySource
 import com.wangzan101.mika.core.learn.memory.MemoryStatus
 import com.wangzan101.mika.core.learn.memory.MemoryStore
-import com.wangzan101.mika.core.learn.memory.TaskMemory
-import com.wangzan101.mika.core.learn.memory.TaskMemoryStore
 import com.wangzan101.mika.core.learn.knowledge.FrontMatter
 import com.wangzan101.mika.core.learn.skills.SkillDrafter
 import com.wangzan101.mika.core.learn.skills.SkillMeta
@@ -21,8 +19,6 @@ import com.wangzan101.mika.core.assembly.knownToolNames
 import com.wangzan101.mika.core.learn.skills.PersonalSkill
 import com.wangzan101.mika.core.learn.skills.PersonalSkills
 import com.wangzan101.mika.core.learn.skills.SkillStatus
-import com.wangzan101.mika.settings.MemorySettings
-import com.wangzan101.mika.settings.MemorySwitches
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,29 +39,23 @@ data class Row(
     val pinned: Boolean, val pending: Boolean, val replaces: String?,
 )
 
-/** [clearStage]:0 没在清除,1 第一次确认,2 第二次确认。[message] 是一次性的提示(比如「这类信息我不会记」)。 */
+/** [message] 是一次性的提示(比如「这类信息我不会记」)。 */
 data class MemoryUi(
     val query: String = "",
     val rows: List<Row> = emptyList(),
     val brokenNotice: String? = null,
-    val switches: MemorySwitches = MemorySwitches(),
     val message: String? = null,
-    val clearStage: Int = 0,
     val skills: SkillsUi = SkillsUi(),
 )
 
 /**
- * 「记忆与技能」页的状态:分段、搜索(空查询按更新时间倒序)、待批准的做法置顶、编辑、置顶、删除、手写新增、
- * 全部清除(两次确认)和三个开关。技能分段见 [SkillsUi]。
+ * 记忆页、技能页的状态:搜索(空查询按更新时间倒序)、编辑、置顶、删除、手写新增。技能见 [SkillsUi]。
  */
 class MemoryViewModel(
     private val store: MemoryStore,
-    private val settings: MemorySettings,
     private val skills: PersonalSkills?,
     scope: CoroutineScope,
     brokenNotice: StateFlow<String?> = MutableStateFlow(null),
-    /** 全部清除:记忆文件、坏文件另存、个人技能都删掉并重建密钥。 */
-    private val wipe: () -> Unit = { store.clearAll() },
     private val clock: () -> Long = System::currentTimeMillis,
     /** 删掉了一条记忆:对话里指向它的提示也去掉。 */
     private val onForgotten: (String) -> Unit = {},
@@ -79,20 +69,15 @@ class MemoryViewModel(
     private val builtinSkillNames: Set<String> = emptySet(),
     /** 示范草稿收下、拒绝或删除后清掉本机轨迹。 */
     private val onSkillRetired: (PersonalSkill) -> Unit = {},
-    /** 跨会话任务摘要;开关关着或没给时为 null。 */
-    private val taskMemory: TaskMemoryStore? = null,
 ) {
     private val local = MutableStateFlow(MemoryUi())
     private val skillsVersion = MutableStateFlow(0)
 
-    /** 跨会话任务摘要(新的在前);开关关着时恒为空。 */
-    val tasks: StateFlow<List<TaskMemory>> = taskMemory?.items ?: MutableStateFlow(emptyList())
-
-    val ui: StateFlow<MemoryUi> = combine(local, store.items, settings.switches, brokenNotice, skillsVersion) { l, items, sw, broken, _ ->
+    val ui: StateFlow<MemoryUi> = combine(local, store.items, brokenNotice, skillsVersion) { l, items, broken, _ ->
         val all = filtered(items, l.query)
         l.copy(
             rows = all.filter { it.status == MemoryStatus.active }.map(::row),
-            brokenNotice = broken, switches = sw,
+            brokenNotice = broken,
             skills = skillsUi(),
         )
     }.stateIn(scope, SharingStarted.Eagerly, MemoryUi())
@@ -119,19 +104,6 @@ class MemoryViewModel(
         if (store.forget(id).isSuccess) onForgotten(id)
     }
 
-    fun requestClear() = local.update { it.copy(clearStage = 1) }
-    fun cancelClear() = local.update { it.copy(clearStage = 0) }
-    fun confirmClear() {
-        val stage = local.value.clearStage
-        if (stage == 2) wipe()
-        local.update { it.copy(clearStage = if (stage == 1) 2 else 0) }
-        skillsVersion.update { it + 1 }
-    }
-
-    fun setSwitches(transform: (MemorySwitches) -> MemorySwitches) = settings.update(transform)
-
-    /** 删掉一条任务摘要(跨会话检索用的经验缓存)。 */
-    fun deleteTask(id: String) { taskMemory?.forget(id) }
 
     private fun filtered(items: List<MemoryItem>, query: String): List<MemoryItem> =
         if (query.isBlank()) items.sortedByDescending { it.updatedAt }

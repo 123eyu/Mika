@@ -13,10 +13,6 @@
     <string name="settings_phone_ops">휴대전화 제어</string>
     <string name="settings_during_work">작업 실행</string>
     <string name="settings_saved_data">저장된 데이터</string>
-    <string name="settings_web_logins">웹사이트 로그인</string>
-    <plurals name="settings_count_sites">
-        <item quantity="other">사이트 %1$d개</item>
-    </plurals>
     <string name="settings_advanced">고급</string>
     <string name="settings_sandbox">파일 및 컴퓨팅 환경</string>
     <string name="settings_developer">개발자 옵션</string>

@@ -16,27 +16,12 @@
     <string name="memory_empty">هنوز چیزی به خاطر سپرده نشده است</string>
     <string name="not_found">چیزی پیدا نشد</string>
     <string name="memory_add">خودتان بنویسید</string>
-    <string name="memory_switches">گزینه‌ها</string>
-    <string name="memory_use">استفاده از حافظه</string>
-    <string name="memory_use_sub">در حالت خاموش، میکا حافظه را نه می‌خواند و نه ذخیره می‌کند</string>
-    <string name="memory_auto">آنچه می‌گویم به خاطر بسپار</string>
-    <string name="memory_auto_sub">پس از هر کار از گفته‌های خود شما سازمان‌دهی می‌شود</string>
-    <string name="memory_infer">اجازه به Mika برای ذخیرهٔ برداشت‌های خودش</string>
-    <string name="memory_infer_sub">وقتی می‌خواهید به خاطر بسپارد، برداشت‌های خودش هم ذخیره می‌شود و مشخص می‌شود گفتهٔ شما نیست</string>
-    <string name="memory_tasks">به خاطر سپردن کارهای گذشته</string>
-    <string name="memory_tasks_sub">از هر کار تمام‌شده خلاصه‌ای کوتاه نگه می‌دارد تا دفعه بعد یادآوری شود</string>
-    <string name="memory_tasks_title">کارهای گذشته</string>
     <string name="edit_it">ویرایش</string>
     <string name="unpin">برداشتن سنجاق</string>
     <string name="pin">سنجاق</string>
-    <string name="memory_clear_q">حافظه پاک شود؟</string>
-    <string name="memory_clear_sure">واقعاً پاک شود؟</string>
-    <string name="memory_clear_body">همه‌ی موارد «درباره‌ی شما» و «ترجیح‌ها»، روش‌ها و کارهای قبلی پاک می‌شوند. مهارت‌ها می‌مانند.</string>
-    <string name="memory_clear_final">این کار قابل بازگردانی نیست.</string>
     <string name="memory_pinned_prefix">"سنجاق‌شده · "</string>
     <string name="memory_was">قبلاً: %1$s</string>
     <string name="memory_content">محتوا</string>
-    <string name="memory_keywords">واژه‌های کلیدی (با فاصله جدا کنید)</string>
     <string name="memory_too_long">هر مورد حافظه باید ۱ تا ۲۰۰ نویسه باشد</string>
     <string name="memory_length">%1$d / %2$d نویسه</string>
     <string name="memory_full">حافظه پر است؛ ابتدا چند مورد را حذف کنید</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">وارد شد</string>
     <string name="skill_builtin_name">یک مهارت داخلی از قبل این نام را دارد. نام را تغییر دهید و دوباره تلاش کنید.</string>
     <string name="skill_draft_pending">پیش‌نویسی با این نام از قبل در انتظار بررسی است. ابتدا به آن رسیدگی کنید.</string>
-    <string name="memory_from_notices">آنچه از اعلان‌ها فهمیده</string>
-    <string name="memory_from_notices_row">موضوع‌ها و مخاطبان</string>
-    <string name="memory_your_accounts">حساب‌های شما</string>
-    <string name="memory_clear">پاک کردن حافظه</string>
 </resources>

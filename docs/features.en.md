@@ -147,7 +147,8 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## Memory
 
-- Remembers facts, preferences and ways of doing things that you state explicitly (listed under About you, Preferences and Ways of doing things on the Memory page). You can view, edit and delete them. It only learns from what you yourself say, and never stores passwords, verification codes, card numbers and the like. Memory is stored encrypted on the phone.
+- Remembers facts, preferences and ways of doing things that you state explicitly (listed under About you, Preferences and Ways of doing things on the Memory page). You can view and edit them, and delete any you don't want one by one. It only learns from what you yourself say, and never stores passwords, verification codes, card numbers and the like. Memory is stored encrypted on the phone.
+- Mika also keeps a short summary of each job it did, and looks them up itself when you say "do it like last time"; these aren't listed on the Memory page.
 
 ## Appearance
 

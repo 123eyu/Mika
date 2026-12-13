@@ -16,27 +16,12 @@
     <string name="memory_empty">Belum ada yang diingat</string>
     <string name="not_found">Tidak ditemukan</string>
     <string name="memory_add">Tulis sendiri</string>
-    <string name="memory_switches">Sakelar</string>
-    <string name="memory_use">Gunakan memori</string>
-    <string name="memory_use_sub">Jika nonaktif, Mika tidak membaca maupun menyimpan memori</string>
-    <string name="memory_auto">Ingat apa yang saya katakan</string>
-    <string name="memory_auto_sub">Dirangkum dari kata-kata Anda sendiri setelah tiap tugas</string>
-    <string name="memory_infer">Izinkan Mika menyimpan kesimpulannya sendiri</string>
-    <string name="memory_infer_sub">Saat Anda memintanya mengingat, kesimpulannya sendiri juga disimpan, ditandai bukan kata-kata Anda</string>
-    <string name="memory_tasks">Ingat tugas sebelumnya</string>
-    <string name="memory_tasks_sub">Simpan ringkasan singkat setiap tugas selesai untuk diingat lain kali</string>
-    <string name="memory_tasks_title">Tugas sebelumnya</string>
     <string name="edit_it">Ubah</string>
     <string name="unpin">Lepas sematan</string>
     <string name="pin">Sematkan</string>
-    <string name="memory_clear_q">Hapus memori?</string>
-    <string name="memory_clear_sure">Yakin ingin menghapus?</string>
-    <string name="memory_clear_body">Semua isi “Tentang Anda” dan “Preferensi”, cara kerja, dan tugas sebelumnya akan dihapus. Keterampilan tetap ada.</string>
-    <string name="memory_clear_final">Tindakan ini tidak bisa dibatalkan.</string>
     <string name="memory_pinned_prefix">"Disematkan · "</string>
     <string name="memory_was">Sebelumnya: %1$s</string>
     <string name="memory_content">Isi</string>
-    <string name="memory_keywords">Kata kunci (pisahkan dengan spasi)</string>
     <string name="memory_too_long">Memori harus 1 sampai 200 karakter</string>
     <string name="memory_length">%1$d / %2$d karakter</string>
     <string name="memory_full">Memori penuh; hapus beberapa dulu</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">Diimpor</string>
     <string name="skill_builtin_name">Sudah ada keterampilan bawaan dengan nama ini. Ganti namanya lalu coba lagi.</string>
     <string name="skill_draft_pending">Draf dengan nama ini masih menunggu ditinjau. Selesaikan yang itu dulu.</string>
-    <string name="memory_from_notices">Dipelajari dari notifikasi</string>
-    <string name="memory_from_notices_row">Topik dan kontak</string>
-    <string name="memory_your_accounts">Akun Anda</string>
-    <string name="memory_clear">Hapus memori</string>
 </resources>

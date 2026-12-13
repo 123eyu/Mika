@@ -16,27 +16,12 @@
     <string name="memory_empty">لا شيء محفوظ بعد</string>
     <string name="not_found">لم يُعثر على شيء</string>
     <string name="memory_add">اكتب واحدة بنفسك</string>
-    <string name="memory_switches">مفاتيح التحكم</string>
-    <string name="memory_use">استخدام الذاكرة</string>
-    <string name="memory_use_sub">عند إيقافه، لا يقرأ Mika الذاكرة ولا يحفظ فيها</string>
-    <string name="memory_auto">تذكّر ما أقوله</string>
-    <string name="memory_auto_sub">تُنظّم من كلماتك بعد كل مهمة</string>
-    <string name="memory_infer">السماح لـ Mika بحفظ استنتاجاته</string>
-    <string name="memory_infer_sub">عندما تطلب منه التذكّر، تُحفظ استنتاجاته أيضًا مع الإشارة إلى أنها ليست كلامك</string>
-    <string name="memory_tasks">تذكّر المهام السابقة</string>
-    <string name="memory_tasks_sub">احتفظ بملخص قصير لكل مهمة منتهية لاسترجاعها لاحقًا</string>
-    <string name="memory_tasks_title">المهام السابقة</string>
     <string name="edit_it">تعديل</string>
     <string name="unpin">إلغاء التثبيت</string>
     <string name="pin">تثبيت</string>
-    <string name="memory_clear_q">مسح الذاكرة؟</string>
-    <string name="memory_clear_sure">هل تريد المسح بالتأكيد؟</string>
-    <string name="memory_clear_body">سيُحذف كل ما في «عنك» و«التفضيلات» والطرق والمهام السابقة. تبقى المهارات.</string>
-    <string name="memory_clear_final">لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="memory_pinned_prefix">"مثبّت · "</string>
     <string name="memory_was">كان: %1$s</string>
     <string name="memory_content">المحتوى</string>
-    <string name="memory_keywords">الكلمات المفتاحية (مفصولة بمسافات)</string>
     <string name="memory_too_long">يجب أن يتراوح طول الذاكرة بين 1 و200 حرف</string>
     <string name="memory_length">%1$d / %2$d حرف</string>
     <string name="memory_full">الذاكرة ممتلئة؛ احذف بعض العناصر أولًا</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">مستوردة</string>
     <string name="skill_builtin_name">توجد مهارة مدمجة بهذا الاسم بالفعل. غيّر الاسم وحاول مجددًا.</string>
     <string name="skill_draft_pending">توجد مسودة بهذا الاسم بانتظار المراجعة بالفعل. تعامل معها أولًا.</string>
-    <string name="memory_from_notices">ما تعلّمته من الإشعارات</string>
-    <string name="memory_from_notices_row">المواضيع وجهات الاتصال</string>
-    <string name="memory_your_accounts">حساباتك</string>
-    <string name="memory_clear">مسح الذاكرة</string>
 </resources>

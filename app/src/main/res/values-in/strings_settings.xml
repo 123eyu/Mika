@@ -13,10 +13,6 @@
     <string name="settings_phone_ops">Kontrol ponsel</string>
     <string name="settings_during_work">Menjalankan tugas</string>
     <string name="settings_saved_data">Data tersimpan</string>
-    <string name="settings_web_logins">Akun masuk situs web</string>
-    <plurals name="settings_count_sites">
-        <item quantity="other">%1$d situs</item>
-    </plurals>
     <string name="settings_advanced">Lanjutan</string>
     <string name="settings_sandbox">Berkas &amp; lingkungan komputasi</string>
     <string name="settings_developer">Opsi developer</string>

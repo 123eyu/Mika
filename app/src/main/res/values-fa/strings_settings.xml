@@ -24,11 +24,6 @@
     <string name="settings_phone_ops">کنترل گوشی</string>
     <string name="settings_during_work">هنگام اجرای کار</string>
     <string name="settings_saved_data">داده‌های ذخیره‌شده</string>
-    <string name="settings_web_logins">ورود به وب‌سایت‌ها</string>
-    <plurals name="settings_count_sites">
-        <item quantity="one">%1$d سایت</item>
-        <item quantity="other">%1$d سایت</item>
-    </plurals>
     <string name="settings_advanced">پیشرفته</string>
     <string name="settings_sandbox">محیط فایل‌ها و پردازش</string>
     <string name="settings_developer">گزینه‌های توسعه‌دهنده</string>

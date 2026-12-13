@@ -16,27 +16,12 @@
     <string name="memory_empty">还没有记住的事</string>
     <string name="not_found">没有找到</string>
     <string name="memory_add">手写一条</string>
-    <string name="memory_switches">开关</string>
-    <string name="memory_use">使用记忆</string>
-    <string name="memory_use_sub">关掉后不读也不记</string>
-    <string name="memory_auto">自动记住我说过的事</string>
-    <string name="memory_auto_sub">任务结束后从你的原话里整理</string>
-    <string name="memory_infer">让 Mika 自己归纳着记</string>
-    <string name="memory_infer_sub">你让它记时，它自己归纳的也存，并标明不是你说的</string>
-    <string name="memory_tasks">记住办过的任务</string>
-    <string name="memory_tasks_sub">每次任务结束记一条摘要，下次同类任务能查到</string>
-    <string name="memory_tasks_title">办过的任务</string>
     <string name="edit_it">改一改</string>
     <string name="unpin">取消置顶</string>
     <string name="pin">置顶</string>
-    <string name="memory_clear_q">清除记忆？</string>
-    <string name="memory_clear_sure">真的要清除吗？</string>
-    <string name="memory_clear_body">「关于你」「偏好」里的内容、做法和办过的任务都会删掉，技能不动。</string>
-    <string name="memory_clear_final">清除后不能恢复。</string>
     <string name="memory_pinned_prefix">"已置顶 · "</string>
     <string name="memory_was">原来：%1$s</string>
     <string name="memory_content">内容</string>
-    <string name="memory_keywords">检索词（空格分开）</string>
     <string name="memory_too_long">一条记忆要写 1 到 200 个字</string>
     <string name="memory_length">%1$d / %2$d 字</string>
     <string name="memory_full">记忆满了，先删掉几条</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">导入的</string>
     <string name="skill_builtin_name">和内置技能重名了，改个名字再试。</string>
     <string name="skill_draft_pending">已经有一份同名草稿在等你确认，先处理那份。</string>
-    <string name="memory_from_notices">从通知里认识的</string>
-    <string name="memory_from_notices_row">话题和联系人</string>
-    <string name="memory_your_accounts">你的账号</string>
-    <string name="memory_clear">清除记忆</string>
 </resources>

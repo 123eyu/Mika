@@ -3,7 +3,6 @@ package com.wangzan101.mika.memory.ui
 import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.core.learn.memory.MemoryKind
 import com.wangzan101.mika.core.learn.memory.MemorySource
-import com.wangzan101.mika.settings.MemorySettings
 import com.wangzan101.mika.task.memoryStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,12 +10,10 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 import com.wangzan101.mika.chat.ui.draft
@@ -35,13 +32,10 @@ class MemoryViewModelTest {
         add(MemoryKind.preference, "用户喝咖啡不加糖", listOf("咖啡"), said).getOrThrow()
         add(MemoryKind.procedure, "点外卖先比价", listOf("外卖"), said).getOrThrow()
     }
-    private var wiped = 0
     private val broken = MutableStateFlow<String?>(null)
-    private lateinit var settingsFile: File
 
     private fun TestScope.vm(): MemoryViewModel {
-        settingsFile = File(tmp.newFolder(), "memory_settings.json")
-        return MemoryViewModel(store, MemorySettings(settingsFile), null, backgroundScope, broken, wipe = { wiped++ }).also { runCurrent() }
+        return MemoryViewModel(store, null, backgroundScope, broken).also { runCurrent() }
     }
 
     // Mika 自己归纳出来的那条:来历写明是它归纳的,引的是用户提要求的那句,不写成「你说的」
@@ -49,11 +43,6 @@ class MemoryViewModelTest {
         store.add(MemoryKind.fact, "用户常在张江路一带活动", emptyList(), said.copy(type = com.wangzan101.mika.core.learn.memory.MemoryContext.INFERRED, quote = "你自己总结几条写进记忆")).getOrThrow()
         val vm = vm()
         assertEquals("Mika 在 10 月 23 日按你的要求归纳：『你自己总结几条写进记忆』", vm.ui.value.rows.first { it.content == "用户常在张江路一带活动" }.source)
-        // 开关默认关,打开后存得住
-        assertFalse(vm.ui.value.switches.inferMemories)
-        vm.setSwitches { it.copy(inferMemories = true) }
-        runCurrent()
-        assertTrue(MemorySettings(settingsFile).switches.value.inferMemories)
     }
 
     @Test fun memoriesListAllKindsWithKind() = runTest {
@@ -130,40 +119,17 @@ class MemoryViewModelTest {
         assertEquals(null, vm.ui.value.message)
     }
 
-    @Test fun clearAllNeedsTwoConfirms() = runTest {
-        val vm = vm()
-        vm.requestClear(); runCurrent()
-        assertEquals(1, vm.ui.value.clearStage)
-        vm.confirmClear(); runCurrent()
-        assertEquals(2, vm.ui.value.clearStage)
-        assertEquals(0, wiped)
-        vm.confirmClear(); runCurrent()
-        assertEquals(1, wiped)
-        assertEquals(0, vm.ui.value.clearStage)
-        vm.requestClear(); vm.cancelClear(); runCurrent()
-        assertEquals(1, wiped)
-    }
-
     @Test fun brokenNoticeShown() = runTest {
         val vm = vm()
         broken.value = "memory.bin.broken-20261023120000"; runCurrent()
         assertEquals("memory.bin.broken-20261023120000", vm.ui.value.brokenNotice)
     }
 
-    @Test fun switchesPersist() = runTest {
-        val vm = vm()
-        assertTrue(vm.ui.value.switches.useMemory && vm.ui.value.switches.autoRemember)
-        vm.setSwitches { it.copy(autoRemember = false) }; runCurrent()
-        assertFalse(vm.ui.value.switches.autoRemember)
-        val reread = MemorySettings(settingsFile).switches.value
-        assertFalse(reread.autoRemember); assertTrue(reread.useMemory)
-    }
-
     private fun skillMd(name: String, body: String) = "---\nname: $name\ndisplay: 会议纪要整理\ndescription: 把会议记录整理成决定和待办\n---\n$body"
     private fun fullMd(name: String, steps: String) = skillMd(name, "## 入口\n打开一份会议记录\n## 步骤\n$steps\n## 容易出错的地方\n遗漏决定事项\n## 怎样算办成(核实证据)\n纪要包含决定和待办\n## 什么时候停下交给用户\n要登录时")
 
     private fun TestScope.skillsVm(skills: com.wangzan101.mika.task.MapSkills, builtin: Set<String> = emptySet()): MemoryViewModel =
-        MemoryViewModel(store, MemorySettings(File(tmp.newFolder(), "s.json")), skills, backgroundScope, builtinSkillNames = builtin)
+        MemoryViewModel(store, skills, backgroundScope, builtinSkillNames = builtin)
             .also { runCurrent() }
 
     @Test fun restoreSuspended() = runTest {

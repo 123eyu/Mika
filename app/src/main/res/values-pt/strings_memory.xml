@@ -16,27 +16,12 @@
     <string name="memory_empty">Nada guardado ainda</string>
     <string name="not_found">Nada encontrado</string>
     <string name="memory_add">Escreva uma você mesmo</string>
-    <string name="memory_switches">Opções</string>
-    <string name="memory_use">Usar memória</string>
-    <string name="memory_use_sub">Desativado, o Mika não lê nem salva memória</string>
-    <string name="memory_auto">Lembrar o que eu disser</string>
-    <string name="memory_auto_sub">Organizado a partir das suas próprias palavras após cada tarefa</string>
-    <string name="memory_infer">Deixar o Mika guardar as próprias conclusões</string>
-    <string name="memory_infer_sub">Quando você pedir para lembrar, também guarda as próprias conclusões, marcadas como não suas</string>
-    <string name="memory_tasks">Lembrar tarefas anteriores</string>
-    <string name="memory_tasks_sub">Guarda um pequeno resumo de cada tarefa concluída para relembrar da próxima vez</string>
-    <string name="memory_tasks_title">Tarefas anteriores</string>
     <string name="edit_it">Editar</string>
     <string name="unpin">Desafixar</string>
     <string name="pin">Fixar</string>
-    <string name="memory_clear_q">Limpar a memória?</string>
-    <string name="memory_clear_sure">Limpar mesmo?</string>
-    <string name="memory_clear_body">Tudo em “Sobre você” e “Preferências”, os procedimentos e as tarefas anteriores serão excluídos. As habilidades ficam.</string>
-    <string name="memory_clear_final">Esta ação não pode ser desfeita.</string>
     <string name="memory_pinned_prefix">"Fixada · "</string>
     <string name="memory_was">Era: %1$s</string>
     <string name="memory_content">Conteúdo</string>
-    <string name="memory_keywords">Palavras-chave (separadas por espaços)</string>
     <string name="memory_too_long">Uma memória deve ter de 1 a 200 caracteres</string>
     <string name="memory_length">%1$d / %2$d caracteres</string>
     <string name="memory_full">A memória está cheia; exclua algumas primeiro</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">Importada</string>
     <string name="skill_builtin_name">Já existe uma habilidade integrada com esse nome. Mude o nome e tente de novo.</string>
     <string name="skill_draft_pending">Já há um rascunho com esse nome esperando revisão. Resolva esse primeiro.</string>
-    <string name="memory_from_notices">Aprendido com as notificações</string>
-    <string name="memory_from_notices_row">Assuntos e contatos</string>
-    <string name="memory_your_accounts">Suas contas</string>
-    <string name="memory_clear">Limpar memória</string>
 </resources>

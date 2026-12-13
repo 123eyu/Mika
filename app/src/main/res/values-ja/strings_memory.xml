@@ -16,27 +16,12 @@
     <string name="memory_empty">まだ何も覚えていません</string>
     <string name="not_found">見つかりませんでした</string>
     <string name="memory_add">自分で書く</string>
-    <string name="memory_switches">スイッチ</string>
-    <string name="memory_use">メモリを使う</string>
-    <string name="memory_use_sub">オフにすると、Mika はメモリを読み込みも保存もしません</string>
-    <string name="memory_auto">私の言ったことを覚える</string>
-    <string name="memory_auto_sub">タスクのあとに、あなた自身の言葉から整理します</string>
-    <string name="memory_infer">Mika 自身のまとめも記憶に残す</string>
-    <string name="memory_infer_sub">覚えるよう頼んだとき、Mika 自身のまとめも保存し、あなたの発言ではないと表示します</string>
-    <string name="memory_tasks">過去のタスクを覚える</string>
-    <string name="memory_tasks_sub">終わったタスクごとに短いまとめを残し、次回思い出せるようにする</string>
-    <string name="memory_tasks_title">過去のタスク</string>
     <string name="edit_it">編集</string>
     <string name="unpin">ピン留めを解除</string>
     <string name="pin">ピン留め</string>
-    <string name="memory_clear_q">記憶を消去しますか?</string>
-    <string name="memory_clear_sure">本当に消去しますか？</string>
-    <string name="memory_clear_body">「あなたについて」「好み」の内容、やり方、これまでのタスクが削除されます。スキルは残ります。</string>
-    <string name="memory_clear_final">この操作は元に戻せません。</string>
     <string name="memory_pinned_prefix">"ピン留め · "</string>
     <string name="memory_was">以前: %1$s</string>
     <string name="memory_content">内容</string>
-    <string name="memory_keywords">キーワード(スペースで区切る)</string>
     <string name="memory_too_long">メモリは 1～200 文字にしてください</string>
     <string name="memory_length">%1$d / %2$d 文字</string>
     <string name="memory_full">メモリがいっぱいです。先にいくつか削除してください</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">インポート済み</string>
     <string name="skill_builtin_name">同じ名前の組み込みスキルがあります。名前を変えてもう一度試してください。</string>
     <string name="skill_draft_pending">同じ名前の下書きが確認待ちです。先にそちらを処理してください。</string>
-    <string name="memory_from_notices">通知から知ったこと</string>
-    <string name="memory_from_notices_row">話題と連絡先</string>
-    <string name="memory_your_accounts">あなたのアカウント</string>
-    <string name="memory_clear">記憶を消去</string>
 </resources>

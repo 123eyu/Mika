@@ -13,12 +13,6 @@
     <string name="settings_phone_ops">Control del teléfono</string>
     <string name="settings_during_work">Ejecución de tareas</string>
     <string name="settings_saved_data">Datos guardados</string>
-    <string name="settings_web_logins">Inicios de sesión en sitios web</string>
-    <plurals name="settings_count_sites">
-        <item quantity="one">%1$d sitio</item>
-        <item quantity="many">%1$d sitios</item>
-        <item quantity="other">%1$d sitios</item>
-    </plurals>
     <string name="settings_advanced">Avanzado</string>
     <string name="settings_sandbox">Archivos y entorno de cómputo</string>
     <string name="settings_developer">Opciones de desarrollador</string>

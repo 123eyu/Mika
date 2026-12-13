@@ -16,27 +16,12 @@
     <string name="memory_empty">Chưa ghi nhớ gì</string>
     <string name="not_found">Không tìm thấy gì</string>
     <string name="memory_add">Tự viết một mục</string>
-    <string name="memory_switches">Công tắc</string>
-    <string name="memory_use">Dùng bộ nhớ</string>
-    <string name="memory_use_sub">Khi tắt, Mika không đọc cũng không lưu bộ nhớ</string>
-    <string name="memory_auto">Ghi nhớ những gì tôi nói</string>
-    <string name="memory_auto_sub">Được sắp xếp từ chính lời của bạn sau mỗi tác vụ</string>
-    <string name="memory_infer">Cho phép Mika ghi kết luận của chính nó vào bộ nhớ</string>
-    <string name="memory_infer_sub">Khi bạn yêu cầu ghi nhớ, các kết luận của chính Mika cũng được lưu, được đánh dấu là không phải lời của bạn</string>
-    <string name="memory_tasks">Ghi nhớ các tác vụ trước</string>
-    <string name="memory_tasks_sub">Giữ một bản tóm tắt ngắn của mỗi tác vụ đã hoàn thành để nhớ lại lần sau</string>
-    <string name="memory_tasks_title">Các tác vụ trước</string>
     <string name="edit_it">Sửa</string>
     <string name="unpin">Bỏ ghim</string>
     <string name="pin">Ghim</string>
-    <string name="memory_clear_q">Xóa bộ nhớ?</string>
-    <string name="memory_clear_sure">Thật sự xóa?</string>
-    <string name="memory_clear_body">Mọi thứ trong “Về bạn”, “Sở thích”, cách làm và các việc đã làm sẽ bị xóa. Kỹ năng vẫn giữ nguyên.</string>
-    <string name="memory_clear_final">Thao tác này không thể hoàn tác.</string>
     <string name="memory_pinned_prefix">"Đã ghim · "</string>
     <string name="memory_was">Trước đây: %1$s</string>
     <string name="memory_content">Nội dung</string>
-    <string name="memory_keywords">Từ khóa (phân tách bằng dấu cách)</string>
     <string name="memory_too_long">Một mục bộ nhớ phải từ 1 đến 200 ký tự</string>
     <string name="memory_length">%1$d / %2$d ký tự</string>
     <string name="memory_full">Bộ nhớ đã đầy; hãy xóa vài mục trước</string>
@@ -71,8 +56,4 @@
     <string name="skills_imported">Đã nhập</string>
     <string name="skill_builtin_name">Một kỹ năng tích hợp sẵn đã có tên này. Hãy đổi tên và thử lại.</string>
     <string name="skill_draft_pending">Một bản nháp với tên này đã đang chờ xem xét. Hãy xử lý bản đó trước.</string>
-    <string name="memory_from_notices">Biết được từ thông báo</string>
-    <string name="memory_from_notices_row">Chủ đề và liên hệ</string>
-    <string name="memory_your_accounts">Tài khoản của bạn</string>
-    <string name="memory_clear">Xóa bộ nhớ</string>
 </resources>

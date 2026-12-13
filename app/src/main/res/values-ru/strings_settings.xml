@@ -13,13 +13,6 @@
     <string name="settings_phone_ops">Управление телефоном</string>
     <string name="settings_during_work">Выполнение задач</string>
     <string name="settings_saved_data">Сохранённые данные</string>
-    <string name="settings_web_logins">Входы на сайты</string>
-    <plurals name="settings_count_sites">
-        <item quantity="one">%1$d сайт</item>
-        <item quantity="few">%1$d сайта</item>
-        <item quantity="many">%1$d сайтов</item>
-        <item quantity="other">%1$d сайта</item>
-    </plurals>
     <string name="settings_advanced">Дополнительно</string>
     <string name="settings_sandbox">Файлы и среда вычислений</string>
     <string name="settings_developer">Для разработчиков</string>

@@ -26,11 +26,6 @@
     <string name="settings_phone_ops">Phone control</string>
     <string name="settings_during_work">Task running</string>
     <string name="settings_saved_data">Saved data</string>
-    <string name="settings_web_logins">Website sign-ins</string>
-    <plurals name="settings_count_sites">
-        <item quantity="one">%1$d site</item>
-        <item quantity="other">%1$d sites</item>
-    </plurals>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_sandbox">Files &amp; computing environment</string>
     <string name="settings_developer">Developer options</string>

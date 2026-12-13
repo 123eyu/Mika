@@ -16,7 +16,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.core.learn.memory.MemoryItem
 import com.wangzan101.mika.core.learn.memory.MemoryKind
 import com.wangzan101.mika.core.learn.memory.MemoryPersistence
@@ -24,7 +23,6 @@ import com.wangzan101.mika.core.learn.memory.MemorySource
 import com.wangzan101.mika.core.learn.memory.MemoryStatus
 import com.wangzan101.mika.core.learn.memory.MemoryStore
 import com.wangzan101.mika.skills.PersonalSkillFiles
-import com.wangzan101.mika.settings.MemorySettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,7 +31,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 import com.wangzan101.mika.settings.ui.models.use
 
 @RunWith(AndroidJUnit4::class)
@@ -48,16 +45,14 @@ class MemoryScreenTest {
     }, System::currentTimeMillis, { java.util.UUID.randomUUID().toString() })
 
     private fun vm(skills: PersonalSkillFiles? = null): MemoryViewModel {
-        val dir = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
-        return MemoryViewModel(store, MemorySettings(File(dir, "memory-screen-test.json").apply { delete() }), skills,
-            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+        return MemoryViewModel(store, skills, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
     }
 
     /** 记忆页。 */
-    private fun show(opened: MutableList<String>? = null) {
+    private fun show() {
         val vm = vm()
         compose.setContent {
-            MemoryScreen(vm, onBack = {}, webSitesCount = opened?.let { 3 }, onOpenWebSites = { opened?.add("web") })
+            MemoryScreen(vm, onBack = {})
         }
     }
 
@@ -100,7 +95,6 @@ class MemoryScreenTest {
         // 页面上不另弹提示:原因只在框里出现一次
         compose.onNodeWithTag("memory-problem").assertExists()
         compose.onNodeWithTag("memory-content").assertTextContains("字".repeat(205))
-        compose.onNodeWithTag("memory-keywords").performTextInput("家")
         assertTrue(store.items.value.isEmpty())
         // 删到 200 字以内再存:存进去、框关掉
         compose.onNodeWithTag("memory-content").performTextClearance()
@@ -108,7 +102,7 @@ class MemoryScreenTest {
         compose.onNodeWithTag("memory-save").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("memory-content").assertDoesNotExist()
-        assertEquals(listOf("家"), store.items.value.single().keywords)
+        assertEquals("用户住在张江", store.items.value.single().content)
     }
 
     /** 空白存不进去:框还开着、字不丢、原内容不动;用户自己手写的照存,不按敏感词拦。 */
@@ -153,20 +147,14 @@ class MemoryScreenTest {
         }
     }
 
-    /** 网站登录从记忆页进。 */
-    @Test fun memoryPageOpensWebsiteSignIns() {
-        val opened = mutableListOf<String>()
-        show(opened)
-        compose.onNodeWithText("网站登录").performScrollTo().performClick()
-        assertEquals(listOf("web"), opened)
-    }
-
-    /** 「清除记忆」的第一道确认要写清删掉哪几类、技能不动,第二道只说不能恢复。 */
-    @Test fun clearMemoryConfirmDisclosesWhatItDeletes() {
+    /** 记忆页只有三类记忆和手写一条:没有开关、全部清除、办过的任务、通知入口、网站登录;手写一条不填检索词。 */
+    @Test fun memoryPageHasOnlyMemoriesAndAdd() {
         show()
-        compose.onNodeWithText("清除记忆").performScrollTo().performClick()
-        compose.onNodeWithText("「关于你」「偏好」里的内容、做法和办过的任务都会删掉，技能不动。").assertExists()
-        compose.onNodeWithTag("confirm-clear").performClick()
-        compose.onNodeWithText("清除后不能恢复。").assertExists()
+        listOf("使用记忆", "自动记住我说过的事", "让 Mika 自己归纳着记", "记住办过的任务", "清除记忆", "办过的任务", "从通知里认识的", "网站登录").forEach {
+            compose.onAllNodesWithText(it).assertCountEquals(0)
+        }
+        compose.onNodeWithText("手写一条").performClick()
+        compose.onNodeWithTag("memory-content").assertExists()
+        compose.onNodeWithTag("memory-keywords").assertDoesNotExist()
     }
 }

@@ -2,10 +2,8 @@ package com.wangzan101.mika.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
 import com.wangzan101.mika.MikaApp
-import com.wangzan101.mika.i18n.ClockFormat
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.i18n.trPlural
 import androidx.compose.ui.res.stringResource
 import com.wangzan101.mika.ui.components.keepsKeyboard
 import com.wangzan101.mika.ui.components.KeyboardDismissArea
@@ -37,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
 import com.wangzan101.mika.core.learn.memory.MemoryKind
 import com.wangzan101.mika.core.learn.memory.MemoryStore
-import com.wangzan101.mika.core.learn.memory.TaskMemory
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.ui.components.ActionSheet
 import com.wangzan101.mika.ui.components.BarIconButton
@@ -46,8 +43,6 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.MikaSwitch
-import com.wangzan101.mika.ui.components.RowChevron
-import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.SearchField
 import com.wangzan101.mika.ui.components.SegmentedControl
 import com.wangzan101.mika.ui.components.SheetAction
@@ -59,12 +54,9 @@ import com.wangzan101.mika.ui.theme.MikaType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.wangzan101.mika.browser.ui.WebSitesState
-import com.wangzan101.mika.settings.ui.WebSitesScreen
 import com.wangzan101.mika.skills.ui.SkillImportRequest
 import com.wangzan101.mika.skills.ui.SkillImportScreen
 import com.wangzan101.mika.skills.ui.SkillsSection
-import com.wangzan101.mika.proactive.ProactiveLearnScreen
 
 
 /** 记忆页按类别分组的顺序和小标题:关于你、偏好。做法是「怎么做一件事」,在技能页。 */
@@ -72,7 +64,6 @@ import com.wangzan101.mika.proactive.ProactiveLearnScreen
 private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences),
     MemoryKind.procedure to tr(R.string.memory_procedures))
 
-private enum class MemoryDataPage { Home, WebSites, Learned }
 
 /** 记忆页、技能页的 VM 只在这里构造(两页共用)。记忆和个人技能的首次加载会读盘解密。 */
 @Composable
@@ -83,13 +74,11 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
         value = withContext(Dispatchers.IO) {
             val bundled = GuideCatalog.loadBundled()
             MemoryViewModel(
-                runtime.store(), runtime.settings(), runtime.skills(), scope, runtime.file().brokenNotice,
-                wipe = { runtime.scope.launch(Dispatchers.IO) { runtime.wipeMemory() } },
+                runtime.store(), runtime.skills(), scope, runtime.file().brokenNotice,
                 onForgotten = { id -> runtime.scope.launch(Dispatchers.IO) { runtime.stripMemory(setOf(id)) } },
                 runnableScripts = bundled.runnableScripts(),
                 builtinSkillNames = bundled.items.map { it.name }.toSet(),
                 onSkillRetired = { app.teach.forget(it) },
-                taskMemory = runtime.taskMemory(),
             )
         }
     }
@@ -98,54 +87,29 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
 /** 设置里的两页:记忆(Mika 知道你什么)、技能(Mika 会做什么)。同一个 VM,各看各的部分。 */
 enum class MemoryPart { Memory, Skills }
 
-/**
- * 记忆或技能页,外加从记忆页进的下一层:网站登录、从通知里认识的(即读取通知的「Mika 知道了什么」)。
- */
+/** 记忆页或技能页。 */
 @Composable
 fun MemoryDataScreen(
     vm: MemoryViewModel,
-    webSites: WebSitesState,
     onBack: () -> Unit,
     part: MemoryPart = MemoryPart.Memory,
     importRequest: SkillImportRequest? = null,
 ) {
-    var page by rememberSaveable { mutableStateOf(MemoryDataPage.Home) }
-    val toHome = { page = MemoryDataPage.Home }
-    if (page != MemoryDataPage.Home) BackHandler(onBack = toHome)
-    when (page) {
-        MemoryDataPage.Home -> when (part) {
-            MemoryPart.Memory -> MemoryScreen(
-                vm, onBack,
-                webSitesCount = webSites.sites.size, onOpenWebSites = { page = MemoryDataPage.WebSites },
-                onOpenLearned = { page = MemoryDataPage.Learned },
-            )
-            MemoryPart.Skills -> SkillsScreen(vm, onBack, importRequest = importRequest)
-        }
-        MemoryDataPage.WebSites -> WebSitesScreen(webSites, onBack = toHome)
-        MemoryDataPage.Learned -> ProactiveLearnScreen(onBack = toHome)
+    when (part) {
+        MemoryPart.Memory -> MemoryScreen(vm, onBack)
+        MemoryPart.Skills -> SkillsScreen(vm, onBack, importRequest = importRequest)
     }
 }
 
 /**
- * 设置 › 数据与隐私 › 记忆:Mika 知道你什么。关于你、偏好、从通知里认识的、办过的任务、网站登录;记忆的四个开关;
- * 「清除记忆」只清这一页的东西(关于你、偏好、办过的任务),技能和做法不动。
+ * 设置 › 数据与隐私 › 记忆:Mika 记住的你。关于你、偏好、做法,最后一行手写一条;点一条改一改、置顶、删除。
+ * 没有开关、没有全部清除;办过的任务是 Mika 自己查的,不在这里列。
  */
 @Composable
-fun MemoryScreen(
-    vm: MemoryViewModel,
-    onBack: () -> Unit,
-    webSitesCount: Int? = null,
-    onOpenWebSites: () -> Unit = {},
-    onOpenLearned: () -> Unit = {},
-) {
+fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val ui by vm.ui.collectAsState()
     var searching by rememberSaveable { mutableStateOf(false) }
-    val proactive = (LocalContext.current.applicationContext as MikaApp).proactive
-    val readingNotices by proactive.enabled.collectAsState()
-    val topics by proactive.learnTopics.collectAsState()
-    val contacts by proactive.learnContactsView.collectAsState()
-
     SubPage(
         stringResource(R.string.memory_memory), onBack,
         right = { BarIconButton(MikaIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search("") }) },
@@ -156,51 +120,9 @@ fun MemoryScreen(
         if (searching || ui.query.isNotEmpty()) {
             SearchField(ui.query, vm::search, stringResource(R.string.search), Modifier.testTag("memory-search"))
         }
-        MemoryEntries(vm, ui, MEMORY_KINDS) {
-            // 读取通知学到的话题和联系人也是 Mika 知道你的事:开着读取通知、或已经学到过才出现
-            if (readingNotices || topics.isNotEmpty() || contacts.contacts.isNotEmpty()) {
-                GroupLabel(stringResource(R.string.memory_from_notices))
-                GroupCard {
-                    ListRow(
-                        MikaIcons.Ripple, stringResource(R.string.memory_from_notices_row),
-                        stringResource(R.string.proactive_known_sub, topics.size, contacts.contacts.size),
-                        first = true, onClick = onOpenLearned, modifier = Modifier.testTag("memory-from-notices"),
-                    ) { RowChevron() }
-                }
-            }
-        }
-        TaskMemoriesSection(vm)
-        webSitesCount?.let {
-            GroupLabel(stringResource(R.string.memory_your_accounts))
-            GroupCard {
-                ListRow(MikaIcons.Globe, stringResource(R.string.settings_web_logins), first = true, onClick = onOpenWebSites) {
-                    RowValue(trPlural(R.plurals.settings_count_sites, it))
-                    RowChevron()
-                }
-            }
-        }
-        GroupLabel(stringResource(R.string.memory_switches))
-        GroupCard {
-            SwitchRow(stringResource(R.string.memory_use), stringResource(R.string.memory_use_sub), ui.switches.useMemory, first = true) { on -> vm.setSwitches { it.copy(useMemory = on) } }
-            SwitchRow(stringResource(R.string.memory_auto), stringResource(R.string.memory_auto_sub), ui.switches.autoRemember) { on -> vm.setSwitches { it.copy(autoRemember = on) } }
-            SwitchRow(stringResource(R.string.memory_infer), stringResource(R.string.memory_infer_sub), ui.switches.inferMemories) { on -> vm.setSwitches { it.copy(inferMemories = on) } }
-            SwitchRow(stringResource(R.string.memory_tasks), stringResource(R.string.memory_tasks_sub), ui.switches.rememberTasks) { on -> vm.setSwitches { it.copy(rememberTasks = on) } }
-        }
-        GroupCard(Modifier.padding(top = 12.dp)) {
-            ListRow(MikaIcons.Close, stringResource(R.string.memory_clear), first = true, titleColor = MikaTheme.colors.bad, tone = TileTone.Bad, onClick = vm::requestClear)
-        }
+        MemoryEntries(vm, ui, MEMORY_KINDS)
     }
-
     MemoryMessage(vm, ui.message)
-    if (ui.clearStage > 0) {
-        MikaDialog(
-            onDismissRequest = vm::cancelClear,
-            title = { Text(if (ui.clearStage == 1) stringResource(R.string.memory_clear_q) else stringResource(R.string.memory_clear_sure)) },
-            text = { Text(if (ui.clearStage == 1) stringResource(R.string.memory_clear_body) else stringResource(R.string.memory_clear_final)) },
-            confirmButton = { TextButton(vm::confirmClear, Modifier.testTag("confirm-clear")) { Text(if (ui.clearStage == 1) stringResource(R.string.chat_continue) else stringResource(R.string.memory_clear)) } },
-            dismissButton = { TextButton(vm::cancelClear) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 /**
@@ -228,37 +150,9 @@ fun SkillsScreen(
     MemoryMessage(vm, ui.message)
 }
 
-/** 跨会话任务摘要(任务结束自动记的):看得见、删得掉。没有就不占地方。 */
-@Composable
-private fun TaskMemoriesSection(vm: MemoryViewModel) {
-    val tasks by vm.tasks.collectAsState()
-    if (tasks.isEmpty()) return
-    var acting by remember { mutableStateOf<TaskMemory?>(null) }
-    GroupLabel(stringResource(R.string.memory_tasks_title))
-    GroupCard {
-        tasks.forEachIndexed { i, t ->
-            val subtitle = listOfNotNull(
-                // 和上面「你在 12 月 12 日说」一样写月日,后面跟钟点
-                java.text.SimpleDateFormat(tr(R.string.date_pattern_md), com.wangzan101.mika.i18n.uiLocale()).format(java.util.Date(t.createdAt)) + " " + ClockFormat.clock(t.createdAt),
-                t.conclusion.takeIf { it.isNotBlank() },
-            ).joinToString(" · ")
-            ListRow(null, t.goal, subtitle, first = i == 0, onClick = { acting = t })
-        }
-    }
-    acting?.let { t ->
-        ActionSheet(
-            t.goal,
-            listOf(SheetAction(stringResource(R.string.confirm_delete), destructive = true) { vm.deleteTask(t.id); acting = null }),
-            onDismiss = { acting = null },
-        )
-    }
-}
-
 @Composable
 internal fun MemoryEntries(
     vm: MemoryViewModel, ui: MemoryUi, kinds: List<Pair<MemoryKind, String>>, allowAdd: Boolean = true, showEmpty: Boolean = true,
-    /** 分类各组之后、「手写一条」之前插进来的内容(记忆页的「从通知里认识的」)。 */
-    beforeAdd: @Composable () -> Unit = {},
 ) {
     var editing by remember { mutableStateOf<Row?>(null) }
     var acting by remember { mutableStateOf<Row?>(null) }
@@ -280,7 +174,6 @@ internal fun MemoryEntries(
             }
         }
     }
-    beforeAdd()
     if (allowAdd) {
         // 空组名会留一大段空白,这里只隔一张卡片的距离
         GroupCard(Modifier.padding(top = 8.dp)) {
@@ -300,10 +193,11 @@ internal fun MemoryEntries(
         )
     }
     editing?.let { r ->
-        EditDialog(stringResource(R.string.edit_it), r.content, r.keywords, onDismiss = { editing = null }) { content, keywords, kind -> vm.save(r.id, kind, content, keywords) }
+        // 检索词不给用户填:改一改时原有的照旧留着
+        EditDialog(stringResource(R.string.edit_it), r.content, onDismiss = { editing = null }) { content, kind -> vm.save(r.id, kind, content, r.keywords) }
     }
     if (adding) {
-        EditDialog(stringResource(R.string.memory_add), "", emptyList(), onDismiss = { adding = false }, kinds = kinds) { content, keywords, kind -> vm.save(null, kind, content, keywords) }
+        EditDialog(stringResource(R.string.memory_add), "", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
     }
 }
 
@@ -341,13 +235,12 @@ internal fun Link(text: String, onClick: () -> Unit) {
  */
 @Composable
 private fun EditDialog(
-    title: String, content: String, keywords: List<String>, onDismiss: () -> Unit,
+    title: String, content: String, onDismiss: () -> Unit,
     /** 手写新增时可选的类别;只有一种或没给时不显示选择。 */
-    kinds: List<Pair<MemoryKind, String>> = emptyList(), onSave: (String, List<String>, MemoryKind) -> String?,
+    kinds: List<Pair<MemoryKind, String>> = emptyList(), onSave: (String, MemoryKind) -> String?,
 ) {
     var kind by remember { mutableIntStateOf(0) }
     var text by remember { mutableStateOf(content) }
-    var words by remember { mutableStateOf(keywords.joinToString(" ")) }
     var problem by remember { mutableStateOf<String?>(null) }
     val length = MemoryStore.storedLength(text)
     val overLength = length > MemoryStore.MAX_CONTENT
@@ -365,15 +258,14 @@ private fun EditDialog(
                         Text(stringResource(R.string.memory_length, length, MemoryStore.MAX_CONTENT), Modifier.testTag("memory-length"))
                     },
                 )
-                MikaTextField(words, { words = it; problem = null }, Modifier.fillMaxWidth().padding(top = 8.dp).keepsKeyboard().testTag("memory-keywords"), label = { Text(stringResource(R.string.memory_keywords)) })
                 problem?.let { Text(it, Modifier.padding(top = 6.dp).testTag("memory-problem"), style = MikaType.Hint, color = MikaTheme.colors.bad) }
             } }
         },
         confirmButton = {
             TextButton({
-                val reason = onSave(text, words.split(Regex("\\s+")).filter { it.isNotBlank() }, kinds.getOrNull(kind)?.first ?: MemoryKind.fact)
+                val reason = onSave(text, kinds.getOrNull(kind)?.first ?: MemoryKind.fact)
                 problem = reason
-                // 存进去了才关框;存不进去框留着,原因写在框里,打的字和检索词都不动
+                // 存进去了才关框;存不进去框留着,原因写在框里,打的字不动
                 if (reason == null) onDismiss()
             }, Modifier.testTag("memory-save")) { Text(stringResource(R.string.save)) }
         },

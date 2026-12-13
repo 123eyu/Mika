@@ -13,10 +13,6 @@
     <string name="settings_phone_ops">手機操作</string>
     <string name="settings_during_work">任務運行</string>
     <string name="settings_saved_data">儲存的資料</string>
-    <string name="settings_web_logins">網站登入</string>
-    <plurals name="settings_count_sites">
-        <item quantity="other">%1$d 個</item>
-    </plurals>
     <string name="settings_advanced">進階</string>
     <string name="settings_sandbox">檔案與計算環境</string>
     <string name="settings_developer">開發人員選項</string>

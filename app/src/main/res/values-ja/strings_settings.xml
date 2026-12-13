@@ -13,10 +13,6 @@
     <string name="settings_phone_ops">スマホの操作</string>
     <string name="settings_during_work">タスクの実行</string>
     <string name="settings_saved_data">保存したデータ</string>
-    <string name="settings_web_logins">ウェブサイトのログイン</string>
-    <plurals name="settings_count_sites">
-        <item quantity="other">%1$d サイト</item>
-    </plurals>
     <string name="settings_advanced">詳細設定</string>
     <string name="settings_sandbox">ファイルと計算環境</string>
     <string name="settings_developer">開発者向けオプション</string>

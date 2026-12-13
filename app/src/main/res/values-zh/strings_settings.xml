@@ -13,10 +13,6 @@
     <string name="settings_phone_ops">手机操作</string>
     <string name="settings_during_work">任务运行</string>
     <string name="settings_saved_data">保存的数据</string>
-    <string name="settings_web_logins">网站登录</string>
-    <plurals name="settings_count_sites">
-        <item quantity="other">%1$d 个</item>
-    </plurals>
     <string name="settings_advanced">高级</string>
     <string name="settings_sandbox">文件与计算环境</string>
     <string name="settings_developer">开发者选项</string>
