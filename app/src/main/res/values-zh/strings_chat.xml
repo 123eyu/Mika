@@ -332,4 +332,5 @@
     <string name="recommendations_edit_list">编辑</string>
     <string name="drawer_nav_drag_hint">长按拖动排序</string>
     <string name="drawer_update">更新</string>
+    <string name="plus_no_attach">这台手机不能发图片和文件（Mika 处理文件的运行环境只支持 64 位 ARM 手机）。</string>
 </resources>

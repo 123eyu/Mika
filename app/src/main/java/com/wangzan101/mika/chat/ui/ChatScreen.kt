@@ -560,11 +560,12 @@ fun ChatScreen(
             },
             onEditQueued = { id -> vm.editQueued(id)?.let { editRequest++ } },
             onStartQueued = vm::startQueued,
-            onPlus = if (ui.attachEnabled) ({
+            // 「+」所有手机都有:不支持运行环境时面板里只是没有附图片和文件那几项
+            onPlus = {
                 focusManager.clearFocus()
                 keyboardController?.hide()
                 showPlus = true
-            }) else null,
+            },
             // 接了前台时随时能加附件;没接前台时附件跟着一件直接开跑的任务走,这条会话自己在跑任务时加不了(见 [ChatSession.canAttach])
             attachBlocked = ui.attachEnabled && !ui.importing && vm.deskFor(ui.conversationId) == null && ui.composer != ComposerMode.Idle,
             attachments = ui.attachments,
@@ -635,6 +636,7 @@ fun ChatScreen(
         if (showPlus) {
             ChatPlusSheet(
                 selected = ui.attachments,
+                canAttach = ui.attachEnabled,
                 mainModel = ui.mainModel,
                 onMainModel = { showPlus = false; showMainModel = true },
                 onThinking = { showPlus = false; showThinking = true },

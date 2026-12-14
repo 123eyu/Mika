@@ -347,4 +347,5 @@
     <string name="recommendations_edit_list">Edit</string>
     <string name="drawer_nav_drag_hint">Long-press to reorder</string>
     <string name="drawer_update">Update</string>
+    <string name="plus_no_attach">This phone can\'t send photos or files: the runtime Mika uses for files only supports 64-bit ARM phones.</string>
 </resources>
