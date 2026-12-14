@@ -43,7 +43,6 @@ class SettingsNavigationTest {
 
         assertEquals(SettingsPage.DuringWork, SettingsPage.AppPace.parent())
         assertEquals(SettingsPage.Capsule, SettingsPage.CapsuleEntries.parent())
-        assertEquals(SettingsPage.Recommendations, SettingsPage.Checklists.parent())
 
         for (page in listOf(
             SettingsPage.Sandbox, SettingsPage.Plugins,

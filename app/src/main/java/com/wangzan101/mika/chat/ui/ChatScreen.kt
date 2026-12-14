@@ -62,8 +62,6 @@ import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.frontdesk.DeskTaskPhase
 import com.wangzan101.mika.core.frontdesk.DeskTaskView
-import com.wangzan101.mika.chat.ChecklistSource
-import com.wangzan101.mika.chat.SavedChecklistStore
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.RecommendedTask
 import com.wangzan101.mika.settings.TaskTemplate
@@ -93,7 +91,6 @@ import com.wangzan101.mika.files.ui.DeviceFileBrowser
 import com.wangzan101.mika.settings.ui.PhoneSetupLine
 import com.wangzan101.mika.settings.ui.StatusCopy
 import com.wangzan101.mika.task.ui.RecommendedTaskDialog
-import com.wangzan101.mika.task.ui.SavedChecklistsScreen
 import com.wangzan101.mika.task.ui.TaskFillDialog
 import com.wangzan101.mika.ui.LocalAdaptiveLayout
 import com.wangzan101.mika.voice.ui.voiceDim
@@ -140,7 +137,6 @@ fun ChatScreen(
     onOpenTeach: (String) -> Unit = {},
     /** 首页推荐任务。不传时用本机保存的那一份;测试传入单独的存储,避免改到用户的数据。 */
     recommendations: RecommendedTaskStore? = null,
-    checklists: SavedChecklistStore? = null,
     /** 人格选择器里的「管理人格」:打开设置里的人格页。 */
     onOpenPersonas: () -> Unit = {},
     /** 输入栏的听筒按钮:进语音通话;为 null 时不显示(正常常驻,不可用时进门禁页引导)。 */
@@ -150,7 +146,6 @@ fun ChatScreen(
     /** 右上角 ⋯ 里的「通话设置」。 */
     openCallSettings: () -> Unit = {},
 ) {
-    val checklistStore = checklists ?: (LocalContext.current.applicationContext as? MikaApp)?.savedChecklists
     val recommendationStore = recommendations
         ?: (LocalContext.current.applicationContext as? MikaApp)?.recommendedTasks
     val appContext = LocalContext.current.applicationContext
@@ -222,9 +217,6 @@ fun ChatScreen(
     var showRecords by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showTasks by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showExport by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
-    var showChecklists by remember(ui.conversationId) { mutableStateOf(false) }
-    var checklistIncoming by remember(ui.conversationId) { mutableStateOf<ChecklistSource?>(null) }
-    var pendingChecklistDraft by remember(ui.conversationId) { mutableStateOf<String?>(null) }
     // 面板开着时选照片会把首页的草稿提升成对话(id 从 null 变成新值),所以不跟对话 id 绑;换对话时用户本来就会先关掉
     var showPlus by rememberSaveable { mutableStateOf(false) }
     var showMainModel by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
@@ -414,8 +406,6 @@ fun ChatScreen(
         if (ui.pendingSharedDraft != null || ui.sharedDraft != null) {
             pendingExample = null
             fillTaskPrompt = null
-            pendingChecklistDraft = null
-            showChecklists = false
             if (menu != null) {
                 lift.snapTo(0f)
                 menu = null
@@ -674,7 +664,6 @@ fun ChatScreen(
                     showPlus = false
                     onOpenTeach(vm.ui.value.input.trim())
                 }) else null,
-                onChecklists = { showPlus = false; showChecklists = true },
                 tasks = recommendedTasks,
                 onPickTask = { showPlus = false; pickTask(it) },
                 onPickSkill = { skill ->
@@ -773,12 +762,6 @@ fun ChatScreen(
                 m, progress = { lift.value },
                 onSaveTask = if (recommendationStore != null && m.from == QuoteMessage.From.You && m.text.isNotBlank()) ({
                     closeMenu { saveTaskPrompt = m.text }
-                }) else null,
-                onSaveChecklist = if (checklistStore != null && m.from == QuoteMessage.From.Mika && m.text.isNotBlank() && ui.conversationId != null) ({
-                    closeMenu {
-                        checklistIncoming = ChecklistSource(ui.conversationId!!, m.key, m.text)
-                        showChecklists = true
-                    }
                 }) else null,
                 onCopy = { closeMenu { copyMessage(context, m.text) } },
                 onQuote = { closeMenu { vm.quote(m.from, m.text) } },
@@ -907,30 +890,6 @@ fun ChatScreen(
         )
     }
 
-    if (showChecklists && checklistStore != null) androidx.compose.ui.window.Dialog(
-        onDismissRequest = { showChecklists = false; checklistIncoming = null },
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
-            SavedChecklistsScreen(checklistStore, incoming = checklistIncoming,
-                onBack = { showChecklists = false; checklistIncoming = null },
-                onUseDraft = { text ->
-                    showChecklists = false; checklistIncoming = null
-                    if (vm.ui.value.input.isEmpty()) vm.input(text) else pendingChecklistDraft = text
-                })
-        }
-    }
-    pendingChecklistDraft?.let { text ->
-        MikaDialog(
-            onDismissRequest = { pendingChecklistDraft = null },
-            title = { Text(stringResource(R.string.chat_example_replace_title)) },
-            text = { Text(stringResource(R.string.share_draft_replace_body)) },
-            confirmButton = { TextButton({ vm.input(text); pendingChecklistDraft = null }, Modifier.testTag("checklist-replace-draft")) {
-                Text(stringResource(R.string.chat_example_replace_action))
-            } },
-            dismissButton = { TextButton({ pendingChecklistDraft = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
     saveTaskPrompt?.let { prompt ->
         recommendationStore?.let { store ->
             RecommendedTaskDialog(store, initial = null, onDismiss = { saveTaskPrompt = null }, seedPrompt = prompt)

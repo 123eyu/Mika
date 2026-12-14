@@ -112,7 +112,6 @@ internal fun ChatPlusSheet(
     onPaste: () -> Unit,
     /** 只有空着的时候才能开始示范;任务在跑时为 null,这一行不出现。 */
     onTeach: (() -> Unit)?,
-    onChecklists: () -> Unit,
     tasks: List<RecommendedTask>,
     onPickTask: (RecommendedTask) -> Unit,
     onPickSkill: (PlusSkill) -> Unit,
@@ -228,7 +227,6 @@ internal fun ChatPlusSheet(
                     PlusView.Tasks -> PlusReusePage(
                         tasks = tasks,
                         onPick = onPickTask,
-                        onChecklists = onChecklists,
                         onBack = { view = PlusView.Main },
                     )
                 }
@@ -434,12 +432,11 @@ private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit
     }
 }
 
-/** 「常用任务」的二级页:上面是常用任务(点一条填进输入框,不自动发),最下面一行去已存清单。 */
+/** 「常用任务」的二级页:常用任务列表,点一条填进输入框,不自动发。 */
 @Composable
 private fun PlusReusePage(
     tasks: List<RecommendedTask>,
     onPick: (RecommendedTask) -> Unit,
-    onChecklists: () -> Unit,
     onBack: () -> Unit,
 ) {
     val c = MikaTheme.colors
@@ -457,10 +454,6 @@ private fun PlusReusePage(
                     PlusRow(MikaIcons.Star, task.title, com.wangzan101.mika.task.ui.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
                 }
             }
-        }
-        Spacer(Modifier.height(16.dp))
-        MikaCard {
-            PlusRow(MikaIcons.ListChecks, stringResource(R.string.checklists_title), stringResource(R.string.checklists_sub), first = true, onClick = onChecklists, trailing = { RowChevron() })
         }
         Spacer(Modifier.height(16.dp))
     }

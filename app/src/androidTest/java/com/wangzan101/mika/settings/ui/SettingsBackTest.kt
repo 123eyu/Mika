@@ -57,17 +57,6 @@ class SettingsBackTest {
         compose.onNodeWithText("高级").assertIsDisplayed()
     }
 
-    @Test
-    fun checklistsBackReturnsToRecommendations() {
-        // 常用任务在侧栏,点了直接打开设置里的常用任务页;已存清单在页底,没有流程
-        settings(openPage = SettingsPage.Recommendations)
-        compose.onNodeWithText("流程").assertDoesNotExist()
-
-        open("已存清单")
-        Espresso.pressBack()
-        compose.onNodeWithText("添加常用任务").assertIsDisplayed()
-    }
-
     private class TrivialCipher : KeyCipher {
         override fun encrypt(plain: ByteArray) = plain
         override fun decrypt(data: ByteArray) = data

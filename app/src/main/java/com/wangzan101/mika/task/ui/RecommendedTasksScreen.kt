@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -66,7 +65,7 @@ import com.wangzan101.mika.chat.ui.ChatCopy
 
 /** 常用任务共用首页的本地列表；设置入口编辑，聊天入口选取并填入输入框。 */
 @Composable
-fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onPick: ((RecommendedTask) -> Unit)? = null, onOpenChecklists: (() -> Unit)? = null) {
+fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onPick: ((RecommendedTask) -> Unit)? = null) {
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     remember(store) {
         store.apply { ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(appContext) }) }
@@ -159,13 +158,6 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onPi
                 }
             }
             reorderError?.let { FooterNote(recommendationError(it), color = c.bad) }
-        }
-        // 已存清单(存下来的回复)不是常用任务,放在页底一行
-        onOpenChecklists?.let { open ->
-            Spacer(Modifier.height(12.dp))
-            GroupCard {
-                ListRow(MikaIcons.ListChecks, stringResource(R.string.checklists_title), stringResource(R.string.checklists_sub), first = true, onClick = open) { RowChevron() }
-            }
         }
     }
 

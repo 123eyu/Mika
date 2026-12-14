@@ -101,7 +101,6 @@ import com.wangzan101.mika.settings.ui.models.edit
 import com.wangzan101.mika.settings.ui.models.refresh
 import com.wangzan101.mika.task.ui.RecommendedTasksScreen
 import com.wangzan101.mika.task.ui.RunStatsScreen
-import com.wangzan101.mika.task.ui.SavedChecklistsScreen
 import com.wangzan101.mika.ui.openInBrowser
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.memory.ui.MemorySummary
@@ -189,7 +188,6 @@ fun SettingsScreen(
 
     val context = LocalContext.current
     val recommendedTasks = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).recommendedTasks }
-    val savedChecklists = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).savedChecklists }
     val shellManager = remember { com.wangzan101.mika.cap.phone.PhoneServices.of(context).shellManager }
     val root = remember { shellManager.root }
     val rootState by root.state.collectAsState()
@@ -417,9 +415,7 @@ fun SettingsScreen(
         )
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
-        SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back,
-            onOpenChecklists = { page = SettingsPage.Checklists })
-        SettingsPage.Checklists -> SavedChecklistsScreen(savedChecklists, onBack = back)
+        SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back)
         SettingsPage.Capsule -> CapsuleScreen(
             capsuleMode, onMode = {
                 flags.setCapsuleMode(it)
