@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">Tugas yang tersimpan tidak dapat dibaca, jadi belum dapat diubah.</string>
     <string name="recommendations_reset">Hapus dan mulai lagi</string>
     <string name="recommendations_reset_body">File yang tidak terbaca akan diganti dengan daftar kosong.</string>
-    <string name="recommendations_footer">Di chat baru, ketuk tugas untuk memasukkan prompt ke kolom input. Prompt tidak terkirim otomatis.</string>
+    <string name="recommendations_footer">Ketuk tugas untuk membuka obrolan baru dengan tugas itu di kolom input; kirim saat siap. Untuk mengubah, menghapus, atau mengurutkan, ketuk Edit.</string>
     <string name="share_draft_replace_body">Konten yang dibagikan akan mengganti draf saat ini.</string>
     <string name="chat_working_on">Bekerja di %1$s</string>
     <string name="chat_working">Bekerja</string>

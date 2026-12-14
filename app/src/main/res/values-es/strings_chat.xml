@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">No se pudieron leer las tareas guardadas, así que aún no se pueden cambiar.</string>
     <string name="recommendations_reset">Borrar y empezar de nuevo</string>
     <string name="recommendations_reset_body">El archivo ilegible se reemplazará por una lista vacía.</string>
-    <string name="recommendations_footer">En un chat nuevo, toca una tarea para poner su prompt en el campo de texto. No se envía automáticamente.</string>
+    <string name="recommendations_footer">Toca una tarea para abrir un chat nuevo con ella en el cuadro de texto; la envías cuando quieras. Para cambiar, borrar u ordenar, toca Editar.</string>
     <string name="share_draft_replace_body">El contenido compartido reemplazará el borrador actual.</string>
     <string name="chat_working_on">Trabajando en %1$s</string>
     <string name="chat_working">Trabajando</string>

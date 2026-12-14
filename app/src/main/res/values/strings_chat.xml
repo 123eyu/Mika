@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">Saved saved tasks could not be read, so they cannot be changed yet.</string>
     <string name="recommendations_reset">Clear and start over</string>
     <string name="recommendations_reset_body">The unreadable file will be replaced with an empty list.</string>
-    <string name="recommendations_footer">On a new chat, tap a task to put its prompt in the input. It is not sent automatically.</string>
+    <string name="recommendations_footer">Tap a task to start a new chat with it in the input; you send it when ready. To change, delete or reorder, tap Edit.</string>
     <string name="share_draft_replace_body">This shared content will replace your current draft.</string>
     <string name="chat_working_on">Working in %1$s</string>
     <string name="chat_working">Working</string>

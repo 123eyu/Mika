@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">تعذرت قراءة المهام المحفوظة، لذا لا يمكن تعديلها الآن.</string>
     <string name="recommendations_reset">مسح والبدء من جديد</string>
     <string name="recommendations_reset_body">سيُستبدل الملف غير المقروء بقائمة فارغة.</string>
-    <string name="recommendations_footer">في محادثة جديدة، اضغط مهمة لوضع نصها في حقل الإدخال. لن يُرسل تلقائيًا.</string>
+    <string name="recommendations_footer">اضغط على مهمة لفتح محادثة جديدة وهي في خانة الكتابة، ثم أرسلها عندما تكون جاهزًا. للتعديل أو الحذف أو إعادة الترتيب، اضغط «تعديل».</string>
     <string name="share_draft_replace_body">سيستبدل المحتوى المشارَك المسودة الحالية.</string>
     <string name="chat_working_on">جارٍ العمل على %1$s</string>
     <string name="chat_working">جارٍ العمل</string>

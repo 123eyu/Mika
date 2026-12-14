@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">Không đọc được các tác vụ đã lưu, nên chưa thể thay đổi chúng.</string>
     <string name="recommendations_reset">Xóa sạch và bắt đầu lại</string>
     <string name="recommendations_reset_body">Tệp không đọc được sẽ được thay bằng danh sách trống.</string>
-    <string name="recommendations_footer">Trong cuộc trò chuyện mới, nhấn vào một tác vụ để đưa prompt của nó vào ô nhập. Nó không được gửi tự động.</string>
+    <string name="recommendations_footer">Chạm một tác vụ để mở cuộc trò chuyện mới với nội dung trong ô nhập; bạn xem rồi gửi. Muốn sửa, xóa hay đổi thứ tự, chạm Chỉnh sửa.</string>
     <string name="share_draft_replace_body">Nội dung được chia sẻ này sẽ thay thế bản nháp hiện tại của bạn.</string>
     <string name="chat_working_on">Đang làm việc trong %1$s</string>
     <string name="chat_working">Đang làm việc</string>

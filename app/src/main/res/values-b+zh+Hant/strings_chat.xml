@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">沒能讀取已儲存的常用任務，暫時不能修改。</string>
     <string name="recommendations_reset">清空並重新開始</string>
     <string name="recommendations_reset_body">讀不出來的檔案會被一份空清單取代。</string>
-    <string name="recommendations_footer">在新對話首頁點一條任務，會把提示詞填進輸入框，不會自動送出。</string>
+    <string name="recommendations_footer">點一條，開一個新對話、把它填進輸入框，你看過再送出。要修改、刪除、調整順序，點右上「編輯」。</string>
     <string name="share_draft_replace_body">分享的內容會取代目前草稿。</string>
     <string name="chat_working_on">正在操作%1$s</string>
     <string name="chat_working">正在處理</string>

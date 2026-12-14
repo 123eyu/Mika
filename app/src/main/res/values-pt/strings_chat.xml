@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">Não foi possível ler as tarefas salvas, então elas ainda não podem ser alteradas.</string>
     <string name="recommendations_reset">Limpar e começar de novo</string>
     <string name="recommendations_reset_body">O arquivo ilegível será substituído por uma lista vazia.</string>
-    <string name="recommendations_footer">Em um chat novo, toque em uma tarefa para colocar o prompt no campo de texto. Ela não é enviada automaticamente.</string>
+    <string name="recommendations_footer">Toque numa tarefa para abrir uma conversa nova com ela no campo de texto; você envia quando quiser. Para alterar, excluir ou reordenar, toque em Editar.</string>
     <string name="share_draft_replace_body">O conteúdo compartilhado substituirá o rascunho atual.</string>
     <string name="chat_working_on">Trabalhando em %1$s</string>
     <string name="chat_working">Trabalhando</string>

@@ -6,7 +6,7 @@ Tell Mika what you want in one sentence, and it gets it done on your phone. This
 
 ## Saved tasks
 
-- Long-press one of your text messages and choose “Save as task”, then edit its title and instructions. You can also add, edit, or delete tasks in Sidebar › Saved tasks.
+- Long-press one of your text messages and choose “Save as task”, then edit its title and instructions. You can also add tasks in Sidebar › Saved tasks; tapping one there starts a new chat with it in the composer for you to send, and Edit (top right) lets you change, delete, or reorder them.
 - Tap “＋” beside the composer, open “Saved tasks”, and choose one. It fills the current composer for editing before sending. Existing text requires confirmation before replacement.
 - While editing, place the cursor where the text should vary and choose “Blank to fill each time”, then name it (for example, “Contact” or “Time range”). Selected text can also be replaced by a field. Choosing this task asks for those values before filling the composer. Repeated names share one value, with up to 12 distinct fields.
 - You can still edit before sending. Cancelling the form or draft replacement leaves the original input untouched. Entered values do not change the saved task and are requested afresh next time.

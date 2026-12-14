@@ -36,7 +36,7 @@
     <string name="recommendations_unreadable">Не удалось прочитать сохранённые задачи, поэтому их пока нельзя изменить.</string>
     <string name="recommendations_reset">Очистить и начать заново</string>
     <string name="recommendations_reset_body">Нечитаемый файл будет заменён пустым списком.</string>
-    <string name="recommendations_footer">В новом чате нажмите задачу, чтобы вставить подсказку в поле ввода. Она не отправится сама.</string>
+    <string name="recommendations_footer">Нажмите задачу — откроется новый чат с ней в поле ввода, отправите сами. Изменить, удалить или переставить — кнопка «Изменить» вверху.</string>
     <string name="share_draft_replace_body">Поделённый материал заменит текущий черновик.</string>
     <string name="chat_working_on">Работает в приложении «%1$s»</string>
     <string name="chat_working">Работает</string>

@@ -86,8 +86,9 @@ class SavedTasksDeviceTest {
         return vm
     }
 
-    /** 推荐任务页现在只经设置页进入;管理类用例直接组合这个屏,不再走输入栏星标。 */
-    private fun showSavedTasks() = host { RecommendedTasksScreen(tasks, onBack = {}, onPick = {}) }
+    /** 常用任务页点一条交给它开新对话的提示词;管理类用例直接组合这个屏。 */
+    private val used = mutableListOf<String>()
+    private fun showSavedTasks() = host { RecommendedTasksScreen(tasks, onBack = {}, onUse = { used += it }) }
 
     @Test fun saveHistoryEditAndReuseWithoutSendingOrLosingDraft() {
         val prompt = "打开浏览器，搜索日语五十音学习资料，整理三个适合初学者的练习方法。"
@@ -110,13 +111,28 @@ class SavedTasksDeviceTest {
 
         showSavedTasks()
         snapshot("list")
-        compose.onNodeWithContentDescription("编辑常用任务").performClick()
+        compose.onNodeWithTag("recommendations-edit-mode").performClick()
+        compose.onNodeWithText("日语入门资料").performClick()
         val edited = "$prompt\n附上来源链接。"
         compose.onNodeWithTag("saved-task-prompt").performTextReplacement(edited)
         compose.onNodeWithTag("recommendations-save").performClick()
         compose.waitUntil(5_000) { tasks.tasks.value.single().prompt == edited }
         val reopened = RecommendedTaskStore(taskFile).also { it.ensureLoaded { emptyList() } }
         assertEquals(tasks.tasks.value, reopened.tasks.value)
+        assertTrue(started.isEmpty())
+    }
+
+    /** 平时点一条就交出它的提示词(开新对话用),带空要填的先填好再交;不发送,也不改动这条任务。 */
+    @Test fun tappingTaskHandsPromptToNewChat() {
+        tasks.add("整理下载文件", "查看下载目录，按文件类型整理一份清单。")
+        tasks.add("比价", "在淘宝和京东比一下{{商品}}的价格", fillIn = true)
+        showSavedTasks()
+        compose.onNodeWithText("整理下载文件").performClick()
+        assertEquals(listOf("查看下载目录，按文件类型整理一份清单。"), used)
+        compose.onNodeWithText("比价").performClick()
+        compose.onNodeWithTag("task-fill-0").performTextReplacement("耳机")
+        compose.onNodeWithTag("task-fill-apply").performClick()
+        assertEquals("在淘宝和京东比一下耳机的价格", used.last())
         assertTrue(started.isEmpty())
     }
 
@@ -145,11 +161,12 @@ class SavedTasksDeviceTest {
         compose.onNodeWithTag("saved-task-prompt").performTextReplacement("查看下载目录，按文件类型整理一份清单。")
         compose.onNodeWithTag("recommendations-save").performClick()
         compose.waitUntil(5_000) { tasks.tasks.value.size == 1 }
-        compose.onNodeWithContentDescription("编辑常用任务").performClick()
+        compose.onNodeWithTag("recommendations-edit-mode").performClick()
+        compose.onNodeWithText("整理下载文件").performClick()
         compose.onNodeWithTag("saved-task-title").performTextReplacement("取消的修改")
         compose.onNodeWithText("取消").performClick()
         compose.onNodeWithText("整理下载文件").assertExists()
-        compose.onNodeWithContentDescription("删除").performClick()
+        compose.onNodeWithTag("recommendations-minus").performClick()
         compose.onNodeWithTag("recommendations-delete").performClick()
         compose.waitUntil(5_000) { tasks.tasks.value.isEmpty() }
         compose.onNodeWithText("还没有常用任务").assertExists()
