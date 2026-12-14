@@ -872,8 +872,14 @@ private fun MikaRoot(
         Route.RealtimeVoice -> RealtimeVoiceScreen(store, onBack = back, onOpenCalls = { nav.push(Route.Calls) }, onOpenServices = { nav.push(Route.VoiceServices) })
         Route.VoiceServices -> VoiceServicesScreen(store, onBack = back, onOpenCustom = { nav.push(Route.VoiceCatalog) })
         Route.VoiceCatalog -> VoiceCatalogScreen(com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(context), onBack = back)
-        Route.ImageModel -> ImageModelScreen(store, onBack = back)
-        Route.VideoModel -> VideoModelScreen(store, onBack = back)
+        Route.ImageModel -> ImageModelScreen(store, onBack = back, onAsk = { ask ->
+            com.wangzan101.mika.settings.ui.models.VendorDirectoryRequest.pending.value = ask
+            nav.push(Route.Models)
+        })
+        Route.VideoModel -> VideoModelScreen(store, onBack = back, onAsk = { ask ->
+            com.wangzan101.mika.settings.ui.models.VendorDirectoryRequest.pending.value = ask
+            nav.push(Route.Models)
+        })
         Route.Persona -> if (personasOn) PersonaScreen(app.personas, onBack = back) else LaunchedEffect(Unit) { nav.back() }
         Route.Usage -> UsageScreen(app.usage, store, onBack = back)
         Route.SpeechModel -> SpeechModelScreen(store, onBack = back, onOpenServices = { nav.push(Route.VoiceServices) }, onOpenVoicePacks = { nav.push(Route.VoicePacks) })
