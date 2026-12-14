@@ -24,7 +24,6 @@ import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -64,7 +63,11 @@ import com.wangzan101.mika.settings.ui.models.refresh
  * 点一行升起操作面板，可查看执行记录。右上角可手动新建；保存后让调度器重新布置系统闹钟。
  */
 @Composable
-fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (String) -> Unit) {
+fun PlansScreen(
+    context: Context, onBack: () -> Unit, onOpenConversation: (String) -> Unit,
+    /** 页底「熄屏时可能不准时」:跳到设置 › 手机操作的「熄屏和锁屏时」一组。 */
+    onOpenScreenOff: () -> Unit = {},
+) {
     BackHandler(onBack = onBack)
     var snapshot by remember { mutableStateOf(TriggerRuntime.snapshot(context)) }
     var creating by remember { mutableStateOf<String?>(null) }
@@ -74,7 +77,6 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
     var acting by remember { mutableStateOf<TriggerDefinition?>(null) }
     var viewingHistory by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
-    var readinessOpen by rememberSaveable { mutableStateOf(false) }
     val deviceAccess = remember(context) {
         (context.applicationContext as? com.wangzan101.mika.MikaApp)?.deviceAccess?.settings
     }
@@ -106,11 +108,6 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
     val miniAppNames = remember(snapshot) { miniAppNames(context, snapshot.triggers) }
     val feedTitles = remember(snapshot) { feedPlanTitles(context, snapshot.triggers) }
 
-    if (readinessOpen && deviceAccess != null) {
-        BackHandler { readinessOpen = false }
-        SubPage(tr(R.string.plans_screen_off_row), { readinessOpen = false }) { ScreenOffSetupCard(deviceAccess) }
-        return
-    }
     SubPage(
         tr(R.string.drawer_plans), onBack,
         right = {
@@ -136,11 +133,8 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 }
             }
         }
-        // 熄屏、锁屏时能不能准时跑(精确闹钟、电池、自动解锁)收成一行,点进去处理
-        if (deviceAccess != null) {
-            Spacer(Modifier.height(12.dp))
-            ScreenOffSummaryRow(deviceAccess) { readinessOpen = true }
-        }
+        // 熄屏、锁屏时有要处理的(精确闹钟、电池、自动解锁)才放一行,点了去手机操作处理
+        if (deviceAccess != null) ScreenOffSummaryRow(deviceAccess, onOpenScreenOff)
         if (snapshot.triggers.isNotEmpty()) FooterNote(tr(R.string.plans_footer))
     }
 

@@ -452,7 +452,7 @@ class SettingsScreenTest {
         // 无障碍没开:状态卡写问题
         status = ready.copy(accessibility = AccessibilityState.Off)
         compose.onAllNodesWithText("可以操作这台手机").assertCountEquals(0)
-        compose.onNodeWithTag("phone-ops-status").assertIsDisplayed()
+        compose.onNodeWithTag("phone-ops-status").performScrollTo().assertIsDisplayed()
     }
 
     /**

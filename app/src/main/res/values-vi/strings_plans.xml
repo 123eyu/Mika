@@ -87,13 +87,8 @@
     <string name="plans_next_in">Chạy %1$s (sau %2$s)</string>
     <string name="plans_quick_tomorrow_morning">Mai %1$s</string>
     <string name="plans_quick_tonight">Tối nay %1$s</string>
-    <string name="plans_screen_off_title">Chạy khi tắt màn hình</string>
-    <string name="plans_screen_off_row">Chạy đúng giờ cả khi tắt màn hình</string>
-    <string name="plans_screen_off_all_set">Đã sẵn sàng</string>
-    <string name="plans_screen_off_ready">Đánh thức và mở khóa điện thoại khi kế hoạch cần</string>
-    <string name="plans_screen_off_needs_setup">Hãy lưu mã PIN hoặc mật khẩu khóa màn hình trước</string>
-    <string name="plans_screen_off_disabled">Các bước trên điện thoại sẽ chờ bạn mở khóa</string>
-    <string name="plans_screen_off_blocked">Đã dừng sau một lần mở khóa thất bại. Nhấn để kiểm tra mã PIN hoặc mật khẩu đã lưu</string>
+    <string name="plans_screen_off_title">Khi tắt màn hình và khóa</string>
+    <string name="plans_screen_off_row">Có thể không chạy đúng giờ khi tắt màn hình</string>
     <string name="plans_smart_condition">Chỉ chạy khi đạt điều kiện</string>
     <string name="plans_started_toast">Đã bắt đầu tác vụ theo lịch</string>
     <string name="plans_time_past_hint">Thời gian đã chọn nằm trong quá khứ</string>
@@ -112,8 +107,6 @@
     <string name="plans_screen_off_battery_optimized">Đã tối ưu hóa</string>
     <string name="plans_screen_off_battery_restricted">Bị hạn chế</string>
     <string name="plans_screen_off_battery_restricted_sub">Kế hoạch có thể không chạy đúng giờ. Nhấn để cho phép dùng trong nền.</string>
-    <string name="plans_screen_off_unlock">Mở khóa cho bước trên điện thoại</string>
-    <string name="plans_screen_off_fix">Khắc phục</string>
     <string name="plans_screen_off_foot">Lời nhắc, bước web và sandbox chạy khi tắt màn hình mà không cần mở khóa. Khóa hình vẽ không thể tự động mở.</string>
     <string name="plans_screen_off_open_failed">Không mở được trang cài đặt này. Hãy tìm Mika trong Cài đặt hệ thống.</string>
     <string name="plans_preauth_call_title">Cho phép gọi thẳng một số</string>
@@ -122,8 +115,6 @@
     <string name="plans_preauth_call_number_hint">vd. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Chỉ số chính xác này mới được gọi tự động khi lịch chạy. Mọi số khác vẫn cần xác nhận trực tiếp.</string>
     <string name="plans_preauth_call_invalid">Nhập số điện thoại: 7–15 chữ số, có thể bắt đầu bằng +</string>
-    <string name="plans_screen_off_unsupported">Điện thoại này không thể tự chạy khi đang khóa (dưới Android 13). Các bước trên điện thoại sẽ chờ bạn mở khóa</string>
-    <string name="plans_screen_off_unsupported_value">Không hỗ trợ</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="other">%1$d mục cần xử lý</item>
     </plurals>

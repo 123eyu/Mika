@@ -93,13 +93,8 @@
     <string name="plans_timezone">Zona waktu</string>
     <string name="plans_timezone_search">Cari kota, wilayah, atau offset GMT</string>
     <string name="plans_timezone_empty">Zona waktu tidak ditemukan</string>
-    <string name="plans_screen_off_title">Jalankan saat layar mati</string>
-    <string name="plans_screen_off_row">Tetap tepat waktu saat layar mati</string>
-    <string name="plans_screen_off_all_set">Semua siap</string>
-    <string name="plans_screen_off_ready">Membangunkan dan membuka kunci ponsel saat rencana membutuhkannya</string>
-    <string name="plans_screen_off_needs_setup">Simpan dulu PIN atau sandi kunci layar</string>
-    <string name="plans_screen_off_blocked">Dihentikan setelah gagal membuka kunci. Ketuk untuk memeriksa PIN atau sandi yang disimpan</string>
-    <string name="plans_screen_off_disabled">Langkah di ponsel menunggu sampai kamu membuka kunci</string>
+    <string name="plans_screen_off_title">Saat layar mati dan terkunci</string>
+    <string name="plans_screen_off_row">Mungkin tidak tepat waktu saat layar mati</string>
     <string name="plans_next_in">Berjalan %1$s (dalam %2$s)</string>
     <string name="plans_time_past_hint">Waktu yang dipilih sudah lewat</string>
     <string name="plans_use_tomorrow">Gunakan besok</string>
@@ -112,8 +107,6 @@
     <string name="plans_screen_off_battery_optimized">Dioptimalkan</string>
     <string name="plans_screen_off_battery_restricted">Dibatasi</string>
     <string name="plans_screen_off_battery_restricted_sub">Rencana mungkin tidak berjalan tepat waktu. Ketuk dan izinkan penggunaan di latar belakang.</string>
-    <string name="plans_screen_off_unlock">Buka kunci untuk langkah di ponsel</string>
-    <string name="plans_screen_off_fix">Perbaiki</string>
     <string name="plans_screen_off_foot">Pengingat, langkah web, dan sandbox berjalan saat layar mati tanpa membuka kunci. Kunci pola tidak dapat dibuka otomatis.</string>
     <string name="plans_screen_off_open_failed">Halaman setelan tidak dapat dibuka. Cari Mika di Setelan sistem.</string>
     <string name="plans_preauth_call_title">Izinkan langsung menelepon satu nomor</string>
@@ -122,8 +115,6 @@
     <string name="plans_preauth_call_number_hint">mis. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Hanya nomor persis ini yang dapat dihubungi otomatis saat jadwal berjalan. Nomor lain tetap memerlukan konfirmasi langsung.</string>
     <string name="plans_preauth_call_invalid">Masukkan nomor telepon: 7–15 digit, boleh diawali +</string>
-    <string name="plans_screen_off_unsupported">Ponsel ini tidak bisa berjalan saat terkunci (di bawah Android 13). Langkah ponsel menunggu hingga Anda membuka kunci</string>
-    <string name="plans_screen_off_unsupported_value">Tidak didukung</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="other">%1$d hal perlu diurus</item>
     </plurals>

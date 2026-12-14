@@ -94,13 +94,8 @@
     <string name="plans_timezone">Saat dilimi</string>
     <string name="plans_timezone_search">Şehir, bölge veya GMT ara</string>
     <string name="plans_timezone_empty">Eşleşen saat dilimi yok</string>
-    <string name="plans_screen_off_title">Ekran kapalıyken çalıştır</string>
-    <string name="plans_screen_off_row">Ekran kapalıyken de zamanında çalış</string>
-    <string name="plans_screen_off_all_set">Her şey hazır</string>
-    <string name="plans_screen_off_ready">Bir plan gerektirdiğinde telefonu uyandırır ve kilidini açar</string>
-    <string name="plans_screen_off_needs_setup">Önce ekran kilidi PIN kodunu veya şifresini kaydedin</string>
-    <string name="plans_screen_off_blocked">Başarısız kilit açmanın ardından durduruldu. Kayıtlı PIN kodunu veya şifreyi kontrol etmek için dokunun</string>
-    <string name="plans_screen_off_disabled">Telefon adımları kilidi açmanı bekler</string>
+    <string name="plans_screen_off_title">Ekran kapalı ve kilitliyken</string>
+    <string name="plans_screen_off_row">Ekran kapalıyken zamanında çalışmayabilir</string>
     <string name="plans_next_in">%1$s çalışır (%2$s içinde)</string>
     <string name="plans_time_past_hint">Seçilen zaman geçmişte</string>
     <string name="plans_use_tomorrow">Yarın yap</string>
@@ -113,8 +108,6 @@
     <string name="plans_screen_off_battery_optimized">Optimize</string>
     <string name="plans_screen_off_battery_restricted">Kısıtlı</string>
     <string name="plans_screen_off_battery_restricted_sub">Planlar zamanında çalışmayabilir. Dokunup arka planda kullanıma izin verin.</string>
-    <string name="plans_screen_off_unlock">Telefon adımları için kilit açma</string>
-    <string name="plans_screen_off_fix">Düzelt</string>
     <string name="plans_screen_off_foot">Hatırlatıcılar, web ve korumalı alan adımları ekran kapalıyken kilit açılmadan çalışır. Desen kilidi otomatik olarak açılamaz.</string>
     <string name="plans_screen_off_open_failed">Bu ayar sayfası açılamadı. Sistem Ayarlarından Mika uygulamasını bulun.</string>
     <string name="plans_preauth_call_title">Tek bir numarayı doğrudan aramaya izin ver</string>
@@ -123,8 +116,6 @@
     <string name="plans_preauth_call_number_hint">örn. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Zamanlama çalıştığında yalnızca bu tam numara otomatik aranabilir. Diğer tüm numaralar yine canlı onay gerektirir.</string>
     <string name="plans_preauth_call_invalid">Bir telefon numarası girin: 7–15 rakam, + ile başlayabilir</string>
-    <string name="plans_screen_off_unsupported">Bu telefon kilitliyken çalışamaz (Android 13\'ten eski). Telefon adımları kilidi açmanızı bekler</string>
-    <string name="plans_screen_off_unsupported_value">Desteklenmiyor</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="one">%1$d şey düzeltilmeli</item>
         <item quantity="other">%1$d şey düzeltilmeli</item>

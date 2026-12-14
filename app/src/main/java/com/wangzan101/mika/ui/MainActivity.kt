@@ -534,6 +534,8 @@ private fun MikaRoot(
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     // 别处要直接打开的设置子页(手机操作、侧栏的常用任务);设置页接手后清空
     var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    // 打开时要亮出的那一行(SettingsFocusKey);随 settingsOpen 一起交给设置页
+    var settingsFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
             Fix.AddModel -> nav.push(Route.Models)
@@ -848,7 +850,7 @@ private fun MikaRoot(
                 updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
                 onOpenVoiceCatalog = { nav.push(Route.VoiceServices) },
                 mcpServers = app.mcpServers,
-                openPage = settingsOpen, onPageOpened = { settingsOpen = null },
+                openPage = settingsOpen, openFocus = settingsFocus, onPageOpened = { settingsOpen = null; settingsFocus = null },
                 onOpenModelRoute = { route ->
                     nav.push(when (route) {
                         SettingsModelRoute.Usage -> Route.Usage
@@ -972,6 +974,10 @@ private fun MikaRoot(
         Route.Plans -> PlansScreen(context, onBack = back, onOpenConversation = {
             app.chat.openConversation(it)
             nav.reset()
+        }, onOpenScreenOff = {
+            settingsOpen = SettingsPage.PhoneOps
+            settingsFocus = com.wangzan101.mika.settings.ui.SettingsFocusKey.LOCK_SCREEN_TASKS
+            nav.push(Route.Settings)
         })
         Route.Teach -> TeachScreen(
             app.teach,

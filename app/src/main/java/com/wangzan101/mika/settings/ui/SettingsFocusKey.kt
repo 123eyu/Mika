@@ -16,8 +16,6 @@ object SettingsFocusKey {
     const val SHOW_TASK_COST = "show_task_cost"
 
     // 任务运行
-    const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
-    const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
     const val OPERATING_PACE = "operating_pace"
 
     // 手机操作
@@ -25,6 +23,11 @@ object SettingsFocusKey {
     const val SHIZUKU = "shizuku"
     const val WIRELESS = "wireless_debugging"
     const val SPLASH_SKIP = "splash_skip"
+    // 手机操作 › 熄屏和锁屏时
+    const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
+    const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
+    const val SCREEN_OFF_BATTERY = "screen_off_battery"
+    const val SCREEN_OFF_ALARM = "screen_off_alarm"
 
     // 语言与外观
     const val APPEARANCE = "appearance"
@@ -62,6 +65,8 @@ object SettingsFocusKey {
         SHOW_TASK_COST,
         LOCK_SCREEN_TASKS,
         LOCK_SCREEN_CREDENTIAL,
+        SCREEN_OFF_BATTERY,
+        SCREEN_OFF_ALARM,
         OPERATING_PACE,
         ACCESSIBILITY,
         SHIZUKU,

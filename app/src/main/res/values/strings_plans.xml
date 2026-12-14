@@ -94,13 +94,8 @@
     <string name="plans_timezone">Time zone</string>
     <string name="plans_timezone_search">Search city, region, or GMT offset</string>
     <string name="plans_timezone_empty">No matching time zones</string>
-    <string name="plans_screen_off_title">Run with the screen off</string>
-    <string name="plans_screen_off_row">Run on time with the screen off</string>
-    <string name="plans_screen_off_all_set">All set</string>
-    <string name="plans_screen_off_ready">Wakes and unlocks the phone when a plan needs it</string>
-    <string name="plans_screen_off_needs_setup">Save your lock screen PIN or password first</string>
-    <string name="plans_screen_off_blocked">Stopped after a failed unlock. Tap to check the saved PIN or password</string>
-    <string name="plans_screen_off_disabled">Phone steps wait until you unlock</string>
+    <string name="plans_screen_off_title">Screen off and locked</string>
+    <string name="plans_screen_off_row">May not run on time with the screen off</string>
     <string name="plans_next_in">Runs %1$s (in %2$s)</string>
     <string name="plans_time_past_hint">Selected time is in the past</string>
     <string name="plans_use_tomorrow">Use tomorrow</string>
@@ -113,8 +108,6 @@
     <string name="plans_screen_off_battery_optimized">Optimized</string>
     <string name="plans_screen_off_battery_restricted">Restricted</string>
     <string name="plans_screen_off_battery_restricted_sub">Plans may not run on time. Tap and allow background use.</string>
-    <string name="plans_screen_off_unlock">Unlock for phone steps</string>
-    <string name="plans_screen_off_fix">Fix</string>
     <string name="plans_screen_off_foot">Reminders, web and sandbox steps run with the screen off without unlocking. Pattern locks can\'t be unlocked automatically.</string>
     <string name="plans_screen_off_open_failed">Couldn\'t open that settings page. Find Mika in system Settings.</string>
     <string name="plans_preauth_call_title">Allow calling one number directly</string>
@@ -123,8 +116,6 @@
     <string name="plans_preauth_call_number_hint">e.g. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Only this exact number can be dialed automatically when this schedule fires. Any other number still requires live confirmation.</string>
     <string name="plans_preauth_call_invalid">Enter a phone number: 7–15 digits, optionally starting with +</string>
-    <string name="plans_screen_off_unsupported">This phone can\'t run while locked (below Android 13). Phone steps wait until you unlock</string>
-    <string name="plans_screen_off_unsupported_value">Not supported</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="one">%1$d item to fix</item>
         <item quantity="other">%1$d items to fix</item>

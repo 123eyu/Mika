@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import com.wangzan101.mika.settings.DeviceAccessSettings
 import com.wangzan101.mika.ui.components.MikaSwitch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,11 +26,10 @@ import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.core.cap.phone.OperatingPace
-import com.wangzan101.mika.device.ui.DeviceAccessSection
 
 /**
  * 设置 › 任务运行,一页:只放要用户拿主意的——自主模式(默认关)、口袋模式(进口袋黑屏防误触、做完自动锁屏,一个开关)、
- * 锁屏时([deviceAccess] 非空时挂这一组,与「连接电脑」的远程开关互不影响,凭据编辑区共用)、操作节奏(快 / 标准 / 像人,
+ * 操作节奏(快 / 标准 / 像人,
  * 按应用设置)、费用(每个任务的 Token 预算、显示任务费用)。亮屏、静音、动画、并行、步数和时长这些上限由 Mika 定,不放出来。
  * [scrollState] 由切页的一方给进来,从子页回来才停在原来的位置。
  */
@@ -44,7 +42,6 @@ fun DuringWorkScreen(
     onOpenAppPace: () -> Unit = {},
     tokenBudget: Long? = null, onTokenBudget: (Long?) -> Unit = {},
     showTaskCost: Boolean = false, onShowTaskCost: (Boolean) -> Unit = {},
-    deviceAccess: DeviceAccessSettings? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val context = LocalContext.current
@@ -75,8 +72,6 @@ fun DuringWorkScreen(
                 MikaSwitch(pocket, onPocket, Modifier.testTag("work-pocket-guard"), enabled = pocketAvailable || pocket)
             }
         }
-        // 锁屏时:运行本机任务的独立开关 + 共用的锁屏凭据编辑区(脚注说清与远程开关互不影响)
-        deviceAccess?.let { DeviceAccessSection(it, localTasks = true) }
         GroupLabel(stringResource(R.string.settings_pace))
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.OPERATING_PACE)) {

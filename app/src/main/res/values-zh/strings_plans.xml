@@ -93,13 +93,8 @@
     <string name="plans_timezone">时区</string>
     <string name="plans_timezone_search">搜索城市、地区或 GMT 偏移</string>
     <string name="plans_timezone_empty">没有匹配的时区</string>
-    <string name="plans_screen_off_title">熄屏时运行</string>
-    <string name="plans_screen_off_row">熄屏时也准时运行</string>
-    <string name="plans_screen_off_all_set">都好了</string>
-    <string name="plans_screen_off_ready">定时任务需要时会唤醒并解锁手机</string>
-    <string name="plans_screen_off_needs_setup">请先存好锁屏 PIN 或密码</string>
-    <string name="plans_screen_off_blocked">解锁失败后已停用。点此核对存好的 PIN 或密码</string>
-    <string name="plans_screen_off_disabled">手机步骤会等你解锁后再做</string>
+    <string name="plans_screen_off_title">熄屏和锁屏时</string>
+    <string name="plans_screen_off_row">熄屏时可能不准时</string>
     <string name="plans_next_in">将在 %1$s 运行（%2$s后）</string>
     <string name="plans_time_past_hint">所选时间已过</string>
     <string name="plans_use_tomorrow">改为明天</string>
@@ -112,8 +107,6 @@
     <string name="plans_screen_off_battery_optimized">已优化</string>
     <string name="plans_screen_off_battery_restricted">受限</string>
     <string name="plans_screen_off_battery_restricted_sub">定时任务可能不会按时运行。点此允许后台使用。</string>
-    <string name="plans_screen_off_unlock">手机步骤自动解锁</string>
-    <string name="plans_screen_off_fix">去处理</string>
     <string name="plans_screen_off_foot">提醒、网页和沙箱步骤熄屏时直接运行，不用解锁。图案锁无法自动解锁。</string>
     <string name="plans_screen_off_open_failed">打不开这个设置页，请到系统设置里找到 Mika 处理。</string>
     <string name="plans_preauth_call_title">允许直接拨打一个号码</string>
@@ -122,8 +115,6 @@
     <string name="plans_preauth_call_number_hint">例如 +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">仅此指定号码可在定时触发时自动拨打；其他任何号码仍需实时确认。</string>
     <string name="plans_preauth_call_invalid">请填电话号码：7–15 位数字，可以 + 开头</string>
-    <string name="plans_screen_off_unsupported">这台手机锁屏时不能自动运行（安卓 13 以下）。手机步骤会等你解锁后再做</string>
-    <string name="plans_screen_off_unsupported_value">不支持</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="other">%1$d 项要处理</item>
     </plurals>

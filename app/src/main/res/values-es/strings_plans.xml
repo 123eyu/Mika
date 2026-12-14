@@ -95,13 +95,8 @@
     <string name="plans_timezone">Zona horaria</string>
     <string name="plans_timezone_search">Buscar ciudad, región o GMT</string>
     <string name="plans_timezone_empty">No hay zonas horarias coincidentes</string>
-    <string name="plans_screen_off_title">Ejecutar con la pantalla apagada</string>
-    <string name="plans_screen_off_row">Ejecutar a tiempo con la pantalla apagada</string>
-    <string name="plans_screen_off_all_set">Todo listo</string>
-    <string name="plans_screen_off_ready">Activa y desbloquea el teléfono cuando un plan lo necesita</string>
-    <string name="plans_screen_off_needs_setup">Primero guarda el PIN o la contraseña de bloqueo</string>
-    <string name="plans_screen_off_blocked">Se detuvo tras un desbloqueo fallido. Toca para revisar el PIN o la contraseña guardados</string>
-    <string name="plans_screen_off_disabled">Los pasos en el teléfono esperan a que lo desbloquees</string>
+    <string name="plans_screen_off_title">Con la pantalla apagada o bloqueada</string>
+    <string name="plans_screen_off_row">Puede no ejecutarse a tiempo con la pantalla apagada</string>
     <string name="plans_next_in">Se ejecuta %1$s (en %2$s)</string>
     <string name="plans_time_past_hint">La hora seleccionada ya pasó</string>
     <string name="plans_use_tomorrow">Usar mañana</string>
@@ -114,8 +109,6 @@
     <string name="plans_screen_off_battery_optimized">Optimizado</string>
     <string name="plans_screen_off_battery_restricted">Restringido</string>
     <string name="plans_screen_off_battery_restricted_sub">Puede que los planes no se ejecuten a tiempo. Toca y permite el uso en segundo plano.</string>
-    <string name="plans_screen_off_unlock">Desbloqueo para pasos en el teléfono</string>
-    <string name="plans_screen_off_fix">Resolver</string>
     <string name="plans_screen_off_foot">Los recordatorios y los pasos web y de sandbox se ejecutan con la pantalla apagada sin desbloquear. El bloqueo por patrón no se puede quitar automáticamente.</string>
     <string name="plans_screen_off_open_failed">No se pudo abrir esa página de ajustes. Busca Mika en los Ajustes del sistema.</string>
     <string name="plans_preauth_call_title">Permitir llamar directamente a un número</string>
@@ -124,8 +117,6 @@
     <string name="plans_preauth_call_number_hint">ej. +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">Solo este número exacto podrá marcarse automáticamente al ejecutarse el plan. Cualquier otro número seguirá requiriendo confirmación.</string>
     <string name="plans_preauth_call_invalid">Introduce un número de teléfono: de 7 a 15 dígitos, puede empezar con +</string>
-    <string name="plans_screen_off_unsupported">Este teléfono no puede ejecutarse bloqueado (anterior a Android 13). Los pasos del teléfono esperan a que lo desbloquees</string>
-    <string name="plans_screen_off_unsupported_value">No compatible</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="one">%1$d cosa por resolver</item>
         <item quantity="many">%1$d cosas por resolver</item>

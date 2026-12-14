@@ -147,6 +147,8 @@ fun SettingsScreen(
      * 这样打开的页返回时回到原来的地方,不先退到设置首页;从它再点进去的下一层照常一层层返回。
      */
     openPage: SettingsPage? = null,
+    /** 和 [openPage] 一起:打开后亮出的那一行(SettingsFocusKey)。 */
+    openFocus: String? = null,
     onPageOpened: () -> Unit = {},
     /** 模型下的子页(用量、语音输入、朗读、通话方式、语音服务、图片/视频模型),由 Activity 路由打开。 */
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
@@ -172,6 +174,7 @@ fun SettingsScreen(
     LaunchedEffect(openPage) {
         if (openPage != null) {
             focusHost.clear()
+            openFocus?.let(focusHost::request)
             page = openPage
             entry = openPage
             onPageOpened()
@@ -392,6 +395,7 @@ fun SettingsScreen(
                 onOpenSelfCheck = { page = SettingsPage.SelfCheck },
                 blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
                 onOpenAppAccess = { page = SettingsPage.AppAccess },
+                screenOff = { com.wangzan101.mika.task.ui.ScreenOffGroup((context.applicationContext as com.wangzan101.mika.MikaApp).deviceAccess.settings) },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
         }
@@ -410,7 +414,6 @@ fun SettingsScreen(
             onOpenAppPace = { page = SettingsPage.AppPace },
             tokenBudget = tokenBudget, onTokenBudget = { flags.setTaskTokenBudget(it); tokenBudget = it },
             showTaskCost = showTaskCost, onShowTaskCost = { flags.setShowTaskCost(it); showTaskCost = it },
-            deviceAccess = (context.applicationContext as com.wangzan101.mika.MikaApp).deviceAccess.settings,
             scrollState = pageScrolls.of(SettingsPage.DuringWork),
         )
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, flags, onBack = back)

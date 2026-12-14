@@ -77,6 +77,8 @@ fun PhoneOpsScreen(
     /** 「应用访问」一行:禁用了几个 App(0 不写);为空时不显示。 */
     blockedApps: Int? = null,
     onOpenAppAccess: () -> Unit = {},
+    /** 「熄屏和锁屏时」一组(自动解锁、电池、精确闹钟),排在连接方式下面;安卓 12 以下也显示,提醒照样要靠它按时响。 */
+    screenOff: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onRefreshShizuku() }
@@ -88,6 +90,9 @@ fun PhoneOpsScreen(
         if (modern) {
             GroupLabel(stringResource(R.string.phone_connection))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
+        }
+        screenOff?.invoke()
+        if (modern) {
             if (blockedApps != null || onSplashSkip != null) {
                 GroupLabel(stringResource(R.string.phone_ops_group_during))
                 GroupCard {

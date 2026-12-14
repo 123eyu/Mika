@@ -98,13 +98,8 @@
     <string name="plans_timezone">المنطقة الزمنية</string>
     <string name="plans_timezone_search">ابحث عن مدينة أو منطقة أو GMT</string>
     <string name="plans_timezone_empty">لا توجد مناطق زمنية مطابقة</string>
-    <string name="plans_screen_off_title">التشغيل والشاشة مطفأة</string>
-    <string name="plans_screen_off_row">التشغيل في الوقت والشاشة مطفأة</string>
-    <string name="plans_screen_off_all_set">كل شيء جاهز</string>
-    <string name="plans_screen_off_ready">يوقظ الهاتف ويفتح قفله عندما تحتاج خطة لذلك</string>
-    <string name="plans_screen_off_needs_setup">احفظ أولًا رمز PIN أو كلمة مرور قفل الشاشة</string>
-    <string name="plans_screen_off_blocked">توقف بعد فشل فتح القفل. انقر للتحقق من رمز PIN أو كلمة المرور المحفوظة</string>
-    <string name="plans_screen_off_disabled">تنتظر خطوات الهاتف حتى تفتح القفل</string>
+    <string name="plans_screen_off_title">عند إطفاء الشاشة وقفلها</string>
+    <string name="plans_screen_off_row">قد لا تعمل في موعدها والشاشة مطفأة</string>
     <string name="plans_next_in">يعمل %1$s (خلال %2$s)</string>
     <string name="plans_time_past_hint">الوقت المحدد في الماضي</string>
     <string name="plans_use_tomorrow">استخدام الغد</string>
@@ -117,8 +112,6 @@
     <string name="plans_screen_off_battery_optimized">محسَّن</string>
     <string name="plans_screen_off_battery_restricted">مقيد</string>
     <string name="plans_screen_off_battery_restricted_sub">قد لا تعمل الخطط في موعدها. انقر واسمح بالاستخدام في الخلفية.</string>
-    <string name="plans_screen_off_unlock">فتح القفل لخطوات الهاتف</string>
-    <string name="plans_screen_off_fix">إصلاح</string>
     <string name="plans_screen_off_foot">تعمل التذكيرات وخطوات الويب ووضع الحماية والشاشة مطفأة دون فتح القفل. لا يمكن فتح قفل النمط تلقائيًا.</string>
     <string name="plans_screen_off_open_failed">تعذر فتح صفحة الإعدادات هذه. ابحث عن Mika في إعدادات النظام.</string>
     <string name="plans_preauth_call_title">السماح بالاتصال برقم واحد مباشرة</string>
@@ -127,8 +120,6 @@
     <string name="plans_preauth_call_number_hint">مثال: +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">لا يمكن الاتصال تلقائياً إلا بهذا الرقم المحدد عند تشغيل الجدول. أي رقم آخر لا يزال يتطلب تأكيداً مباشراً.</string>
     <string name="plans_preauth_call_invalid">أدخل رقم هاتف: من 7 إلى 15 رقمًا، ويمكن أن يبدأ بـ +</string>
-    <string name="plans_screen_off_unsupported">لا يمكن لهذا الهاتف العمل وهو مقفل (أقدم من Android 13). تنتظر خطوات الهاتف حتى تفتح القفل</string>
-    <string name="plans_screen_off_unsupported_value">غير مدعوم</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="zero">%1$d عناصر تحتاج إلى معالجة</item>
         <item quantity="one">%1$d عناصر تحتاج إلى معالجة</item>

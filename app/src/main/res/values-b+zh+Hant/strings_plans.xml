@@ -93,13 +93,8 @@
     <string name="plans_timezone">時區</string>
     <string name="plans_timezone_search">搜尋城市、地區或 GMT 位移</string>
     <string name="plans_timezone_empty">沒有符合的時區</string>
-    <string name="plans_screen_off_title">螢幕關閉時執行</string>
-    <string name="plans_screen_off_row">熄屏時也準時執行</string>
-    <string name="plans_screen_off_all_set">都好了</string>
-    <string name="plans_screen_off_ready">定時任務需要時會喚醒並解鎖手機</string>
-    <string name="plans_screen_off_needs_setup">請先儲存螢幕鎖定 PIN 或密碼</string>
-    <string name="plans_screen_off_blocked">解鎖失敗後已停用。點此核對儲存的 PIN 或密碼</string>
-    <string name="plans_screen_off_disabled">手機步驟會等你解鎖後再做</string>
+    <string name="plans_screen_off_title">螢幕關閉和鎖定時</string>
+    <string name="plans_screen_off_row">螢幕關閉時可能不準時</string>
     <string name="plans_next_in">將於 %1$s 執行（%2$s後）</string>
     <string name="plans_time_past_hint">所選時間已過</string>
     <string name="plans_use_tomorrow">改為明天</string>
@@ -112,8 +107,6 @@
     <string name="plans_screen_off_battery_optimized">已最佳化</string>
     <string name="plans_screen_off_battery_restricted">受限</string>
     <string name="plans_screen_off_battery_restricted_sub">定時任務可能不會準時執行。點此允許背景使用。</string>
-    <string name="plans_screen_off_unlock">手機步驟自動解鎖</string>
-    <string name="plans_screen_off_fix">去處理</string>
     <string name="plans_screen_off_foot">提醒、網頁和沙箱步驟在螢幕關閉時直接執行，不需解鎖。圖案鎖無法自動解鎖。</string>
     <string name="plans_screen_off_open_failed">無法開啟這個設定頁，請到系統設定中找到 Mika 處理。</string>
     <string name="plans_preauth_call_title">允許直接撥打一個號碼</string>
@@ -122,8 +115,6 @@
     <string name="plans_preauth_call_number_hint">例如 +1 202 555 0123</string>
     <string name="plans_preauth_call_foot">僅此指定號碼可在排程觸發時自動撥出；任何其他號碼仍需即時確認。</string>
     <string name="plans_preauth_call_invalid">請填電話號碼：7–15 位數字，可以 + 開頭</string>
-    <string name="plans_screen_off_unsupported">這台手機鎖定時無法自動執行（Android 13 以下）。手機步驟會等你解鎖後再做</string>
-    <string name="plans_screen_off_unsupported_value">不支援</string>
     <plurals name="plans_screen_off_pending">
         <item quantity="other">%1$d 項要處理</item>
     </plurals>
