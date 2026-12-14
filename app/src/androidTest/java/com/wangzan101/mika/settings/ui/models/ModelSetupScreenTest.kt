@@ -103,10 +103,17 @@ class ModelSetupScreenTest {
         assertEquals(listOf("start"), calls)
     }
 
-    /** 第一次上手、还没有服务商:目录直接摊在页面上,点一家进它的填 Key 页;「下一步」要等选好主模型。 */
+    /**
+     * 第一次上手、还没有服务商:目录直接摊在页面上,点一家进它的填 Key 页;选不了的主模型卡不放;
+     * 「下一步」要等选好主模型,「稍后再说」一直能点,同样往后走。
+     */
     @Test fun firstVisitShowsDirectoryAndNextIsDisabled() {
         show(ModelSetupUi(form))
         compose.onNodeWithTag("setup-next").assertIsNotEnabled()
+        compose.onNodeWithTag("role-main").assertDoesNotExist()
+        compose.onNodeWithTag("setup-later").assertIsEnabled().performClick()
+        assertEquals(listOf("next"), calls)
+        calls.clear()
         compose.onNodeWithTag("setup-test").assertDoesNotExist()
         compose.onNodeWithTag("vendor-kimi").performScrollTo().performClick()
         compose.onNodeWithTag("vendor-signin").performScrollTo().performClick()

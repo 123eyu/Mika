@@ -53,6 +53,8 @@ import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.components.RowChevron
+import com.wangzan101.mika.ui.components.ButtonKind
+import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.PageIntro
@@ -75,7 +77,8 @@ import com.wangzan101.mika.voice.ui.voiceState
 /**
  * 配置模型:用途(主模型、看图模型、轻量模型)和服务商两块。首次上手时 [onboarding] 为真
  * (服务商在前,底部有分页点和「下一步」);设置 › 模型([ModelsScreen])也是这一页,标题和引导语不同,没有底部按钮。
- * 选用途、服务商详情、服务商的全部模型是这一页里的子页面。上手时「下一步」选好主模型才可点,点了调 [onDone]。
+ * 选用途、服务商详情、服务商的全部模型是这一页里的子页面。上手时「下一步」选好主模型才可点,点了调 [onDone];
+ * 「稍后再说」一直能点,同样调 [onDone],没配模型也能进 App。
  */
 @Composable
 fun ModelSetupScreen(
@@ -599,8 +602,11 @@ fun ModelSetupContent(
                 // 上手时先连服务商再选模型;设置里先看用途
                 if (onboarding) {
                     ProvidersSection(ui, actions)
-                    RolesSection(ui, onPick)
-                    FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
+                    // 还没服务商时主模型选不了:不放这张卡,页面只做「选一家」;连好后紧跟在服务商下面
+                    if (ui.providers.isNotEmpty()) {
+                        RolesSection(ui, onPick)
+                        FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
+                    }
                 } else {
                     // 服务商入口的副标题:写服务商数,池里有多把 Key 时再带上 Key 数
                     val providerSubtitle = KeyPoolCopy.providersSubtitle(
@@ -652,6 +658,11 @@ fun ModelSetupContent(
                 Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
                     ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
                     MikaButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
+                    // 没有 Key、不想登录也能先进 App:和「下一步」一样往后走,和手机操作那一步的「稍后再说」一个样子
+                    MikaButton(
+                        stringResource(R.string.phone_later), actions.next, Modifier.fillMaxWidth().testTag("setup-later"),
+                        kind = ButtonKind.Text, size = ButtonSize.Medium,
+                    )
                 }
             }
         }
