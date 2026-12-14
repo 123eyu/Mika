@@ -57,7 +57,6 @@ import com.wangzan101.mika.settings.SystemStatus
 import com.wangzan101.mika.settings.WebSearchConfig
 import com.wangzan101.mika.settings.WebSearchSettings
 import com.wangzan101.mika.settings.configFor
-import com.wangzan101.mika.settings.notificationOverview
 import com.wangzan101.mika.settings.setVisionGroundingVerified
 import com.wangzan101.mika.ui.NavSlide
 import com.wangzan101.mika.ui.components.ButtonKind
@@ -286,7 +285,6 @@ fun SettingsScreen(
             SettingsDestination.Files -> onOpenFiles()
             SettingsDestination.MiniApps -> onOpenMiniApps()
             SettingsDestination.Personas -> onOpenPersonas?.invoke()
-            SettingsDestination.Notifications -> fix(notificationsFix(status))
             SettingsDestination.Memory -> onOpenMemory?.invoke()
             SettingsDestination.Skills -> onOpenSkills?.invoke()
             SettingsDestination.Proxy -> editingProxy = true
@@ -322,7 +320,6 @@ fun SettingsScreen(
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
             onOpenMemory = onOpenMemory, onOpenSkills = onOpenSkills,
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
-            onOpenNotifications = { fix(notificationsFix(status)) },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             onOpenBackup = { page = SettingsPage.Backup },
             onOpenPersonas = onOpenPersonas,
@@ -401,7 +398,7 @@ fun SettingsScreen(
         }
         SettingsPage.Calls -> CallSettingsScreen((context.applicationContext as com.wangzan101.mika.MikaApp).calls, onBack = back, onOpenVoiceCatalog = onOpenVoiceCatalog,
             onOpenPermission = { openPermission(SettingsPage.Calls, it) })
-        SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions))
+        SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix)
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, onGlobal = { flags.setOperatingPace(it); operatingPace = it }, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
         SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back)
@@ -545,7 +542,6 @@ internal fun SettingsContent(
     /** 悬浮胶囊此刻的选择,写在「悬浮胶囊」一行的右边。 */
     capsuleMode: CapsuleMode = CapsuleMode.DEFAULT,
     onOpenCapsule: () -> Unit = {},
-    onOpenNotifications: () -> Unit = {},
     /** 此刻选的界面语言,写在「语言与外观」一行的右边。 */
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
@@ -655,7 +651,7 @@ internal fun SettingsContent(
         }
         }
 
-        // 界面:悬浮胶囊、语言与外观、通知
+        // 界面:悬浮胶囊、语言与外观(通知开没开、弹不弹出在权限页「通知」一行)
         CardGap()
         GroupCard {
             ListRow(MikaIcons.Ring, CapsuleSettingsCopy.TITLE, first = true, onClick = onOpenCapsule) {
@@ -665,10 +661,6 @@ internal fun SettingsContent(
             ListRow(MikaIcons.Globe, stringResource(R.string.settings_language_appearance), onClick = onOpenLanguage) {
                 RowValue(languageLabel(language))
                 RowChevron()
-            }
-            val (notifText, notifTone) = StatusCopy.notificationSummary(status.notificationOverview().summary)
-            ListRow(MikaIcons.Bell, StatusCopy.NOTIFICATIONS, onClick = onOpenNotifications, modifier = Modifier.testTag("settings-notifications")) {
-                RowValue(notifText, notifTone)
             }
         }
 
@@ -729,7 +721,7 @@ fun AdvancedSettingsContent(
                     }
                 }
                 if (sandboxRow != null) {
-                    ListRow(MikaIcons.Terminal, stringResource(R.string.settings_sandbox), first = take(), onClick = onOpenSandbox) {
+                    ListRow(MikaIcons.Terminal, stringResource(R.string.settings_sandbox), stringResource(R.string.settings_sandbox_sub), first = take(), onClick = onOpenSandbox) {
                         RowValue(sandboxValue(sandboxRow)); RowChevron()
                     }
                 }

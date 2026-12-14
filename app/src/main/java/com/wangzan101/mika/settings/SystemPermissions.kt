@@ -38,9 +38,12 @@ enum class SystemPermission(val focusKey: String) {
 /** 开着、部分开着(电池「已优化」:能干活,只是可能被系统延后)、没开。 */
 enum class PermissionLevel { On, Partly, Off }
 
-/** 一行的状态:[used] 为 false 时是功能没开、用不到,不算缺。 */
-data class PermissionRow(val permission: SystemPermission, val level: PermissionLevel, val used: Boolean) {
-    val missing: Boolean get() = used && level == PermissionLevel.Off
+/**
+ * 一行的状态:[used] 为 false 时是功能没开、用不到,不算缺。
+ * [lowered] 只用于通知:开着,但「需要你处理」「任务结果」有几类被调成不弹出,也算要处理。
+ */
+data class PermissionRow(val permission: SystemPermission, val level: PermissionLevel, val used: Boolean, val lowered: Int = 0) {
+    val missing: Boolean get() = used && (level == PermissionLevel.Off || lowered > 0)
 }
 
 object SystemPermissions {
@@ -67,7 +70,10 @@ object SystemPermissions {
                 SystemPermission.Phone, SystemPermission.Contacts -> callsOn
                 else -> true
             }
-            PermissionRow(p, level, used)
+            val lowered = if (p == SystemPermission.Notifications && level == PermissionLevel.On) {
+                listOf(status.attentionLowered, status.resultLowered).count { it }
+            } else 0
+            PermissionRow(p, level, used, lowered)
         }
     }
 

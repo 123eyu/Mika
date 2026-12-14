@@ -1,11 +1,9 @@
 package com.wangzan101.mika.settings.ui
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,7 +48,11 @@ import kotlinx.coroutines.launch
  * 功能页缺权限时只出一句提示,点了跳到这里对应那一行(SettingsScreen 的 openPermission)。
  */
 @Composable
-internal fun PermissionsScreen(status: SystemStatus, onBack: () -> Unit, scrollState: ScrollState? = null) {
+internal fun PermissionsScreen(
+    status: SystemStatus, onBack: () -> Unit, scrollState: ScrollState? = null,
+    /** 通知走设置首页同一套修复(请求权限、打开被调低的那一类通知的系统设置),见 [notificationsFix]。 */
+    onFix: (Fix) -> Unit = {},
+) {
     val context = LocalContext.current
     var reads by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reads++; onPauseOrDispose {} }
@@ -66,10 +68,7 @@ internal fun PermissionsScreen(status: SystemStatus, onBack: () -> Unit, scrollS
     fun fallback(p: SystemPermission, row: PermissionRow) {
         when (p) {
             SystemPermission.Accessibility -> openFirst(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            SystemPermission.Notifications ->
-                if (Build.VERSION.SDK_INT >= 33 && !SystemPermissions.granted(context, listOf(Manifest.permission.POST_NOTIFICATIONS))) {
-                    request.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
-                } else openFirst(context, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName), appDetails(context))
+            SystemPermission.Notifications -> onFix(notificationsFix(status))
             // 受限要在应用详情的电池页里改;其余去系统标准的「电池优化」列表
             SystemPermission.Battery ->
                 if (row.level == PermissionLevel.Off) openFirst(context, appDetails(context))
@@ -83,7 +82,7 @@ internal fun PermissionsScreen(status: SystemStatus, onBack: () -> Unit, scrollS
 
     fun open(row: PermissionRow) {
         val p = row.permission
-        // 开着的点了打开系统那一页,想关可以在那里关
+        // 开着的点了打开系统那一页,想关可以在那里关;通知有几类不弹出时打开被调低的那一类
         if (row.level == PermissionLevel.On) return fallback(p, row)
         busy = p
         scope.launch {
@@ -124,6 +123,7 @@ private fun PermissionListRow(row: PermissionRow, first: Boolean, busy: Boolean,
         modifier = Modifier.testTag("perm-" + p.name.lowercase()).focusHighlightTarget(p.focusKey),
     ) {
         when {
+            row.lowered > 0 -> RowValue(pluralStringResource(R.plurals.notif_lowered, row.lowered, row.lowered), ValueTone.Warn)
             !row.used && row.level != PermissionLevel.On -> RowValue(stringResource(R.string.perm_unused))
             row.level == PermissionLevel.On -> RowValue(stringResource(R.string.state_on), ValueTone.Ok)
             row.level == PermissionLevel.Partly -> RowValue(stringResource(R.string.plans_screen_off_battery_optimized))
