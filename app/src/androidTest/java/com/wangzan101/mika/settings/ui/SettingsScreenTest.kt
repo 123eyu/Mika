@@ -484,14 +484,6 @@ class SettingsScreenTest {
         compose.onAllNodesWithText("口袋模式").assertCountEquals(0)
     }
 
-    /** 费用两项在模型页第一张卡里:每个任务的 Token 预算、显示任务费用。 */
-    @Test
-    fun taskCostRowsShowBudgetAndCost() {
-        compose.setContent { com.wangzan101.mika.ui.components.GroupCard { TaskCostRows() } }
-        compose.onNodeWithText("每个任务的 Token 预算").assertIsDisplayed()
-        compose.onNodeWithText("显示任务费用").assertIsDisplayed()
-    }
-
     /** 悬浮胶囊:两条滑杆说明删掉,三模式差异说明保留。 */
     @Test
     fun capsuleOmitsSliderDetails() {

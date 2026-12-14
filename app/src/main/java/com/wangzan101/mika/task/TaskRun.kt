@@ -779,9 +779,6 @@ class TaskRun(
         phone = null
         val a = RunAssembly(
             traces = (service.application as MikaApp).detailedTraces,
-            // 整个运行共用一份已报告 Token 预算；子任务沿用协程上下文里的这份，不另开额度。
-            tokenBudget = if (conditionCheck) null else FeatureFlags.get(service).taskTokenBudget(),
-            showCost = FeatureFlags.get(service).showTaskCost(),
             approvalControl = (service.application as MikaApp).approvalControl,
             // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
             side = CoroutineScope(

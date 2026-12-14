@@ -90,7 +90,8 @@ class SettingsSearchIndexTest {
         assertEquals("plans", SettingsSearch.search(items, "定时").first().item.entry.id)
         assertEquals("proxy", SettingsSearch.search(items, "代理").first().item.entry.id)
         assertEquals("appearance", SettingsSearch.search(items, "深色").first().item.entry.id)
-        assertEquals("task_token_budget", SettingsSearch.search(items, "Token 预算").first().item.entry.id)
+        // 每个任务的 Token 预算、显示任务费用不再是设置项
+        assertTrue(entries.none { it.id == "task_token_budget" || it.id == "show_task_cost" })
         assertEquals("helper", SettingsSearch.search(items, "无线调试").first().item.entry.id)
         assertEquals("helper", SettingsSearch.search(items, "内置助手").first().item.entry.id)
         assertEquals("voice_tts", SettingsSearch.search(items, "朗读").first().item.entry.id)
@@ -102,15 +103,12 @@ class SettingsSearchIndexTest {
         assertTrue(sandbox.path.startsWith(ResFileTexts.chinese.strings.getValue("settings_advanced")))
     }
 
-    /** 没有任务运行这一页:自主模式、操作节奏、口袋模式搜到后打开手机操作并定位;Token 预算、显示费用打开模型页。 */
+    /** 没有任务运行这一页:自主模式、操作节奏、口袋模式搜到后打开手机操作并定位。 */
     @Test
     fun workItemsLiveInPhoneOpsAndModels() {
         for (key in listOf(SettingsFocusKey.AUTONOMOUS, SettingsFocusKey.OPERATING_PACE, SettingsFocusKey.POCKET_GUARD)) {
             val e = entries.single { it.id == key }
             assertEquals(key, SettingsDestination.Page(SettingsPage.PhoneOps, key), e.destination)
-        }
-        for (id in listOf("task_token_budget", "show_task_cost")) {
-            assertEquals(id, SettingsDestination.Models, entries.single { it.id == id }.destination)
         }
     }
 

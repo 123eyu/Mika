@@ -72,8 +72,6 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPERATING_PACE, R.string.settings_pace, listOf(R.string.settings_phone_ops, R.string.phone_ops_group_work)),
         SettingsSearchEntry("app_pace", Page(SettingsPage.AppPace), R.string.settings_pace_per_app, listOf(R.string.settings_phone_ops, R.string.settings_pace)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.POCKET_GUARD, R.string.pocket_mode_title, listOf(R.string.settings_phone_ops, R.string.phone_ops_group_work)),
-        SettingsSearchEntry("task_token_budget", SettingsDestination.Models, R.string.settings_task_token_budget, listOf(MODEL)),
-        SettingsSearchEntry("show_task_cost", SettingsDestination.Models, R.string.settings_show_task_cost, listOf(MODEL)),
 
         SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), R.string.capsule_settings_title, emptyList()),
         pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, R.string.capsule_idle_opacity, listOf(R.string.capsule_settings_title)),
