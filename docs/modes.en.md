@@ -2,7 +2,7 @@
 
 [简体中文](modes.md) | English
 
-When Mika works for you, the mode decides which steps it checks with you first. There is one global switch: "Autonomous mode" (自主模式) in Settings › Task running (任务运行), in the Preferences group. Off means Ask, on means Autonomous.
+When Mika works for you, the mode decides which steps it checks with you first. There is one global switch: "Autonomous mode" (自主模式) in the "While working" group under Settings › Phone control (设置 › 手机操作). Off means Ask, on means Autonomous.
 
 | Mode | Behavior |
 |---|---|

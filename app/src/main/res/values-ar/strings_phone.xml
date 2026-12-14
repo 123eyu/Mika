@@ -208,6 +208,7 @@
     <string name="phone_trouble_wireless_wifi">لا حاجة إلى الإنترنت، يكفي Wi-Fi</string>
     <string name="phone_success_sub">يمكن لـ Mika الآن استخدام التطبيقات نيابةً عنك</string>
     <string name="phone_ops_group_during">في الاستخدام اليومي</string>
+    <string name="phone_ops_group_work">أثناء العمل</string>
     <string name="phone_via_usb">تصحيح USB</string>
     <string name="phone_wireless_paired">مقترن</string>
     <string name="phone_wireless_not_paired">غير مقترن</string>

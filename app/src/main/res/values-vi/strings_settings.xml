@@ -11,7 +11,6 @@
     <string name="settings_model">Mô hình</string>
     <string name="settings_not_set">Chưa đặt</string>
     <string name="settings_phone_ops">Điều khiển điện thoại</string>
-    <string name="settings_during_work">Tác vụ đang chạy</string>
     <string name="settings_saved_data">Dữ liệu đã lưu</string>
     <string name="settings_advanced">Nâng cao</string>
     <string name="settings_sandbox">Tệp &amp; môi trường tính toán</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">Trạng thái</string>
     <string name="settings_a11y">Dịch vụ trợ năng</string>
     <string name="settings_pace">Nhịp độ thao tác</string>
+    <string name="settings_pace_all_apps">Tất cả ứng dụng</string>
     <string name="settings_pace_fast">Nhanh (mặc định)</string>
     <string name="settings_pace_fast_short">Nhanh</string>
     <string name="settings_pace_fast_detail">Không dừng giữa các bước</string>
@@ -210,7 +210,6 @@
     <string name="settings_search_empty">Không có cài đặt nào khớp</string>
     <string name="settings_splash_skip">Bỏ qua quảng cáo khởi động</string>
     <string name="settings_splash_skip_sub">Khi bạn tự mở ứng dụng, Mika bấm «Bỏ qua»</string>
-    <string name="settings_work_group_pocket">Trong túi</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d mục</item>
     </plurals>

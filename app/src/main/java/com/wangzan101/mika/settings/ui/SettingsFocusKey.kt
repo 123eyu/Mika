@@ -7,18 +7,11 @@ package com.wangzan101.mika.settings.ui
 object SettingsFocusKey {
     // 首页
 
-    // 任务运行
-    const val AUTONOMOUS = "autonomous"
-    const val POCKET_GUARD = "pocket_guard"
-
-    // 任务运行 › 用量和上限
-    const val TOKEN_BUDGET = "token_budget"
-    const val SHOW_TASK_COST = "show_task_cost"
-
-    // 任务运行
-    const val OPERATING_PACE = "operating_pace"
 
     // 手机操作
+    const val AUTONOMOUS = "autonomous"
+    const val OPERATING_PACE = "operating_pace"
+    const val POCKET_GUARD = "pocket_guard"
     const val ACCESSIBILITY = "accessibility"
     const val SHIZUKU = "shizuku"
     const val WIRELESS = "wireless_debugging"
@@ -61,8 +54,6 @@ object SettingsFocusKey {
     val ALL: Set<String> = setOf(
         AUTONOMOUS,
         POCKET_GUARD,
-        TOKEN_BUDGET,
-        SHOW_TASK_COST,
         LOCK_SCREEN_TASKS,
         LOCK_SCREEN_CREDENTIAL,
         SCREEN_OFF_BATTERY,

@@ -147,7 +147,7 @@ AI 电话能力在 `core/calls/`(§19([calls.md](calls.md)))。
   双指手势只让时长浮动。
   控件自己的点击、滚动动作(`ACTION_CLICK`、`ACTION_SCROLL_*`)和输入不受影响。
   `GesturePacing.Instant` 和以前完全一样(测试用)。
-- **操作节奏**(设置 › 任务运行 › 操作节奏,`core/cap/phone/OperatingPace.kt`,存在 `FeatureFlags.operatingPace`):手势三种都像人,另外三样按它来——「快」(`FAST`,默认:动作之间不另停、打字一次写入、不设屏数上限;限制浏览快慢的 App 由按应用覆盖预置的「像人」照旧放慢)、「标准」(`STANDARD`:打字一段一段、动作之间稍停)、「像人」(`HUMAN`:所有 App 都按慢的那一套停留和打字)。
+- **操作节奏**(设置 › 手机操作 › 做事时 › 操作节奏,`core/cap/phone/OperatingPace.kt`,存在 `FeatureFlags.operatingPace`):手势三种都像人,另外三样按它来——「快」(`FAST`,默认:动作之间不另停、打字一次写入、不设屏数上限;限制浏览快慢的 App 由按应用覆盖预置的「像人」照旧放慢)、「标准」(`STANDARD`:打字一段一段、动作之间稍停)、「像人」(`HUMAN`:所有 App 都按慢的那一套停留和打字)。
   每个任务开头读一次(`TaskRun`),评测和真机验收经 `EvalHooks.operatingPace` 覆盖,缺省用「快」(`-e evalPace` / `-e livePace` 换成 `standard`、`human`),不改设置里的;核心的 `toolDispatcher` 默认 `AppPacing.Off`,`AndroidScreen` 默认 `TypingPacing.Instant`,测试照旧跑得快。
   - **打字**(`core/cap/phone/TypingPacing.kt` 纯逻辑):`AndroidScreen.typeText` 找到输入框后先按节奏一段一段写进越来越长的前缀(`ACTION_SET_TEXT`,对任何原生输入框都管用,中日韩文字照样),最后一段全文照旧交给 `typeAndVerify` 整段写入、读回核对、重试。
     拉丁字母每个字 60–170 毫秒,中日韩文字每个字 160–380 毫秒、连着的 1–3 个一起上屏(像输入法选词),标点、空格之后偶尔多停 0.3–0.9 秒;字多时几个字一段、至多 40 段,总时长至多 6 秒(限制操作快慢的 App 和「像人」:90–230 / 220–520 毫秒,停顿 0.5–1.4 秒,至多 60 段、12 秒)。

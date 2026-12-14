@@ -11,7 +11,6 @@
     <string name="settings_model">모델</string>
     <string name="settings_not_set">설정 안 됨</string>
     <string name="settings_phone_ops">휴대전화 제어</string>
-    <string name="settings_during_work">작업 실행</string>
     <string name="settings_saved_data">저장된 데이터</string>
     <string name="settings_advanced">고급</string>
     <string name="settings_sandbox">파일 및 컴퓨팅 환경</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">상태</string>
     <string name="settings_a11y">접근성 서비스</string>
     <string name="settings_pace">조작 속도</string>
+    <string name="settings_pace_all_apps">모든 앱</string>
     <string name="settings_pace_fast">빠르게 (기본값)</string>
     <string name="settings_pace_fast_short">빠르게</string>
     <string name="settings_pace_fast_detail">단계 사이에 멈추지 않음</string>
@@ -211,7 +211,6 @@
     <string name="settings_search_empty">일치하는 설정이 없습니다</string>
     <string name="settings_splash_skip">시작 광고 자동 건너뛰기</string>
     <string name="settings_splash_skip_sub">직접 앱을 열 때 「건너뛰기」를 눌러 줍니다</string>
-    <string name="settings_work_group_pocket">주머니 속</string>
     <plurals name="settings_memory_count">
         <item quantity="other">%1$d개</item>
     </plurals>

@@ -499,7 +499,7 @@ fun ModelSetupContent(
                         ui.providers.size,
                         ui.providers.sumOf { p -> ui.providerKeyMap[p.id]?.size ?: 0 },
                     )
-                    // 服务商和 Token 用量放一张卡;服务商数写在右边
+                    // 服务商、Token 用量和花费(每个任务的预算、显示任务费用)放一张卡;服务商数写在右边
                     GroupCard {
                         ListRow(MikaIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders) {
                             RowValue(providerSubtitle)
@@ -508,6 +508,7 @@ fun ModelSetupContent(
                         actions.openUsage?.let { openUsage ->
                             ListRow(MikaIcons.Chart, UsageCopy.TITLE, onClick = openUsage) { RowChevron() }
                         }
+                        com.wangzan101.mika.settings.ui.TaskCostRows()
                     }
                     // 存下服务商、推荐的模型没试通过时的说明和「选主模型」(上手时在服务商一组下面)
                     ProbeNote(ui, actions)

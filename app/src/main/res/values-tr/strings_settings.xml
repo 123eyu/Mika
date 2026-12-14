@@ -11,7 +11,6 @@
     <string name="settings_model">Model</string>
     <string name="settings_not_set">Ayarlanmadı</string>
     <string name="settings_phone_ops">Telefon kontrolü</string>
-    <string name="settings_during_work">Görev çalışıyor</string>
     <string name="settings_saved_data">Kayıtlı veriler</string>
     <string name="settings_advanced">Gelişmiş</string>
     <string name="settings_sandbox">Dosyalar ve bilgi işlem ortamı</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">Durum</string>
     <string name="settings_a11y">Erişilebilirlik hizmeti</string>
     <string name="settings_pace">Çalışma hızı</string>
+    <string name="settings_pace_all_apps">Tüm uygulamalar</string>
     <string name="settings_pace_fast">Hızlı (varsayılan)</string>
     <string name="settings_pace_fast_short">Hızlı</string>
     <string name="settings_pace_fast_detail">Adımlar arasında durmaz</string>
@@ -212,7 +212,6 @@
     <string name="settings_search_empty">Eşleşen ayar yok</string>
     <string name="settings_splash_skip">Açılış reklamlarını atla</string>
     <string name="settings_splash_skip_sub">Bir uygulamayı kendiniz açtığınızda Mika «Geç»e dokunur</string>
-    <string name="settings_work_group_pocket">Cepteyken</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d öğe</item>
         <item quantity="other">%1$d öğe</item>

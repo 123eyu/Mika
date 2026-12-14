@@ -11,7 +11,6 @@
     <string name="settings_model">Modelo</string>
     <string name="settings_not_set">Sin configurar</string>
     <string name="settings_phone_ops">Control del teléfono</string>
-    <string name="settings_during_work">Ejecución de tareas</string>
     <string name="settings_saved_data">Datos guardados</string>
     <string name="settings_advanced">Avanzado</string>
     <string name="settings_sandbox">Archivos y entorno de cómputo</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">Estado</string>
     <string name="settings_a11y">Servicio de accesibilidad</string>
     <string name="settings_pace">Ritmo de manejo</string>
+    <string name="settings_pace_all_apps">Todas las apps</string>
     <string name="settings_pace_fast">Rápido (predeterminado)</string>
     <string name="settings_pace_fast_short">Rápido</string>
     <string name="settings_pace_fast_detail">Sin pausa entre pasos</string>
@@ -213,7 +213,6 @@
     <string name="settings_search_empty">No hay ajustes coincidentes</string>
     <string name="settings_splash_skip">Omitir anuncios de inicio</string>
     <string name="settings_splash_skip_sub">Al abrir tú una app, Mika pulsa «Omitir»</string>
-    <string name="settings_work_group_pocket">En el bolsillo</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d elemento</item>
         <item quantity="many">%1$d elementos</item>

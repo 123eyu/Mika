@@ -39,13 +39,19 @@ import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.memory.ui.Link
+import com.wangzan101.mika.core.cap.phone.OperatingPace
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 
 /**
  * 设置 › 手机操作:一页说完,不再分二级页。从上往下:
  * - 状态卡:无障碍、内置助手、系统版本合在一起说,就绪写经哪条路连着;有问题写哪里坏了,给和设置首页同一个修复按钮。
  * - 连接方式:无线调试(写配对状态,点了重新配对)、用电脑启动(点开显示命令)、Shizuku(点了授权或看教程)、root。
  *   Shizuku 不用选:装好并授权就优先用,用不了退回无线调试。断开在系统的无线调试、Shizuku 里做,这里不放。
- * - 平时:自动跳过开屏广告。
+ * - 做事时:Mika 用这台手机时怎么用——应用访问(能碰哪些 App)、自主模式、操作节奏(一行,点进去选)、口袋模式。
+ *   安卓 12 以下只留自主模式(管付款问不问,网页任务也用)。
+ * - 熄屏和锁屏时:见 ScreenOffSetup.kt。
+ * - 平时:自动跳过开屏广告(你自己打开 App 时生效)。
  * - 文件夹:Mika 能读的文件夹。
  * 保持在线那几项(替我打开无障碍、不受省电限制、重启后自动恢复、自动打开无线调试)一直开着,不给开关;
  * 手机数据的权限连上后自动补齐,也不占一行。
@@ -77,6 +83,15 @@ fun PhoneOpsScreen(
     /** 「应用访问」一行:禁用了几个 App(0 不写);为空时不显示。 */
     blockedApps: Int? = null,
     onOpenAppAccess: () -> Unit = {},
+    /** 「做事时」里的自主模式;为空时不显示。 */
+    autonomous: Boolean? = null,
+    onAutonomous: (Boolean) -> Unit = {},
+    /** 「做事时」里的操作节奏:右边写全局档位,点了打开操作节奏页;为空时不显示。 */
+    operatingPace: OperatingPace? = null,
+    onOpenPace: () -> Unit = {},
+    /** 「做事时」里的口袋模式(防误触和做完锁屏一个开关);为空时不显示。 */
+    pocket: Boolean? = null,
+    onPocket: (Boolean) -> Unit = {},
     /** 「熄屏和锁屏时」一组(自动解锁、电池、精确闹钟),排在连接方式下面;安卓 12 以下也显示,提醒照样要靠它按时响。 */
     screenOff: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
@@ -91,22 +106,21 @@ fun PhoneOpsScreen(
             GroupLabel(stringResource(R.string.phone_connection))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
         }
+        WorkRows(
+            blockedApps = if (modern) blockedApps else null, onOpenAppAccess = onOpenAppAccess,
+            autonomous = autonomous, onAutonomous = onAutonomous,
+            operatingPace = if (modern) operatingPace else null, onOpenPace = onOpenPace,
+            pocket = if (modern) pocket else null, onPocket = onPocket,
+        )
         screenOff?.invoke()
         if (modern) {
-            if (blockedApps != null || onSplashSkip != null) {
+            if (onSplashSkip != null) {
                 GroupLabel(stringResource(R.string.phone_ops_group_during))
                 GroupCard {
-                    // 能碰哪些 App 是手机操作的一部分:放在平时一组最上面
-                    blockedApps?.let { n ->
-                        ListRow(MikaIcons.Apps, stringResource(R.string.appaccess_title), first = true, onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
-                            if (n > 0) RowValue(stringResource(R.string.appaccess_blocked_count, n))
-                            RowChevron()
-                        }
-                    }
-                    onSplashSkip?.let { change ->
+                    onSplashSkip.let { change ->
                         val label = stringResource(R.string.settings_splash_skip)
                         ListRow(
-                            MikaIcons.TouchControl, label, stringResource(R.string.settings_splash_skip_sub), first = blockedApps == null,
+                            MikaIcons.TouchControl, label, stringResource(R.string.settings_splash_skip_sub), first = true,
                             onClick = { change(!splashSkip) },
                             modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SPLASH_SKIP),
                         ) {
@@ -132,6 +146,61 @@ fun PhoneOpsScreen(
                     MikaIcons.ListChecks, stringResource(R.string.selfcheck_title), first = true,
                     onClick = onOpenSelfCheck, modifier = Modifier.testTag("phone-self-check"),
                 ) { RowChevron() }
+            }
+        }
+    }
+}
+
+/** 「做事时」一组:Mika 用这台手机时怎么用。每行为空时不显示,全为空时整组不显示。 */
+@Composable
+private fun WorkRows(
+    blockedApps: Int?, onOpenAppAccess: () -> Unit,
+    autonomous: Boolean?, onAutonomous: (Boolean) -> Unit,
+    operatingPace: OperatingPace?, onOpenPace: () -> Unit,
+    pocket: Boolean?, onPocket: (Boolean) -> Unit,
+) {
+    if (blockedApps == null && autonomous == null && operatingPace == null && pocket == null) return
+    val context = LocalContext.current
+    GroupLabel(stringResource(R.string.phone_ops_group_work))
+    GroupCard {
+        var first = true
+        fun takeFirst(): Boolean = first.also { first = false }
+        blockedApps?.let { n ->
+            ListRow(MikaIcons.Apps, stringResource(R.string.appaccess_title), first = takeFirst(), onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
+                if (n > 0) RowValue(stringResource(R.string.appaccess_blocked_count, n))
+                RowChevron()
+            }
+        }
+        autonomous?.let { on ->
+            ListRow(
+                MikaIcons.Route, AutonomyCopy.TITLE, AutonomyCopy.SUBTITLE, first = takeFirst(),
+                onClick = { onAutonomous(!on) },
+                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.AUTONOMOUS),
+            ) {
+                MikaSwitch(on, onAutonomous, Modifier.testTag("work-autonomous"))
+            }
+        }
+        operatingPace?.let { pace ->
+            ListRow(
+                MikaIcons.Clock, stringResource(R.string.settings_pace), first = takeFirst(),
+                onClick = onOpenPace,
+                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.OPERATING_PACE).testTag("work-pace"),
+            ) {
+                RowValue(paceName(pace))
+                RowChevron()
+            }
+        }
+        pocket?.let { on ->
+            // 口袋模式:防误触和做完锁屏都靠距离、光线传感器,一个开关管两件事
+            val pocketAvailable = remember { com.wangzan101.mika.pocket.PocketGuardManager.sensorsAvailable(context) }
+            ListRow(
+                MikaIcons.Shield, stringResource(R.string.pocket_mode_title),
+                stringResource(if (pocketAvailable) R.string.pocket_mode_summary else R.string.pocket_guard_unavailable),
+                first = takeFirst(),
+                onClick = { if (pocketAvailable || on) onPocket(!on) },
+                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.POCKET_GUARD),
+            ) {
+                MikaSwitch(on, onPocket, Modifier.testTag("work-pocket-guard"), enabled = pocketAvailable || on)
             }
         }
     }

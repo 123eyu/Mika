@@ -90,7 +90,7 @@ class SettingsSearchIndexTest {
         assertEquals("plans", SettingsSearch.search(items, "定时").first().item.entry.id)
         assertEquals("proxy", SettingsSearch.search(items, "代理").first().item.entry.id)
         assertEquals("appearance", SettingsSearch.search(items, "深色").first().item.entry.id)
-        assertEquals("token_budget", SettingsSearch.search(items, "Token 预算").first().item.entry.id)
+        assertEquals("task_token_budget", SettingsSearch.search(items, "Token 预算").first().item.entry.id)
         assertEquals("helper", SettingsSearch.search(items, "无线调试").first().item.entry.id)
         assertEquals("helper", SettingsSearch.search(items, "内置助手").first().item.entry.id)
         assertEquals("voice_tts", SettingsSearch.search(items, "朗读").first().item.entry.id)
@@ -102,13 +102,15 @@ class SettingsSearchIndexTest {
         assertTrue(sandbox.path.startsWith(ResFileTexts.chinese.strings.getValue("settings_advanced")))
     }
 
-    /** 任务运行只有一页:操作节奏、Token 预算、显示费用搜到后都打开任务运行并定位到那一项。 */
+    /** 没有任务运行这一页:自主模式、操作节奏、口袋模式搜到后打开手机操作并定位;Token 预算、显示费用打开模型页。 */
     @Test
-    fun duringWorkItemsLiveOnTheOnePage() {
-        for (key in listOf(SettingsFocusKey.OPERATING_PACE, SettingsFocusKey.TOKEN_BUDGET, SettingsFocusKey.SHOW_TASK_COST)) {
+    fun workItemsLiveInPhoneOpsAndModels() {
+        for (key in listOf(SettingsFocusKey.AUTONOMOUS, SettingsFocusKey.OPERATING_PACE, SettingsFocusKey.POCKET_GUARD)) {
             val e = entries.single { it.id == key }
-            assertEquals(key, SettingsDestination.Page(SettingsPage.DuringWork, key), e.destination)
-            assertEquals(key, com.wangzan101.mika.R.string.settings_during_work, e.path.last())
+            assertEquals(key, SettingsDestination.Page(SettingsPage.PhoneOps, key), e.destination)
+        }
+        for (id in listOf("task_token_budget", "show_task_cost")) {
+            assertEquals(id, SettingsDestination.Models, entries.single { it.id == id }.destination)
         }
     }
 
@@ -123,7 +125,7 @@ class SettingsSearchIndexTest {
         assertTrue(entries.filter { it.id !in sidebar }.none { it.path.firstOrNull() == com.wangzan101.mika.R.string.settings_path_sidebar })
     }
 
-    /** 首页不写组名,搜索路径也不写:路径里只有上级页(模型、高级、任务运行……)或「侧栏」。 */
+    /** 首页不写组名,搜索路径也不写:路径里只有上级页(模型、高级、手机操作……)或「侧栏」。 */
     @Test
     fun pathsNeverNameHomeGroups() {
         val groupNames = setOf("能力", "远程", "偏好", "系统", "数据与隐私")

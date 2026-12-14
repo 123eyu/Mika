@@ -46,7 +46,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         edit.commit()
     }
 
-    // 下面这几项是 Mika 内部定的默认值,不给调(设置 › 任务运行只放要用户拿主意的);以前改过的也按默认。
+    // 下面这几项是 Mika 内部定的默认值,不给调(设置里只放要用户拿主意的);以前改过的也按默认。
 
     /** 最多几个任务同时操作手机(手机座位);真正的座位数还要看设备,见 ParallelCapability。 */
     fun parallelMax(): Int = ParallelCapability.DEFAULT_MAX

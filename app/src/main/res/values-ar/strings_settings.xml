@@ -11,7 +11,6 @@
     <string name="settings_model">النموذج</string>
     <string name="settings_not_set">غير مُعدّ</string>
     <string name="settings_phone_ops">التحكم بالهاتف</string>
-    <string name="settings_during_work">تشغيل المهام</string>
     <string name="settings_saved_data">البيانات المحفوظة</string>
     <string name="settings_advanced">متقدم</string>
     <string name="settings_sandbox">الملفات وبيئة الحوسبة</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">الحالة</string>
     <string name="settings_a11y">خدمة تسهيل الاستخدام</string>
     <string name="settings_pace">سرعة التشغيل</string>
+    <string name="settings_pace_all_apps">كل التطبيقات</string>
     <string name="settings_pace_fast">سريع (افتراضي)</string>
     <string name="settings_pace_fast_short">سريع</string>
     <string name="settings_pace_fast_detail">بلا توقف بين الخطوات</string>
@@ -216,7 +216,6 @@
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
     <string name="settings_splash_skip">تخطي إعلانات البدء</string>
     <string name="settings_splash_skip_sub">عندما تفتح تطبيقًا بنفسك، يضغط Mika «تخطٍّ»</string>
-    <string name="settings_work_group_pocket">في الجيب</string>
     <plurals name="settings_memory_count">
         <item quantity="zero">لا عناصر (%1$d)</item>
         <item quantity="one">عنصر واحد (%1$d)</item>

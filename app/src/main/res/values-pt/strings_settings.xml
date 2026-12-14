@@ -11,7 +11,6 @@
     <string name="settings_model">Modelo</string>
     <string name="settings_not_set">Não definido</string>
     <string name="settings_phone_ops">Controle do celular</string>
-    <string name="settings_during_work">Execução de tarefas</string>
     <string name="settings_saved_data">Dados salvos</string>
     <string name="settings_advanced">Avançado</string>
     <string name="settings_sandbox">Arquivos e ambiente de computação</string>
@@ -26,6 +25,7 @@
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Serviço de acessibilidade</string>
     <string name="settings_pace">Ritmo de operação</string>
+    <string name="settings_pace_all_apps">Todos os apps</string>
     <string name="settings_pace_fast">Rápido (recomendado)</string>
     <string name="settings_pace_fast_short">Rápido</string>
     <string name="settings_pace_fast_detail">Sem pausa entre passos</string>
@@ -213,7 +213,6 @@
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
     <string name="settings_splash_skip">Pular anúncios de abertura</string>
     <string name="settings_splash_skip_sub">Quando você abre um app, o Mika toca em «Pular»</string>
-    <string name="settings_work_group_pocket">No bolso</string>
     <plurals name="settings_memory_count">
         <item quantity="one">%1$d item</item>
         <item quantity="many">%1$d itens</item>

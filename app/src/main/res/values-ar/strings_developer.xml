@@ -2,7 +2,6 @@
 <resources>
     <string name="dev_deep_links">فتح الصفحة المطلوبة مباشرة</string>
     <string name="dev_deep_links_sub">يذهب مباشرة عبر رابط</string>
-    <string name="dev_group">آلية عمل Mika</string>
     <string name="dev_autonomy">الوضع المستقل</string>
     <string name="dev_autonomy_sub">عند التشغيل لا يسأل Mika حتى قبل الدفع</string>
     <string name="dev_grounding">تم التحقق من تحديد المواقع بالرؤية</string>

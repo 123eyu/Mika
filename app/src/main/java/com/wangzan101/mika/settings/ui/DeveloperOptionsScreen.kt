@@ -39,9 +39,8 @@ object DeveloperSwitches {
     )
 }
 
-/** 「做事方式」一组:任务运行页里的询问 / 自主全局开关。 */
+/** 自主模式:手机操作「做事时」一组里的询问 / 自主全局开关。 */
 object AutonomyCopy {
-    val GROUP: String get() = tr(R.string.dev_group)
     val TITLE: String get() = tr(R.string.dev_autonomy)
     val SUBTITLE: String get() = tr(R.string.dev_autonomy_sub)
 }

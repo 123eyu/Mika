@@ -208,6 +208,7 @@
     <string name="phone_trouble_wireless_wifi">不需要能上網，連著 Wi-Fi 就行</string>
     <string name="phone_success_sub">Mika 可以替你操作 App 了</string>
     <string name="phone_ops_group_during">平時</string>
+    <string name="phone_ops_group_work">做事時</string>
     <string name="phone_via_usb">USB 偵錯</string>
     <string name="phone_wireless_paired">已配對</string>
     <string name="phone_wireless_not_paired">未配對</string>
