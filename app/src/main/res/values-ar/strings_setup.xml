@@ -31,7 +31,6 @@
     <string name="model_key_website">احصل على مفتاح API</string>
     <string name="model_test_save">اختبار وحفظ</string>
     <string name="model_testing">جارٍ الاختبار…</string>
-    <string name="model_test_catalog_note">يجلب Mika قائمة نماذج المزوّد ويحفظها. إن لم يكن هناك نموذج رئيسي بعد، يطلب من النموذج المقترح استدعاء أداة اختبار مرة واحدة، ولا يجعله رئيسيًا إلا إذا نجح ذلك.</string>
     <string name="next">التالي</string>
     <string name="model_failed">فشل الاتصال: %1$s</string>
     <string name="model_list_fail_auth">مفتاح API غير صالح أو لا يملك صلاحية</string>

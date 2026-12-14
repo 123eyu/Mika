@@ -31,7 +31,6 @@
     <string name="model_key_website">Получить ключ API</string>
     <string name="model_test_save">Проверить и сохранить</string>
     <string name="model_testing">Проверка…</string>
-    <string name="model_test_catalog_note">Mika получает и сохраняет список моделей провайдера. Если основной модели ещё нет, рекомендуемая модель один раз вызывает тестовый инструмент и становится основной, только если это удалось.</string>
     <string name="next">Далее</string>
     <string name="model_failed">Не удалось подключиться: %1$s</string>
     <string name="model_list_fail_auth">API-ключ недействителен или нет доступа</string>

@@ -31,7 +31,6 @@
     <string name="model_key_website">API anahtarı al</string>
     <string name="model_test_save">Test et ve kaydet</string>
     <string name="model_testing">Test ediliyor…</string>
-    <string name="model_test_catalog_note">Mika sağlayıcının model listesini alıp kaydeder. Henüz ana model yoksa önerilen modelden bir test aracını bir kez çağırmasını ister ve yalnızca başarılı olursa onu ana model yapar.</string>
     <string name="next">İleri</string>
     <string name="model_failed">Bağlantı başarısız: %1$s</string>
     <string name="model_list_fail_auth">API anahtarı geçersiz veya yetkisi yok</string>

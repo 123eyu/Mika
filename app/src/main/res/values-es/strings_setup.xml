@@ -31,7 +31,6 @@
     <string name="model_key_website">Obtener una clave de API</string>
     <string name="model_test_save">Probar y guardar</string>
     <string name="model_testing">Probando…</string>
-    <string name="model_test_catalog_note">Mika obtiene y guarda la lista de modelos del proveedor. Si aún no hay modelo principal, pide al modelo recomendado que llame una vez a una herramienta de prueba y solo lo usa como principal si funciona.</string>
     <string name="next">Siguiente</string>
     <string name="model_failed">Falló la conexión: %1$s</string>
     <string name="model_list_fail_auth">La clave de API no es válida o no tiene permiso</string>
