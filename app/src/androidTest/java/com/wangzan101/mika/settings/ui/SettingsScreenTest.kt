@@ -446,6 +446,15 @@ class SettingsScreenTest {
         compose.onNodeWithTag("phone-ops-status").performScrollTo().assertIsDisplayed()
     }
 
+    /** 权限页列出干活要用的和功能用到时的权限,每项一行。 */
+    @Test
+    fun permissionsPageListsBothGroups() {
+        compose.setContent { PermissionsScreen(ready, onBack = {}) }
+        for (tag in listOf("perm-notifications", "perm-battery", "perm-exactalarm", "perm-notificationaccess", "perm-phone", "perm-contacts")) {
+            compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        }
+    }
+
     /** 内置助手没连上时连接方式默认展开,有 root 的手机列出 root。 */
     @Test
     fun connectionOpensWhenHelperIsDown() {
