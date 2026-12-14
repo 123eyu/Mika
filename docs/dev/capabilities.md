@@ -461,7 +461,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
   - 删对话:清掉这个对话的远程内容,留下已用过的编号做占位(保留收件时间),迟到的重试回 410,不会重新执行。
   - 保留:收件时和打开库时各清一次,只清已收尾的和占位——收件超过 30 天的,以及按收件先后排在最近 1000 条之外的;没收尾的不清。清掉后同一编号再来按新请求处理,所以去重只在这个窗口里成立。升级前只在内存里的编号无法恢复。
   - 回答直接交给 `TaskRun.answer`，停止经 `TaskService` 的 `ACTION_CANCEL_MCP` 处理，排队中的任务直接移出。只有在这里登记过的远程任务可以从电脑查询和控制。新对话照常请模型起标题。
-- 安全上的几道保证:付款和确认永远不能从电脑放行——`mika_answer` 只把回答交给等着追问的任务;`request_confirmation` 在非手机发起的运行里直接拒绝(`declined_remote`),`ApprovalPolicy` 对非手机发起的付款一律 Deny;CLI 或 MCP 发起的运行不管自主开关都按询问开工(`ApprovalControl.start(remote = true)`),所以自主模式也放不行付款。
+- 安全上的几道保证:付款和确认永远不能从电脑放行——`mika_answer` 只把回答交给等着追问的任务;`request_confirmation` 在非手机发起的运行里直接拒绝(`declined_remote`),`ApprovalPolicy` 对非手机发起的付款一律 Deny。
   手机上照常弹出提问、接管的通知。
   运行记录的开始事件写明来源(`RunEvent.TaskStarted.origin` = `mcp`,手机上发起的不写),概要里也有。
 - 设置页(`mcp/ui/McpScreen.kt`):顶部区分访问未开启、等待电脑请求、最近收到请求和启动失败;监听或开关打开不表示电脑已经连接。

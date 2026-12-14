@@ -53,7 +53,6 @@ import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.knowledge.FileRouteStore
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
-import com.wangzan101.mika.settings.RunApproval
 import com.wangzan101.mika.settings.imageModel
 import com.wangzan101.mika.settings.ttsModel
 import com.wangzan101.mika.settings.videoModel
@@ -720,7 +719,6 @@ class TaskRun(
         mcpConnections = null
         c.mcpEvents?.close()
         c.liveFeed?.close()
-        c.approval?.let { c.approvalControl.end(it) }
         gate = null
         takeover = null
         handoverRef = null
@@ -779,7 +777,6 @@ class TaskRun(
         phone = null
         val a = RunAssembly(
             traces = (service.application as MikaApp).detailedTraces,
-            approvalControl = (service.application as MikaApp).approvalControl,
             // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +

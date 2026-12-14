@@ -39,12 +39,6 @@ object DeveloperSwitches {
     )
 }
 
-/** 自主模式:手机操作「做事时」一组里的询问 / 自主全局开关。 */
-object AutonomyCopy {
-    val TITLE: String get() = tr(R.string.dev_autonomy)
-    val SUBTITLE: String get() = tr(R.string.dev_autonomy_sub)
-}
-
 /** 当前看图模型的「看图定位已验证」:[model] 是它的模型名。 */
 data class GroundingSetting(val model: String, val verified: Boolean)
 

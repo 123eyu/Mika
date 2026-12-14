@@ -103,13 +103,12 @@ class SettingsSearchIndexTest {
         assertTrue(sandbox.path.startsWith(ResFileTexts.chinese.strings.getValue("settings_advanced")))
     }
 
-    /** 没有任务运行这一页:自主模式、操作节奏、口袋模式搜到后打开手机操作并定位。 */
+    /** 操作节奏搜到后打开手机操作并定位;自主模式、口袋模式不再是设置,搜不到。 */
     @Test
     fun workItemsLiveInPhoneOpsAndModels() {
-        for (key in listOf(SettingsFocusKey.AUTONOMOUS, SettingsFocusKey.OPERATING_PACE, SettingsFocusKey.POCKET_GUARD)) {
-            val e = entries.single { it.id == key }
-            assertEquals(key, SettingsDestination.Page(SettingsPage.PhoneOps, key), e.destination)
-        }
+        val e = entries.single { it.id == SettingsFocusKey.OPERATING_PACE }
+        assertEquals(SettingsDestination.Page(SettingsPage.PhoneOps, SettingsFocusKey.OPERATING_PACE), e.destination)
+        assertTrue(entries.none { it.id == "autonomous" || it.id == "pocket_guard" })
     }
 
     /** 侧栏格子里的功能不在设置里;搜索照样找得到,位置写「侧栏」,不写一个设置里找不到的分组。 */

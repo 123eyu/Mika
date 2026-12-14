@@ -124,9 +124,9 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 - Under Settings › Models › Voice › Read replies aloud, turn on "Allow Mika to speak" and pick the model and voice; then turn on "Read every answer aloud" and Mika reads each answer once it is written. Auto-read is off by default.
 
-## Ask / Autonomous
+## What Mika asks first
 
-- The default is **Ask**: only spending money (orders and payments that actually charge you), placing calls, and uninstalling or clearing app data are confirmed with you first; sending messages and SMS, submitting and deleting are done directly. You can switch to **Autonomous**, which does not ask even before paying. See [Ask and Autonomous](modes.en.md).
+- Only spending money (orders and payments that actually charge you), placing calls, and uninstalling or clearing app data are confirmed with you first; sending messages and SMS, submitting and deleting are done directly. See [What Mika asks first](modes.en.md).
 
 ## Memory
 

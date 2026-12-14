@@ -9,9 +9,7 @@ object SettingsFocusKey {
 
 
     // 手机操作
-    const val AUTONOMOUS = "autonomous"
     const val OPERATING_PACE = "operating_pace"
-    const val POCKET_GUARD = "pocket_guard"
     const val ACCESSIBILITY = "accessibility"
     const val SHIZUKU = "shizuku"
     const val WIRELESS = "wireless_debugging"
@@ -52,8 +50,6 @@ object SettingsFocusKey {
 
     /** 全部页内定位标识,供单测核对索引没有漏标或拼错。 */
     val ALL: Set<String> = setOf(
-        AUTONOMOUS,
-        POCKET_GUARD,
         LOCK_SCREEN_TASKS,
         LOCK_SCREEN_CREDENTIAL,
         SCREEN_OFF_BATTERY,

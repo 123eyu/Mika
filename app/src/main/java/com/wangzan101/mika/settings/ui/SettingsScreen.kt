@@ -128,9 +128,6 @@ fun SettingsScreen(
     onOpenPlans: () -> Unit = {},
     /** 小应用列表页(设置「能力」里「小应用」一行)。 */
     onOpenMiniApps: () -> Unit = {},
-    /** 手机操作「做事时」里的「自主模式」:当前值和换它的办法。 */
-    autonomous: Boolean = false,
-    onAutonomous: (Boolean) -> Unit = {},
     /** 查到的新版本号;有它时「关于 Mika」一行写「x 可更新」带红点。 */
     updateVersion: String? = null,
     onOpenAbout: () -> Unit = {},
@@ -203,14 +200,6 @@ fun SettingsScreen(
     val slack = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).slack }
     val flags = remember { FeatureFlags.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
-    val pocketPrefs = remember { context.getSharedPreferences(com.wangzan101.mika.pocket.PocketGuardManager.PREFS, 0) }
-    // 口袋模式:防误触和做完锁屏合成一个开关;以前开了其中任一项的算开着,改的时候两项一起写
-    var pocket by remember {
-        mutableStateOf(
-            pocketPrefs.getBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, false) ||
-                pocketPrefs.getBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, false),
-        )
-    }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
     val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
     var capsuleIdleOpacity by remember { mutableStateOf(flags.capsuleIdleOpacity()) }
@@ -392,15 +381,8 @@ fun SettingsScreen(
                 onOpenSelfCheck = { page = SettingsPage.SelfCheck },
                 blockedApps = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).appAccess.state }.collectAsState().value.blocked.size,
                 onOpenAppAccess = { page = SettingsPage.AppAccess },
-                autonomous = autonomous, onAutonomous = onAutonomous,
                 operatingPace = operatingPace, onOpenPace = { page = SettingsPage.AppPace },
-                pocket = pocket, onPocket = {
-                    pocketPrefs.edit()
-                        .putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.ENABLED, it)
-                        .putBoolean(com.wangzan101.mika.pocket.PocketGuardManager.LOCK_ON_COMPLETION, it)
-                        .apply()
-                    pocket = it
-                },
+                pocketAvailable = remember { com.wangzan101.mika.pocket.PocketGuardManager.sensorsAvailable(context) },
                 screenOff = { com.wangzan101.mika.task.ui.ScreenOffGroup((context.applicationContext as com.wangzan101.mika.MikaApp).deviceAccess.settings) },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )

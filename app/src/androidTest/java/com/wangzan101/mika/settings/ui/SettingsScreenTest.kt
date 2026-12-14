@@ -273,23 +273,6 @@ class SettingsScreenTest {
         compose.onNodeWithText("小应用库自检").assertIsDisplayed()
     }
 
-    /** 「自主模式」在手机操作的「做事时」里,默认关;点开关或整行都切换。 */
-    @Test
-    fun autonomousSwitchToggles() {
-        val toggled = mutableListOf<Boolean>()
-        var on by mutableStateOf(false)
-        compose.setContent {
-            PhoneOpsScreen(ready, "14", onProblem = {}, onBack = {}, autonomous = on, onAutonomous = { toggled += it; on = it })
-        }
-        compose.onNodeWithText("做事时").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(AutonomyCopy.TITLE).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("work-autonomous").assertIsOff().performClick()
-        compose.onNodeWithTag("work-autonomous").assertIsOn()
-        compose.onNodeWithText(AutonomyCopy.TITLE).performClick()
-        compose.onNodeWithTag("work-autonomous").assertIsOff()
-        assertEquals(listOf(true, false), toggled)
-    }
-
     /** 「看图定位已验证」挪到开发者选项:有看图模型才出现,点了切换。 */
     @Test
     fun groundingSwitchShowsOnlyWithVisionModel() {
@@ -411,7 +394,10 @@ class SettingsScreenTest {
         compose.onAllNodesWithText("安卓 14").assertCountEquals(0)
     }
 
-    /** 手机操作页一页说完:状态卡、连接方式四行、应用访问、跳过开屏广告、文件夹;没有二级页,没有断开;无障碍等旧行都不再占行。 */
+    /**
+     * 手机操作页一页说完:状态卡、连接方式(连着时收成一行,点开就地展开;root 只在有时出现)、应用访问、页底一张卡;
+     * 没有二级页,没有断开;无障碍等旧行都不再占行。
+     */
     @Test
     fun phoneOpsShowsStatusConnectionSplashAndFolders() {
         var opened = 0
@@ -432,15 +418,17 @@ class SettingsScreenTest {
         for (gone in listOf("无障碍服务", "手机数据", "高级设置", "保持在线", "断开并收回授权", "已就绪")) {
             compose.onAllNodesWithText(gone).assertCountEquals(0)
         }
-        compose.onNodeWithText("连接方式").assertExists()
+        // 连着时收成一行,写经哪条路;点开才有几条路,没 root 的手机不列 root
+        compose.onAllNodesWithTag("phone-wireless").assertCountEquals(0)
+        compose.onNodeWithTag("phone-connection").performScrollTo().performClick()
         compose.onNodeWithTag("phone-wireless").performScrollTo().performClick()
         compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()
-        compose.onNodeWithTag("helper-start-root").performScrollTo().assertExists()
+        compose.onAllNodesWithTag("helper-start-root").assertCountEquals(0)
         compose.onNodeWithTag("helper-start-usb").performScrollTo().performClick()
         compose.onNodeWithText("adb shell sh /x").assertExists()
         compose.onNodeWithText("自动跳过开屏广告").performScrollTo().assertExists()
         compose.onNodeWithTag("phone-folders").performScrollTo().performClick()
-        // 应用访问在「平时」一组,写禁用了几个,点了打开应用访问页
+        // 应用访问在「做事时」一组,写禁用了几个,点了打开应用访问页
         compose.onNodeWithText("已禁用 2 个").performScrollTo().assertExists()
         compose.onNodeWithTag("phone-app-access").performScrollTo().performClick()
         // 页尾兼容性自检,点了打开自检页
@@ -458,30 +446,34 @@ class SettingsScreenTest {
         compose.onNodeWithTag("phone-ops-status").performScrollTo().assertIsDisplayed()
     }
 
+    /** 内置助手没连上时连接方式默认展开,有 root 的手机列出 root。 */
+    @Test
+    fun connectionOpensWhenHelperIsDown() {
+        compose.setContent {
+            PhoneOpsScreen(ready.copy(builtinShell = BuiltinShellStatus.WirelessDebuggingOff), "14", onProblem = {}, onBack = {}, rootPresent = true)
+        }
+        compose.onNodeWithTag("phone-wireless").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("helper-start-root").performScrollTo().assertIsDisplayed()
+    }
+
     /**
-     * 没有任务运行这一页了:口袋模式在手机操作的「做事时」里,亮屏、静音、并行、步数这些照旧不放出来;
-     * 安卓 12 以下手机操作用不了,「做事时」只留自主模式。
+     * 「做事时」只有应用访问和操作节奏:自主模式去掉(付款一律先问),口袋模式一直开着、只在下面说一句;
+     * 亮屏、静音、并行、步数这些照旧不放出来;安卓 12 以下手机操作用不了,「做事时」整组不显示。
      */
     @Test
     fun workRowsLiveInPhoneOps() {
-        val pocket = mutableListOf<Boolean>()
         var status by mutableStateOf(ready)
         compose.setContent {
-            PhoneOpsScreen(status, "14", onProblem = {}, onBack = {}, autonomous = false, operatingPace = OperatingPace.FAST,
-                pocket = false, onPocket = { pocket += it })
+            PhoneOpsScreen(status, "14", onProblem = {}, onBack = {}, blockedApps = 0, operatingPace = OperatingPace.FAST, pocketAvailable = true)
         }
-        for (t in listOf("屏幕保持常亮", "被操作的 App 静音", "同时操作手机", "每个任务的步数上限", "任务做完自动锁屏", "每个任务的 Token 预算")) {
+        for (t in listOf("屏幕保持常亮", "被操作的 App 静音", "同时操作手机", "每个任务的步数上限", "任务做完自动锁屏", "每个任务的 Token 预算", "自主模式", "口袋模式")) {
             compose.onAllNodesWithText(t).assertCountEquals(0)
         }
-        compose.onNodeWithText("口袋模式").performScrollTo().assertIsDisplayed()
-        if (com.wangzan101.mika.pocket.PocketGuardManager.sensorsAvailable(androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext)) {
-            compose.onNodeWithTag("work-pocket-guard").performScrollTo().performClick()
-            assertEquals(listOf(true), pocket)
-        }
+        compose.onNodeWithTag("work-pace").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("放进口袋自动黑屏防误触", substring = true).performScrollTo().assertIsDisplayed()
         status = ready.copy(sdkInt = 30)
-        compose.onNodeWithText(AutonomyCopy.TITLE).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("做事时").assertCountEquals(0)
         compose.onAllNodesWithTag("work-pace").assertCountEquals(0)
-        compose.onAllNodesWithText("口袋模式").assertCountEquals(0)
     }
 
     /** 悬浮胶囊:两条滑杆说明删掉,三模式差异说明保留。 */
