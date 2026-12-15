@@ -50,18 +50,16 @@ class TaskReportScreenTest {
         return TaskReportViewModel(store, h.runId)
     }
 
-    @Test fun entriesOpenReportAndEvidenceOpensReplayWithMarkers() {
+    @Test fun reportOpensReplayWithMarkers() {
         val vm = vm()
         compose.setContent {
-            var page by remember { mutableStateOf("chat") }
+            var page by remember { mutableStateOf("report") }
             var screenshot by remember { mutableStateOf<Int?>(null) }
             when (page) {
-                "chat" -> TaskReportEntries({ page = "report" }, { page = "replay" })
-                "report" -> TaskReportScreen(vm, { page = "chat" }, { screenshot = it; page = "replay" }, {})
+                "report" -> TaskReportScreen(vm, {}, { screenshot = it; page = "replay" }, {})
                 else -> TaskPlaybackScreen(vm, screenshot, { page = "report" })
             }
         }
-        compose.onNodeWithText("任务报告").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithText("完整的测试报告。").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("操作回放").performScrollTo().performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("playback-mark-tap").fetchSemanticsNodes().isNotEmpty() }

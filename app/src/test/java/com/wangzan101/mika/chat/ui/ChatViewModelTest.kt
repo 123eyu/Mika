@@ -1153,37 +1153,6 @@ class ChatViewModelTest {
         assertEquals("没有依据" to null, answerParts("没有依据"))
     }
 
-    // 新记录:来源由代码从证据账本里找(sources 事件),逐条列出,画面是这些读取那一步的
-    @Test fun evidenceSourceUsesRecordedSources() {
-        val events = listOf(
-            RunEvent.Media(1, 1, 1, "com.chat"),
-            RunEvent.Media(2, 2, 3, "网站 www.12306.cn"),
-            RunEvent.Sources(3, listOf(
-                com.wangzan101.mika.core.safety.verify.AnswerSource(1, "screen", "com.chat", null, 1, listOf(1)),
-                com.wangzan101.mika.core.safety.verify.AnswerSource(4, "web", "https://www.12306.cn/index", "车次查询", 3, emptyList()),
-            )),
-        )
-        val source = evidenceSource(events) { if (it == "com.chat") "聊天" else it }
-        assertEquals(EvidenceSource("www.12306.cn", listOf(1), listOf("第 1 步 · 聊天", "第 3 步 · www.12306.cn · 车次查询")), source)
-        assertEquals("来源 · www.12306.cn · 1 张截图", sourceLabel(source))
-    }
-
-    @Test fun evidenceSourceIsTheLastSavedScreen() {
-        val events = listOf(
-            RunEvent.Media(1, 1, 1, "com.chat"),
-            RunEvent.Media(2, 2, 3, "网站 www.12306.cn"),
-            RunEvent.Media(3, 3, 3, null),
-        )
-        val source = evidenceSource(events) { if (it == "com.chat") "聊天" else it }
-        assertEquals(EvidenceSource("www.12306.cn", listOf(2, 3)), source)
-        assertEquals("来源 · www.12306.cn · 2 张截图", sourceLabel(source))
-        assertEquals(EvidenceSource("聊天", listOf(1)), evidenceSource(events.take(1)) { if (it == "com.chat") "聊天" else it })
-        // 没有截图(文件、纯对话的任务)、还没取到时只写「来源」
-        assertEquals(EvidenceSource(null, emptyList()), evidenceSource(emptyList()))
-        assertEquals("来源", sourceLabel(EvidenceSource(null, emptyList())))
-        assertEquals("来源", sourceLabel(null))
-    }
-
     @Test fun livePreviewVisibleOnlyWhileRunning() = runTest {
         val screen = MutableStateFlow(false)
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, shownTask = shown, activeConversations = active).also { runCurrent() }

@@ -195,11 +195,6 @@
     <string name="step_declined_not_requested">No se guardó: este mensaje no pedía recordarlo</string>
     <string name="step_number">Paso %1$d</string>
     <string name="source_label">Origen</string>
-    <plurals name="screenshots">
-        <item quantity="one">%1$d captura de pantalla</item>
-        <item quantity="many">%1$d capturas de pantalla</item>
-        <item quantity="other">%1$d capturas de pantalla</item>
-    </plurals>
     <string name="attach_add">Añadir adjunto</string>
     <string name="attach_blocked_running">No puedes añadir adjuntos mientras se ejecuta una tarea; cambia al modo de cola para adjuntar</string>
     <string name="attach_camera">Cámara</string>

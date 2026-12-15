@@ -184,10 +184,6 @@
     <string name="step_declined_not_requested">Yazılmadı: bu mesaj Mika\'dan hatırlamasını istemedi</string>
     <string name="step_number">Adım %1$d</string>
     <string name="source_label">Kaynak</string>
-    <plurals name="screenshots">
-        <item quantity="one">%1$d ekran görüntüsü</item>
-        <item quantity="other">%1$d ekran görüntüsü</item>
-    </plurals>
     <string name="attach_add">Ek ekle</string>
     <string name="attach_blocked_running">Bir görev çalışırken ek eklenemez — önce eklemek için sıra moduna geçin</string>
     <string name="attach_camera">Kamera</string>

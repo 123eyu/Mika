@@ -173,9 +173,6 @@
     <string name="step_declined_not_requested">Không ghi: tin nhắn này không yêu cầu Mika ghi nhớ</string>
     <string name="step_number">Bước %1$d</string>
     <string name="source_label">Nguồn</string>
-    <plurals name="screenshots">
-        <item quantity="other">%1$d ảnh chụp màn hình</item>
-    </plurals>
     <string name="attach_add">Thêm tệp đính kèm</string>
     <string name="attach_blocked_running">Không thêm được tệp đính kèm khi tác vụ đang chạy — chuyển sang chế độ xếp hàng để đính kèm trước</string>
     <string name="attach_camera">Máy ảnh</string>

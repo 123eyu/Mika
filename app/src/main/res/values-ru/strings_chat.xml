@@ -206,12 +206,6 @@
     <string name="step_declined_not_requested">Не записано: в этом сообщении не было просьбы запомнить</string>
     <string name="step_number">Шаг %1$d</string>
     <string name="source_label">Источник</string>
-    <plurals name="screenshots">
-        <item quantity="one">%1$d снимок экрана</item>
-        <item quantity="few">%1$d снимка экрана</item>
-        <item quantity="many">%1$d снимков экрана</item>
-        <item quantity="other">%1$d снимка экрана</item>
-    </plurals>
     <string name="attach_add">Добавить вложение</string>
     <string name="attach_blocked_running">Пока выполняется задача, вложения добавить нельзя — сначала переключитесь в режим очереди</string>
     <string name="attach_camera">Камера</string>

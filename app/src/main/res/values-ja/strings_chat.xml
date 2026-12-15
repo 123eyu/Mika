@@ -173,9 +173,6 @@
     <string name="step_declined_not_requested">このメッセージでは覚えるよう頼まれていないため、書き込みませんでした</string>
     <string name="step_number">ステップ %1$d</string>
     <string name="source_label">ソース</string>
-    <plurals name="screenshots">
-        <item quantity="other">スクリーンショット %1$d 枚</item>
-    </plurals>
     <string name="attach_add">添付を追加</string>
     <string name="attach_blocked_running">タスク実行中は添付を追加できません。先に待機モードに切り替えてください</string>
     <string name="attach_camera">カメラ</string>

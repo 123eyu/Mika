@@ -173,9 +173,6 @@
     <string name="step_declined_not_requested">Tidak ditulis: pesan ini tidak meminta untuk mengingat</string>
     <string name="step_number">Langkah %1$d</string>
     <string name="source_label">Sumber</string>
-    <plurals name="screenshots">
-        <item quantity="other">%1$d tangkapan layar</item>
-    </plurals>
     <string name="attach_add">Tambah lampiran</string>
     <string name="attach_blocked_running">Tidak bisa menambah lampiran saat tugas berjalan — pindah ke mode antre dulu</string>
     <string name="attach_camera">Kamera</string>

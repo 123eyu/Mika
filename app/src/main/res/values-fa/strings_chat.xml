@@ -153,10 +153,6 @@
     <string name="step_declined_not_requested">نوشته نشد: در این پیام خواسته نشده بود به خاطر سپرده شود</string>
     <string name="step_number">مرحلهٔ %1$d</string>
     <string name="source_label">منبع</string>
-    <plurals name="screenshots">
-        <item quantity="one">%1$d عکس صفحه</item>
-        <item quantity="other">%1$d عکس صفحه</item>
-    </plurals>
     <string name="attach_add">افزودن پیوست</string>
     <string name="attach_blocked_running">هنگام اجرای کار نمی‌توان پیوست اضافه کرد — ابتدا به حالت صف بروید</string>
     <string name="attach_camera">دوربین</string>

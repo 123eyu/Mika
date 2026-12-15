@@ -21,7 +21,7 @@ import com.wangzan101.mika.settings.choose
 import com.wangzan101.mika.settings.connect
 import com.wangzan101.mika.settings.ensureConfig
 import com.wangzan101.mika.settings.removeProvider
-import com.wangzan101.mika.settings.setMainFallback
+import com.wangzan101.mika.settings.setFallback
 import com.wangzan101.mika.settings.writeConfig
 import java.util.Collections
 import java.util.UUID
@@ -162,11 +162,11 @@ class TaskModelSnapshotExecutionTest {
         val selected = providers.connect("Snapshot Primary $suffix", ProviderConfig.Kind.OpenAiCompat, base, "local",
             emptyList(), untested = true).also { createdProviders += it.id }
         val selectedId = providers.ensureConfig(selected.id, "selected-$suffix", caps())!!
-        assertTrue(providers.setMainFallback(0, selectedId))
+        assertTrue(providers.setFallback(ModelRole.Main, 0, selectedId))
         val fallback = providers.connect("Snapshot Fallback $suffix", ProviderConfig.Kind.OpenAiCompat, base, "local",
             listOf(ListedModel("fallback-$suffix"))).also { createdProviders += it.id }
         val fallbackId = providers.ensureConfig(fallback.id, "fallback-$suffix", caps())!!
-        assertTrue(providers.setMainFallback(1, fallbackId))
+        assertTrue(providers.setFallback(ModelRole.Main, 1, fallbackId))
         return Fixture(old, selectedId, selected, "selected-$suffix", "fallback-$suffix", "global-$suffix")
     }
 

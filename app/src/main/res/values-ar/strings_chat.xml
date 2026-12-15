@@ -228,14 +228,6 @@
     <string name="step_declined_not_requested">لم يُكتب: هذه الرسالة لم تطلب التذكّر</string>
     <string name="step_number">الخطوة %1$d</string>
     <string name="source_label">المصدر</string>
-    <plurals name="screenshots">
-        <item quantity="zero">لا توجد لقطات شاشة (%1$d)</item>
-        <item quantity="one">لقطة شاشة واحدة (%1$d)</item>
-        <item quantity="two">لقطتا شاشة (%1$d)</item>
-        <item quantity="few">%1$d من لقطات الشاشة</item>
-        <item quantity="many">%1$d لقطة شاشة</item>
-        <item quantity="other">%1$d لقطة شاشة</item>
-    </plurals>
     <string name="attach_add">إضافة مرفق</string>
     <string name="attach_blocked_running">لا يمكن إضافة مرفقات أثناء تشغيل المهمة — بدّل إلى وضع الانتظار أولاً</string>
     <string name="attach_camera">الكاميرا</string>

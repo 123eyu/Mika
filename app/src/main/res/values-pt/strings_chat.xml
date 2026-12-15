@@ -195,11 +195,6 @@
     <string name="step_declined_not_requested">Não foi gravado: esta mensagem não pedia para lembrar</string>
     <string name="step_number">Passo %1$d</string>
     <string name="source_label">Origem</string>
-    <plurals name="screenshots">
-        <item quantity="one">%1$d captura de tela</item>
-        <item quantity="many">%1$d capturas de tela</item>
-        <item quantity="other">%1$d capturas de tela</item>
-    </plurals>
     <string name="attach_add">Adicionar anexo</string>
     <string name="attach_blocked_running">Não dá para adicionar anexos enquanto uma tarefa está em execução — mude para o modo de fila primeiro</string>
     <string name="attach_camera">Câmera</string>

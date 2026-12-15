@@ -184,10 +184,6 @@
     <string name="step_declined_not_requested">Not written: this message did not ask Mika to remember</string>
     <string name="step_number">Step %1$d</string>
     <string name="source_label">Source</string>
-    <plurals name="screenshots">
-        <item quantity="one">%1$d screenshot</item>
-        <item quantity="other">%1$d screenshots</item>
-    </plurals>
     <string name="attach_add">Add attachment</string>
     <string name="attach_blocked_running">Can’t add attachments while a task is running — switch to queue mode to attach first</string>
     <string name="attach_camera">Camera</string>
