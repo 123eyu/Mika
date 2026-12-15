@@ -16,6 +16,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.core.remote.OAuthClientInfo
 import com.wangzan101.mika.core.remote.RelayState
+import com.wangzan101.mika.core.remote.RemoteTransport
+import com.wangzan101.mika.core.remote.TokenClientInfo
 import com.wangzan101.mika.core.remote.TailscaleNode
 import com.wangzan101.mika.mcp.McpServerState
 import com.wangzan101.mika.mcp.ui.ConnectActions
@@ -39,7 +41,9 @@ class ConnectAiScreenTest {
     private val ready = off.copy(tailscaleOn = true, tailscale = TailscaleNode.State.Ready("https://m.ts.net", "me@github"),
         publicBase = "https://m.ts.net", token = "example-ui-test-value", code = "482913",
         clients = listOf(OAuthClientInfo("c1", "Claude", "claude.ai", 1_700_000_000_000, null),
-            OAuthClientInfo("c2", "Today", "api.today.ai", 1_700_000_000_000, null)), conversations = 8)
+            OAuthClientInfo("c2", "Today", "api.today.ai", 1_700_000_000_000, null)), conversations = 8,
+        tokenClients = listOf(TokenClientInfo("claude-code", RemoteTransport.Relay, 1_700_000_000_000, 1_700_000_000_000),
+            TokenClientInfo("mika-cli", RemoteTransport.Usb, 1_700_000_000_000, 1_700_000_000_000)))
     private val ui = mutableStateOf(off)
     private val page = mutableStateOf(ConnectPage.Home)
     private val went = mutableListOf<ConnectPage>()
@@ -87,7 +91,7 @@ class ConnectAiScreenTest {
         show(ready)
         compose.onNodeWithText("已就绪 · 在哪都能连").assertIsDisplayed()
         compose.onNodeWithText("经 Tailscale · me@github").assertIsDisplayed()
-        compose.onNodeWithText("2 个").assertIsDisplayed()
+        compose.onNodeWithText("4 个").assertIsDisplayed()
         tag("connect-address-action").performClick()
         assertEquals(listOf("https://m.ts.net/mcp"), copied)
         tag("connect-remote").performClick()
@@ -158,6 +162,10 @@ class ConnectAiScreenTest {
     @Test fun connectedAisListsAuthorizedOnesAndTheToken() {
         show(ready, ConnectPage.Ais)
         compose.onNodeWithText("Claude").assertIsDisplayed()
+        // 凭令牌连进来的也列出来:人认得的名字、经哪条路
+        tag("connect-token-client-0"); compose.onNodeWithText("Claude Code").assertIsDisplayed()
+        compose.onNodeWithText("经远程", substring = true).assertIsDisplayed()
+        tag("connect-token-client-1"); compose.onNodeWithText("命令行").assertIsDisplayed()
         compose.onAllNodes(hasText("移除") and hasClickAction())[1].performClick()
         assertEquals(listOf("c2"), removed)
         compose.onNodeWithText("全部撤销").performScrollTo().performClick()

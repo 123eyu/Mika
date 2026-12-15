@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">승인으로 연결</string>
     <string name="connect_ais_empty">아직 없습니다. \'새 AI 연결\'에서 추가하세요.</string>
     <string name="connect_ais_token_group">액세스 토큰으로 연결</string>
-    <string name="connect_token_foot">설치 안내, MCP 설정, 명령줄로 연결한 AI는 모두 이 토큰을 써서 누구인지 표시할 수 없습니다. 새로 바꾸면 모두 끊기며, 계속 쓰려면 새 토큰을 주세요.</string>
+    <string name="connect_token_foot">이들은 액세스 토큰을 함께 써서 하나씩 끊을 수 없어요. 새로 바꾸면 USB 경유를 뺀 모두가 끊기니, 계속 쓰려면 새 토큰을 주세요.</string>
     <string name="connect_add_find">쓰는 AI 찾기</string>
     <string name="connect_way_url_how">‘커넥터 추가’에 URL 입력</string>
     <string name="connect_way_text_how">대화에서 보내면 스스로 연결합니다</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">전환</string>
     <string name="mcp_cli_token_hint">액세스 토큰은 %1$s이며, 케이블 없이 Wi-Fi나 개인 VPN으로 연결할 때 씁니다. 비공개 토큰 파일로 저장하고, 화면에 보이거나 대화에 다시 붙이지 마세요.</string>
     <string name="connect_text_has_token">주소와 액세스 토큰 포함</string>
+    <string name="connect_via_usb">USB 경유</string>
+    <string name="connect_via_wifi">Wi-Fi 경유</string>
+    <string name="connect_via_remote">원격 경유</string>
+    <string name="connect_client_cli">명령줄</string>
+    <string name="connect_token_foot_empty">연결 안내, MCP 설정, 명령줄로 연결한 AI는 여기에 표시돼요. 모두 이 액세스 토큰을 씁니다.</string>
 </resources>

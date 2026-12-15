@@ -73,6 +73,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     val tailscaleState by (runtime.tailscale?.state ?: MutableStateFlow(TailscaleNode.State.Off)).collectAsState()
     val code by runtime.oauth.code.collectAsState()
     val clients by runtime.oauth.clients.collectAsState()
+    val tokenClients by runtime.tokenClients.clients.collectAsState()
     val tailscaleMode = remember(tailscaleConfig, relayConfig) { runtime.remoteMode == TailscaleSettings.TAILSCALE && runtime.tailscale != null }
     val remoteOn = remember(tailscaleConfig, relayConfig) { runtime.remoteOn }
     val state by runtime.state.collectAsState()
@@ -114,7 +115,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     val ui0 = ConnectAiUi(state, usbOn, enabled, (state as? McpServerState.Listening)?.port ?: runtime.settings.port, addresses, token,
         tailscaleMode = tailscaleMode, tailscaleOn = tailscaleConfig.on, tailscale = tailscaleState,
         relayPaired = relayConfig.paired, relayEnabled = relayConfig.enabled, relayState = relayState,
-        publicBase = publicBase, clients = clients, code = code, conversations = conversations.size)
+        publicBase = publicBase, clients = clients, tokenClients = tokenClients, code = code, conversations = conversations.size)
     // 「在对话里发给它」那段说明一次给全:令牌反正要给它,不让它连到一半再回头要。
     // 远程就绪时写明就连这台的公网地址(电脑上插着别的手机也不走数据线);没开远程时令牌给 Wi-Fi / 私有 VPN 用
     val t = token

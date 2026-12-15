@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">По авторизации</string>
     <string name="connect_ais_empty">Пока нет. Добавьте в «Подключить новый ИИ».</string>
     <string name="connect_ais_token_group">По токену доступа</string>
-    <string name="connect_token_foot">ИИ, подключённые сообщением для установки, конфигурацией MCP или из командной строки, используют этот токен, поэтому неизвестно, какие именно. Новый токен отключит их все; чтобы продолжить, дайте им новый.</string>
+    <string name="connect_token_foot">Они используют один токен доступа, поэтому по одному их не отключить. Новый токен отключит всех, кроме подключённых по USB; чтобы продолжить, дайте им новый.</string>
     <string name="connect_add_find">Найдите свой ИИ</string>
     <string name="connect_way_url_how">Вставьте адрес в «Добавить коннектор»</string>
     <string name="connect_way_text_how">Отправьте в чате — он подключится сам</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">Перейти</string>
     <string name="mcp_cli_token_hint">Токен доступа: %1$s — для подключения по Wi-Fi или частному VPN без кабеля. Сохрани его в закрытый файл токена; не показывай и не вставляй обратно в чат.</string>
     <string name="connect_text_has_token">Адрес и токен доступа внутри</string>
+    <string name="connect_via_usb">Через USB</string>
+    <string name="connect_via_wifi">Через Wi-Fi</string>
+    <string name="connect_via_remote">Удалённо</string>
+    <string name="connect_client_cli">Командная строка</string>
+    <string name="connect_token_foot_empty">ИИ, подключённые по инструкции, через конфигурацию MCP или командную строку, появятся здесь. Все они используют этот токен доступа.</string>
 </resources>

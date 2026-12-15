@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">Yetkiyle bağlı</string>
     <string name="connect_ais_empty">Henüz yok. “Yeni bir yapay zekâ bağla” bölümünden ekle.</string>
     <string name="connect_ais_token_group">Erişim belirteciyle</string>
-    <string name="connect_token_foot">Kurulum mesajı, MCP yapılandırması ya da komut satırıyla bağlanan yapay zekâlar bu belirteci kullanır; hangileri olduğu bilinemez. Yenisi hepsinin bağlantısını keser; devam etmeleri için yenisini ver.</string>
+    <string name="connect_token_foot">Hepsi aynı erişim belirtecini kullanıyor, tek tek kesilemez. Yeni belirteç USB ile bağlı olanlar dışında hepsini keser; devam etmeleri için yenisini ver.</string>
     <string name="connect_add_find">Kullandığın yapay zekâyı bul</string>
     <string name="connect_way_url_how">Adresi “Bağlayıcı ekle” bölümüne gir</string>
     <string name="connect_way_text_how">Sohbette gönder; kendisi bağlanır</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">Geç</string>
     <string name="mcp_cli_token_hint">Erişim belirteci: %1$s; kablo yokken Wi-Fi ya da özel VPN ile bağlanırken kullan. Özel bir belirteç dosyasına kaydet; gösterme ve sohbete geri yapıştırma.</string>
     <string name="connect_text_has_token">Adres ve erişim belirteci içinde</string>
+    <string name="connect_via_usb">USB ile</string>
+    <string name="connect_via_wifi">Wi-Fi ile</string>
+    <string name="connect_via_remote">Uzaktan</string>
+    <string name="connect_client_cli">Komut satırı</string>
+    <string name="connect_token_foot_empty">Talimatlarla, MCP yapılandırmasıyla ya da komut satırıyla bağlanan yapay zekâlar burada görünür. Hepsi bu erişim belirtecini kullanır.</string>
 </resources>

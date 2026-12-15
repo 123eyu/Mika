@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.remote.OAuthClientInfo
 import com.wangzan101.mika.core.remote.RelayState
+import com.wangzan101.mika.core.remote.RemoteTransport
+import com.wangzan101.mika.core.remote.TokenClientInfo
 import com.wangzan101.mika.core.remote.TailscaleNode
 import com.wangzan101.mika.mcp.McpRuntime
 import com.wangzan101.mika.mcp.McpServerState
@@ -87,12 +89,16 @@ internal data class ConnectAiUi(
     val publicBase: String? = null,
     /** 经授权接入的 AI(网页版 AI 走授权码那一路)。 */
     val clients: List<OAuthClientInfo> = emptyList(),
+    /** 凭访问令牌连进来过的 AI(MCP、命令行),最近用过的在前。 */
+    val tokenClients: List<TokenClientInfo> = emptyList(),
     val code: String = "",
     /** 「别的 AI 的对话」有几段。 */
     val conversations: Int = 0,
     /** 「发一段话」复制的那段说明。 */
     val prompt: String = "",
 ) {
+    /** 已接入的 AI 一共几个:经授权的加凭令牌的。 */
+    val aiCount: Int get() = clients.size + tokenClients.size
     val remoteOn: Boolean get() = if (tailscaleMode) tailscaleOn else relayPaired && relayEnabled
     val remoteReady: Boolean get() = remoteOn && (if (tailscaleMode) tailscale is TailscaleNode.State.Ready else relayState == RelayState.Online)
     /** 远程就绪时别的 AI 连的地址。 */
@@ -185,7 +191,7 @@ internal fun ColumnScope.ConnectHome(ui: ConnectAiUi, a: ConnectActions, busy: B
     GroupCard {
         ListRow(MikaIcons.Person, stringResource(R.string.connect_ais), first = true, onClick = { a.go(ConnectPage.Ais) },
             modifier = Modifier.testTag("connect-ais")) {
-            RowValue(if (ui.clients.isEmpty()) stringResource(R.string.connect_ais_none) else stringResource(R.string.connect_ais_count, ui.clients.size))
+            RowValue(if (ui.aiCount == 0) stringResource(R.string.connect_ais_none) else stringResource(R.string.connect_ais_count, ui.aiCount))
             RowChevron()
         }
         ListRow(MikaIcons.Plus, stringResource(R.string.connect_add), stringResource(R.string.connect_add_sub),
@@ -384,8 +390,9 @@ internal fun ColumnScope.ConnectRemote(ui: ConnectAiUi, a: ConnectActions, busy:
 internal fun ColumnScope.ConnectAis(ui: ConnectAiUi, a: ConnectActions, now: Long = System.currentTimeMillis()) {
     val context = LocalContext.current
     var confirm by remember { mutableStateOf(false) }
-    GroupLabel(stringResource(R.string.connect_ais_authorized))
-    GroupCard(Modifier.testTag("connect-clients")) {
+    // 两种都没有时只说去哪接;只有凭令牌连的时不摆一个空的「经授权接入」
+    if (ui.clients.isNotEmpty() || ui.tokenClients.isEmpty()) GroupLabel(stringResource(R.string.connect_ais_authorized))
+    if (ui.clients.isNotEmpty() || ui.tokenClients.isEmpty()) GroupCard(Modifier.testTag("connect-clients")) {
         if (ui.clients.isEmpty()) ListRow(null, stringResource(R.string.connect_ais_empty), first = true)
         ui.clients.forEachIndexed { i, c ->
             val approved = DateUtils.formatDateTime(context, c.approvedAt, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH)
@@ -401,13 +408,24 @@ internal fun ColumnScope.ConnectAis(ui: ConnectAiUi, a: ConnectActions, now: Lon
     if (ui.clients.isNotEmpty()) FooterNote(stringResource(R.string.relay_web_remove_note))
 
     GroupLabel(stringResource(R.string.connect_ais_token_group))
-    GroupCard {
+    GroupCard(Modifier.testTag("connect-token-clients")) {
+        ui.tokenClients.forEachIndexed { i, c ->
+            val via = stringResource(when (c.via) {
+                RemoteTransport.Usb -> R.string.connect_via_usb
+                RemoteTransport.Network -> R.string.connect_via_wifi
+                RemoteTransport.Relay -> R.string.connect_via_remote
+            })
+            val used = stringResource(R.string.relay_web_used, DateUtils.getRelativeTimeSpanString(c.lastAt, now, DateUtils.MINUTE_IN_MILLIS))
+            ListRow(null, clientLabel(c.name), subtitle = "$via · $used", first = i == 0, titleMaxLines = 1,
+                modifier = Modifier.testTag("connect-token-client-$i"))
+        }
+        if (ui.tokenClients.isNotEmpty()) Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(0.5.dp).background(MikaTheme.colors.hair))
         ValueRow(stringResource(R.string.mcp_token), ui.token.orEmpty(), a.copy, shown = ui.token?.let(::masked) ?: "…",
             copyTag = "connect-token-copy", enabled = ui.token != null) {
             Pill(stringResource(R.string.mcp_regenerate), { confirm = true }, "connect-token-new")
         }
     }
-    FooterNote(stringResource(R.string.connect_token_foot))
+    FooterNote(stringResource(if (ui.tokenClients.isEmpty()) R.string.connect_token_foot_empty else R.string.connect_token_foot))
 
     Spacer(Modifier.height(12.dp))
     GroupCard {
@@ -427,6 +445,16 @@ internal fun ColumnScope.ConnectAis(ui: ConnectAiUi, a: ConnectActions, now: Lon
 }
 
 // ---- 接一个新的 AI ----
+
+/** 客户端报的名字换成人认得的写法;不认识的原样显示。 */
+@Composable
+private fun clientLabel(raw: String): String = when (raw.lowercase()) {
+    "mika-cli" -> stringResource(R.string.connect_client_cli)
+    "claude-code" -> "Claude Code"
+    "codex", "codex-mcp-client" -> "Codex"
+    "cursor", "cursor-vscode" -> "Cursor"
+    else -> raw
+}
 
 /** 各种接法下列的产品名:用户认得的是名字,不是分类。名字是品牌,不翻译(豆包工作有各语言的叫法)。 */
 private val URL_PRODUCTS = listOf("claude.ai", "Claude Desktop", "Today")

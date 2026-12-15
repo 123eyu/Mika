@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">Lewat otorisasi</string>
     <string name="connect_ais_empty">Belum ada. Tambahkan di “Hubungkan AI baru”.</string>
     <string name="connect_ais_token_group">Lewat token akses</string>
-    <string name="connect_token_foot">AI yang terhubung lewat pesan penyiapan, konfigurasi MCP, atau baris perintah memakai token ini, jadi tidak bisa dikenali satu per satu. Token baru memutus semuanya; berikan token baru agar lanjut.</string>
+    <string name="connect_token_foot">Semuanya berbagi satu token akses, jadi tidak bisa diputus satu per satu. Token baru memutus semuanya kecuali yang lewat USB; berikan token baru agar lanjut.</string>
     <string name="connect_add_find">Temukan AI yang kamu pakai</string>
     <string name="connect_way_url_how">Isi URL di “Tambah konektor”</string>
     <string name="connect_way_text_how">Kirim di obrolan; ia terhubung sendiri</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">Ganti</string>
     <string name="mcp_cli_token_hint">Token akses: %1$s, untuk terhubung lewat Wi-Fi atau VPN pribadi tanpa kabel. Simpan sebagai file token pribadi; jangan tampilkan atau tempel kembali ke obrolan.</string>
     <string name="connect_text_has_token">Sudah berisi alamat dan token akses</string>
+    <string name="connect_via_usb">Lewat USB</string>
+    <string name="connect_via_wifi">Lewat Wi-Fi</string>
+    <string name="connect_via_remote">Jarak jauh</string>
+    <string name="connect_client_cli">Baris perintah</string>
+    <string name="connect_token_foot_empty">AI yang terhubung lewat petunjuk, konfigurasi MCP, atau baris perintah muncul di sini. Semuanya memakai token akses ini.</string>
 </resources>

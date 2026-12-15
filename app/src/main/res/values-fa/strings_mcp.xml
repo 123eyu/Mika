@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">با مجوز</string>
     <string name="connect_ais_empty">هنوز نیست. از «اتصال یک هوش مصنوعی تازه» اضافه کنید.</string>
     <string name="connect_ais_token_group">با توکن دسترسی</string>
-    <string name="connect_token_foot">هوش‌های مصنوعی‌ای که با پیام راه‌اندازی، پیکربندی MCP یا خط فرمان وصل شده‌اند همه از این توکن استفاده می‌کنند و نمی‌شود فهمید کدام‌اند. توکن تازه همه را قطع می‌کند؛ برای ادامه، توکن تازه را به آن‌ها بدهید.</string>
+    <string name="connect_token_foot">این‌ها یک توکن دسترسی مشترک دارند و تک‌تک قطع نمی‌شوند. توکن تازه همه را جز آن‌هایی که از راه USB هستند قطع می‌کند؛ برای ادامه، توکن تازه را به آن‌ها بدهید.</string>
     <string name="connect_add_find">هوش مصنوعی خودتان را پیدا کنید</string>
     <string name="connect_way_url_how">نشانی را در «افزودن رابط» وارد کنید</string>
     <string name="connect_way_text_how">در گفتگو برایش بفرستید؛ خودش وصل می‌شود</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">تغییر</string>
     <string name="mcp_cli_token_hint">توکن دسترسی: %1$s، برای اتصال با Wi-Fi یا VPN خصوصی وقتی کابل وصل نیست. آن را در یک فایل توکن خصوصی ذخیره کن؛ نمایشش نده و در گفتگو برنگردان.</string>
     <string name="connect_text_has_token">نشانی و توکن دسترسی داخلش است</string>
+    <string name="connect_via_usb">از راه USB</string>
+    <string name="connect_via_wifi">از راه Wi-Fi</string>
+    <string name="connect_via_remote">از راه دور</string>
+    <string name="connect_client_cli">خط فرمان</string>
+    <string name="connect_token_foot_empty">هوش‌های مصنوعی‌ای که با راهنما، پیکربندی MCP یا خط فرمان وصل می‌شوند اینجا دیده می‌شوند. همه از همین توکن دسترسی استفاده می‌کنند.</string>
 </resources>

@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">Authorized</string>
     <string name="connect_ais_empty">None yet. Add one under “Connect a new AI”.</string>
     <string name="connect_ais_token_group">With the access token</string>
-    <string name="connect_token_foot">AIs connected with the setup message, an MCP config or the command line all use this token, so Mika can’t tell which they are. A new token disconnects them all; give them the new one to keep going.</string>
+    <string name="connect_token_foot">These share one access token, so they can’t be disconnected one by one. A new token disconnects all of them except USB; give it to them to keep going.</string>
     <string name="connect_add_find">Find the AI you use</string>
     <string name="connect_way_url_how">Enter the URL in its “Add connector” settings</string>
     <string name="connect_way_text_how">Send it this in the chat; it connects by itself</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">Switch</string>
     <string name="mcp_cli_token_hint">Access token: %1$s, for connecting over Wi-Fi or a private VPN when there’s no cable. Save it as a private token file; don’t print it or paste it back into the chat.</string>
     <string name="connect_text_has_token">Address and access token included</string>
+    <string name="connect_via_usb">Via USB</string>
+    <string name="connect_via_wifi">Via Wi-Fi</string>
+    <string name="connect_via_remote">Remotely</string>
+    <string name="connect_client_cli">Command line</string>
+    <string name="connect_token_foot_empty">AIs that connect with the setup message, an MCP config or the command line show up here. They all use this access token.</string>
 </resources>

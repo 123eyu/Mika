@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">Com autorização</string>
     <string name="connect_ais_empty">Ainda não há. Adicione em “Conectar uma nova IA”.</string>
     <string name="connect_ais_token_group">Com o token de acesso</string>
-    <string name="connect_token_foot">IAs conectadas pela mensagem de instalação, por uma configuração MCP ou pela linha de comando usam este token, então não dá para saber quais são. Um novo desconecta todas; passe o novo para continuar.</string>
+    <string name="connect_token_foot">Elas compartilham um token de acesso, então não dá para desconectar uma por uma. Um token novo desconecta todas, menos as por USB; passe o novo para continuar.</string>
     <string name="connect_add_find">Encontre a IA que você usa</string>
     <string name="connect_way_url_how">Coloque a URL em “Adicionar conector”</string>
     <string name="connect_way_text_how">Envie no chat; ela se conecta sozinha</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">Trocar</string>
     <string name="mcp_cli_token_hint">Token de acesso: %1$s, para conectar por Wi-Fi ou VPN privada sem cabo. Salve-o num arquivo de token privado; não o mostre nem cole de volta na conversa.</string>
     <string name="connect_text_has_token">Inclui endereço e token de acesso</string>
+    <string name="connect_via_usb">Por USB</string>
+    <string name="connect_via_wifi">Por Wi-Fi</string>
+    <string name="connect_via_remote">Remotamente</string>
+    <string name="connect_client_cli">Linha de comando</string>
+    <string name="connect_token_foot_empty">As IAs que se conectam pelas instruções, por uma configuração MCP ou pela linha de comando aparecem aqui. Todas usam este token de acesso.</string>
 </resources>

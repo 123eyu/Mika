@@ -115,6 +115,8 @@ body{font-family:-apple-system,'PingFang SC','Helvetica Neue',sans-serif;backgro
 
 <script>
 const AIS=()=>[{n:'Today',d:'api.today.ai',t:'17 分钟前用过'},{n:'Manus',d:'manus.im',t:'3 小时前用过'},{n:'Claude',d:'claude.ai',t:'7 小时前用过'}];
+const TOK=()=>[{n:'Claude Code',d:'经远程',t:'5 分钟前用过'},{n:'Codex',d:'经 Wi-Fi',t:'昨天用过'},{n:'命令行',d:'经 USB',t:'3 天前用过'}];
+let TOKS=TOK();
 const S={state:'ready',usb:false,wifi:false,code:'058 948',ais:AIS()};
 let stack=['settings'];
 const REMOTE='https://mika.tail9bf8a8.ts.net/mcp', LOCAL='http://127.0.0.1:47321/mcp';
@@ -128,7 +130,7 @@ const other=`<div class="card" style="margin-top:22px">${row({t:'其他连接方
 
 const P={
 settings:{t:'设置',lv:'第 0 层 · 设置',now:'设置里单独一项',what:'行尾只写一件事：没开远程写「未开启」，开了写几个 AI 在用。',
- h:()=>`<div class="lab first">&nbsp;</div><div class="card">${row({t:'消息渠道',v:'未连接',go:'nop'})}${row({t:'连接 AI',v:{new:'未开启',funnel:'还差一步',down:'<span class="danger">要处理</span>',ready:S.ais.length+' 个在用',local:S.ais.length+' 个在用'}[S.state],go:'home'})}</div>
+ h:()=>`<div class="lab first">&nbsp;</div><div class="card">${row({t:'消息渠道',v:'未连接',go:'nop'})}${row({t:'连接 AI',v:{new:'未开启',funnel:'还差一步',down:'<span class="danger">要处理</span>',ready:(S.ais.length+TOKS.length)+' 个在用',local:S.ais.length+' 个在用'}[S.state],go:'home'})}</div>
  <div class="card" style="margin-top:12px">${row({t:'人格',v:'默认',go:'nop'})}${row({t:'记忆',v:'0 条',go:'nop'})}</div>`},
 
 home:{t:'连接 AI',lv:'第 1 层 · 连接 AI',now:'远程连接是默认的那条路',what:'没开时整页只有「登录 Tailscale」；开好之后是地址、已接入的 AI、接一个新的。其他连法只在最底下一行。',
@@ -145,7 +147,7 @@ home:{t:'连接 AI',lv:'第 1 层 · 连接 AI',now:'远程连接是默认的那
    down:`<div class="card"><div class="hero"><div class="h"><span class="dot bad"></span>现在连不上</div><div class="s" style="margin-bottom:14px">Tailscale 掉线了，正在重连。已接入的 AI 不用重新授权，恢复后接着用。</div><div class="btn s" onclick="go('remote')">去看看</div></div></div>`,
    local:`<div class="card"><div class="hero"><div class="h"><span class="dot"></span>只在身边能连</div><div class="s">经 USB，没开远程。数据线连着的电脑用这个地址。</div></div>${row({t:'<span class="mv" style="display:block">'+LOCAL+'</span>',r:'<span class="pill" onclick="toast(\'已复制地址\')">复制</span>'})}${row({t:'打开远程连接',s:'在哪都能连',go:'__remote'})}</div>`}[S.state];
   return `<div class="lab first">&nbsp;</div>${card}
-  <div class="card" style="margin-top:12px">${row({t:'已接入的 AI',v:S.ais.length?S.ais.length+' 个':'没有',go:'ais'})}${row({t:'接一个新的 AI',s:'claude.ai、Manus、豆包工作…',go:'add'})}</div>${other}`}},
+  <div class="card" style="margin-top:12px">${row({t:'已接入的 AI',v:(S.ais.length+TOKS.length)?(S.ais.length+TOKS.length)+' 个':'没有',go:'ais'})}${row({t:'接一个新的 AI',s:'claude.ai、Manus、豆包工作…',go:'add'})}</div>${other}`}},
 
 remote:{t:'远程连接',lv:'第 2 层 · 远程连接',now:'这条默认的路本身',what:'状态、地址、退出。三种样子：点了进下一页的整行带 ›；点了做事的是右边灰胶囊；会断开的用红字。',
  h:()=>`<div class="lab first">&nbsp;</div><div class="card">${row({t:S.state==='down'?'<span class="dot bad"></span>掉线了，正在重连':'<span class="dot"></span>任何地方都能连',s:'经 Tailscale · wangzan101@github'})}
@@ -156,8 +158,8 @@ remote:{t:'远程连接',lv:'第 2 层 · 远程连接',now:'这条默认的路�
 ais:{t:'已接入的 AI',lv:'第 2 层 · 已接入的 AI',now:'谁能用 Mika，怎么断开',what:'移除、全部撤销是红字；令牌的复制、换一个是灰胶囊；说明只在卡片底下一句。',
  h:()=>`<div class="lab first">经授权接入</div><div class="card">${S.ais.length?S.ais.map((a,i)=>row({t:a.n,s:a.d+' · '+a.t,r:`<span class="redact" onclick="event.stopPropagation();S.ais.splice(${i},1);toast('已移除 ${a.n}');render()">移除</span>`})).join('')+row({t:'<span class="red">全部撤销</span>',on:"S.ais=[];toast('已全部撤销');render()"}):'<div class="empty">还没有。在「接一个新的 AI」里接。</div>'}</div>
  ${S.ais.length?'<div class="foot">移除后它立刻不能再用 Mika，交来的对话留着。</div>':''}
- <div class="lab">凭访问令牌接入</div><div class="card">${row({t:'访问令牌',s:'<span class="mv">nkOZ4-…UCbM</span>',r:`<div class="pills"><span class="pill" onclick="toast('已复制令牌')">复制</span><span class="pill" onclick="toast('已换新令牌，凭旧令牌的都断开了')">换一个</span></div>`})}</div>
- <div class="foot">凭连接说明、MCP 配置或命令行连的 AI 都用它，列不出是谁；换一个后它们全部断开。</div>
+ <div class="lab">凭访问令牌接入</div><div class="card">${TOKS.map(a=>row({t:a.n,s:a.d+' · '+a.t})).join('')}${row({t:'访问令牌',s:'<span class="mv">nkOZ4-…UCbM</span>',r:`<div class="pills"><span class="pill" onclick="toast('已复制令牌')">复制</span><span class="pill" onclick="TOKS=[];toast('已换新令牌，上面这些都断开了');render()">换一个</span></div>`})}</div>
+ <div class="foot">${TOKS.length?'这几个共用一个访问令牌，没法单个断开；换一个后它们全部断开，要接着用就把新令牌给它们。':'照连接说明、MCP 配置或命令行连进来的 AI 会列在这里，共用这个访问令牌。'}</div>
  <div class="card" style="margin-top:18px">${row({t:'别的 AI 的对话',v:'8 段',go:'convs'})}</div>`},
 
 convs:{t:'它们交来的对话',lv:'第 3 层 · 对话',now:'别的 AI 交来的对话',what:'和侧栏里是同一段，点开就接着聊。',

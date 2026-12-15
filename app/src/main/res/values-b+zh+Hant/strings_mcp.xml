@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">經授權接入</string>
     <string name="connect_ais_empty">還沒有。在「接一個新的 AI」裡接。</string>
     <string name="connect_ais_token_group">憑存取權杖接入</string>
-    <string name="connect_token_foot">憑連接說明、MCP 設定或命令列連的 AI 都用它，列不出是誰。換一個後它們全部斷開，要接著用就把新權杖給它們。</string>
+    <string name="connect_token_foot">這幾個共用存取權杖，沒法單個斷開。換一個後除了經 USB 的都斷開，要接著用就把新權杖給它們。</string>
     <string name="connect_add_find">找到你用的 AI</string>
     <string name="connect_way_url_how">在它的「新增連接器」裡填網址</string>
     <string name="connect_way_text_how">在對話裡發給它，它自己連上</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">改用</string>
     <string name="mcp_cli_token_hint">存取權杖是 %1$s，沒插線、用 Wi-Fi 或私有 VPN 連時用它。把權杖存成私有權杖檔案，不要顯示或貼回對話。</string>
     <string name="connect_text_has_token">位址和存取權杖都在裡面</string>
+    <string name="connect_via_usb">經 USB</string>
+    <string name="connect_via_wifi">經 Wi-Fi</string>
+    <string name="connect_via_remote">經遠端</string>
+    <string name="connect_client_cli">命令列</string>
+    <string name="connect_token_foot_empty">照連接說明、MCP 設定或命令列連進來的 AI 會列在這裡，都用這個存取權杖。</string>
 </resources>

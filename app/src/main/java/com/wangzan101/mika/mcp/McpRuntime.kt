@@ -66,8 +66,12 @@ class McpRuntime(
     private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords } }
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
+    /** 凭访问令牌连进来的 AI(名字、经哪条路、什么时候用过),「已接入的 AI」里列出来。名字不是秘密,明文存。 */
+    val tokenClients = com.wangzan101.mika.core.remote.TokenClients(
+        load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
+        save = { text -> com.wangzan101.mika.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
     private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
-        log = taskLog,
+        log = taskLog, tokenClients = tokenClients,
         // 小应用的工具:每次请求现取端口,取不到也只是没有这些工具
         miniapps = {
             runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).port }
@@ -290,10 +294,12 @@ class McpRuntime(
     }
 
     /** 换令牌:旧的当场失效。 */
-    fun regenerateToken(): String = settings.regenerate()
+    /** 换访问令牌:凭旧令牌连的都断了,「已接入的 AI」里不再列它们。 */
+    fun regenerateToken(): String = settings.regenerate().also { tokenClients.clearShared() }
 
     companion object {
         private const val TAG = "MikaMcp"
+        private const val TOKEN_CLIENTS_FILE = "token-clients.json"
 
         /** 主用户的外部存储在 shell 里也叫 /sdcard;给人看的命令用短写法(和「用电脑启动」的脚本一样)。 */
         private fun shortPath(path: String) = HelperHandoff.usbScriptCommand(path).removePrefix("adb shell sh ")

@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">عبر الإذن</string>
     <string name="connect_ais_empty">لا يوجد بعد. أضِف واحدًا من «ربط ذكاء اصطناعي جديد».</string>
     <string name="connect_ais_token_group">عبر رمز الوصول</string>
-    <string name="connect_token_foot">يستخدم الذكاء الاصطناعي المتصل عبر رسالة الإعداد أو إعدادات MCP أو سطر الأوامر هذا الرمز، فلا يمكن معرفة من هو. الرمز الجديد يفصلهم جميعًا؛ أعطهم الرمز الجديد ليتابعوا.</string>
+    <string name="connect_token_foot">تتشارك هذه رمز وصول واحدًا، فلا يمكن فصلها واحدًا واحدًا. الرمز الجديد يفصلها كلها عدا ما عبر USB؛ أعطها الرمز الجديد لتتابع.</string>
     <string name="connect_add_find">ابحث عن الذكاء الاصطناعي الذي تستخدمه</string>
     <string name="connect_way_url_how">أدخل العنوان في «إضافة موصّل»</string>
     <string name="connect_way_text_how">أرسله إليه في المحادثة؛ سيتصل بنفسه</string>
@@ -106,4 +106,9 @@
     <string name="connect_use">تبديل</string>
     <string name="mcp_cli_token_hint">رمز الوصول: %1$s، للاتصال عبر Wi-Fi أو VPN خاصة دون كابل. احفظه في ملف رمز خاص؛ لا تعرضه ولا تلصقه في المحادثة.</string>
     <string name="connect_text_has_token">يتضمن العنوان ورمز الوصول</string>
+    <string name="connect_via_usb">عبر USB</string>
+    <string name="connect_via_wifi">عبر Wi-Fi</string>
+    <string name="connect_via_remote">عن بُعد</string>
+    <string name="connect_client_cli">سطر الأوامر</string>
+    <string name="connect_token_foot_empty">يظهر هنا الذكاء الاصطناعي المتصل بالتعليمات أو بإعداد MCP أو بسطر الأوامر. كلها تستخدم رمز الوصول هذا.</string>
 </resources>
