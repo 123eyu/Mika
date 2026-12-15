@@ -36,7 +36,7 @@
   filters (`calls/ui/CallHistorySection.kt`), with their unit/UI tests. Adapted to Mika's existing
   task form, theme and translations; SIM choice, outgoing review and locked dialling are unchanged.
   FlashPhone's standalone dialer layout, recording storage/playback and persisted drafts are not included.
-- Service: 实时语音经火山引擎（Volcengine）的 WebSocket 接口,凭证由用户在通话设置页填写。
+- Service: 实时语音走用户在语音目录里选的服务商（火山引擎、OpenAI Realtime，或「识别 + 对话模型 + 朗读」的标准引擎），凭证由用户自己填写。
 
 ## scrcpy
 
