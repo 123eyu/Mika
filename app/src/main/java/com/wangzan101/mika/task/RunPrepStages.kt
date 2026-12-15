@@ -30,7 +30,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import com.wangzan101.mika.core.assembly.legacyNames
 import com.wangzan101.mika.core.cap.web.WEB
 import com.wangzan101.mika.task.TaskRun.Companion.WEB_FRAME_MS
@@ -51,13 +50,11 @@ internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunMod
     val lightFallbacks = snapshot.lightFallbacks
 
     val (knowledge, skills) = withContext(Dispatchers.IO) {
-        // 不是主人在说话:只用随 App 带的知识,主人自己写的、学到的笔记不给
+        // 不是主人在说话:只用随 App 带的知识,学到的笔记不给
         if (guest) return@withContext KnowledgeStore(KnowledgeStore.loadBundled()) to GuideCatalog.loadBundled()
-        // 用户对某个 App/站点的补充放在私有目录 personal/apps、personal/sites 下
-        val userNotes = KnowledgeStore.loadNotes(File(service.filesDir, "personal"))
         // 自学的 App 知识里改名前写下的工具名换成现在的
         val learnedNotes = legacyNames().let { legacy -> memoryRuntime.appKnowledge().notes().mapValues { it.value.copy(text = legacy.rewrite(it.value.text)) } }
-        KnowledgeStore(KnowledgeStore.loadBundled(), userNotes, learnedNotes) to GuideCatalog.loadBundled()
+        KnowledgeStore(KnowledgeStore.loadBundled(), learnedNotes) to GuideCatalog.loadBundled()
     }
     return RunModels(model, pageLoan, light, decision, routedLight, vision, visionFallbacks, lightFallbacks,
         snapshot.mainFallbacks, knowledge, skills)
@@ -212,11 +209,10 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val personaLabel = if (persona != null && (personaLayer != null || assistant != PersonaPrompt.DEFAULT_NICKNAME)) {
         Redactor.text("${persona.name} · v${persona.revision}")
     } else null
-    val stepLimit = if (conditionCheck) null else FeatureFlags.get(service).taskStepLimit()
     val runSpec = RunSpec(RunId(key), goal, conversationId,
         priorTurns,
         provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
-        stepBudget = stepLimit, preauthorizedCallNumber = preauthorizedCallNumber,
+        preauthorizedCallNumber = preauthorizedCallNumber,
         // 条件检查只读、不装小应用,限定只给写入的那一次
         miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck },
         guest = guest)

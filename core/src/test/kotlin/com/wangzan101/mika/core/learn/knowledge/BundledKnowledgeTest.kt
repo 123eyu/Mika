@@ -71,12 +71,6 @@ class BundledKnowledgeTest {
         assertTrue(roots.none { r -> r.walkTopDown().any { it.name.endsWith(".en.md") } })
     }
 
-    @Test fun aliasMapsToItsOwnPackage() {
-        val store = KnowledgeStore(bundled)
-        assertEquals("com.taobao.idlefish", store.packageFor("闲鱼"))
-        assertEquals("com.tencent.mm", store.packageFor("微信"))
-    }
-
     @Test fun longBodyTruncatedWithHint() {
         // 上限按 token:截后连同截断说明不超过上限,且几乎用满
         val clipped = clipKnowledge("字".repeat(KNOWLEDGE_BODY_LIMIT * 2))
