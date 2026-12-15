@@ -27,6 +27,15 @@ class DeskPromptTest {
         assertTrue(prompt.contains("never means it cannot be done"))
     }
 
+    /** 有任务在等用户回答时,下一句默认就是回答,读起来像新请求也一样:提示词和回答工具的说明都写明(真机:「the battery level」被派成新任务)。 */
+    @Test fun aWaitingQuestionTakesTheNextMessageAsItsAnswer() {
+        val prompt = DeskPrompt.user(spoken = true)
+        assertTrue(prompt.contains("next message is their reply to that question"))
+        assertTrue(prompt.contains("even when it reads like a new request"))
+        val answer = DeskTools.specs(DeskToolSet.User).single { it["name"].toString().contains(DeskTools.ANSWER) }.toString()
+        assertTrue(answer.contains("even when it reads like a new request"))
+    }
+
     @Test fun phonePromptCarriesTheBriefAndPolicyVerbatim() {
         val brief = "goal: 问一下周六晚上七点还有没有四人桌\nquestions: 能不能带狗"
         val policy = "只代表主人问,不替主人答应任何付款。{{not_a_placeholder}}"

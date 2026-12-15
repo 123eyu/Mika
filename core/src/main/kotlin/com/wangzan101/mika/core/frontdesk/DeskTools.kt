@@ -70,7 +70,8 @@ object DeskTools {
 
     private fun answer() = tool(
         ANSWER,
-        "Answer the question a task is waiting on, with the user's reply.",
+        "Answer the question a task is waiting on, with the user's reply. While a task is waiting on the user, " +
+            "their next message is that reply, even when it reads like a new request; use this, not dispatch_task.",
         required = listOf("task_id", "words"),
     ) {
         string("task_id", "The task id of the task that asked.")
