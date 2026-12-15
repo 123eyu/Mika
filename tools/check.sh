@@ -20,6 +20,8 @@ cli() {
   "$PY" -m unittest discover -s tools/voice-models -v
   "$PY" -m unittest discover -s plugins -p 'test_*.py' -v
   "$PY" -m unittest discover -s tools/mcp/tests -p 'test_*.py' -v
+  "$PY" tools/mcp/build_catalog.py --check
+  "$PY" tools/mcp/build_logos.py --check
   "$PY" -m unittest discover -s tools/sandbox -p 'test_*.py' -v
   "$PY" -m unittest discover -s tools/release -p 'test_*.py' -v
 }
