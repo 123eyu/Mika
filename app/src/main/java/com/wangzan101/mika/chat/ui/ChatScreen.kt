@@ -112,8 +112,6 @@ fun ChatScreen(
     screens: StateFlow<Set<String>> = MutableStateFlow(emptySet()),
     /** 小窗目标 App 的声音被用户恢复过:声音按钮显示「静音」,否则「恢复声音」。 */
     pipSoundOn: StateFlow<Boolean> = MutableStateFlow(false),
-    /** 用户在设置里开了「允许我在小窗里直接操作」。 */
-    pipOperateEnabled: Boolean = false,
     reduceMotion: Boolean,
     /** 左上角菜单:打开侧栏。 */
     onOpenDrawer: () -> Unit,
@@ -704,7 +702,6 @@ fun ChatScreen(
             webContent = webContent,
             pipInput = pipInputLive,
             soundOn = pipSoundOn.collectAsState().value,
-            operateEnabled = pipOperateEnabled,
             reduceMotion = reduceMotion,
             topInset = topHeight.toFloat(),
             bottomInset = composerHeight.toFloat(),

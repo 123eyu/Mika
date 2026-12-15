@@ -81,8 +81,6 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val promptHook = com.wangzan101.mika.plugin.PluginPromptHook(
         (service.application as MikaApp).plugins, pluginRunner, { model.name },
         { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
-    // 一个任务里沙箱命令累计时长上限(设置 › 干活时,默认 30 分钟);主任务和它派的子任务同档,各自独立累计
-    val sandboxBudgetMs = FeatureFlags.get(service).sandboxBudgetMinutes() * 60_000L
     // 小应用(设计稿 §10.1):不是条件检查就装上;存好、写进去之后对话里画卡片(run::addMiniApp)。
     // 子任务也拿这一份:它的 RunSpec 只读,只剩 miniapp_open、miniapp_query,范围跟着父任务。取不到就当没有,不挡任务
     val miniApps = runCatching {
@@ -112,7 +110,6 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 sandbox = sandbox, workspace = { workspaceKey.wire }, runSpec = childSpec,
                 conversationId = conversationId, inlineScreen = speed.inlineScreen,
                 stableRefs = speed.inlineScreen, deepLinks = speed.deepLinks,
-                sandboxBudgetMs = sandboxBudgetMs,
                 adaptiveVision = speed.adaptiveVision,
                 // 子代理也能搜、能不开浏览器读网页:并行查资料时不必都退回浏览器
                 webSearch = searchSettings.service(), webFetch = searchSettings.fetch(),
@@ -136,15 +133,13 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     } else null
     val deviceImports = if (allowed.deviceImports && !runSpec.readOnly) {
         DeviceWorkspaceImports(SandboxDirs(service), sandbox::freeBytes, DeviceImportStore.get(service),
-            resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId },
-            limits = { FeatureFlags.get(service).attachmentLimits() }) // 每次导入现取档位,与聊天附件同一套
+            resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId })
     } else null
     val folders = sandbox.folderFiles as? GrantedFolderFiles
     // 相册里找到的文件复制进工作区:读媒体同一项权限,定时、渠道任务也能用
     val mediaImports = deviceImports ?: if (!runSpec.readOnly) {
         DeviceWorkspaceImports(SandboxDirs(service), sandbox::freeBytes, DeviceImportStore.get(service),
-            resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId },
-            limits = { FeatureFlags.get(service).attachmentLimits() })
+            resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId })
     } else null
     val tools = toolDispatcher(accessedPhone, model.capabilities.vision, catalog, recordFrames = true,
         vision = visionService,
@@ -183,7 +178,6 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         workspacePath = web?.let { { p: String -> sandbox.uploadCheck(workspaceKey, p) } },
         // 同项目对话共用 p:<projectId>,其余按对话隔离
         sandbox = sandbox, workspace = { workspaceKey.wire },
-        sandboxBudgetMs = sandboxBudgetMs,
         deviceFiles = if (deviceImports != null) {
             AndroidDeviceFiles(phoneServices.hub, com.wangzan101.mika.settings.DeviceDirectoryStore.get(service), deviceImports, folders)
         } else null,

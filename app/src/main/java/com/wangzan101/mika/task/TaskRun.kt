@@ -51,7 +51,6 @@ import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.record.RunHandle
 import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.knowledge.FileRouteStore
-import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.imageModel
 import com.wangzan101.mika.settings.ttsModel
@@ -785,10 +784,10 @@ class TaskRun(
         )
         sideScope = a.side
         try {
-            // 用户在「干活时」关掉了常亮就不拿唤醒锁;开跑就按此刻的状态(准备中)拿上,而且是 execute 的第一件事:
+            // 开跑就按此刻的状态(准备中)拿上唤醒锁,而且是 execute 的第一件事:
             // 读对话设置、开模型、读知识、选路线、判断意图这些第一步之前的准备和推理期间屏幕也不熄。
             // 准备工作一律放在这之后,别再挪到锁前面
-            awake = if (FeatureFlags.get(service).keepScreenOn()) KeepAwake(service.wakeLock.lease(), a.side).also { it.onState(runState._state.value) } else null
+            awake = KeepAwake(service.wakeLock.lease(), a.side).also { it.onState(runState._state.value) }
             // 前一个任务替这个拿着的那份,自己的拿上了就放开
             wakeHandoff?.release()
             wakeHandoff = null

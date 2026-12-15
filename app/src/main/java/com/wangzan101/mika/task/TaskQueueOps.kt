@@ -13,7 +13,6 @@ import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.Delivery
 import com.wangzan101.mika.core.run.RunDeliveryIds
 import com.wangzan101.mika.core.run.SendOutcome
-import com.wangzan101.mika.settings.FeatureFlags
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.task.TaskService.Companion.TAG
@@ -59,7 +58,7 @@ internal fun TaskService.limit(): ParallelLimit =
  * 不做阻塞读写、不拿别的锁。
  */
 internal fun TaskService.seatLimit(): ParallelLimit =
-    ParallelCapability.detect(Build.VERSION.SDK_INT, lowRam, FeatureFlags.get(this).parallelMax())
+    ParallelCapability.detect(Build.VERSION.SDK_INT, lowRam, ParallelCapability.DEFAULT_MAX)
 
 /** 登记处里没人用的最小槽位;只在登记处的锁内调用。 */
 internal fun TaskService.freeSlot(): Int {

@@ -27,7 +27,6 @@ import com.wangzan101.mika.core.run.ManualControl
 import com.wangzan101.mika.core.workspace.SandboxPaths
 import com.wangzan101.mika.media.AudioShareExporter
 import com.wangzan101.mika.media.ShareableFile
-import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.shell.IMikaShell
 import com.wangzan101.mika.takeover.Takeover
 import kotlinx.coroutines.CancellationException
@@ -283,7 +282,6 @@ internal class PhoneRuntime(
         }.getOrElse { runCatching { shell.isSystemPackage(pkg) }.getOrDefault(false) }
         return AppMuter(
             audio,
-            enabled = { FeatureFlags.get(service).muteTarget() },
             mutable = { pkg -> pkg != own && (runCatching { pm.getLaunchIntentForPackage(pkg) }.getOrNull() != null || !system(pkg)) },
             onMainScreen = { pkg, user -> runCatching { shell.visibleOnMainScreen(pkg, user ?: AppCopyReader.myUser) }.getOrDefault(true) },
             failed = { pkg ->

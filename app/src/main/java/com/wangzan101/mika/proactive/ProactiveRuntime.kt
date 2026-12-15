@@ -13,6 +13,7 @@ import android.service.notification.StatusBarNotification
 import android.text.format.DateUtils
 import android.util.Log
 import com.wangzan101.mika.R
+import com.wangzan101.mika.core.model.usage.ProactiveBudget
 import com.wangzan101.mika.core.proactive.CatchUp
 import com.wangzan101.mika.device.MainScreen
 import com.wangzan101.mika.core.proactive.GrantResult
@@ -104,14 +105,14 @@ class ProactiveRuntime(
     /** 开着就发给模型页里选好的那一家那个模型(有轻量模型用轻量模型),不另外问;关着什么都不发。 */
     private fun consentNow(): TriageConsent? = if (_enabled.value) triageHooks.target()?.let(TriageConsent::of) else null
     /** 主动能力每天的 Token 上限:Mika 内部定,不给用户调。 */
-    val triageLimit: StateFlow<Long> = MutableStateFlow(flags.proactiveDailyTokenBudget()).asStateFlow()
+    val triageLimit: StateFlow<Long> = MutableStateFlow(ProactiveBudget.DEFAULT_DAILY_LIMIT).asStateFlow()
     /** 判定和归纳共用:主动能力的后台请求一次只发一个。 */
     private val requests = RequestSlot()
     private val triage = TriageRunner(
         inbox, triageHooks,
         on = { _enabled.value },
         consent = ::consentNow,
-        budgetLimit = flags::proactiveDailyTokenBudget,
+        budgetLimit = { ProactiveBudget.DEFAULT_DAILY_LIMIT },
         language = ::triageLanguage,
         log = { Log.i(TAG, it) },
         slot = requests,
@@ -125,7 +126,7 @@ class ProactiveRuntime(
         triageHooks,
         on = { _enabled.value },
         consent = ::consentNow,
-        budgetLimit = flags::proactiveDailyTokenBudget,
+        budgetLimit = { ProactiveBudget.DEFAULT_DAILY_LIMIT },
         language = ::triageLanguage,
         eligible = { pkg -> BlockedApps.learnEligible(pkg, allowed.current(), access().blocked) },
         slot = requests,
