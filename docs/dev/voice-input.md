@@ -51,7 +51,7 @@
 - **换一个识别服务再试**:系统默认的识别服务可能只给系统自己的语音助手用,对别的 App 一个回调都不给。
   手机上登记了不止一个识别服务时(`SystemSpeech.services`),默认的不回话、手还按着,就点名试下一个,对别的 App 开放的先试,一次最多试 `SystemSpeech.MAX_ATTEMPTS` 个(`SystemSpeech.attempts`);点名试通的那个记下(`SpeechSettings.systemService`),下次先试它。
   通常只有一个服务时仍只试默认入口。
-  对 `SystemSpeech.serviceCompatibility` 限定的构建设备,即使只登记一个服务也保留点名候选,默认入口回客户端错误、手还按着且尚未听到字时改试下一个;松开或已有文字时只收尾,不再新开录音。
+  对 `SystemSpeech.serviceCompatibility` 限定的设备(设备档案认出安卓 14 起的 HyperOS),即使只登记一个服务也保留点名候选,默认入口回客户端错误、手还按着且尚未听到字时改试下一个;松开或已有文字时只收尾,不再新开录音。
   客户端初始化失败说明「自带识别未能启动」,不再归为麦克风被占用。
   诊断信息的 `[Speech]` 一段列出选择、自带识别的情况和手机上登记的识别服务(组件名、开不开放、要的权限)。 Mika 是默认数字助理时,系统的默认识别是 Mika 的占位服务,这时不试默认入口、直接点名试其余的(`SystemSpeech.defaultIsSelf`,见 [assistant.md](assistant.md))。
 - **服务商转文字与记住的方式**:`Transcriber` 按 `TranscribeMethod` 发请求,只按协议、不按模型名特判,报错走和对话模型同一套 `ModelHttp` 映射。
