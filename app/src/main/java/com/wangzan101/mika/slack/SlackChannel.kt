@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.slack.SLACK_MENTION
 import com.wangzan101.mika.core.cap.slack.SlackApi
 import com.wangzan101.mika.core.cap.slack.SlackMessage
+import com.wangzan101.mika.core.run.ChannelPairing
 import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
@@ -121,7 +122,7 @@ class SlackChannel(
         if (message.userId == account.botUserId) return
         val (peer, text) = addressed(message, account) ?: return
         if (store.current() != account || !store.accepts(peer)) return
-        if (isPairingCommand(text)) return
+        if (ChannelPairing.isPairingCommand(text)) return
         checkNotNull(sink) { "Slack inbox is not registered" }
         store.stage(SlackIncoming(message, inbox.inputAskId(peer.threadId)), peer, account)
     }
@@ -201,11 +202,6 @@ class SlackChannel(
 
     private suspend fun dispatch(pending: PendingChannelMessage, input: ChannelInputSink) =
         inbox.dispatch(pending, input, acknowledge = { store.acknowledge(pending.messageId) })
-
-    private fun isPairingCommand(text: String): Boolean {
-        val lower = text.trim().lowercase()
-        return lower.startsWith("!pair ") || lower.startsWith("/pair ")
-    }
 
     companion object {
         const val ID = "slack"

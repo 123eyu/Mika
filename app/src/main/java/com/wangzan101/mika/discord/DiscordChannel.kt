@@ -8,6 +8,7 @@ import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.agent.AttachmentLines
 import com.wangzan101.mika.core.cap.discord.DiscordApi
 import com.wangzan101.mika.core.cap.discord.DiscordMessage
+import com.wangzan101.mika.core.run.ChannelPairing
 import com.wangzan101.mika.core.run.Channel
 import com.wangzan101.mika.core.run.ChannelInputSink
 import com.wangzan101.mika.core.run.ChannelPeer
@@ -125,7 +126,7 @@ class DiscordChannel(
 
         val text = composePromptText(message, body)
         val hasImages = message.imageAttachments().isNotEmpty()
-        if (isPairingCommand(body)) {
+        if (ChannelPairing.isPairingCommand(body)) {
             store.acknowledge(message.id)
             return
         }
@@ -198,11 +199,6 @@ class DiscordChannel(
     private fun composePromptText(message: DiscordMessage, body: String = message.content.trim()): String {
         val quoted = message.referencedMessage?.content?.trim()?.takeIf { it.isNotEmpty() } ?: return body
         return if (body.isEmpty()) quoted else "> $quoted\n\n$body"
-    }
-
-    private fun isPairingCommand(text: String): Boolean {
-        val lower = text.trim().lowercase()
-        return lower.startsWith("!pair ") || lower.startsWith("/pair ")
     }
 
     companion object {

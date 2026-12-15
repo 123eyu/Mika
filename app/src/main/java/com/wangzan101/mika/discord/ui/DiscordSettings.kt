@@ -1,6 +1,7 @@
 package com.wangzan101.mika.discord.ui
 
 import android.content.Intent
+import com.wangzan101.mika.core.run.ChannelPairing
 import com.wangzan101.mika.ui.components.MikaTextField
 import android.net.Uri
 import android.widget.Toast
@@ -264,7 +265,7 @@ fun DiscordSettingsScreen(
                             modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth(0.55f),
                         )
                         Text(
-                            "!pair ${session.code}",
+                            ChannelPairing.command(session.code),
                             style = MikaType.Title.copy(fontFamily = FontFamily.Monospace),
                             color = c.ink,
                         )
@@ -287,16 +288,16 @@ fun DiscordSettingsScreen(
                     ListRow(
                         icon = MikaIcons.Copy,
                         title = stringResource(R.string.discord_pair_step2_title),
-                        subtitle = "!pair ${session.code}",
+                        subtitle = ChannelPairing.command(session.code),
                         onClick = {
-                            clipboard.setText(AnnotatedString("!pair ${session.code}"))
+                            clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                             Toast.makeText(context, context.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
                         },
                     ) {
                         MikaButton(
                             stringResource(R.string.chat_copy),
                             onClick = {
-                                clipboard.setText(AnnotatedString("!pair ${session.code}"))
+                                clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                                 Toast.makeText(context, context.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
                             },
                             kind = ButtonKind.Tonal,
@@ -308,14 +309,14 @@ fun DiscordSettingsScreen(
                         title = stringResource(R.string.discord_pair_step3_title),
                         subtitle = stringResource(R.string.discord_pair_step3_sub),
                         onClick = {
-                            clipboard.setText(AnnotatedString("!pair ${session.code}"))
+                            clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                             openUrl(session.dmUrl)
                         },
                     ) {
                         MikaButton(
                             stringResource(R.string.discord_open_dm_short),
                             onClick = {
-                                clipboard.setText(AnnotatedString("!pair ${session.code}"))
+                                clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                                 openUrl(session.dmUrl)
                             },
                             kind = ButtonKind.Primary,
