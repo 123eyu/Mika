@@ -77,7 +77,7 @@
 | `trigger/` | 定时与条件触发(§10) |
 | `remote/`、`mcp/` | `remote/`:电脑连接的本机服务、门口、中继客户端、任务服务与 HTTP 接口,以及和协议无关的手机工具(`PhoneTools`);`mcp/`:只做 MCP 的 JSON-RPC 适配(`McpRpc`、`McpTaskTools`、`McpEndpoint`),依赖 `remote/`,反过来不引用 |
 | `search/`、`net/` | 网页搜索服务商;HTTP、代理、本机地址与限流 |
-| `export/` | 对话导出:Markdown、JSON 后端,脱敏与带附件时的 zip 打包(`ExportPackage`) |
+| `export/` | 对话导出:Markdown、JSON 后端,脱敏与带附件时的 zip 打包(`ExportPackage`);警告文案和文档里的时间格式在 `ExportLabels`,各后端共用 |
 | `prompt/` | 提示词加载与人格 |
 | `self/`、`selfcheck/` | Mika 读自己的设置、打开自己页面的工具;兼容性自检 |
 | `workspace/` | 沙箱工作区的路径与文件读写 |
