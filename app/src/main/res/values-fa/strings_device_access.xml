@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">رمز فعلی قفل صفحه را وارد کنید</string>
     <string name="device_access_repeat">تأیید</string>
     <string name="device_access_repeat_hint">دوباره آن را وارد کنید</string>
-    <string name="device_access_save">ذخیرهٔ اطلاعات قفل</string>
     <string name="device_access_pin_hint">از رمز عددی فعلی ۴ تا ۱۶ رقمی استفاده کنید. ذخیرهٔ دوباره پس از خطا یک تلاش جدید را مجاز می‌کند.</string>
     <string name="device_access_password_hint">از گذرواژهٔ فعلی ۴ تا ۶۴ نویسه‌ای استفاده کنید: حروف انگلیسی، اعداد، فاصله و نمادهای رایج ASCII. نویسه‌های دیگر و قفل الگویی پشتیبانی نمی‌شوند.</string>
     <string name="device_access_save_failed">ذخیره نشد. فضای ذخیره‌سازی گوشی را بررسی کنید و دوباره تلاش کنید.</string>

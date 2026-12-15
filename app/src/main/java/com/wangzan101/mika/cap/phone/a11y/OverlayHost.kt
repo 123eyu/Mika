@@ -470,29 +470,6 @@ class OverlayWindow internal constructor(
         }
     }
 
-    /**
-     * 窗口里的东西先藏起来,等它真的从屏幕上下去了再做 [block](例如截用户的屏幕),做完再显示出来。
-     * 「真的下去了」:藏起来的那一帧画好、交给系统(帧提交回调)之后,再等 [GONE_FRAMES] 个刷新,合成器换上了这一帧;
-     * 帧提交回调没来(窗口这时不画)也最多等 [GONE_WAIT_MS]。窗口本身留着(位置、状态都不变),只是这段时间里是透明的。
-     */
-    suspend fun <T> hiddenWhile(block: suspend () -> T): T {
-        val content = frame.getChildAt(0)
-        if (!isOpen || content == null) return block()
-        content.visibility = View.INVISIBLE
-        try {
-            withTimeoutOrNull(GONE_WAIT_MS) {
-                suspendCancellableCoroutine { cont ->
-                    frame.viewTreeObserver.registerFrameCommitCallback { if (cont.isActive) cont.resume(Unit) }
-                    frame.invalidate()
-                }
-            }
-            repeat(GONE_FRAMES) { nextFrame() }
-            return block()
-        } finally {
-            if (isOpen) content.visibility = View.VISIBLE
-        }
-    }
-
     /** 藏起来或刚加上的那一帧交给合成器,再等两个刷新。 */
     internal suspend fun awaitPresented() {
         if (!isOpen) return
@@ -537,7 +514,7 @@ private suspend fun nextFrame() {
 
 /**
  * 几个刚被 [OverlayWindow.setVisible] 藏起来的窗口([OverlayWindow.settling]),等它们真的从屏幕上下去:藏起来后那一刷新排版把窗口设为隐藏,
- * 再等 [OverlayWindow.GONE_FRAMES] 个刷新合成器换上。一起等一次,不一个个等;都早已藏好(或显示着,由 [OverlayWindow.hiddenWhile] 管)时不等。
+ * 再等 [OverlayWindow.GONE_FRAMES] 个刷新合成器换上。一起等一次,不一个个等;都早已藏好(或显示着)时不等。
  */
 suspend fun awaitOverlaysGone(windows: List<OverlayWindow?>) {
     if (windows.none { it?.settling == true }) return

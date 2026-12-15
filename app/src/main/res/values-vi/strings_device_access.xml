@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">Nhập khóa màn hình hiện tại của bạn</string>
     <string name="device_access_repeat">Xác nhận</string>
     <string name="device_access_repeat_hint">Nhập lại</string>
-    <string name="device_access_save">Lưu thông tin</string>
     <string name="device_access_pin_hint">Dùng PIN hiện tại gồm 4–16 chữ số. Lưu lại cho phép thử thêm một lần sau khi thất bại.</string>
     <string name="device_access_password_hint">Dùng mật khẩu hiện tại gồm 4–64 ký tự: chữ cái tiếng Anh, số, dấu cách và ký hiệu ASCII thông dụng. Các ký tự khác và khóa hình vẽ không được hỗ trợ.</string>
     <string name="device_access_save_failed">Không thể lưu. Kiểm tra bộ nhớ điện thoại và thử lại.</string>

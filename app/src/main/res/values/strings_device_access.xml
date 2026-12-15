@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">Enter your current screen lock</string>
     <string name="device_access_repeat">Confirm</string>
     <string name="device_access_repeat_hint">Enter it again</string>
-    <string name="device_access_save">Save credential</string>
     <string name="device_access_pin_hint">Use the current 4–16 digit PIN. Saving again allows one new attempt after a failure.</string>
     <string name="device_access_password_hint">Use the current 4–64 character password: English letters, numbers, spaces and common ASCII symbols. Other characters and pattern locks are not supported.</string>
     <string name="device_access_save_failed">Could not save. Check the phone storage and try again.</string>

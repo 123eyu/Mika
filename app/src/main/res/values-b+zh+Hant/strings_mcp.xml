@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">經 USB 連線，連接埠 %1$d（只在本機監聽）</string>
     <string name="mcp_notif_body_both">連接埠 %1$d：經 USB，也在 Wi-Fi 和私有網路上</string>
     <string name="mcp_access_off">電腦存取未開啟</string>
-    <string name="mcp_request_received">已收到電腦請求</string>
     <string name="mcp_waiting">等待電腦連線</string>
     <string name="mcp_last_request">上次請求 %1$s</string>
     <string name="mcp_advanced">進階設定</string>

@@ -16,7 +16,6 @@
     <string name="device_access_value_hint">현재 화면 잠금을 입력하세요</string>
     <string name="device_access_repeat">확인</string>
     <string name="device_access_repeat_hint">한 번 더 입력하세요</string>
-    <string name="device_access_save">잠금 정보 저장</string>
     <string name="device_access_pin_hint">현재 쓰는 4~16자리 PIN을 입력하세요. 실패한 뒤 다시 저장하면 한 번 더 시도할 수 있어요.</string>
     <string name="device_access_password_hint">현재 쓰는 4~64자 비밀번호를 입력하세요. 영문, 숫자, 공백, 일반 ASCII 기호만 쓸 수 있어요. 그 밖의 문자와 패턴 잠금은 지원하지 않아요.</string>
     <string name="device_access_save_failed">저장하지 못했어요. 휴대전화 저장 공간을 확인하고 다시 시도하세요.</string>

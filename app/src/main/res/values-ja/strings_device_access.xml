@@ -16,7 +16,6 @@
     <string name="device_access_value_hint">現在の画面ロックを入力</string>
     <string name="device_access_repeat">確認</string>
     <string name="device_access_repeat_hint">もう一度入力</string>
-    <string name="device_access_save">認証情報を保存</string>
     <string name="device_access_pin_hint">現在使っている 4～16 桁の PIN を入力してください。失敗したあとにもう一度保存すると、1 回だけ試行できるようになります。</string>
     <string name="device_access_password_hint">現在使っている 4～64 文字のパスワードを入力してください。使えるのは英字、数字、スペース、一般的な ASCII 記号です。それ以外の文字とパターンロックには対応していません。</string>
     <string name="device_access_save_failed">保存できませんでした。スマホのストレージを確認して、もう一度お試しください。</string>

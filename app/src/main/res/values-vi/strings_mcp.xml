@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">Đã kết nối qua USB trên cổng %1$d (chỉ điện thoại này)</string>
     <string name="mcp_notif_body_both">Cổng %1$d: qua USB, và qua Wi-Fi cùng mạng riêng</string>
     <string name="mcp_access_off">Truy cập từ máy tính đang tắt</string>
-    <string name="mcp_request_received">Đã nhận yêu cầu từ một máy tính</string>
     <string name="mcp_waiting">Đang chờ máy tính</string>
     <string name="mcp_last_request">Yêu cầu gần nhất %1$s</string>
     <string name="mcp_advanced">Cài đặt nâng cao</string>

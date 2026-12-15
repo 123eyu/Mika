@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">经 USB 连接，端口 %1$d（只在本机监听）</string>
     <string name="mcp_notif_body_both">端口 %1$d：经 USB，也在 Wi-Fi 和私有网络上</string>
     <string name="mcp_access_off">电脑访问未开启</string>
-    <string name="mcp_request_received">已收到电脑请求</string>
     <string name="mcp_waiting">等待电脑连接</string>
     <string name="mcp_last_request">上次请求 %1$s</string>
     <string name="mcp_advanced">高级设置</string>

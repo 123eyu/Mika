@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">Введите текущую блокировку экрана</string>
     <string name="device_access_repeat">Подтверждение</string>
     <string name="device_access_repeat_hint">Введите ещё раз</string>
-    <string name="device_access_save">Сохранить данные</string>
     <string name="device_access_pin_hint">Используйте текущий PIN-код из 4–16 цифр. Повторное сохранение даёт одну новую попытку после неудачи.</string>
     <string name="device_access_password_hint">Используйте текущий пароль из 4–64 символов: английские буквы, цифры, пробелы и обычные символы ASCII. Другие символы и графические ключи не поддерживаются.</string>
     <string name="device_access_save_failed">Не удалось сохранить. Проверьте память телефона и повторите попытку.</string>

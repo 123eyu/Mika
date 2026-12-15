@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">USB üzerinden %1$d portunda bağlı (yalnızca bu telefon)</string>
     <string name="mcp_notif_body_both">%1$d portu: USB üzerinden ve Wi-Fi ile özel ağlarda</string>
     <string name="mcp_access_off">Bilgisayar erişimi kapalı</string>
-    <string name="mcp_request_received">Bir bilgisayardan istek alındı</string>
     <string name="mcp_waiting">Bir bilgisayar bekleniyor</string>
     <string name="mcp_last_request">Son istek %1$s</string>
     <string name="mcp_advanced">Gelişmiş ayarlar</string>

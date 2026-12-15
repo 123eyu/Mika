@@ -164,9 +164,6 @@ class RootfsInstaller(
         }
     }
 
-    /** 删除所有对话的工作区。 */
-    suspend fun clearWorkspaces() = dirs.exclusiveWrite { deleteReachable(dirs.work) }
-
     private suspend fun run(s: InstallStep) {
         when (s) {
             InstallStep.Check -> check()

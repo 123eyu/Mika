@@ -32,7 +32,7 @@ class VoiceCallFeedTest {
         feed.onAssistantDraft("好的,")
         feed.onAssistantDraft("好的,我看")
         assertEquals(Triple(Speaker.Mika, "好的,我看", true), feed.said().last())
-        feed.onAssistant("好的,我看", isFinal = false)
+        feed.onAssistant("好的,我看")
         assertEquals(Triple(Speaker.Mika, "好的,我看", false), feed.said().last())
         feed.onAssistantDraft("明天多云")
         assertEquals("被打断后的新一段另起一条", 3, feed.items.value.size)
@@ -41,7 +41,7 @@ class VoiceCallFeedTest {
     @Test fun `blank text is ignored`() {
         val feed = VoiceCallFeed()
         feed.onUser("  ", isFinal = true)
-        feed.onAssistant("", isFinal = true)
+        feed.onAssistant("")
         assertTrue(feed.items.value.isEmpty())
     }
 

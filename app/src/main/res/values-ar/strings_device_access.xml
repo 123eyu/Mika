@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">أدخل قفل الشاشة الحالي</string>
     <string name="device_access_repeat">تأكيد</string>
     <string name="device_access_repeat_hint">أعد إدخاله</string>
-    <string name="device_access_save">حفظ بيانات الاعتماد</string>
     <string name="device_access_pin_hint">استخدم رمز PIN الحالي المكوّن من 4–16 رقمًا. يتيح الحفظ مرة أخرى محاولة جديدة واحدة بعد الفشل.</string>
     <string name="device_access_password_hint">استخدم كلمة المرور الحالية المكوّنة من 4–64 محرفًا: حروف إنجليزية وأرقام ومسافات ورموز ASCII الشائعة. المحارف الأخرى وقفل النمط غير مدعومين.</string>
     <string name="device_access_save_failed">تعذّر الحفظ. تحقّق من مساحة تخزين الهاتف وحاول مرة أخرى.</string>

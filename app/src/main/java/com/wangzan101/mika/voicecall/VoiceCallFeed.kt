@@ -58,9 +58,8 @@ class VoiceCallFeed(private val maxItems: Int = MAX_ITEMS) {
 
     fun onAssistantDraft(text: String) = said(VoiceCallFeedItem.Speaker.Mika, text, partial = true)
 
-    /** 助手一段话落定;被打断的(isFinal=false)也落定,说到哪算哪。 */
-    @Suppress("UNUSED_PARAMETER")
-    fun onAssistant(text: String, isFinal: Boolean) = said(VoiceCallFeedItem.Speaker.Mika, text, partial = false)
+    /** 助手一段话落定;被打断的也落定,说到哪算哪。 */
+    fun onAssistant(text: String) = said(VoiceCallFeedItem.Speaker.Mika, text, partial = false)
 
     /**
      * 前台这次对话的任务板:每件任务一张卡(按任务编号),第一次出现时排到对话流末尾,

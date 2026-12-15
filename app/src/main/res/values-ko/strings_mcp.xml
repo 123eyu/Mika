@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">USB로 %1$d번 포트에 연결됨 (이 휴대전화 전용)</string>
     <string name="mcp_notif_body_both">%1$d번 포트: USB, 그리고 Wi-Fi와 사설 네트워크</string>
     <string name="mcp_access_off">컴퓨터 접속이 꺼져 있어요</string>
-    <string name="mcp_request_received">컴퓨터에서 요청을 받았어요</string>
     <string name="mcp_waiting">컴퓨터를 기다리는 중</string>
     <string name="mcp_last_request">마지막 요청 %1$s</string>
     <string name="mcp_advanced">고급 설정</string>

@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">اتصال از طریق USB روی پورت %1$d (فقط در این گوشی)</string>
     <string name="mcp_notif_body_both">پورت %1$d: از طریق USB و در Wi-Fi و شبکه‌های خصوصی</string>
     <string name="mcp_access_off">دسترسی رایانه خاموش است</string>
-    <string name="mcp_request_received">درخواستی از رایانه دریافت شد</string>
     <string name="mcp_waiting">در انتظار رایانه</string>
     <string name="mcp_last_request">آخرین درخواست: %1$s</string>
     <string name="mcp_advanced">تنظیمات پیشرفته</string>

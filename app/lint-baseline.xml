@@ -397,8 +397,6 @@
             column="95"/>
     </issue>
 
-
-
     <issue
         id="ApplySharedPref"
         message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background"
@@ -3737,28 +3735,6 @@
             file="src/main/java/com/wangzan101/mika/ui/viewer/ViewerFind.kt"
             line="21"
             column="18"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.device_access_save` appears to be unused"
-        errorLine1="    &lt;string name=&quot;device_access_save&quot;>Save credential&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_device_access.xml"
-            line="18"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.notice_hint_open` appears to be unused"
-        errorLine1="    &lt;string name=&quot;notice_hint_open&quot;>Show notifications worth a look&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_proactive.xml"
-            line="44"
-            column="13"/>
     </issue>
 
     <issue

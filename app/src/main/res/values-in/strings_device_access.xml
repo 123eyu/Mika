@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">Masukkan kunci layar Anda saat ini</string>
     <string name="device_access_repeat">Konfirmasi</string>
     <string name="device_access_repeat_hint">Masukkan sekali lagi</string>
-    <string name="device_access_save">Simpan kredensial</string>
     <string name="device_access_pin_hint">Gunakan PIN 4–16 digit yang berlaku saat ini. Menyimpan ulang memberi satu kesempatan baru setelah gagal.</string>
     <string name="device_access_password_hint">Gunakan sandi 4–64 karakter yang berlaku saat ini: huruf Inggris, angka, spasi, dan simbol ASCII umum. Karakter lain dan kunci pola tidak didukung.</string>
     <string name="device_access_save_failed">Gagal menyimpan. Periksa penyimpanan ponsel lalu coba lagi.</string>

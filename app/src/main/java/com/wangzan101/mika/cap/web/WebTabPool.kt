@@ -262,12 +262,6 @@ class WebTabPool(
         return true
     }
 
-    /** 退出一个网站:过期它的 Cookie、清它的网页存储、从站点登记表里去掉(尽力而为,见 [WebLogin])。返回过期的 Cookie 个数。 */
-    fun clearSiteData(host: String): Int {
-        checkMain()
-        return WebLogin(WebTab.cookieManager(), WebTab.webStorage(), registry).logout(host)
-    }
-
     /** 全部退出并清除网页数据。开着的标签不关,但已经没有登录状态。 */
     fun clearAll() {
         checkMain()

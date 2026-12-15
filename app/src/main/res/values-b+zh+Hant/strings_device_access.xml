@@ -15,7 +15,6 @@
     <string name="device_access_value_hint">輸入目前的螢幕鎖定憑證</string>
     <string name="device_access_repeat">確認憑證</string>
     <string name="device_access_repeat_hint">再輸入一次</string>
-    <string name="device_access_save">儲存憑證</string>
     <string name="device_access_pin_hint">填寫目前的 4–16 位數字 PIN。嘗試失敗後重新儲存，可允許再嘗試一次。</string>
     <string name="device_access_password_hint">填寫目前的 4–64 位密碼，支援英文字母、數字、空格及常見英文符號；暫不支援其他字元和圖案螢幕鎖定。</string>
     <string name="device_access_save_failed">沒能儲存，請檢查手機儲存空間後重試。</string>

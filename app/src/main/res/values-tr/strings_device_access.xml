@@ -16,7 +16,6 @@
     <string name="device_access_value_hint">Mevcut ekran kilidinizi girin</string>
     <string name="device_access_repeat">Onayla</string>
     <string name="device_access_repeat_hint">Tekrar girin</string>
-    <string name="device_access_save">Kimliği kaydet</string>
     <string name="device_access_pin_hint">Mevcut 4–16 haneli PIN\'i kullanın. Tekrar kaydetmek, bir başarısızlıktan sonra bir yeni denemeye izin verir.</string>
     <string name="device_access_password_hint">Mevcut 4–64 karakterlik parolayı kullanın: İngilizce harfler, sayılar, boşluklar ve yaygın ASCII simgeleri. Diğer karakterler ve desen kilitleri desteklenmez.</string>
     <string name="device_access_save_failed">Kaydedilemedi. Telefon depolamasını kontrol edip tekrar deneyin.</string>

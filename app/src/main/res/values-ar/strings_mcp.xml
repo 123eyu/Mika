@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">متصل عبر USB على المنفذ %1$d (هذا الهاتف فقط)</string>
     <string name="mcp_notif_body_both">المنفذ %1$d: عبر USB، وكذلك عبر Wi-Fi والشبكات الخاصة</string>
     <string name="mcp_access_off">الوصول من الكمبيوتر متوقف</string>
-    <string name="mcp_request_received">تم استلام طلب من كمبيوتر</string>
     <string name="mcp_waiting">بانتظار كمبيوتر</string>
     <string name="mcp_last_request">آخر طلب %1$s</string>
     <string name="mcp_advanced">الإعدادات المتقدمة</string>

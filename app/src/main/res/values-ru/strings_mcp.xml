@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">Подключено по USB через порт %1$d (только этот телефон)</string>
     <string name="mcp_notif_body_both">Порт %1$d: по USB, а также в Wi-Fi и частных сетях</string>
     <string name="mcp_access_off">Доступ с компьютера выключен</string>
-    <string name="mcp_request_received">Получен запрос с компьютера</string>
     <string name="mcp_waiting">Ожидание компьютера</string>
     <string name="mcp_last_request">Последний запрос: %1$s</string>
     <string name="mcp_advanced">Расширенные настройки</string>

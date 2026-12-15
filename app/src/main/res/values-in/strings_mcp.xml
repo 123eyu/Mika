@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">Terhubung lewat USB di port %1$d (hanya ponsel ini)</string>
     <string name="mcp_notif_body_both">Port %1$d: lewat USB, serta pada Wi-Fi dan jaringan pribadi</string>
     <string name="mcp_access_off">Akses komputer nonaktif</string>
-    <string name="mcp_request_received">Permintaan diterima dari komputer</string>
     <string name="mcp_waiting">Menunggu komputer</string>
     <string name="mcp_last_request">Permintaan terakhir %1$s</string>
     <string name="mcp_advanced">Pengaturan lanjutan</string>

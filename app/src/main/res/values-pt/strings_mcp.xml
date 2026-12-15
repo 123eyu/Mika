@@ -20,7 +20,6 @@
     <string name="mcp_notif_body_usb">Conectado por USB na porta %1$d (somente este celular)</string>
     <string name="mcp_notif_body_both">Porta %1$d: por USB, em Wi-Fi e em redes privadas</string>
     <string name="mcp_access_off">O acesso do computador está desativado</string>
-    <string name="mcp_request_received">Solicitação recebida de um computador</string>
     <string name="mcp_waiting">Aguardando um computador</string>
     <string name="mcp_last_request">Última solicitação %1$s</string>
     <string name="mcp_advanced">Configurações avançadas</string>
