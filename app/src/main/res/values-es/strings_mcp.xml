@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">Cerrar</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Pasarela remota</string>
+    <string name="mcp_task_log_via_relay">Remoto</string>
     <string name="mcp_intro">Las herramientas de IA de tu ordenador (como Claude Code o Codex) pueden encargar tareas a Mika en este teléfono, ver su progreso y recibir el resultado.</string>
     <string name="mcp_never_connected">Aún no se ha conectado ningún ordenador</string>
     <string name="mcp_connected">Ordenador conectado</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">Ordenadores en la misma Wi-Fi o VPN privada, con token</string>
     <string name="mcp_history_sub">Conversaciones, registros de ejecución y trazas</string>
     <string name="mcp_wifi_foot">La conexión por Wi-Fi no está cifrada. Actívala solo en redes de confianza, como la de casa o tu propio punto de acceso.</string>
-    <string name="mcp_relay_row">Pasarela remota</string>
+    <string name="mcp_relay_row">Remoto</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">Qué usas en el ordenador</string>
     <string name="mcp_manual_use_cli">Comandos de terminal o una Skill</string>

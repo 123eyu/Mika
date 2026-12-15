@@ -2,7 +2,7 @@
 # CI 和本地共用的检查命令：CI 的每个 job 调一段，本地不带参数跑全部。
 #   tools/check.sh            # 全部
 #   tools/check.sh core cli   # 只跑这几段：core | cli | app | relay
-# 需要：core、app 要 JDK 17；app 另要 Android SDK；cli 要 Python 3.10+；relay 要 Go。
+# 需要：core、app 要 JDK 17；app 另要 Android SDK 和 Go（APK 里带 companions/tailscale 编出的程序）；cli 要 Python 3.10+；relay 要 Go。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
@@ -26,6 +26,7 @@ cli() {
 }
 
 app() {
+  (cd companions/tailscale && go vet ./... && go test ./...)
   # assembleDebug 验证单测碰不到的打包路径；设备测试只编译、不运行。
   ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --stacktrace
   # 存量问题冻结在 app/lint-baseline.xml，只拦新增的错误级问题。

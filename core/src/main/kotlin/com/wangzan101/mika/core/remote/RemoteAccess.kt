@@ -12,6 +12,7 @@ import java.security.MessageDigest
  * 冷却期间正确令牌也不放行:放行就等于告诉猜的人「这回猜对了」,冷却就挡不住猜令牌。
  * 经网关转发的请求按网关看到的调用方分开记,一个匿名调用方猜错只冷却它自己。
  * [token] 从哪里来的连接都认;[loopbackToken](经 USB 的电脑连接用的那个)只认本机回环来的连接。
+ * [oauth] 给了时,它发出的访问令牌也认(网页版 AI 经网关连进来),归属和 [token] 一样;401 带上去哪授权的提示。
  */
 class RemoteAccess(
     private val token: () -> String?,
@@ -20,6 +21,7 @@ class RemoteAccess(
     private val windowMs: Long = 60_000,
     private val lockMs: Long = 60_000,
     private val loopbackToken: () -> String? = { null },
+    private val oauth: RemoteOAuth? = null,
     /** 门后并列的 MCP 入口:拒绝它路径上的请求时按它的格式回错误。 */
     private val protocol: ProtocolEndpoint? = null,
 ) {
@@ -48,14 +50,15 @@ class RemoteAccess(
         // 两个都比,不因对上了第一个就少比一次。
         val networkMatch = given != null && matches(given, token())
         val usbMatch = given != null && matches(given, loopback)
-        if (given == null || !(networkMatch || usbMatch)) {
+        val oauthMatch = given != null && !networkMatch && !usbMatch && oauth?.accepts(given) == true
+        if (given == null || !(networkMatch || usbMatch || oauthMatch)) {
             fail(who, now)
-            return Verdict.Reject(401, "Missing or wrong access token", mapOf("WWW-Authenticate" to "Bearer"))
+            return Verdict.Reject(401, "Missing or wrong access token", mapOf("WWW-Authenticate" to (oauth?.challenge() ?: "Bearer")))
         }
         synchronized(failures) { failures.remove(who) }
 
         // 归属认令牌位,不认令牌值:换令牌后旧任务仍归这个令牌位([RemoteOwnership])。
-        return Verdict.Pass(if (networkMatch) RemoteOwnership.NETWORK else RemoteOwnership.USB)
+        return Verdict.Pass(if (networkMatch || oauthMatch) RemoteOwnership.NETWORK else RemoteOwnership.USB)
     }
 
     /** 本地监听与远程转发共用鉴权和协议错误;只有通过后才进入任务层。 */

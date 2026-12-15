@@ -555,6 +555,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Tailscale(tsnet)及其 Go 依赖
+
+- Project: https://github.com/tailscale/tailscale
+- Version: tailscale.com v1.106.4(依赖版本见 `companions/tailscale/go.sum`)
+- Copyright: Copyright (c) 2020 Tailscale Inc & contributors.
+- License: BSD-3-Clause;Go 标准库与各依赖模块(BSD-3-Clause、MIT、Apache-2.0 等)的许可证原文全部收在
+  `app/src/main/assets/licenses/Tailscale.txt`(由 `companions/tailscale/notices.py` 按编出的程序生成)。
+- Usage: `companions/tailscale` 编译为 `libmikats.so`(arm64)随 APK 发布,远程页「用 Tailscale」时 Mika 以子进程运行它,
+  不链接它。
+
 ## models.dev
 
 - Project: https://models.dev

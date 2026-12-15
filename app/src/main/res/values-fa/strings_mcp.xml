@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">بستن</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">دروازه راه دور</string>
+    <string name="mcp_task_log_via_relay">از راه دور</string>
     <string name="mcp_intro">ابزارهای هوش مصنوعی روی رایانه (مثل Claude Code یا Codex) می‌توانند کارها را به Mika روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه را بگیرند.</string>
     <string name="mcp_never_connected">هنوز رایانه‌ای وصل نشده</string>
     <string name="mcp_connected">رایانه وصل است</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">رایانه‌های همان Wi-Fi یا VPN خصوصی، با توکن</string>
     <string name="mcp_history_sub">گفتگوها، گزارش‌های اجرا و ردگیری‌ها</string>
     <string name="mcp_wifi_foot">اتصال Wi-Fi رمزگذاری نمی‌شود. فقط در شبکه‌های مطمئن مثل خانه یا هات‌اسپات خودتان روشنش کنید.</string>
-    <string name="mcp_relay_row">درگاه از راه دور</string>
+    <string name="mcp_relay_row">از راه دور</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">روی رایانه از چه استفاده می‌کنید</string>
     <string name="mcp_manual_use_cli">دستورهای ترمینال یا Skill</string>

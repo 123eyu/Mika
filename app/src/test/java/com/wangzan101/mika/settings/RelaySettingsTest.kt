@@ -24,15 +24,15 @@ class RelaySettingsTest {
         assertEquals(pairing().deviceToken, restored.pairing()!!.deviceToken)
     }
 
-    @Test fun deviceAccessOverTheGatewayIsOffByDefaultPersistsAndResetsOnRepair() {
+    @Test fun deviceAccessOverTheGatewayIsOnByDefaultPersistsAndResetsOnRepair() {
         val s = settings(); s.save(pairing()); s.setEnabled(true)
-        assertFalse(s.config.value.deviceAccess)
-        s.setDeviceAccess(true)
-        assertTrue(settings().config.value.deviceAccess)
-        s.setEnabled(false); s.setEnabled(true)
-        assertTrue(settings().config.value.deviceAccess)
-        s.clear(); s.save(pairing())
+        assertTrue(s.config.value.deviceAccess)
+        s.setDeviceAccess(false)
         assertFalse(settings().config.value.deviceAccess)
+        s.setEnabled(false); s.setEnabled(true)
+        assertFalse(settings().config.value.deviceAccess)
+        s.clear(); s.save(pairing())
+        assertTrue(settings().config.value.deviceAccess)
         try { RelaySettings(tmp.newFolder(), AesGcmKeyCipher { key }).setDeviceAccess(true); fail() } catch (_: IllegalStateException) { }
     }
 

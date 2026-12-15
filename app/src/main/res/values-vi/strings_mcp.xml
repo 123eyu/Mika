@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">Đóng</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Cổng từ xa</string>
+    <string name="mcp_task_log_via_relay">Từ xa</string>
     <string name="mcp_intro">Công cụ AI trên máy tính (như Claude Code, Codex) có thể giao việc cho Mika trên điện thoại này, theo dõi tiến độ và nhận kết quả.</string>
     <string name="mcp_never_connected">Chưa kết nối máy tính nào</string>
     <string name="mcp_connected">Đã kết nối máy tính</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">Máy tính cùng Wi-Fi hoặc VPN riêng, cần token</string>
     <string name="mcp_history_sub">Cuộc trò chuyện, nhật ký chạy và trace</string>
     <string name="mcp_wifi_foot">Kết nối Wi-Fi không được mã hóa. Chỉ bật trên mạng đáng tin như ở nhà hoặc điểm phát của bạn.</string>
-    <string name="mcp_relay_row">Cổng từ xa</string>
+    <string name="mcp_relay_row">Từ xa</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">Bạn dùng gì trên máy tính</string>
     <string name="mcp_manual_use_cli">Lệnh terminal hoặc Skill</string>

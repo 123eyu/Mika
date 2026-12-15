@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">Tutup</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Gateway jarak jauh</string>
+    <string name="mcp_task_log_via_relay">Jarak jauh</string>
     <string name="mcp_intro">Alat AI di komputer (seperti Claude Code atau Codex) bisa memberi tugas ke Mika di ponsel ini, memantau prosesnya, dan menerima hasilnya.</string>
     <string name="mcp_never_connected">Belum ada komputer yang terhubung</string>
     <string name="mcp_connected">Komputer terhubung</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">Komputer di Wi-Fi atau VPN pribadi yang sama, dengan token</string>
     <string name="mcp_history_sub">Percakapan, catatan jalannya tugas, dan trace</string>
     <string name="mcp_wifi_foot">Koneksi Wi-Fi tidak dienkripsi. Aktifkan hanya di jaringan tepercaya, seperti di rumah atau hotspot sendiri.</string>
-    <string name="mcp_relay_row">Gateway jarak jauh</string>
+    <string name="mcp_relay_row">Jarak jauh</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">Yang Anda pakai di komputer</string>
     <string name="mcp_manual_use_cli">Perintah terminal atau Skill</string>

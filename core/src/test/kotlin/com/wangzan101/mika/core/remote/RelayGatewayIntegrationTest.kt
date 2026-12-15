@@ -56,8 +56,9 @@ class RelayGatewayIntegrationTest {
             val tasks = FakeRemoteTasks()
             val endpoints = RemoteEndpoints(tasks, "integration", protocol = McpEndpoint)
             val phoneToken = AtomicReference("phone-common-access-token")
-            val access = RemoteAccess(phoneToken::get, loopbackToken = { "usb-only-token" }, protocol = McpEndpoint)
-            tunnel = RelayClient(scope, { req -> access.handle(req, endpoints::handle) }, allowLoopbackHttp = true)
+            val oauth = RemoteOAuth({ base }, McpEndpoint.path)
+            val access = RemoteAccess(phoneToken::get, loopbackToken = { "usb-only-token" }, oauth = oauth, protocol = McpEndpoint)
+            tunnel = RelayClient(scope, { req -> oauth.handle(req) ?: access.handle(req, endpoints::handle) }, allowLoopbackHttp = true)
             tunnel.start(pairing)
             withTimeout(5_000) { tunnel.state.first { it == RelayState.Online } }
             // The test client stands in for the reverse proxy: the gateway reads the caller from X-Forwarded-For.
@@ -110,6 +111,42 @@ class RelayGatewayIntegrationTest {
             assertEquals("CLI result", cli("task", "wait", id, "--timeout", "1")["answer"]!!.jsonPrimitive.content)
             val cancelId = cli("task", "run", "--goal", "cancel test")["task_id"]!!.jsonPrimitive.content
             assertTrue(cli("task", "cancel", cancelId)["accepted"]!!.jsonPrimitive.boolean)
+            // A web AI that cannot send a custom header: discover, register, authorize with the phone's code, then call MCP.
+            val noRedirect = http.newBuilder().followRedirects(false).build()
+            fun get(path: String, lang: String = "en") = noRedirect.newCall(Request.Builder().url("$base$path").header("Accept-Language", lang).build()).execute()
+                .use { Triple(it.code, it.headers, it.body!!.string()) }
+            val challenge = http.newCall(Request.Builder().url("$base/mcp").post("{}".toRequestBody("application/json".toMediaType())).build()).execute()
+                .use { assertEquals(401, it.code); it.header("WWW-Authenticate")!! }
+            assertEquals("Bearer resource_metadata=\"$base/.well-known/oauth-protected-resource\"", challenge)
+            val resource = Json.parseToJsonElement(get("/.well-known/oauth-protected-resource/mcp").third).jsonObject
+            assertEquals(base, resource["authorization_servers"]!!.jsonArray.single().jsonPrimitive.content)
+            val meta = Json.parseToJsonElement(get("/.well-known/oauth-authorization-server").third).jsonObject
+            val redirect = "https://claude.ai/api/mcp/auth_callback"
+            val client = http.newCall(Request.Builder().url(meta["registration_endpoint"]!!.jsonPrimitive.content)
+                .post("""{"client_name":"Claude","redirect_uris":["$redirect"]}""".toRequestBody("application/json".toMediaType())).build()).execute()
+                .use { assertEquals(201, it.code); Json.parseToJsonElement(it.body!!.string()).jsonObject["client_id"]!!.jsonPrimitive.content }
+            val verifier = "v".repeat(64)
+            val auth = listOf("client_id" to client, "redirect_uri" to redirect, "response_type" to "code",
+                "code_challenge" to RemoteOAuth.s256(verifier), "code_challenge_method" to "S256", "state" to "s1")
+            val query = auth.joinToString("&") { (k, v) -> "$k=${java.net.URLEncoder.encode(v, Charsets.UTF_8)}" }
+            val page = get("/oauth/authorize?$query", "zh-CN")
+            assertEquals(200, page.first); assertTrue(page.third, page.third.contains("允许「Claude」使用你手机上的 Mika"))
+            assertTrue(page.second["Content-Security-Policy"]!!.contains("form-action 'self' https:"))
+            val approve = FormBody.Builder().apply { auth.forEach { (k, v) -> add(k, v) } }.add("code", oauth.code.value).add("action", "allow").build()
+            val location = noRedirect.newCall(Request.Builder().url("$base/oauth/authorize").header("Origin", base).post(approve).build()).execute()
+                .use { assertEquals(302, it.code); it.header("Location")!! }
+            assertTrue(location, location.startsWith("$redirect?code="))
+            val authCode = java.net.URLDecoder.decode(Regex("code=([^&]+)").find(location)!!.groupValues[1], Charsets.UTF_8)
+            val tokens = http.newCall(Request.Builder().url(meta["token_endpoint"]!!.jsonPrimitive.content).post(FormBody.Builder()
+                .add("grant_type", "authorization_code").add("client_id", client).add("code", authCode)
+                .add("redirect_uri", redirect).add("code_verifier", verifier).build()).build()).execute()
+                .use { assertEquals(200, it.code); Json.parseToJsonElement(it.body!!.string()).jsonObject }
+            val webToken = tokens["access_token"]!!.jsonPrimitive.content
+            val webTools = post("""{"jsonrpc":"2.0","id":9,"method":"tools/list"}""", webToken)
+            assertEquals(200, webTools.first); assertTrue(webTools.second.contains("mika_run_task"))
+            assertFalse(tmp.root.resolve("relay.json").readText().contains(webToken))
+            oauth.remove(client)
+            assertEquals(401, post("{}", webToken).first)
             // No gateway update or re-pairing: phone token rotation governs both protocols immediately.
             val oldToken = phoneToken.getAndSet("rotated-phone-common-access-token")
             assertEquals(401, post("{}", oldToken).first)

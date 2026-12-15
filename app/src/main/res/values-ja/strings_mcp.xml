@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">閉じる</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">リモートゲートウェイ</string>
+    <string name="mcp_task_log_via_relay">リモート</string>
     <string name="mcp_intro">パソコンの AI ツール（Claude Code や Codex など）から、このスマホの Mika に作業を任せて、進み具合や結果を受け取れます。</string>
     <string name="mcp_never_connected">まだパソコンと接続していません</string>
     <string name="mcp_connected">パソコンと接続済み</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">同じ Wi-Fi やプライベート VPN のパソコン（トークンが必要）</string>
     <string name="mcp_history_sub">会話、実行記録、トレース</string>
     <string name="mcp_wifi_foot">Wi-Fi 接続は暗号化されません。自宅や自分のテザリングなど、信頼できるネットワークでだけオンにしてください。</string>
-    <string name="mcp_relay_row">リモートゲートウェイ</string>
+    <string name="mcp_relay_row">リモート</string>
     <string name="mcp_task_log_count">%1$d 件</string>
     <string name="mcp_manual_use">パソコンで使うもの</string>
     <string name="mcp_manual_use_cli">ターミナルのコマンドか Skill</string>

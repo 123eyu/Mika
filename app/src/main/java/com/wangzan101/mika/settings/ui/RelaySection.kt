@@ -19,6 +19,9 @@ import com.wangzan101.mika.core.remote.RelayGateway
 import com.wangzan101.mika.core.remote.RelayState
 import com.wangzan101.mika.mcp.McpRuntime
 import com.wangzan101.mika.settings.RelayConfig
+import com.wangzan101.mika.settings.TailscaleSettings
+import com.wangzan101.mika.ui.components.GroupLabel
+import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.FooterNote
@@ -35,8 +38,30 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.mcp.ui.CommandText
 import com.wangzan101.mika.memory.ui.Link
 
+/** 远程页:先选连法(这台手机带了 Tailscale 程序才有这一组),再是那种连法自己的设置。 */
 @Composable
 internal fun RelaySection(runtime: McpRuntime, mcp: Boolean, onCopy: (String) -> Unit) {
+    val tailscaleConfig by runtime.tailscaleSettings.config.collectAsState()
+    val relayConfig by runtime.relaySettings.config.collectAsState()
+    val mode = remember(tailscaleConfig, relayConfig) { runtime.remoteMode }
+    if (runtime.tailscale != null) RemoteModePicker(mode, runtime::setRemoteMode)
+    if (mode == TailscaleSettings.TAILSCALE && runtime.tailscale != null) TailscaleSection(runtime, runtime.tailscale, mcp, onCopy)
+    else GatewaySection(runtime, mcp, onCopy)
+}
+
+@Composable
+internal fun RemoteModePicker(mode: String, onPick: (String) -> Unit) {
+    GroupLabel(stringResource(R.string.relay_mode_group))
+    GroupCard {
+        RadioRow(stringResource(R.string.relay_mode_tailscale), mode == TailscaleSettings.TAILSCALE, { onPick(TailscaleSettings.TAILSCALE) },
+            subtitle = stringResource(R.string.relay_mode_tailscale_sub), first = true, modifier = Modifier.testTag("remote-mode-tailscale"))
+        RadioRow(stringResource(R.string.relay_mode_gateway), mode == TailscaleSettings.GATEWAY, { onPick(TailscaleSettings.GATEWAY) },
+            subtitle = stringResource(R.string.relay_mode_gateway_sub), modifier = Modifier.testTag("remote-mode-gateway"))
+    }
+}
+
+@Composable
+private fun GatewaySection(runtime: McpRuntime, mcp: Boolean, onCopy: (String) -> Unit) {
     val config by runtime.relaySettings.config.collectAsState()
     val state by runtime.relayState.collectAsState()
     val scope = rememberCoroutineScope()
@@ -65,7 +90,13 @@ internal fun RelaySection(runtime: McpRuntime, mcp: Boolean, onCopy: (String) ->
                 withContext(Dispatchers.Main) { onCopy(text) }
             }
         } }, mcp = mcp,
-        onCopyToken = { change { val token = runtime.settings.token(); withContext(Dispatchers.Main) { onCopy(token) } } })
+        onCopyToken = { change { val token = runtime.settings.token(); withContext(Dispatchers.Main) { onCopy(token) } } },
+        webAi = {
+            val code by runtime.oauth.code.collectAsState()
+            val clients by runtime.oauth.clients.collectAsState()
+            RelayWebAi(config.enabled, code, clients, System.currentTimeMillis(), onNewCode = runtime.oauth::newCode,
+                onRemove = { id -> change { runtime.oauth.remove(id) } }, onRevokeAll = { change { runtime.oauth.revokeAll() } })
+        })
 }
 
 /** 纯展示与用户动作回调,测试不依赖真实网关。配对码不进可恢复状态;旧令牌不显示。 */
@@ -73,7 +104,9 @@ internal fun RelaySection(runtime: McpRuntime, mcp: Boolean, onCopy: (String) ->
 internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean, failure: RelayFailure?,
     onPair: (String, String) -> Unit, onEnabled: (Boolean) -> Unit, onUnpair: () -> Unit,
     onCopyAddress: () -> Unit, onCopyConfig: () -> Unit, mcp: Boolean = true, onCopyToken: () -> Unit = {},
-    onDeviceAccess: (Boolean) -> Unit = {}) {
+    onDeviceAccess: (Boolean) -> Unit = {},
+    /** 已配对时在 MCP 页下面加的「网页版 AI」一组(CLI 页不放)。 */
+    webAi: @Composable () -> Unit = {}) {
     var gateway by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf(false) }
@@ -121,6 +154,7 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
         }
         if (!mcp) CommandText("mika connect --url ${config.gateway!!.removeSuffix("/")} --token-file /path/to/token")
         FooterNote(stringResource(if (mcp) R.string.relay_client_help else R.string.relay_cli_help))
+        if (mcp) webAi()
     }
     FooterNote(stringResource(R.string.relay_intro))
     if (failure != null) FooterNote(stringResource(when (failure) {

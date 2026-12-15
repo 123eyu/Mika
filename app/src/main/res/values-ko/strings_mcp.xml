@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">닫기</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">원격 게이트웨이</string>
+    <string name="mcp_task_log_via_relay">원격</string>
     <string name="mcp_intro">컴퓨터의 AI 도구(Claude Code, Codex 등)가 이 휴대폰의 Mika에게 일을 맡기고, 진행 상황과 결과를 받아 볼 수 있어요.</string>
     <string name="mcp_never_connected">아직 연결한 컴퓨터가 없어요</string>
     <string name="mcp_connected">컴퓨터 연결됨</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">같은 Wi-Fi나 사설 VPN에 있는 컴퓨터(토큰 필요)</string>
     <string name="mcp_history_sub">대화, 실행 기록, 트레이스</string>
     <string name="mcp_wifi_foot">Wi-Fi 연결은 암호화되지 않아요. 집이나 내 핫스팟처럼 믿을 수 있는 네트워크에서만 켜세요.</string>
-    <string name="mcp_relay_row">원격 게이트웨이</string>
+    <string name="mcp_relay_row">원격</string>
     <string name="mcp_task_log_count">%1$d건</string>
     <string name="mcp_manual_use">컴퓨터에서 쓰는 것</string>
     <string name="mcp_manual_use_cli">터미널 명령 또는 Skill</string>

@@ -235,7 +235,10 @@ fun SettingsScreen(
     val mcpServerList = mcpServers?.servers?.collectAsState()?.value
     val mcpNetworkOn by mcp.settings.enabled.collectAsState()
     val mcpUsbOn by mcp.usb.enabled.collectAsState()
-    val mcpOn = mcpNetworkOn || mcpUsbOn
+    val relayConfig by mcp.relaySettings.config.collectAsState()
+    val tailscaleConfig by mcp.tailscaleSettings.config.collectAsState()
+    // 远程(Tailscale 或网关)开着也算开着
+    val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
     val pluginRegistry = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).plugins }
     val pluginRecords by pluginRegistry.plugins.collectAsState()
     // 开发者选项只在调试版和性能测试版里列出:发布版的各开关按评测结果统一定默认值。

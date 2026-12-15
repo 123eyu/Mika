@@ -147,6 +147,7 @@ class BackupEngine(
             "settings/container-proxy.bin" to "mika-container-proxy",
             "settings/mcp-token.bin" to "mika-mcp-token",
             "settings/remote-relay.bin" to "mika-remote-relay",
+            "settings/remote-oauth.bin" to "mika-remote-oauth",
             "settings/device-access.bin" to "mika-device-access",
             "settings/mcp-server-secrets.bin" to "mika-mcp-servers",
             "settings/decision-model.bin" to "mika-decision-key",

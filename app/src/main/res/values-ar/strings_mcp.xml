@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">إغلاق</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">البوابة البعيدة</string>
+    <string name="mcp_task_log_via_relay">عن بُعد</string>
     <string name="mcp_intro">يمكن لأدوات الذكاء الاصطناعي على الكمبيوتر (مثل Claude Code أو Codex) إسناد المهام إلى Mika على هذا الهاتف ومتابعة التقدّم واستلام النتيجة.</string>
     <string name="mcp_never_connected">لم يتصل أي كمبيوتر بعد</string>
     <string name="mcp_connected">الكمبيوتر متصل</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">أجهزة الكمبيوتر على شبكة Wi-Fi نفسها أو VPN الخاصة نفسها، مع رمز</string>
     <string name="mcp_history_sub">المحادثات وسجلات التشغيل والتتبّعات</string>
     <string name="mcp_wifi_foot">اتصال Wi-Fi غير مشفّر. فعّله فقط على شبكات تثق بها، مثل شبكة المنزل أو نقطة الاتصال الخاصة بك.</string>
-    <string name="mcp_relay_row">البوابة البعيدة</string>
+    <string name="mcp_relay_row">عن بُعد</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">ما تستخدمه على الكمبيوتر</string>
     <string name="mcp_manual_use_cli">أوامر الطرفية أو Skill</string>

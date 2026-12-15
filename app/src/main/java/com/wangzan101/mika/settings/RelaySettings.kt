@@ -13,7 +13,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
 
-/** [deviceAccess]:经网关来的请求能否唤醒、解锁手机、读锁屏状态。默认关,配对或重新配对都回到关。 */
+/** [deviceAccess]:经网关来的请求能否唤醒、解锁手机、读锁屏状态。配对或重新配对时打开(默认允许),用户可以关。 */
 data class RelayConfig(val enabled: Boolean = false, val gateway: String? = null, val deviceAccess: Boolean = false) {
     val paired get() = gateway != null
 }
@@ -30,7 +30,7 @@ class RelaySettings(private val dir: File, private val cipher: KeyCipher) {
         RelayPairing(string(o, "gateway"), string(o, "deviceToken"))
     }.getOrNull()
 
-    @Synchronized fun save(pairing: RelayPairing) { write(pairing, false, false) }
+    @Synchronized fun save(pairing: RelayPairing) { write(pairing, false, true) }
 
     @Synchronized fun setEnabled(on: Boolean) {
         try {

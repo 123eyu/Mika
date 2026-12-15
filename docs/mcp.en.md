@@ -87,7 +87,7 @@ adb shell am start-foreground-service -n com.wangzan101.mika/.mcp.McpService -a 
    ```
 4. Connect or refresh tools in the client, then check that the top of the Connect a computer page shows "Computer connected" and the request time.
 
-"Copy for your computer's AI" at the top copies instructions; the AI on the computer follows them, picks the Skill, CLI or MCP itself and connects. The access switches (USB, Wi-Fi), history viewing and remote wake/unlock sit under "Allow computers"; token copying and replacement and the remote gateway are under "More". "Set up manually" opens the "Using Mika from a computer" guide; with the CLI, network mode uses the HTTP origin and a token file (`mika connect --url http://ADDRESS:8765 --token-file …`), without MCP configuration. To hide the persistent notification, long-press it and turn that kind of notification off in the system; computer access keeps working.
+"Copy for your computer's AI" at the top copies instructions; the AI on the computer follows them, picks the Skill, CLI or MCP itself and connects. The access switches (USB, Wi-Fi), history viewing and remote wake/unlock sit under "Allow computers"; token copying and replacement and Remote (Tailscale or a self-hosted gateway) are under "More". "Set up manually" opens the "Using Mika from a computer" guide; with the CLI, network mode uses the HTTP origin and a token file (`mika connect --url http://ADDRESS:8765 --token-file …`), without MCP configuration. To hide the persistent notification, long-press it and turn that kind of notification off in the system; computer access keeps working.
 
 The token is stored encrypted on the phone, the same way as provider API keys. Turning the switch off closes the port (if USB mode is still on, only the listener on the phone itself stays). If the default port 8765 is taken by another service on the phone, the top of the page says it could not start; tap "Change port" to pick another (1024–65535); it applies immediately, and `connect` and `adb forward` on the computer follow the port shown on the phone.
 
@@ -121,9 +121,33 @@ curl -s http://192.168.1.23:8765/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}'
 ```
 
-## Self-hosted remote access
+## Remote access
 
-For public remote access, deploy the optional self-hosted gateway. Pair and explicitly enable access under **MCP → Remote**, then copy the config to a client supporting Authorization headers. **CLI / Skill → Remote** uses the same gateway and phone LAN access token. The phone authenticates requests; the gateway manages pairing and forwards requests, without access-token management or OAuth flows. No shared Wi-Fi or VPN is required. The first version is single-owner, single-device. See the [deployment guide](../companions/relay/README.md). HTTPS ends at the gateway, which can read forwarded contents; use one you trust.
+Under Settings › Connect a computer › More › Remote, first pick how to connect: **Use Tailscale** (no server, the default) or **Self-hosted gateway**. Either way the phone authenticates every request: it needs the access token (shared with Wi-Fi access) or a web AI authorization.
+
+### Use Tailscale (no server)
+
+Mika runs a Tailscale node on the phone and, with your own free Tailscale account, gets a public HTTPS address (`https://mika.<your-tailnet>.ts.net`) that claude.ai, ChatGPT and computers anywhere can reach. The first time you open the Remote page, **Allow remote access** is already on. Then:
+
+1. Tap **Sign in** and sign in or sign up to Tailscale in the browser (GitHub, Google and Microsoft accounts work).
+2. Tap **Turn on** and choose **Enable Funnel** on the page that opens (it turns on HTTPS certificates and the Funnel permission together; once only).
+3. When the address appears, use **Copy MCP address** / **Copy config** for clients on a computer, or connect claude.ai and others as described under Web AIs below.
+
+Traffic is decrypted only on the phone; Tailscale's relays cannot read it. Before the first ready state the phone obtains a certificate, which takes about half a minute. The address is public (certificate logs list it) and gets scanned; requests without a token or authorization are refused. **Sign out of Tailscale** removes the phone from your tailnet, turns remote access off and revokes web AI authorizations. Only arm64 phones include this; other phones offer the self-hosted gateway only.
+
+### Self-hosted gateway
+
+For public remote access you can also deploy the optional self-hosted gateway. Pair and explicitly enable access under **MCP → Remote**, then copy the config to a client supporting Authorization headers. **CLI / Skill → Remote** uses the same gateway and phone LAN access token. The phone authenticates requests; the gateway manages pairing and forwards requests, without access-token management. No shared Wi-Fi or VPN is required. The first version is single-owner, single-device. See the [deployment guide](../companions/relay/README.md). HTTPS ends at the gateway, which can read forwarded contents; use one you trust.
+
+### Web AIs (claude.ai, ChatGPT and others)
+
+These AIs run on someone else's servers, cannot take a custom header and only support sign-in authorization (OAuth). Once remote access is ready (Tailscale shows an address, or the gateway is paired and **Allow remote access** is on):
+
+1. On the phone, open **Settings › Connect a computer › MCP › Remote** and tap **Copy MCP address** (`https://….ts.net/mcp` or `https://your-domain/mcp`).
+2. Paste it into the AI's "add connector" screen (the name varies by product) and connect.
+3. The authorization page comes from Mika on the phone, forwarded by Tailscale or the gateway. Check the site you will return to, enter the 6-digit code shown on the phone and choose **Allow**.
+
+The code changes after each use, or on **New code**; five wrong codes in a row lock authorization for a minute. Authorized AIs are listed under **Authorized AIs**, where each can be removed or all revoked; unpairing the gateway or signing out of Tailscale revokes them too. Their tokens carry the same access as the copied config's token (the same tasks and the same wake-and-unlock switch), but rotate hourly and can be withdrawn one by one. Both the phone and the gateway must run this version or newer; an older gateway still forwards MCP, but web AIs cannot connect.
 
 ## Tools
 
@@ -160,7 +184,7 @@ After steering, use `mika_task_status` to find the `message_id` in `steers`: `re
 
 ## Remote wake and unlock
 
-On the phone, open Settings › Connect a computer and turn on “Remote wake and unlock” under “Allow computers” (off by default). Clients connecting through a self-hosted gateway also need “Allow wake and unlock through the gateway” under More › Remote gateway (off by default); otherwise these three tools are not offered to them. Swipe/no-credential locks need no saved credential. Once it is on, “Lock screen credential” appears below it; enter the current PIN or password there twice; the computer cannot set or read it.
+On the phone, open Settings › Connect a computer and turn on “Remote wake and unlock” under “Allow computers” (off by default). Remote clients also need “Allow wake and unlock over Tailscale” or “Allow wake and unlock through the gateway” on the Remote page (both on by default); with it off, these three tools are not offered to them. Swipe/no-credential locks need no saved credential. Once it is on, “Lock screen credential” appears below it; enter the current PIN or password there twice; the computer cannot set or read it.
 
 | Tool | Arguments | Purpose |
 | --- | --- | --- |
@@ -192,7 +216,7 @@ Mini apps on the phone (small apps with their own database, such as a ledger or 
 
 ## Phone calls
 
-These tools are listed over USB and Wi-Fi / private networks; through a self-hosted gateway they are listed only after you also turn on "Allow wake and unlock through the gateway" on the Remote page. Dialing and answering use "AI phone calls" on the phone, and whether they work depends on the phone's own settings; the computer can't turn the feature on or set its credentials.
+These tools are listed over USB and Wi-Fi / private networks; over remote access they are hidden when "Allow wake and unlock over Tailscale" or "Allow wake and unlock through the gateway" (on by default) is off on the Remote page. Dialing and answering use "AI phone calls" on the phone, and whether they work depends on the phone's own settings; the computer can't turn the feature on or set its credentials.
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |

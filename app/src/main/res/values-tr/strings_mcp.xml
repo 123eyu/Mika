@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">Kapat</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Uzak ağ geçidi</string>
+    <string name="mcp_task_log_via_relay">Uzaktan</string>
     <string name="mcp_intro">Bilgisayarındaki yapay zekâ araçları (Claude Code veya Codex gibi) bu telefondaki Mika’ya iş verebilir, ilerlemeyi izleyip sonucu alabilir.</string>
     <string name="mcp_never_connected">Henüz bilgisayar bağlanmadı</string>
     <string name="mcp_connected">Bilgisayar bağlı</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">Aynı Wi-Fi veya özel VPN’deki bilgisayarlar, belirteçle</string>
     <string name="mcp_history_sub">Sohbetler, çalışma kayıtları ve izler</string>
     <string name="mcp_wifi_foot">Wi-Fi bağlantısı şifrelenmez. Yalnızca ev ağı ya da kendi erişim noktanız gibi güvendiğiniz ağlarda açın.</string>
-    <string name="mcp_relay_row">Uzak ağ geçidi</string>
+    <string name="mcp_relay_row">Uzaktan</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">Bilgisayarda ne kullanıyorsunuz</string>
     <string name="mcp_manual_use_cli">Terminal komutları veya bir Skill</string>

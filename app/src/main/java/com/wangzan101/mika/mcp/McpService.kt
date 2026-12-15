@@ -29,7 +29,7 @@ class McpService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         TaskService.ensureChannels(this)
-        val applied = runCatching { McpModes.apply(intent?.action, runtime.settings, runtime.usb, runtime.relaySettings) }
+        val applied = runCatching { McpModes.apply(intent?.action, runtime.settings, runtime.usb, runtime.relaySettings, runtime.tailscaleSettings) }
             .onFailure { MikaLog.w("MikaMcp", "could not update computer access settings", it) }.isSuccess
         // startForegroundService 之后必须尽快进前台,哪怕马上就要退出;系统不让进前台时就此退出,不让进程崩
         val foreground = enterForeground(
@@ -56,7 +56,7 @@ class McpService : Service() {
     private fun notification(): Notification {
         val port = runtime.settings.port
         val body = when {
-            runtime.relaySettings.config.value.enabled -> R.string.relay_notif_body
+            runtime.remoteOn -> R.string.relay_notif_body
             runtime.settings.enabled.value && runtime.usb.enabled.value -> R.string.mcp_notif_body_both
             runtime.usb.enabled.value -> R.string.mcp_notif_body_usb
             else -> R.string.mcp_notif_body

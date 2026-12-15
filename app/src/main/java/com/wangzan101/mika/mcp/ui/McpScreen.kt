@@ -81,6 +81,11 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
     val usbOn by runtime.usb.enabled.collectAsState()
     val relayConfig by runtime.relaySettings.config.collectAsState()
     val relayState by runtime.relayState.collectAsState()
+    val tailscaleConfig by runtime.tailscaleSettings.config.collectAsState()
+    val tailscaleState by (runtime.tailscale?.state ?: kotlinx.coroutines.flow.MutableStateFlow(com.wangzan101.mika.core.remote.TailscaleNode.State.Off)).collectAsState()
+    // 远程按当前连法:用 Tailscale 时开关、状态都看 Tailscale 的
+    val useTailscale = remember(tailscaleConfig, relayConfig) { runtime.remoteMode == com.wangzan101.mika.settings.TailscaleSettings.TAILSCALE }
+    val remoteOn = remember(tailscaleConfig, relayConfig) { runtime.remoteOn }
     val usbCommand = remember { runtime.usbCommand() }
     val state by runtime.state.collectAsState()
     val historyEnabled by runtime.settings.historyEnabled.collectAsState()
@@ -97,10 +102,10 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
             delay(2_000)
         }
     }
-    LaunchedEffect(enabled, usbOn, relayConfig.enabled, relayConfig.paired) {
-        token = if (enabled || relayConfig.paired) withContext(Dispatchers.IO) { runCatching { runtime.settings.token() }.getOrNull() } else null
+    LaunchedEffect(enabled, usbOn, remoteOn, relayConfig.paired) {
+        token = if (enabled || relayConfig.paired || remoteOn) withContext(Dispatchers.IO) { runCatching { runtime.settings.token() }.getOrNull() } else null
         if (!enabled) addresses = emptyList()
-        if (!enabled && !usbOn && !relayConfig.enabled) { activity = RemoteActivity(); return@LaunchedEffect }
+        if (!enabled && !usbOn && !remoteOn) { activity = RemoteActivity(); return@LaunchedEffect }
         while (true) {
             if (enabled) addresses = withContext(Dispatchers.IO) { McpRuntime.addresses() }
             activity = runtime.activity
@@ -109,7 +114,8 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
     }
     ComputerAccessPage(
         ComputerAccessUi(state, enabled, usbOn, (state as? McpServerState.Listening)?.port ?: runtime.settings.port,
-            activity, addresses, token, usbCommand, relayConfig.enabled, relayState, relayConfig.paired, logCount),
+            activity, addresses, token, usbCommand, remoteOn, relayState, relayConfig.paired || useTailscale, logCount,
+            tailscale = tailscaleState.takeIf { useTailscale }),
         onBack, runtime::setUsbEnabled, runtime::setEnabled,
         onPortChange = runtime::setPort,
         onCopy = { copy(context, it) }, onRegenerate = { confirmRegenerate = true },
@@ -155,11 +161,13 @@ internal data class ComputerAccessUi(
     val relayPaired: Boolean = false,
     /** 「电脑交来的任务」有几条;有才显示入口。 */
     val logCount: Int = 0,
+    /** 用 Tailscale 连远程时它的状态(那时 relay* 说的是它);用网关时为空。 */
+    val tailscale: com.wangzan101.mika.core.remote.TailscaleNode.State? = null,
 )
 
 /**
  * [allowRows] 接在「允许电脑」卡片里 USB、Wi-Fi(和它下面的地址)几行后面(历史记录、远程亮屏与解锁),[allowNote] 接在这张卡片的脚注后面。
- * 「远程网关」是页内子页,不进设置导航。
+ * 「远程」是页内子页,不进设置导航。
  */
 @Composable
 internal fun ComputerAccessPage(
@@ -308,13 +316,20 @@ private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Uni
 private fun ConnectionStatus(ui: ComputerAccessUi, onCopyForAi: () -> Unit, onOpenLog: (() -> Unit)?, onFixPort: () -> Unit): Boolean {
     val c = MikaTheme.colors
     val enabled = ui.networkEnabled || ui.usbEnabled || ui.relayEnabled
-    val reachable = ui.server is McpServerState.Listening || ui.relayState == RelayState.Online
+    val ts = ui.tailscale
+    val remoteUp = if (ts != null) ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Ready else ui.relayState == RelayState.Online
+    val reachable = ui.server is McpServerState.Listening || remoteUp
     val received = enabled && reachable && ui.activity.lastRequestAtMs != null
     val onlyRelay = ui.relayEnabled && !ui.networkEnabled && !ui.usbEnabled
-    val failure = (ui.server as? McpServerState.Failed)?.takeIf { enabled && (!onlyRelay || ui.relayState == RelayState.Off) }
+    val failure = (ui.server as? McpServerState.Failed)?.takeIf { enabled && (!onlyRelay || ts == null && ui.relayState == RelayState.Off) }
     val title = when {
         !enabled -> stringResource(R.string.mcp_access_off)
         failure != null -> stringResource(R.string.mcp_failed, failure.message)
+        onlyRelay && ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Login -> stringResource(R.string.ts_wait_login)
+        onlyRelay && ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Funnel -> stringResource(R.string.ts_wait_funnel, ts.user)
+        onlyRelay && ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Failed -> stringResource(R.string.ts_failed)
+        onlyRelay && ts != null && !remoteUp -> stringResource(R.string.ts_starting)
+        onlyRelay && ts != null -> if (received) stringResource(R.string.mcp_connected) else if (ui.logCount == 0) stringResource(R.string.mcp_never_connected) else stringResource(R.string.mcp_waiting)
         onlyRelay && ui.relayState == RelayState.Incompatible -> stringResource(R.string.relay_incompatible)
         onlyRelay && ui.relayState == RelayState.Unauthorized -> stringResource(R.string.relay_unauthorized)
         onlyRelay && ui.relayState == RelayState.Offline -> stringResource(R.string.relay_offline)

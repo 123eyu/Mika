@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">关闭</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">局域网 / 私有组网</string>
-    <string name="mcp_task_log_via_relay">远程网关</string>
+    <string name="mcp_task_log_via_relay">远程</string>
     <string name="mcp_intro">电脑上的 AI 工具（比如 Claude Code、Codex）可以把事情交给手机上的 Mika 去办，查进度、拿结果。</string>
     <string name="mcp_never_connected">还没连过电脑</string>
     <string name="mcp_connected">已连上电脑</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">同一 Wi-Fi 或私有 VPN 里的电脑，要带令牌</string>
     <string name="mcp_history_sub">对话、运行记录和 Trace</string>
     <string name="mcp_wifi_foot">Wi-Fi 连接不加密，只在家里、自己的热点这类信得过的网络里开。</string>
-    <string name="mcp_relay_row">远程网关</string>
+    <string name="mcp_relay_row">远程</string>
     <string name="mcp_task_log_count">%1$d 条</string>
     <string name="mcp_manual_use">在电脑上用什么</string>
     <string name="mcp_manual_use_cli">终端命令或 Skill</string>

@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">關閉</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">區域網路 / 私有網路</string>
-    <string name="mcp_task_log_via_relay">遠端閘道</string>
+    <string name="mcp_task_log_via_relay">遠端</string>
     <string name="mcp_intro">電腦上的 AI 工具（例如 Claude Code、Codex）可以把事情交給手機上的 Mika 去辦，查進度、拿結果。</string>
     <string name="mcp_never_connected">還沒連過電腦</string>
     <string name="mcp_connected">已連上電腦</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">同一 Wi-Fi 或私有 VPN 裡的電腦，要帶權杖</string>
     <string name="mcp_history_sub">對話、執行記錄和 Trace</string>
     <string name="mcp_wifi_foot">Wi-Fi 連線不加密，只在家裡、自己的熱點這類信得過的網路裡開。</string>
-    <string name="mcp_relay_row">遠端閘道</string>
+    <string name="mcp_relay_row">遠端</string>
     <string name="mcp_task_log_count">%1$d 筆</string>
     <string name="mcp_manual_use">在電腦上用什麼</string>
     <string name="mcp_manual_use_cli">終端機指令或 Skill</string>

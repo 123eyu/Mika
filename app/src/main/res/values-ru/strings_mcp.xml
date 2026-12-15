@@ -44,7 +44,7 @@
     <string name="mcp_task_log_close">Закрыть</string>
     <string name="mcp_task_log_via_usb">USB</string>
     <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Удалённый шлюз</string>
+    <string name="mcp_task_log_via_relay">Удалённо</string>
     <string name="mcp_intro">ИИ-инструменты на компьютере (например, Claude Code или Codex) могут поручать задачи Mika на этом телефоне, следить за ходом и получать результат.</string>
     <string name="mcp_never_connected">Компьютер ещё не подключался</string>
     <string name="mcp_connected">Компьютер подключён</string>
@@ -61,7 +61,7 @@
     <string name="mcp_wifi_sub">Компьютеры в той же Wi-Fi или частной VPN, с токеном</string>
     <string name="mcp_history_sub">Разговоры, записи запусков и трассировки</string>
     <string name="mcp_wifi_foot">Подключение по Wi-Fi не шифруется. Включайте его только в доверенных сетях: дома или через свою точку доступа.</string>
-    <string name="mcp_relay_row">Удалённый шлюз</string>
+    <string name="mcp_relay_row">Удалённо</string>
     <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_manual_use">Что вы используете на компьютере</string>
     <string name="mcp_manual_use_cli">Команды терминала или Skill</string>
