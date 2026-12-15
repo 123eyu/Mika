@@ -1,5 +1,6 @@
-package com.wangzan101.mika
+package com.wangzan101.mika.media
 
+import com.wangzan101.mika.MikaApp
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
@@ -8,9 +9,9 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.fail
 import org.junit.Test
 
-class MikaAppReadAloudTest {
+class ChatMediaReadAloudTest {
     @Test fun applicationEntryPropagatesSynthesisFailureAndAllowsRetry() = runTest {
-        val app = MikaApp()
+        val media = ChatMedia(MikaApp())
         val failure = IOException("voice service offline")
         var attempts = 0
         val synthesize: suspend (String) -> Unit = {
@@ -18,20 +19,20 @@ class MikaAppReadAloudTest {
         }
 
         try {
-            app.speak("first", synthesize)
+            media.speak("first", synthesize)
             fail("The chat error handler must receive synthesis failures")
         } catch (e: IOException) {
             assertSame(failure, e)
         }
-        app.speak("retry", synthesize)
+        media.speak("retry", synthesize)
         assertEquals(2, attempts)
     }
 
     @Test fun applicationEntryPreservesCancellation() = runTest {
-        val app = MikaApp()
+        val media = ChatMedia(MikaApp())
         val cancellation = CancellationException("stopped")
         try {
-            app.speak("answer") { throw cancellation }
+            media.speak("answer") { throw cancellation }
             fail("Cancellation must propagate")
         } catch (e: CancellationException) {
             assertSame(cancellation, e)

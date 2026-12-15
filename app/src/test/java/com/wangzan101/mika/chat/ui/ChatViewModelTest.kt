@@ -78,9 +78,9 @@ class ChatViewModelTest {
     @Test fun readAloudReportsFailureAndAllowsRetry() = runTest {
         val errors = mutableListOf<String>()
         var attempts = 0
-        val app = com.wangzan101.mika.MikaApp()
+        val media = com.wangzan101.mika.media.ChatMedia(com.wangzan101.mika.MikaApp())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()),
-            speakText = { text -> app.speak(text) { if (++attempts == 1) throw java.io.IOException("offline") } },
+            speakText = { text -> media.speak(text) { if (++attempts == 1) throw java.io.IOException("offline") } },
             voiceFailed = errors::add, shownTask = shown, activeConversations = active)
         vm.speak("你好")
         runCurrent()

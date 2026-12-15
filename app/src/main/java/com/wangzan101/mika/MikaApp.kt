@@ -3,35 +3,30 @@ package com.wangzan101.mika
 import com.wangzan101.mika.diag.MikaLog
 import android.app.Application
 import android.content.ComponentCallbacks2
-import android.net.Uri
 import android.util.Log
 import com.wangzan101.mika.R
 import com.wangzan101.mika.voice.ondevice.OnDeviceEngines
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.sandbox.AndroidSandbox
-import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.cap.sandbox.RuntimePreparer
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxOwner
 import com.wangzan101.mika.cap.sandbox.SandboxState
-import com.wangzan101.mika.cap.sandbox.ShareExporter
 import com.wangzan101.mika.cap.sandbox.SkillsSync
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
 import com.wangzan101.mika.cap.web.SiteRegistry
-import com.wangzan101.mika.cap.web.WebFiles
 import com.wangzan101.mika.cap.web.WebOwner
 import com.wangzan101.mika.cap.web.cdp.WebDevtools
 import com.wangzan101.mika.capsule.AppForeground
 import com.wangzan101.mika.capsule.CapsuleController
-import com.wangzan101.mika.chat.AndroidBranchWorkspace
 import com.wangzan101.mika.chat.ConversationDeleter
 import com.wangzan101.mika.chat.ConversationStore
-import com.wangzan101.mika.chat.CurrentChat
 import com.wangzan101.mika.chat.ProjectDeleter
 import com.wangzan101.mika.chat.ProjectEnvStore
 import com.wangzan101.mika.chat.ProjectStore
 import com.wangzan101.mika.chat.SharedDraftStore
 import com.wangzan101.mika.chat.WorkspaceResolver
+import com.wangzan101.mika.chat.chatViewModel
 import com.wangzan101.mika.frontdesk.DeskRegistry
 import com.wangzan101.mika.task.ConfirmationNotifier
 import com.wangzan101.mika.core.agent.TaskState
@@ -44,7 +39,6 @@ import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.ResourceTexts
 import com.wangzan101.mika.i18n.UiText
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.memory.AppLearningActions
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.record.DetailedTraces
 import com.wangzan101.mika.record.RunRecordStore
@@ -53,7 +47,6 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.proactiveTarget
 import com.wangzan101.mika.settings.proactiveTargeted
-import com.wangzan101.mika.settings.ttsModel
 import com.wangzan101.mika.task.FileChildRunStore
 import com.wangzan101.mika.task.FileOutboxStore
 import com.wangzan101.mika.task.FileRunStateStore
@@ -68,18 +61,13 @@ import com.wangzan101.mika.task.TaskService
 import com.wangzan101.mika.task.TriggerOutcomes
 import com.wangzan101.mika.task.TriggerRuntime
 import com.wangzan101.mika.teach.TeachRuntime
-import com.wangzan101.mika.chat.ui.AttachFiles
-import com.wangzan101.mika.chat.ui.ChatCopy
 import com.wangzan101.mika.chat.ui.ChatViewModel
-import com.wangzan101.mika.chat.ui.TaskActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -480,234 +468,16 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.wangzan101.mika.settings.VoiceSettings(getSharedPreferences(FeatureFlags.PREFS, MODE_PRIVATE))
     }
 
-    /** 播放工作区里的一段音频(生成结果);读不到时什么都不做。 */
-    private suspend fun playWorkspaceAudio(conversationId: String, path: String) {
-        val prefix = com.wangzan101.mika.core.workspace.SandboxPaths.WORKSPACE + "/"
-        if (!path.startsWith(prefix)) return
-        val rel = path.removePrefix(prefix)
-        if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return
-        val dirs = com.wangzan101.mika.cap.sandbox.SandboxDirs(this)
-        val key = workspaceResolver.resolve(conversationId)
-        val bytes = dirs.tree.shared {
-            dirs.gate.openRead(dirs.workspace(key), rel).use { g ->
-                if (g.size > 20L * 1024 * 1024) null else g.read(0, g.size.toInt())
-            }
-        } ?: return
-        val mime = android.webkit.MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
-            ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
-        voicePlayer.play(bytes, mime)
-    }
-
-    /** 合成一句话并在本机播放;关闭或未配置时跳过,失败交给聊天页显示。 */
-    internal suspend fun speak(
-        text: String,
-        synthesize: suspend (String) -> Unit = { words ->
-            val voiceModels = com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(this)
-            if (voiceModels.tts.migrated) {
-                com.wangzan101.mika.media.readAloudMigrated(
-                    words,
-                    voiceSettings,
-                    this,
-                    voiceModels.tts,
-                    play = { model, requests, streaming -> voicePlayer.playRequests(model, requests, streaming) },
-                )
-            } else {
-                com.wangzan101.mika.media.readAloud(
-                    words,
-                    voiceSettings,
-                    model = { choice, caps -> ProviderStore.get(this).ttsModel(choice, caps) },
-                    play = { model, requests, streaming -> voicePlayer.playRequests(model, requests, streaming) },
-                )
-            }
-        },
-    ) = synthesize(text)
-
-    /**
-     * 在系统播放器里打开工作区的一段视频:经关口复制到缓存中转区再交出去,工作区本身不开放。
-     * 中转区只留最近一次的副本(换一段播放时删掉上一段),其余的启动时清掉。
-     */
-    private suspend fun playWorkspaceVideo(conversationId: String, path: String) {
-        val dirs = com.wangzan101.mika.cap.sandbox.SandboxDirs(this)
-        val root = java.io.File(cacheDir, VIDEO_PLAY_DIR)
-        val staging = com.wangzan101.mika.cap.web.UploadStaging(
-            root,
-            dirs.gate,
-            maxFileBytes = com.wangzan101.mika.media.AndroidVideoPort.MAX_BYTES,
-            maxTotalBytes = com.wangzan101.mika.media.AndroidVideoPort.MAX_BYTES,
-        )
-        val staged = dirs.tree.shared {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                root.listFiles()?.forEach { it.deleteRecursively() }
-                staging.stage(dirs.workspace(workspaceResolver.resolve(conversationId)), listOf(path))
-            }
-        }
-        val file = (staged as? com.wangzan101.mika.cap.web.UploadStaging.Result.Ok)?.staged?.files?.firstOrNull() ?: return
-        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.videoplay", file)
-        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW)
-            .setDataAndType(uri, "video/*")
-            .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { startActivity(intent) }
-    }
-
-    /** 取工作区一段视频的首帧当聊天卡片封面(直接在闸门句柄上解码,不复制视频);读不出来返回 null。 */
-    private suspend fun videoPoster(conversationId: String, path: String): android.graphics.Bitmap? =
-        com.wangzan101.mika.media.AndroidVideoPort(this, conversationId).poster(path, maxSide = 320)
+    /** 聊天页在本机放的音频、视频、朗读和视频封面。 */
+    val chatMedia by lazy { com.wangzan101.mika.media.ChatMedia(this) }
 
     /** 人工示范。onCreate 里建好；在那之前的无障碍事件不采集。 */
     lateinit var teach: TeachRuntime
         private set
     val teachReady: Boolean get() = ::teach.isInitialized
 
-    /** 对话页的状态跟进程走:界面关了再打开,正在跑的任务的步骤还在。 */
-    val chat: ChatViewModel by lazy {
-        val app = this
-        ChatViewModel(
-            CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-            taskState.state,
-            taskState.takeoverStage,
-            object : TaskActions {
-                override fun start(goal: String, conversationId: String) = TaskService.start(app, goal, conversationId)
-                override fun steer(conversationId: String, messageId: String, text: String) = TaskService.start(app, text, conversationId, messageId)
-                override fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean) =
-                    TaskService.enqueueFollowUp(app, conversationId, messageId, text, startIfIdle = startIfIdle)
-                override fun cancelFollowUp(conversationId: String, messageId: String): Boolean =
-                    app.followUpQueue.cancel(messageId) != null
-                override fun drainFollowUps(conversationId: String) = TaskService.drainFollowUps(app, conversationId)
-                override fun withdrawSteer(conversationId: String, messageId: String) = taskState.run(conversationId)?.withdrawSteer(messageId) ?: false
-                override fun show(conversationId: String) = taskState.show(conversationId)
-
-                // 按下那一刻就换成该对话任务的编号:之后切了对话、或那个任务换了,动作也不会落到别的任务上
-                private fun key(conversationId: String) = taskState.run(conversationId)?.key
-                override fun cancelIn(conversationId: String) { key(conversationId)?.let { TaskService.cancel(app, it) } }
-                override fun resumeIn(conversationId: String) { key(conversationId)?.let { TaskService.resume(app, it) } }
-                override fun takeOverIn(conversationId: String) { key(conversationId)?.let { TaskService.takeOver(app, runKey = it) } }
-                override fun handBackIn(conversationId: String) { key(conversationId)?.let { TaskService.handBack(app, runKey = it) } }
-                override fun finishedMyselfIn(conversationId: String) { key(conversationId)?.let { TaskService.finishedMyself(app, runKey = it) } }
-                override fun skipIn(conversationId: String) { key(conversationId)?.let { TaskService.skip(app, runKey = it) } }
-                override fun answerIn(conversationId: String, text: String) { key(conversationId)?.let { TaskService.answer(app, text, it) } }
-                override fun approveIn(conversationId: String, key: Int) { key(conversationId)?.let { TaskService.approve(app, key, it) } }
-                override fun approveForTaskIn(conversationId: String, key: Int) { key(conversationId)?.let { TaskService.approveForTask(app, key, it) } }
-                override fun declineIn(conversationId: String, key: Int) { key(conversationId)?.let { TaskService.decline(app, key, it) } }
-                override fun togglePipSoundIn(conversationId: String) { taskState.run(conversationId)?.togglePipSound() }
-            },
-            conversations,
-            mainModels = com.wangzan101.mika.chat.ui.ProviderMainModelCatalog(providers),
-            // 通话里在等主人回话时,这个对话里的下一句就是回话
-            ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
-            followUps = followUpQueue.changes,
-            appLabel = { ConfirmationNotifier.appLabel(app, it) },
-            // 虚拟屏上打开过 App,或在用内置浏览器:画中画才有画面可看(只建了空屏的不算)
-            screenOpen = tasks.previewOpen
-                .stateIn(scope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),
-            endedRunId = taskState.endedRunId,
-            // 按对话取它自己的任务,不用服务对外那一份(并行时那是显示中的别的任务)
-            liveRunId = { taskState.run(it)?.runId?.value },
-            endedRunIds = taskState.endedRunIds,
-            shownTask = taskState.shownTask,
-            activeConversations = taskState.activeConversations,
-            // 给人看的那句(见 TaskRun.shownGoal):数据来源的 Run 显示它的名字,条件检查显示条件原文,别的显示 goal
-            runGoal = { taskState.run(it)?.shownGoal },
-            runState = { taskState.run(it)?.state },
-            runStage = { taskState.run(it)?.takeoverStage },
-            runActivities = { taskState.run(it)?.activities },
-            runNotes = memory.notes,
-            learning = AppLearningActions(app, memory),
-            memoryItems = memory.items(),
-            // 附件进对话的工作区,不需要运行环境已准备好:设备支持就给附件按钮
-            sandboxReady = SandboxState.get(app).status.map { it !is SandboxStatus.Unsupported }
-                .stateIn(scope, SharingStarted.Eagerly, SandboxState.get(app).status.value !is SandboxStatus.Unsupported),
-            sharedFiles = taskState.sharedFiles,
-            generatedAudios = taskState.audios,
-            generatedVideos = taskState.videos,
-            generatedMiniApps = taskState.miniapps,
-            playAudio = { id, path -> playWorkspaceAudio(id, path) },
-            generatedPhotos = taskState.photos,
-            playVideo = { id, path -> playWorkspaceVideo(id, path) },
-            videoPosterLoader = { id, path -> videoPoster(id, path) },
-            activities = taskState.activities,
-            steers = taskState.steers,
-            summarizing = taskState.summarizing,
-            importAttachments = { id, uris ->
-                val sandbox = AndroidSandbox(app, SandboxState.get(app))
-                val dirs = SandboxDirs(app)
-                val key = workspaceResolver.resolve(id)
-                Attachments.importInto(app, uris.map(Uri::parse), dirs.workspace(key), dirs.gate, dirs.tree,
-                    freeBytes = sandbox::freeBytes, workspaceBytes = { sandbox.workspaceBytes(key) })
-            },
-            describeAttachments = { uris -> AttachFiles.describe(app, uris) },
-            deletionImpact = conversationDeleter::impact,
-            removeConversation = { id -> followUpQueue.dropConversation(id); conversationDeleter.delete(id) },
-            keptPage = pageKeeper.page,
-            closeKept = { pageKeeper.close(com.wangzan101.mika.core.cap.web.KeptPageClose.User) },
-            branchWorkspace = AndroidBranchWorkspace(app),
-            // 标题后面加当前界面语言的「分支」后缀;源标题太长时先截短,后缀留着
-            branchTitle = { base -> ChatCopy.branchTitle(base, tr(R.string.chat_branch_title_suffix)) },
-            sharedDrafts = sharedDrafts,
-            sharedDraftUri = { attachment ->
-                sharedDrafts.attachmentFile(attachment.fileName)?.let { file ->
-                    androidx.core.content.FileProvider.getUriForFile(
-                        app, com.wangzan101.mika.chat.AttachFilesProvider.authority(app.packageName), file, attachment.name,
-                    ).toString()
-                }.orEmpty()
-            },
-            teaching = { teach.blocksTasks() },
-            onTeachingBlocked = {
-                android.widget.Toast.makeText(app, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
-            },
-            voiceReady = voiceSettings.state.map { it.enabled && it.choice != null }
-                .stateIn(scope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),
-            autoRead = voiceSettings.state.map { it.enabled && it.autoRead }
-                .stateIn(scope, SharingStarted.Eagerly, voiceSettings.state.value.let { it.enabled && it.autoRead }),
-            voicePlayback = voicePlayer.state,
-            speakText = { text -> speak(text) },
-            stopVoice = { voicePlayer.stop() },
-            voiceFailed = voicePlayer::fail,
-            projectStore = projects,
-            projectDeletionImpact = projectDeleter::impact,
-            removeProject = { pid ->
-                projectDeleter.memberConversationIds(pid).forEach(followUpQueue::dropConversation)
-                projectDeleter.delete(pid)
-            },
-            workspaceResolver = workspaceResolver,
-            // 聊天走前台:和通话共用这条会话的前台与账本;没配思考模型时为 null,发出去会引导去设置
-            desk = com.wangzan101.mika.chat.ui.DeskChatDeps(
-                desk = { id -> desks.desk(id) },
-                executor = { id, words -> desks.executor(id, words) },
-                brain = { id, mainOverride ->
-                    com.wangzan101.mika.frontdesk.deskModel(app,
-                        com.wangzan101.mika.core.model.ModelSession.of(id), mainOverride,
-                        conversations.runReasoningEffort(id))?.let { model ->
-                        com.wangzan101.mika.core.frontdesk.LlmBrain(
-                            model,
-                            com.wangzan101.mika.core.frontdesk.DeskPrompt.user(
-                                spoken = false, persona = com.wangzan101.mika.frontdesk.deskPersona(app),
-                                toolIndex = com.wangzan101.mika.core.assembly.DeskToolIndex.text,
-                            ),
-                            com.wangzan101.mika.core.frontdesk.DeskTools.specs(com.wangzan101.mika.core.frontdesk.DeskToolSet.User)
-                                .map(com.wangzan101.mika.core.frontdesk.LlmBrain::toolSpec),
-                            background = desks.background(id),
-                            log = { MikaLog.w("MikaDesk", it) },
-                            // 「嘴上答应了却没开工」的检查用轻量模型,没配时用前台自己的
-                            judge = tasks.modelSnapshot(this@MikaApp, com.wangzan101.mika.core.model.ModelSession.of(id), mainOverride)
-                                .oneShotLight ?: model,
-                        )
-                    }
-                },
-                // 前台接的新对话不经任务那边起标题,这里按第一句话起一次;轻量模型在前,主模型兜底,用量记在这条对话上
-                title = { id, first ->
-                    kotlinx.coroutines.withContext(conversations.meter(id)) {
-                        com.wangzan101.mika.chat.ConversationTitler.ensure(conversations, id, first, {
-                            val session = com.wangzan101.mika.core.model.ModelSession.of(id)
-                            val models = tasks.modelSnapshot(session = session, context = this@MikaApp,
-                                mainOverride = conversations.settings(id).main)
-                            listOfNotNull(models.oneShotLight, models.oneShotMain)
-                        }, language = AppLanguage.resolved(this@MikaApp).tag)
-                    }
-                },
-            ),
-        )
-    }
+    /** 对话页的状态跟进程走:界面关了再打开,正在跑的任务的步骤还在。装配见 [chatViewModel]。 */
+    val chat: ChatViewModel by lazy { chatViewModel(this) }
 
     /**
      * 系统内存紧张时释放本机识别模型(几百 MB),下次用到再加载。界面刚退到后台(UI_HIDDEN)不算紧张:
@@ -740,32 +510,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         t.step("legacy voice migration") { runCatching { migrateLegacyVoice() } }
         // 以前加密存的非秘密数据(工作流、记忆、人设……)一次改写成明文,换手机时随系统备份带走;要在这些存储读写之前
         t.step("plain data migration") { runCatching { com.wangzan101.mika.backup.PlainData.migrate(this) } }
-        scope.launch(Dispatchers.IO) {
-            // 上次进程在复制或绑定分享草稿途中退出时留下的临时文件;目录至多保留一份有效草稿。正在导入的附件它会留着。
-            runCatching { sharedDrafts.cleanup() }
-            // 以前起坏的对话标题(模型的回复被截到正好上限存下,成了半句回答):清掉一次,界面退回第一句话
-            runCatching {
-                conversations.dropOldCutTitles { com.wangzan101.mika.core.model.ModelName.looksCut(it, com.wangzan101.mika.core.model.ModelName.Title) }
-            }
-            // 个人助手已退役:它的长期主对话搬成侧栏里一条普通对话
-            runCatching { com.wangzan101.mika.chat.PersonalHistoryImport.run(filesDir, conversations, getString(R.string.personal_history_title)) }
-                .onFailure { MikaLog.w("MikaImport", "Could not import personal assistant history", it) }
-            runCatching { updateMirrors.ensureLoaded() }
-            runCatching { com.wangzan101.mika.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this@MikaApp)) }
-                .onFailure { MikaLog.w("MikaImport", "Could not clean device import staging", it) }
-            // 离线语音包:上次没下完的 staging、旧版本、清单里已没有的包
-            runCatching {
-                // 和语音目录用同一份存放和清单(见 VoiceModelEnvironment)
-                val voice = com.wangzan101.mika.voice.model.VoiceModelEnvironment.get(this@MikaApp)
-                val packs = voice.voicePacks
-                if (packs != null) {
-                    val catalog = voice.voicePackCatalog!!()
-                    packs.cleanup(catalog)
-                    // 上次在提交和写进语音目录之间被杀:文件装着、目录里没有模型,补上
-                    com.wangzan101.mika.voice.ondevice.VoicePackInstaller.restoreInstalled(catalog, packs, voice.catalog)
-                }
-            }.onFailure { MikaLog.w("MikaVoice", "Could not clean voice packs", it) }
-        }
+        // 清上次进程留下的东西、一次性整理:后台各自跑,一件失败不影响别的(清单见 StartupChores)
+        runStartupChores(scope, startupChores())
         // 界面以外的文字(通知、服务、悬浮胶囊)按 App 语言取
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
@@ -820,27 +566,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
         // 给电脑跑的「经 USB 连接」脚本;顺带清掉上次开机留下的 USB 连接信息
         scope.launch(Dispatchers.IO) { runCatching { mcp.writeUsbScript() }.onFailure { MikaLog.w("MikaMcp", "cannot write USB script", it) } }
-        // 上次导出写到一半被杀留下的空壳条目
-        scope.launch { runCatching { ShareExporter(this@MikaApp).cleanPending() } }
-        // 上次存音乐库写到一半被杀留下的空壳条目
-        scope.launch { runCatching { com.wangzan101.mika.cap.audio.AudioExporter(this@MikaApp).cleanPending() } }
-        scope.launch { runCatching { com.wangzan101.mika.media.AudioShareExporter(this@MikaApp).cleanPending() } }
-        // 上次存相册写到一半被杀留下的空壳条目
-        scope.launch { runCatching { com.wangzan101.mika.cap.image.ImageExporter(this@MikaApp).cleanPending() } }
-        // 上次分享图片、视频复制到一半被杀留下的空壳条目
-        scope.launch { runCatching { com.wangzan101.mika.media.ShareFileExporter(this@MikaApp).cleanPending() } }
-        // 上次存影片库写到一半被杀留下的空壳条目
-        scope.launch { runCatching { com.wangzan101.mika.media.VideoExporter(this@MikaApp).cleanPending() } }
-        // 上次进程留下的网页上传副本
-        scope.launch { runCatching { WebFiles.clearStale(this@MikaApp, SandboxDirs(this@MikaApp).gate) } }
-        // 上次进程留下的视频播放副本
-        scope.launch(Dispatchers.IO) { runCatching { java.io.File(cacheDir, VIDEO_PLAY_DIR).deleteRecursively() } }
-        // 上次进程下载到一半的生成视频
-        scope.launch(Dispatchers.IO) { runCatching { java.io.File(cacheDir, com.wangzan101.mika.media.AndroidVideoGenerationPort.CACHE_DIR).deleteRecursively() } }
-        // 上次通话中进程被杀留下的录音临时文件(两路原始音频未加密)
-        scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.calls.CallRecordings.cleanupTemp(java.io.File(filesDir, "call-recordings")) } }
-        // 更新已经装上后,关于页下好的安装包
-        scope.launch(Dispatchers.IO) { runCatching { apkUpdater.dropInstalled() } }
         // 运行环境没准备好(首次启动、Mika 升级后)就在后台准备,不联网、对用户不可见
         t.step("runtime preparer") { RuntimePreparer.ensure(this) }
         // 导入的技能的文件跟打包的脚本一起同步进沙箱
@@ -881,9 +606,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         if (flags.proactive()) proactive.start()
     }
 }
-
-/** 聊天视频卡片点开时的播放副本目录(cacheDir 下);和 res/xml/video_playback_files.xml 对应。 */
-private const val VIDEO_PLAY_DIR = "videoplay"
 
 /** 环形日志多久落一次盘。 */
 private const val LOG_FLUSH_MS = 5 * 60_000L

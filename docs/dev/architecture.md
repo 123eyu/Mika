@@ -114,6 +114,7 @@
 | `i18n/` | 界面语言与文字 |
 
 `ui/` 只放全局共用的:`MainActivity`、`Navigation`、`components/`、`theme/`、`viewer/`、`terminal/`(终端页面)、Markdown 渲染。
+顶层的 `MikaApp` 只做容器:进程里共用的服务各建一份。对话页 `ChatViewModel` 的装配在 `chat/ChatAssembly.kt`,聊天里在本机放的音频、视频、朗读和视频封面在 `media/ChatMedia.kt`,启动时清上次进程留下的东西、一次性整理的杂务是 `StartupChores.kt` 里的一张清单,每件在后台各自跑,一件失败不影响别的。
 `miniapp/` 是小应用的安卓一侧:运行时(`MiniApps`,库连接用 `AndroidSqlDb`)、界面页(`MiniAppActivity`,经 `MiniAppBridge` 读写)、数据来源开关(`MiniAppFeeds`)、通知数据来源(`NoticeFeedListener` 监听、`NoticeFeedDispatcher` 分发)、导出导入与目录(`MiniAppTransfer`、`MiniAppMarket`),列表和各页在 `miniapp/ui/`。
 备份(`BackupEngine`)导出前先把各小应用库的 WAL 写回主文件;恢复换文件前关掉全部库连接,换完再重开、按恢复的登记对齐通知监听和计划的闹钟。
 
