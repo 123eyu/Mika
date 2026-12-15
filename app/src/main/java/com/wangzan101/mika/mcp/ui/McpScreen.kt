@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.remote.TailscaleNode
+import com.wangzan101.mika.core.remote.TokenClients
 import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.mcp.McpRuntime
 import com.wangzan101.mika.mcp.McpServerState
@@ -78,7 +79,10 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     val remoteOn = remember(tailscaleConfig, relayConfig) { runtime.remoteOn }
     val state by runtime.state.collectAsState()
     var addresses by remember { mutableStateOf<List<String>>(emptyList()) }
-    var token by remember { mutableStateOf<String?>(null) }
+    // 下一次复制带出去的令牌:复制连接说明、请求头、配置、命令行令牌时记下来(一个 AI 一个),再换一个新的备着
+    var token by remember { mutableStateOf(runtime.tokenClients.newToken()) }
+    fun issue(source: String) { val t = token; token = runtime.tokenClients.newToken(); scope.launch(Dispatchers.IO) { runtime.issueToken(t, source) } }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var editingPort by remember { mutableStateOf(false) }
     // 点了「登录 Tailscale」、还在等登录网址:网址一到就替用户打开浏览器
@@ -99,7 +103,6 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         }
     }
     LaunchedEffect(enabled, usbOn, remoteOn, relayConfig.paired) {
-        token = if (enabled || usbOn || relayConfig.paired || remoteOn) withContext(Dispatchers.IO) { runCatching { runtime.settings.token() }.getOrNull() } else null
         if (!enabled) { addresses = emptyList(); return@LaunchedEffect }
         while (true) {
             addresses = withContext(Dispatchers.IO) { McpRuntime.addresses() }
@@ -115,12 +118,12 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     val ui0 = ConnectAiUi(state, usbOn, enabled, (state as? McpServerState.Listening)?.port ?: runtime.settings.port, addresses, token,
         tailscaleMode = tailscaleMode, tailscaleOn = tailscaleConfig.on, tailscale = tailscaleState,
         relayPaired = relayConfig.paired, relayEnabled = relayConfig.enabled, relayState = relayState,
-        publicBase = publicBase, clients = clients, tokenClients = tokenClients, code = code, conversations = conversations.size)
+        publicBase = publicBase, clients = clients, tokenClients = tokenClients, code = code, conversations = conversations.size,
+        conversationList = conversations, selected = selected)
     // 「在对话里发给它」那段说明一次给全:令牌反正要给它,不让它连到一半再回头要。
     // 远程就绪时写明就连这台的公网地址(电脑上插着别的手机也不走数据线);没开远程时令牌给 Wi-Fi / 私有 VPN 用
     val t = token
     val hint = when {
-        t == null -> ""
         ui0.remoteReady && publicBase != null -> " " + stringResource(R.string.mcp_cli_remote_hint, publicBase, t)
         else -> " " + stringResource(R.string.mcp_cli_token_hint, t)
     }
@@ -132,14 +135,17 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         cancelTailscale = { openLogin = false; change { runtime.setTailscaleEnabled(false) } },
         logoutTailscale = { change { runtime.logoutTailscale() }; stack = listOf(ConnectPage.Home.name) },
         usb = runtime::setUsbEnabled, wifi = runtime::setEnabled, fixPort = { editingPort = true },
-        regenerateToken = { token = runtime.regenerateToken() },
-        copyConfig = { ui.configUrl?.let { url -> change {
-            val text = McpRuntime.clientConfig(url, runtime.settings.token())
-            withContext(Dispatchers.Main) { copy(context, text) }
-        } } },
+        copyConfig = { ui.configUrl?.let { url -> copy(context, McpRuntime.clientConfig(url, token)); issue(TokenClients.FROM_CONFIG) } },
+        issue = ::issue,
         newCode = runtime.oauth::newCode,
-        removeClient = { id -> change { runtime.oauth.remove(id) } },
-        revokeAll = { change { runtime.oauth.revokeAll() } },
+        openAi = { key -> selected = key; go(ConnectPage.Ai) },
+        removeAi = { key ->
+            change {
+                if (key.startsWith("oauth:")) runtime.oauth.remove(key.removePrefix("oauth:"))
+                else runtime.removeTokenClient(key.removePrefix("token:"))
+            }
+            back()
+        },
         openConversation = onOpenConversation,
         openDocs = {
             val doc = if (java.util.Locale.getDefault().language == "zh") "cli.md" else "cli.en.md"
@@ -159,11 +165,12 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
 @Composable
 internal fun ConnectAiPage(page: ConnectPage, ui: ConnectAiUi, actions: ConnectActions, busy: Boolean = false,
     onBack: () -> Unit, gateway: @Composable () -> Unit = {}) {
-    PageScaffold(page.title(), onBack) {
+    val title = if (page == ConnectPage.Ai) ui.selectedAi?.let { aiLabel(it) }.orEmpty() else page.title()
+    PageScaffold(title, onBack) {
         when (page) {
             ConnectPage.Home -> ConnectHome(ui, actions, busy)
             ConnectPage.Remote -> ConnectRemote(ui, actions, busy)
-            ConnectPage.Ais -> ConnectAis(ui, actions)
+            ConnectPage.Ai -> ConnectAiDetail(ui, actions)
             ConnectPage.Add -> ConnectAdd(ui, actions)
             ConnectPage.Other -> ConnectOther(ui, actions)
             ConnectPage.Gateway -> gateway()

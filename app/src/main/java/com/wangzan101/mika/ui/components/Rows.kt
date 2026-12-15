@@ -14,6 +14,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -364,6 +365,8 @@ fun ListRow(
     titleMaxLines: Int = Int.MAX_VALUE,
     /** 解释这一行是什么的说明:简约列表里收到卡片下面当脚注,别处照旧显示在标题下。 */
     note: String? = null,
+    /** 标题后面的小标签(如接入方式「远程」「USB」);标题长了省略标题,标签留着。 */
+    titleTag: String? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val c = MikaTheme.colors
@@ -387,8 +390,14 @@ fun ListRow(
         },
         title = {
             Column(Modifier.padding(vertical = 11.dp)) {
-                Text(title, style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
+                if (titleTag == null) Text(title, style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
                     maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                else Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f, fill = false), style = MikaType.Body, color = titleColor.takeOrElse { c.ink },
+                        maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Text(titleTag, Modifier.padding(start = 8.dp).background(c.fill, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
+                        style = MikaType.Caption, color = c.ink2, maxLines = 1)
+                }
                 if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = MikaType.Caption, color = c.ink3)
                 if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = detailColor.takeOrElse { c.ink3 })
             }

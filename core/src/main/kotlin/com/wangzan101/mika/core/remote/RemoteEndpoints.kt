@@ -87,8 +87,11 @@ class RemoteEndpoints(
             mutable.value = RemoteActivity(clients.size, now)
             known
         }
-        // 凭访问令牌来的(网页版 AI 的授权另有记录)记进「已接入的 AI」;名字还不知道的(手机重启后对方没再握手)这次不记
-        if (req.accessClient == null && req.accessOwner != null && !known.isNullOrBlank())
-            tokenClients?.seen(known, RemoteTaskLog.origin(req).first)
+        // 凭令牌来的(网页版 AI 的授权另有记录)记进「已接入的 AI」:自己的令牌按令牌记;
+        // 共用令牌、USB 的按名字记,名字还不知道的(手机重启后对方没再握手)这次不记
+        if (req.accessClient == null && req.accessOwner != null)
+            // 自己的令牌本身就认得是哪个 AI:只用这次请求自己报的名字,不拿同一来源猜的名字覆盖它记下的
+            tokenClients?.seen(if (req.accessGrant != null) name else known, RemoteTaskLog.origin(req).first, req.accessGrant,
+                usb = req.accessOwner == RemoteOwnership.USB)
     }
 }

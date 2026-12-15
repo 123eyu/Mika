@@ -29,6 +29,8 @@ class HttpRequest(
     val accessClient: RemoteOAuth.ClientRef? = null,
     /** 这次请求的连接还在不在(对方放弃时关掉连接);经网关转来的没有连接可看,为 null。 */
     val watch: ConnectionWatch? = null,
+    /** 凭自己的令牌([TokenClients] 发的)来的:是哪个 AI 的令牌(它的编号);别的令牌为 null。 */
+    val accessGrant: String? = null,
 ) {
     fun header(name: String): String? = headers[name.lowercase()]
     /**
@@ -36,8 +38,9 @@ class HttpRequest(
      * 同一台电脑上的两个 AI 地址一样,靠 User-Agent 分开(网关不转 User-Agent 时就只按地址)。
      */
     val connection: String get() = header("user-agent")?.take(80)?.let { "$source|$it" } ?: source
-    fun ownedBy(owner: String, client: RemoteOAuth.ClientRef? = null) = HttpRequest(method, path, headers, body, remote, query, source, owner, client, watch)
-    fun watched(watch: ConnectionWatch) = HttpRequest(method, path, headers, body, remote, query, source, accessOwner, accessClient, watch)
+    fun ownedBy(owner: String, client: RemoteOAuth.ClientRef? = null, grant: String? = null) =
+        HttpRequest(method, path, headers, body, remote, query, source, owner, client, watch, grant)
+    fun watched(watch: ConnectionWatch) = HttpRequest(method, path, headers, body, remote, query, source, accessOwner, accessClient, watch, accessGrant)
 }
 
 class HttpResponse(val status: Int, val body: ByteArray = ByteArray(0), val headers: Map<String, String> = emptyMap()) {

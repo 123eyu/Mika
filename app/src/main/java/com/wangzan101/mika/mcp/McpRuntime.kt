@@ -66,7 +66,10 @@ class McpRuntime(
     private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { (context.applicationContext as com.wangzan101.mika.MikaApp).runRecords } }
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
-    /** 凭访问令牌连进来的 AI(名字、经哪条路、什么时候用过),「已接入的 AI」里列出来。名字不是秘密,明文存。 */
+    /**
+     * 凭令牌连进来的 AI(名字、经哪条路、什么时候用过),「连接 AI」里列出来,一个一个能移除。
+     * 复制连接说明、配置时发给每个 AI 的令牌也在这,只存摘要;名字不是秘密,明文存。
+     */
     val tokenClients = com.wangzan101.mika.core.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
         save = { text -> com.wangzan101.mika.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
@@ -90,7 +93,8 @@ class McpRuntime(
         resourcePath = McpEndpoint.path,
         load = { runCatching { oauthStore?.load() }.onFailure { MikaLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
         save = { text -> oauthStore?.save(text) })
-    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint)
+    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
+        grants = { t -> if (relaySettings.config.value.enabled) tokenClients.grantFor(t) else null })
     // 亮屏和解锁只看手机操作里那一个开关(DeviceAccess 自己判断),不按连法另设
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
         oauth.handle(req) ?: relayAccess.handle(req) { endpoints.handle(it) }
@@ -98,7 +102,8 @@ class McpRuntime(
     private val relayNetwork = RelayNetwork(context, relay::networkChanged)
     val relayState get() = relay.state
 
-    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = McpEndpoint)
+    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
+        grants = { t -> if (tailscaleOn) tokenClients.grantFor(t) else null })
     /** 「用 Tailscale」:这台手机的架构带了那个程序(arm64)才有,没有就只有自建网关。 */
     val tailscale: TailscaleNode? = File(context.applicationInfo.nativeLibraryDir, TailscaleNode.BINARY).takeIf { it.isFile }?.let { bin ->
         TailscaleNode(bin, File(context.noBackupFilesDir, "tailscale"), CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
@@ -242,7 +247,7 @@ class McpRuntime(
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
             serverVersion = BuildConfig.VERSION_NAME, onError = { MikaLog.w(TAG, "computer access server error", it) },
-            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints)
+            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
         return try {
             h.start()
             host = h
@@ -293,9 +298,21 @@ class McpRuntime(
         return "adb shell sh " + shortPath(path)
     }
 
-    /** 换令牌:旧的当场失效。 */
-    /** 换访问令牌:凭旧令牌连的都断了,「已接入的 AI」里不再列它们。 */
-    fun regenerateToken(): String = settings.regenerate().also { tokenClients.clearShared() }
+    /** 发一个新令牌给要接的 AI(复制连接说明、请求头、配置、命令行令牌时),[token] 由 [TokenClients.newToken] 来。 */
+    fun issueToken(token: String, source: String) = tokenClients.issue(token, source)
+
+    /**
+     * 移除一个凭令牌接入的 AI:它自己的令牌当场作废。用以前共用令牌的,换掉共用令牌,用它的一起断开(页上先说清)。
+     * 网页版 AI 的授权在 [oauth] 里移除。
+     */
+    fun removeTokenClient(id: String) {
+        val c = tokenClients.clients.value.firstOrNull { it.id == id } ?: return
+        when (c.kind) {
+            com.wangzan101.mika.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared() }
+            com.wangzan101.mika.core.remote.TokenKind.Own -> tokenClients.remove(id)
+            com.wangzan101.mika.core.remote.TokenKind.Usb -> Unit
+        }
+    }
 
     companion object {
         private const val TAG = "MikaMcp"
