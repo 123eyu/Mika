@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -171,25 +172,32 @@ class ConnectAiScreenTest {
         assertEquals(listOf(ConnectPage.Gateway, ConnectPage.Gateway), went)
     }
 
+    /** 一段话列出能接的 AI,下面三种接法三选一:填地址和令牌、只填网址加授权码、发一段话,中间写「或」。 */
     @Test fun addShowsAllThreeWaysOnOnePage() {
         show(ready, ConnectPage.Add)
-        compose.onNodeWithText("在它的「添加连接器」里填网址").assertIsDisplayed()
-        tag("connect-way-text"); tag("connect-way-config")
-        compose.onNodeWithText("Manus", substring = true).assertIsDisplayed()
         compose.onNodeWithText("豆包工作", substring = true).assertIsDisplayed()
-        tag("connect-web-address-action").performClick()
-        compose.onNodeWithText("482 913").assertIsDisplayed()
-        tag("relay-web-code-action").performClick()
-        tag("computer-copy-ai-action").performClick()
+        compose.onNodeWithText("填地址和令牌").assertIsDisplayed()
+        compose.onNodeWithText("只填网址，授权页输授权码").assertExists()
+        compose.onNodeWithText("发一段话，让它自己连").assertExists()
+        compose.onAllNodesWithText("或").assertCountEquals(2)
+        // 用得最多的「填地址和令牌」排最前
+        assertTrue(compose.onNodeWithTag("connect-way-config").fetchSemanticsNode().boundsInRoot.top <
+            compose.onNodeWithTag("connect-way-url").fetchSemanticsNode().boundsInRoot.top)
+        assertTrue(compose.onNodeWithTag("connect-way-url").fetchSemanticsNode().boundsInRoot.top <
+            compose.onNodeWithTag("connect-way-text").fetchSemanticsNode().boundsInRoot.top)
         tag("connect-server-url-action").performClick()
         tag("connect-header-name-action").performClick()
         tag("connect-header-value-action").performClick()
         tag("connect-copy-config-action").performClick()
-        assertEquals(listOf("https://m.ts.net/mcp", "PROMPT", "https://m.ts.net/mcp", "Authorization",
-            "Bearer example-ui-test-value"), copied)
+        tag("connect-web-address-action").performClick()
+        compose.onNodeWithText("482 913").performScrollTo().assertIsDisplayed()
+        tag("relay-web-code-action").performClick()
+        tag("computer-copy-ai-action").performClick()
+        assertEquals(listOf("https://m.ts.net/mcp", "Authorization", "Bearer example-ui-test-value",
+            "https://m.ts.net/mcp", "PROMPT"), copied)
         assertEquals(1, newCode); assertEquals(1, config)
         // 带令牌复制出去的才记下令牌,一个 AI 一个
-        assertEquals(listOf(TokenClients.FROM_MESSAGE, TokenClients.FROM_HEADER), issued)
+        assertEquals(listOf(TokenClients.FROM_HEADER, TokenClients.FROM_MESSAGE), issued)
         // 远程没开:网址和配置两块只让人先去打开远程
         compose.runOnIdle { ui.value = off.copy(token = "t") }
         compose.onAllNodesWithTag("connect-web-address").assertCountEquals(0)

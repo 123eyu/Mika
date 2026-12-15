@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,6 +33,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -413,13 +416,13 @@ private fun ValueRow(title: String?, value: String, copy: (String) -> Unit, show
 private fun StepRow(n: String?, title: String, first: Boolean = false, value: (@Composable () -> Unit)? = null, action: @Composable () -> Unit) {
     val c = MikaTheme.colors
     Column {
-        if (!first) Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(0.5.dp).background(c.hair))
+        if (!first) Box(Modifier.fillMaxWidth().padding(start = if (n != null) 48.dp else 16.dp).height(0.5.dp).background(c.hair))
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(20.dp).then(if (n != null) Modifier.border(1.dp, c.ink3.copy(alpha = 0.5f), CircleShape) else Modifier),
-                contentAlignment = Alignment.Center) {
-                if (n != null) Text(n, style = MikaType.Hint.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = c.ink2)
+            // 没有序号时不留序号位:接法里要复制的几样不分先后
+            if (n != null) Box(Modifier.padding(end = 12.dp).size(20.dp).border(1.dp, c.ink3.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
+                Text(n, style = MikaType.Hint.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = c.ink2)
             }
-            Column(Modifier.weight(1f).padding(start = 12.dp, end = 12.dp)) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(title, style = MikaType.Body, color = c.ink)
                 value?.invoke()
             }
@@ -548,44 +551,27 @@ private fun clientLabel(raw: String): String = when (raw.lowercase()) {
     else -> raw
 }
 
-/** 各种接法下列的产品名:用户认得的是名字,不是分类。名字是品牌,不翻译(豆包工作有各语言的叫法)。 */
-private val URL_PRODUCTS = listOf("claude.ai", "Claude Desktop", "Today")
-private val TEXT_PRODUCTS = listOf("Manus", "Claude Code", "Codex")
-
+/**
+ * 接一个新的 AI:顶上一段话说能接哪些 AI,下面三种接法三选一(不按产品分:同一个 AI 往往几种都行),按用得多少排:
+ * 填地址和令牌、只填网址加授权码、发一段连接说明。块与块之间写「或」,标题前是图标不是序号,读起来不是三步。
+ */
 @Composable
 internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
-    val sep = stringResource(R.string.connect_list_sep)
-    GroupLabel(stringResource(R.string.connect_add_find))
+    val c = MikaTheme.colors
+    Text(stringResource(R.string.connect_add_intro), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+        style = MikaType.Hint, color = c.ink2)
     val mcp = ui.remoteMcp
-    Way(URL_PRODUCTS.joinToString(sep), stringResource(R.string.connect_way_url_how), "connect-way-url") {
-        if (mcp != null) {
-            StepRow("1", stringResource(R.string.connect_step_copy_url), first = true, value = { Mono(mcp, "connect-web-address") }) {
-                Pill(stringResource(R.string.mcp_copy), { a.copy(mcp) }, "connect-web-address-action")
-            }
-            StepRow("2", stringResource(R.string.connect_step_enter_code), value = {
-                Text(ui.code.chunked(3).joinToString(" "), Modifier.testTag("relay-web-code"),
-                    style = MikaType.Title.copy(fontSize = 20.sp, letterSpacing = 3.sp), color = MikaTheme.colors.ink)
-            }) { Pill(stringResource(R.string.relay_web_new_code), a.newCode, "relay-web-code-action") }
-        } else NeedRemote(a)
-    }
-    FooterNote(stringResource(if (mcp != null) R.string.connect_code_once else R.string.connect_url_needs_remote))
-    Way(TEXT_PRODUCTS.joinToString(sep), stringResource(R.string.connect_way_text_how), "connect-way-text") {
-        StepRow("1", stringResource(R.string.connect_step_send_text), first = true, value = {
-            Text(stringResource(R.string.connect_text_has_token), style = MikaType.Hint, color = MikaTheme.colors.ink3)
-        }) { Pill(stringResource(R.string.mcp_copy), { a.copy(ui.prompt); a.issue(TokenClients.FROM_MESSAGE) }, "computer-copy-ai-action") }
-    }
-    FooterNote(stringResource(if (mcp != null) R.string.connect_text_remote else R.string.connect_text_local))
-    Way(listOf("WorkBuddy", stringResource(R.string.connect_doubao)).joinToString(sep), stringResource(R.string.connect_way_config_how), "connect-way-config") {
+    Way(MikaIcons.Key, stringResource(R.string.connect_way_header), "connect-way-config") {
         val url = ui.configUrl
         val token = ui.token
         if (url != null && token != null) {
-            StepRow("1", stringResource(R.string.connect_step_server_url), first = true, value = { Mono(url) }) {
+            StepRow(null, stringResource(R.string.connect_step_server_url), first = true, value = { Mono(url) }) {
                 Pill(stringResource(R.string.mcp_copy), { a.copy(url) }, "connect-server-url-action")
             }
-            StepRow("2", stringResource(R.string.connect_step_header_name), value = { Mono(HEADER) }) {
+            StepRow(null, stringResource(R.string.connect_step_header_name), value = { Mono(HEADER) }) {
                 Pill(stringResource(R.string.mcp_copy), { a.copy(HEADER) }, "connect-header-name-action")
             }
-            StepRow("3", stringResource(R.string.connect_step_header_value), value = { Mono("Bearer " + masked(token)) }) {
+            StepRow(null, stringResource(R.string.connect_step_header_value), value = { Mono("Bearer " + masked(token)) }) {
                 Pill(stringResource(R.string.mcp_copy), { a.copy("Bearer $token"); a.issue(TokenClients.FROM_HEADER) }, "connect-header-value-action")
             }
             OrSeparator(stringResource(R.string.connect_or_config))
@@ -594,8 +580,31 @@ internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
             }
         } else NeedRemote(a)
     }
-    FooterNote(stringResource(R.string.connect_header_foot))
-    FooterNote(stringResource(R.string.connect_add_foot), Modifier.padding(top = 8.dp))
+    WayOr()
+    Way(MikaIcons.Link, stringResource(R.string.connect_way_url), "connect-way-url") {
+        if (mcp != null) {
+            StepRow(null, stringResource(R.string.connect_step_url), first = true, value = { Mono(mcp, "connect-web-address") }) {
+                Pill(stringResource(R.string.mcp_copy), { a.copy(mcp) }, "connect-web-address-action")
+            }
+            StepRow(null, stringResource(R.string.connect_step_code), value = {
+                Text(ui.code.chunked(3).joinToString(" "), Modifier.testTag("relay-web-code"),
+                    style = MikaType.Title.copy(fontSize = 20.sp, letterSpacing = 3.sp), color = c.ink)
+            }) { Pill(stringResource(R.string.relay_web_new_code), a.newCode, "relay-web-code-action") }
+        } else NeedRemote(a)
+    }
+    WayOr()
+    Way(MikaIcons.Message, stringResource(R.string.connect_way_text), "connect-way-text") {
+        StepRow(null, stringResource(R.string.connect_step_message), first = true, value = {
+            Text(stringResource(R.string.connect_text_has_token), style = MikaType.Hint, color = c.ink3)
+        }) { Pill(stringResource(R.string.mcp_copy), { a.copy(ui.prompt); a.issue(TokenClients.FROM_MESSAGE) }, "computer-copy-ai-action") }
+    }
+}
+
+/** 两种接法之间的「或」:换一种接法,不是下一步。 */
+@Composable
+private fun WayOr() {
+    Text(stringResource(R.string.connect_or), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = MikaType.Hint,
+        color = MikaTheme.colors.ink3, textAlign = TextAlign.Center)
 }
 
 /** 别的 AI 填的请求头名:和 MCP 配置里的一样。 */
@@ -618,15 +627,14 @@ private fun NeedRemote(a: ConnectActions) {
     StepRow("!", stringResource(R.string.connect_need_remote), first = true) { Pill(stringResource(R.string.connect_go_open), a.home) }
 }
 
-/** 一种接法:标题是产品名(找自己的 AI),下面一行灰字说怎么接,再下面一步一行。 */
+/** 一种接法:图标和接法名(要你做什么),下面每样要复制的一行。 */
 @Composable
-private fun Way(products: String, how: String, tag: String, content: @Composable ColumnScope.() -> Unit) {
+private fun Way(icon: ImageVector, title: String, tag: String, content: @Composable ColumnScope.() -> Unit) {
     val c = MikaTheme.colors
     GroupCard(Modifier.testTag(tag)) {
-        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 15.dp, bottom = 11.dp)) {
-            // 名字里的空格换成不断行空格:换行只在名字之间
-            Text(products.replace(' ', '\u00A0'), style = MikaType.BodyStrong, color = c.ink)
-            Text(how, Modifier.padding(top = 3.dp), style = MikaType.Caption, color = c.ink3)
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 15.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, Modifier.size(18.dp), tint = c.ink2)
+            Text(title, Modifier.padding(start = 10.dp), style = MikaType.BodyStrong, color = c.ink)
         }
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         content()

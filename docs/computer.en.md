@@ -22,7 +22,7 @@ Not sure? If you can add MCP servers, use MCP; otherwise use the Skill.
 
 ## Step 2: pick a connection (USB or Wi-Fi / VPN)
 
-Both entry points work over either connection. The easiest way is to copy the instructions on the second card (Manus, Claude Code, Codex) in Settings › Use from other AIs › Connect a new AI on the phone, send it to the AI on the computer and let it choose and connect; to do it yourself, follow the steps below.
+Both entry points work over either connection. The easiest way is to copy the setup instructions under "Send it a message to connect itself" in Settings › Use from other AIs › Connect a new AI on the phone, send it to the AI on the computer and let it choose and connect; to do it yourself, follow the steps below.
 
 | | USB (recommended) | Wi-Fi / private VPN |
 | --- | --- | --- |
