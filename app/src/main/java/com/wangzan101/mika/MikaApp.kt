@@ -47,6 +47,7 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.memory.AppLearningActions
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.record.DetailedTraces
+import com.wangzan101.mika.record.RunRecordStore
 import com.wangzan101.mika.knowledge.FileRouteStore
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.ProviderStore
@@ -102,6 +103,9 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 各任务的标签池共用的标签总数上限。 */
     val resources = ResourceScheduler()
     val detailedTraces by lazy { DetailedTraces(this) }
+
+    /** 运行记录(`files/runs/`):整个进程一份,在跑集合和目录大小缓存都记在它身上。 */
+    val runRecords: RunRecordStore by lazy { RunRecordStore(this) }
 
     val remoteTasks by lazy { RemoteTaskHub(this) }
 
@@ -167,7 +171,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         val settingsDir = java.io.File(filesDir, "settings")
         val settings = com.wangzan101.mika.settings.McpSettings(settingsDir, com.wangzan101.mika.settings.KeystoreKeyCipher("mika-mcp-token"),
             migrateTaskOwner = { remoteTasks.migrateOwner(it, com.wangzan101.mika.core.remote.RemoteOwnership.NETWORK) })
-        val history = com.wangzan101.mika.task.PhoneHistory(conversations, com.wangzan101.mika.record.RunStore(this), detailedTraces.store,
+        val history = com.wangzan101.mika.task.PhoneHistory(conversations, runRecords, detailedTraces.store,
             allowed = { settings.historyEnabled.value }, live = { remoteTasks.list(100) })
         com.wangzan101.mika.mcp.McpRuntime(this, settings,
             com.wangzan101.mika.settings.McpUsbSettings(settingsDir,
@@ -290,7 +294,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             override fun interrupted(key: String, reason: String) = TriggerRuntime.interrupted(app, key, reason)
             override fun delivered(key: String) = TriggerRuntime.delivered(app, key)
             override fun actionFailed(key: String, reason: String) = TriggerRuntime.actionFailed(app, key, reason)
-        }, conversations, scope, records = com.wangzan101.mika.record.RunStore(app).reader(), label = labels::label,
+        }, conversations, scope, records = runRecords.reader(), label = labels::label,
             appLabel = { com.wangzan101.mika.task.ConfirmationNotifier.appLabel(app, it) },
             languageTag = { com.wangzan101.mika.i18n.AppLanguage.resolved(app).tag },
             // 上个进程里任务等用户时发的「需要你」通知:任务已经不在,一并撤掉

@@ -70,7 +70,6 @@ import com.wangzan101.mika.core.learn.replay.restored
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.memory.MemoryRuntime
-import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.ProviderStore
@@ -961,14 +960,14 @@ private fun MikaRoot(
         Route.Run -> {
             val id = runId
             val vm = remember(id) { id?.let { RunTimelineViewModel(
-                    RunStore(context), it, resolveMemory = app.chat::usedMemoryTexts,
+                    app.runRecords, it, resolveMemory = app.chat::usedMemoryTexts,
                     alive = { run -> app.taskState.runs.value.any { r -> r.runId.value == run } },
                 ) } }
             if (vm != null) RunTimelineScreen(vm, back) else LaunchedEffect(Unit) { nav.back() }
         }
         Route.Report, Route.Playback -> {
             val id = reportRunId
-            val vm = remember(id) { id?.let { TaskReportViewModel(RunStore(context), it) } }
+            val vm = remember(id) { id?.let { TaskReportViewModel(app.runRecords, it) } }
             if (vm == null) LaunchedEffect(Unit) { nav.back() }
             else if (route == Route.Report) TaskReportScreen(vm, back,
                 onReplay = { playbackScreenshotId = it; nav.push(Route.Playback) },
@@ -977,7 +976,7 @@ private fun MikaRoot(
         }
         Route.Source -> {
             val vm = remember(sourceRunId, sourceLegacyText) {
-                SourceViewModel(RunStore(context), sourceRunId, sourceLegacyText) { ConfirmationNotifier.appLabel(context, it) }
+                SourceViewModel(app.runRecords, sourceRunId, sourceLegacyText) { ConfirmationNotifier.appLabel(context, it) }
             }
             SourceScreen(vm, back)
         }

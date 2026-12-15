@@ -6,7 +6,7 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.run.record.RunMetrics
 import com.wangzan101.mika.core.model.takeWhole
-import com.wangzan101.mika.record.RunStore
+import com.wangzan101.mika.record.RunRecordStore
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -99,7 +99,7 @@ sealed interface TimelineUi {
 
 /** 一次运行的只读时间线。[load] 读盘,要在后台线程调。 */
 class RunTimelineViewModel(
-    private val store: RunStore, val runId: String,
+    private val store: RunRecordStore, val runId: String,
     private val toolLabels: ToolLabels = ToolLabels(),
     private val resolveMemory: (List<String>) -> List<String> = { emptyList() },
     /**

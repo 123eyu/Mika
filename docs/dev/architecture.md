@@ -677,18 +677,18 @@ REST 和长连接都经 `NetProxy`。
 ## 13. 运行记录
 
 电脑任务台经 `RemoteHistory` 只读接口查看手机保存的对话与运行。
-`PhoneHistory` 直接读 `ConversationStore`、`RunStore` 和 `TraceStore`，按对话核对运行归属，活动任务读任务中心自己的状态。
+`PhoneHistory` 直接读 `ConversationStore`、`RunRecordStore` 和 `TraceStore`，按对话核对运行归属，活动任务读任务中心自己的状态。
 `McpSettings.historyEnabled` 默认关闭，由手机「连接电脑 › 允许电脑 › 查看历史记录」授权，适用于 USB 与私有网络。
 新接口仍先过 `RemoteAccess`；机主授权后，模型请求与回复正文只在任务台显式展开时分页读取。
 控制接口继续只认 `RemoteTaskHub` 登记的任务，历史读取不扩大任务控制范围。
 任务状态附带实际 `"run_id"`，供前端将远程任务与同一历史轮次合并；任务台在原有可见页面的刷新调度中更新录制，保持所选轮次与草稿。
 
-每次运行写一份记录(`app/record/RunStore.kt`):`files/runs/<时间>-<编号>/` 下的 `run.json`、`events.jsonl` 与画面截图,保留最近 30 次。
+每次运行写一份记录(`app/record/RunRecordStore.kt`,由 `MikaApp.runRecords` 持有一份,和 core 的运行账本 `RunStore` 不是一回事):`files/runs/<时间>-<编号>/` 下的 `run.json`、`events.jsonl` 与画面截图,保留 7 天内的全部且至少最近 30 次,再按总字节上限从最旧的删起。
 事件类型见 `core/run/record/RunEvent.kt`(模型回复与用量、工具结果、观察、活动、确认、接管、来源、压缩、结局判定等);写入前由 `Redactor` 遮掉密码框输入和像密钥的字符串。
 界面上「查看过程」打开时间线(`app/task/ui/RunTimelineScreen.kt`):顶部是目标、标准、结局、用时,模型调用次数等细节收在「更多详情」里,下面用竖线步骤(`components/StepLine.kt`)逐步列出,点有画面的步骤看当时的画面。
 任务在跑时对话页的步骤下面就有「运行过程」:编号按卡片所在的对话取(`TaskCenterState.run(对话).runId`,和结束时的 `endedRunIds` 同一个来处,不用服务对外那份显示中的编号);页面顶上结局写「进行中」,每秒重读一次记录、步骤往下长,不自动滚到底;有结束记录或任务已不在(`RunTimelineViewModel` 的 `alive`,进程被杀、记录没写完的那种)就停。
 
-「查看过程」里的「导出本次记录」(`app/task/RunRecordZip.kt`):先用 `RunStore.copyTo` 取一份快照(任务还在跑也不读到写了一半的目录),再按电脑拉取运行记录那一套(`RunRecordExport`)脱敏成 `run.jsonl`,和 Mika 自己的日志(`logs/`)、崩溃记录(`crash/`,按诊断信息那一套脱敏)一起打成 zip,交给系统分享面板(和任务报告分享同一个出口);不带截图。
+「查看过程」里的「导出本次记录」(`app/task/RunRecordZip.kt`):先用 `RunRecordStore.copyTo` 取一份快照(任务还在跑也不读到写了一半的目录),再按电脑拉取运行记录那一套(`RunRecordExport`)脱敏成 `run.jsonl`,和 Mika 自己的日志(`logs/`)、崩溃记录(`crash/`,按诊断信息那一套脱敏)一起打成 zip,交给系统分享面板(和任务报告分享同一个出口);不带截图。
 
 崩溃记录与最近日志(`app/diag/`):
 - `CrashGuard` 在进程一起来就装上:全局没接住的异常写进崩溃记录再交给原来的 handler;安卓 11 起读系统记下的上次退出原因,把 ANR、native 崩溃、低内存被杀补进同一份记录。

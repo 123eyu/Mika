@@ -13,7 +13,7 @@ import com.wangzan101.mika.cap.phone.a11y.LazyPhoneScreen
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.run.trace.TraceStore
-import com.wangzan101.mika.record.RunStore
+import com.wangzan101.mika.record.RunRecordStore
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
@@ -26,7 +26,7 @@ import org.junit.rules.TemporaryFolder
 
 class PhoneHistoryTest {
     @get:Rule val tmp = TemporaryFolder()
-    private fun runs() = RunStore(tmp.root, { null }, 30, { 1_780_000_000_000L }) { it }
+    private fun runs() = RunRecordStore(tmp.root, { null }, 30, { 1_780_000_000_000L }) { it }
     private fun conversations() = ConversationStore(tmp.root.resolve("conversations"))
     private fun traces() = TraceStore(tmp.root.resolve("traces"))
     private fun history() = PhoneHistory(conversations(), runs(), traces(), { true })

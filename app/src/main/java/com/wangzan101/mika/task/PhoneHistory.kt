@@ -15,13 +15,13 @@ import com.wangzan101.mika.core.remote.RemoteStatus
 import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.run.trace.TraceRow
 import com.wangzan101.mika.core.run.trace.TraceStore
-import com.wangzan101.mika.record.RunStore
+import com.wangzan101.mika.record.RunRecordStore
 import kotlinx.serialization.json.*
 
 /** Reads the same stores as the phone UI. Viewing history never registers a remotely controllable task. */
 class PhoneHistory(
     private val conversations: ConversationStore,
-    private val runs: RunStore,
+    private val runs: RunRecordStore,
     private val traces: TraceStore,
     private val allowed: () -> Boolean,
     private val live: () -> List<RemoteTask> = { emptyList() },

@@ -30,7 +30,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-private const val TAG = "RunStore"
+private const val TAG = "RunRecordStore"
 private const val MAX_WIDTH = 720
 private const val JPEG_QUALITY = 70
 
@@ -39,8 +39,9 @@ private const val JPEG_QUALITY = 70
  * screens/NNNN.jpg(读屏画面)。保留 [keepDays] 天内的全部,且至少最近 [keep] 次;两者之外的删掉,
  * 再按总字节上限 [maxBytes] 从最旧的删起(和详细追踪同一套配额,见 [DirQuota])。写盘出错只记日志,不影响任务。
  * 每次运行的小结([RunMetrics])另存在 `files/run-metrics.jsonl`([metrics]),不随记录清理。
+ * 进程里只有一份(由 MikaApp 持有):在跑集合和目录体积缓存都记在这一份身上。
  */
-class RunStore internal constructor(
+class RunRecordStore internal constructor(
     filesDir: File,
     private val externalDir: () -> File?,
     private val keep: Int,
@@ -60,6 +61,26 @@ class RunStore internal constructor(
     init { require(keep > 0) { "keep must be positive" } }
 
     private val root = File(filesDir, "runs")
+
+    /** 每个 runs/ 目录(内部一份、外部镜像一份)的在跑集合和目录大小缓存。 */
+    private class DirState {
+        val live = mutableSetOf<String>()
+        val sizes = mutableMapOf<String, Long>()
+    }
+
+    private val dirStates = mutableMapOf<File, DirState>()
+
+    private fun stateOf(parent: File): DirState = synchronized(dirStates) { dirStates.getOrPut(parent) { DirState() } }
+
+    private fun clearSizes(parent: File) {
+        val state = synchronized(dirStates) { dirStates[parent] } ?: return
+        synchronized(state.sizes) { state.sizes.clear() }
+    }
+
+    private fun invalidateSize(parent: File, runId: String) {
+        val state = synchronized(dirStates) { dirStates[parent] } ?: return
+        synchronized(state.sizes) { state.sizes.remove(runId) }
+    }
 
     /** 每次运行的小结;运行记录关上时由写线程记一份(见 [RunHandle])。 */
     val metrics = RunMetricsStore(File(filesDir, RunMetricsStore.FILE_NAME))
@@ -92,8 +113,8 @@ class RunStore internal constructor(
 
     /** 只读地交给核心(查这个对话之前几轮的记录,见 history_read);在 IO 线程上读。 */
     fun reader(): RunRecords = object : RunRecords {
-        override suspend fun summary(runId: String) = withContext(Dispatchers.IO) { this@RunStore.summary(runId) }
-        override suspend fun events(runId: String) = withContext(Dispatchers.IO) { this@RunStore.events(runId) }
+        override suspend fun summary(runId: String) = withContext(Dispatchers.IO) { this@RunRecordStore.summary(runId) }
+        override suspend fun events(runId: String) = withContext(Dispatchers.IO) { this@RunRecordStore.events(runId) }
     }
 
     fun events(runId: String): List<RunEvent> {
@@ -225,32 +246,6 @@ class RunStore internal constructor(
         private const val ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
         private val ID_RE = Regex("""\d{8}-\d{6}-[a-z0-9]{6}""")
 
-        /** 同一 runs/ 目录在进程内共享在跑集合和目录大小缓存:每次任务都新建 RunStore,跨实例也要护住正在写的目录、复用缓存。 */
-        private class DirState {
-            val live = mutableSetOf<String>()
-            val sizes = mutableMapOf<String, Long>()
-        }
-
-        private val dirStates = mutableMapOf<File, DirState>()
-
-        private fun canonicalKey(parent: File): File =
-            runCatching { parent.canonicalFile }.getOrElse { parent.absoluteFile }
-
-        private fun stateOf(parent: File): DirState {
-            val key = canonicalKey(parent)
-            return synchronized(dirStates) { dirStates.getOrPut(key) { DirState() } }
-        }
-
-        private fun clearSizes(parent: File) {
-            val state = synchronized(dirStates) { dirStates[canonicalKey(parent)] } ?: return
-            synchronized(state.sizes) { state.sizes.clear() }
-        }
-
-        private fun invalidateSize(parent: File, runId: String) {
-            val state = synchronized(dirStates) { dirStates[canonicalKey(parent)] } ?: return
-            synchronized(state.sizes) { state.sizes.remove(runId) }
-        }
-
         internal fun screenPath(id: Int) = "screens/%04d.jpg".format(Locale.US, id)
     }
 }
@@ -339,7 +334,7 @@ class RunHandle internal constructor(
         // 先计入概要再追加,即使追加失败,结局也会写进 run.json
         summary = summary.with(e)
         metrics.add(e)
-        safely("event") { File(dir, RunStore.EVENTS).appendText(RunEvent.encode(e) + "\n") }
+        safely("event") { File(dir, RunRecordStore.EVENTS).appendText(RunEvent.encode(e) + "\n") }
         sinceSummary += 1
         // 定期刷新概要:进程被杀时 run.json 里也有大致的步数和用量
         if (e is RunEvent.TaskEnded || sinceSummary >= SUMMARY_EVERY) writeSummary()
@@ -348,7 +343,7 @@ class RunHandle internal constructor(
     private fun writeFrame(id: Int, png: ByteArray) {
         val jpg = safely("screen") { encode(png) } ?: return
         safely("screen") {
-            val f = File(dir, RunStore.screenPath(id))
+            val f = File(dir, RunRecordStore.screenPath(id))
             f.parentFile?.mkdirs()
             f.writeBytes(jpg)
         }
@@ -358,7 +353,7 @@ class RunHandle internal constructor(
         sinceSummary = 0
         safely("summary") {
             val text = RunEvent.json.encodeToString(RunSummary.serializer(), summary)
-            if (!AtomicFiles.write(File(dir, RunStore.RUN_JSON), text, durable = false, move = AtomicFiles.Move.Rename)) error("rename failed")
+            if (!AtomicFiles.write(File(dir, RunRecordStore.RUN_JSON), text, durable = false, move = AtomicFiles.Move.Rename)) error("rename failed")
         }
     }
 

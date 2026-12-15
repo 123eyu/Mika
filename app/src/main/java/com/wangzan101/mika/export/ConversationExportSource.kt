@@ -15,7 +15,6 @@ import com.wangzan101.mika.core.export.ExportFileRef
 import com.wangzan101.mika.core.export.ExportRunRecord
 import com.wangzan101.mika.core.export.ExportSource
 import com.wangzan101.mika.core.export.ExportTurnRecord
-import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.core.workspace.GatedFile
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +29,7 @@ class ConversationExportSource(
     internal val records: List<Pair<Turn, List<SharedFile>>>,
 ) : ExportSource, ExportAssetReader {
     private val app = context.applicationContext
-    private val runs = RunStore(app)
+    private val runs = (app as com.wangzan101.mika.MikaApp).runRecords
     private val dirs = SandboxDirs(app)
 
     override suspend fun turns(conversationId: String): List<ExportTurnRecord> {

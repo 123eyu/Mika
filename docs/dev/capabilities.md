@@ -386,7 +386,7 @@ App 侧 `settings/VideoSelection.kt` 的 `VideoProviders` 按登记表筛服务�
 对话的上文只带最近几轮的结局(`Conversation.context`:最多 5 轮、2,500 token),之前几轮读到的原文不带。
 `history_read`(`core/general/HistoryRead.kt`)让模型自己查:不带 `turn` 列出之前的轮次(新的在前,最多 20 轮:第几轮、用户原话、结局、开始时刻、还有没有详细记录);带 `turn`(1 = 刚过去的那一轮)读那一轮的完整结局、用户中途插的话、Mika 的进度说明(带了调用的回复里的字)和读到的原文(运行记录里的 `observed`,同样的原文只给一次),按条分页(`offset` / `nextOffset`,一页约 8,000 字,一条最多 2,000 字),不带截图。
 只认这次运行开局带来的、同一个对话的轮次(`RunSpec.priorTurns` 里的 `Turn.runId`),别的对话、别的运行查不到;只读。
-原文取自运行记录(`core/run/record/RunRecords.kt`,app 一侧是 `RunStore.reader()`,在 IO 线程上读),落盘时已脱敏、截短,读出来原样给;网页一类不可信的照样包进 `<untrusted>`。
+原文取自运行记录(`core/run/record/RunRecords.kt`,app 一侧是 `RunRecordStore.reader()`,在 IO 线程上读),落盘时已脱敏、截短,读出来原样给;网页一类不可信的照样包进 `<untrusted>`。
 读到的原文作为观察交给核查(来源记为 `history`),回答里用到之前读到的值时有据可查。
 运行记录只留最近 30 次,更早的那一轮只剩结局(`recorded=false`)。
 有运行记录、之前有记过运行的轮次时才提供,这时上文末尾多一句提示(`feedback/loop.md` 里的 history_hint 一条)。

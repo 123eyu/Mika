@@ -49,7 +49,6 @@ import com.wangzan101.mika.core.model.usage.RunUsageTally
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.record.RunHandle
-import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.knowledge.FileRouteStore
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.imageModel
@@ -743,7 +742,7 @@ class TaskRun(
                     }
                     r.event(c.tally.event(System.currentTimeMillis(), cost))
                     r.close()
-                    if (BuildConfig.DEBUG) c.runStore?.mirrorToExternal(r.runId)
+                    if (BuildConfig.DEBUG) c.runRecords?.mirrorToExternal(r.runId)
                 }
                 // 恢复抛错也要撤掉「在跑」的登记,否则这份记录永远不归恢复处理
                 try { c.mute?.restoreAll() } finally { recovery.endRun(key) }

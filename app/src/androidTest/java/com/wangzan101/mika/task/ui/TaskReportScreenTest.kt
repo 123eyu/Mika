@@ -13,7 +13,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.wangzan101.mika.ChineseUi
 import com.wangzan101.mika.core.run.record.PlaybackMark
 import com.wangzan101.mika.core.run.record.RunEvent
-import com.wangzan101.mika.record.RunStore
+import com.wangzan101.mika.record.RunRecordStore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.After
@@ -36,7 +36,7 @@ class TaskReportScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dir = java.io.File(context.cacheDir, "report-test-${java.util.UUID.randomUUID()}")
         dirs += dir
-        val store = RunStore(dir, { null }, 30, System::currentTimeMillis) { it }
+        val store = RunRecordStore(dir, { null }, 30, System::currentTimeMillis) { it }
         val h = store.open("报告界面测试")
         val bitmap = Bitmap.createBitmap(180, 320, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.LTGRAY) }
         val bytes = ByteArrayOutputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out); out.toByteArray() }

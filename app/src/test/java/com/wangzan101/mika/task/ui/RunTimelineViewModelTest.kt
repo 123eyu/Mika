@@ -9,7 +9,7 @@ import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.core.learn.replay.Anchors
 import com.wangzan101.mika.core.learn.replay.Selector
 import com.wangzan101.mika.record.RunHandle
-import com.wangzan101.mika.record.RunStore
+import com.wangzan101.mika.record.RunRecordStore
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,7 +32,7 @@ class RunTimelineViewModelTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private var clock = 1_760_000_000_000L
-    private val store by lazy { RunStore(tmp.root.resolve("files"), { null }, 30, { clock }) { it } }
+    private val store by lazy { RunRecordStore(tmp.root.resolve("files"), { null }, 30, { clock }) { it } }
 
     private fun run(goal: String, block: RunHandle.() -> Unit): String {
         val h = store.open(goal)

@@ -15,7 +15,6 @@ import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.learn.knowledge.KnowledgeStore
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
 import com.wangzan101.mika.core.run.record.RunSink
-import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.MemorySwitches
 import kotlinx.coroutines.CancellationException
@@ -62,14 +61,14 @@ internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunMod
 
 internal suspend fun TaskRun.assembleRecord(a: RunAssembly): RunRecord {
     var record by a::record
-    var runStore by a::runStore
+    var runRecords by a::runRecords
     val resources = a.resources
     val traces = a.traces
     val traceTicket = a.traceTicket
     // 记录开不起来就不记,任务照跑
     val sink: RunSink = withContext(Dispatchers.IO) {
         runCatching {
-            val runs = RunStore(service).also { runStore = it }
+            val runs = (service.application as com.wangzan101.mika.MikaApp).runRecords.also { runRecords = it }
             runs.open(goal).also { opened ->
                 record = opened
                 runState._runId.value = opened.runId

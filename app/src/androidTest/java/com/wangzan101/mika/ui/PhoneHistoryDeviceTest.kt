@@ -12,7 +12,6 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.run.record.RunEvent
 import com.wangzan101.mika.mcp.McpServerState
-import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.ui.theme.MikaTheme
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -37,7 +36,7 @@ class PhoneHistoryDeviceTest {
         val oldHistory = runtime.settings.historyEnabled.value
         val oldUsb = runtime.usb.enabled.value
         val conversation = app.conversations.newConversation()
-        val record = RunStore(app).open("history-device-fixture")
+        val record = app.runRecords.open("history-device-fixture")
         record.event(RunEvent.TaskStarted(1, "history-device-fixture", "fixture"))
         record.close()
         app.conversations.append(conversation, Turn("history-device-fixture", "Saved answer", "unverified", runId = record.runId))

@@ -17,14 +17,14 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-class RunStoreTest {
+class RunRecordStoreTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private var clock = 1_760_000_000_000L
     private fun store(
         keep: Int = 30, external: File? = null, keepDays: Int = 0, maxBytes: Long = Long.MAX_VALUE,
         encode: (ByteArray) -> ByteArray? = { png -> png + byteArrayOf(9) },
-    ) = RunStore(tmp.root.resolve("files"), { external }, keep, { clock }, keepDays, maxBytes, encode)
+    ) = RunRecordStore(tmp.root.resolve("files"), { external }, keep, { clock }, keepDays, maxBytes, encode)
 
     @Test fun exportsUsageAndCompactionFromExistingRunInRecordedOrder() {
         val id = "20250102-030405-abc123"
@@ -290,11 +290,10 @@ class RunStoreTest {
         assertEquals(1, s.list().size)
     }
 
-    /** 生产代码每次任务都新建 RunStore:并发任务开第二个实例时,字节配额不能删掉第一个实例还在写的目录。 */
-    @Test fun byteLimitAcrossStoreInstancesNeverEvictsAnOpenRun() {
-        val s1 = store(keep = 30, keepDays = 7, maxBytes = 2_000)
-        val s2 = store(keep = 30, keepDays = 7, maxBytes = 2_000)
-        val open = s1.open("并发中")
+    /** 并发任务共用进程里这一份记录:后开的运行按字节配额清理时,不能删掉前一个还在写的目录。 */
+    @Test fun byteLimitNeverEvictsAConcurrentOpenRun() {
+        val s = store(keep = 30, keepDays = 7, maxBytes = 2_000)
+        val open = s.open("并发中")
         open.media(1, ByteArray(2_500))
         val screen = tmp.root.resolve("files/runs/${open.runId}/screens/0001.jpg")
         val deadline = System.currentTimeMillis() + 5_000
@@ -302,12 +301,12 @@ class RunStoreTest {
         assertTrue(screen.isFile)
 
         clock += 1_000
-        val other = s2.open("后来者")
-        assertTrue("并发运行目录被另一个 RunStore 实例删掉了", tmp.root.resolve("files/runs/${open.runId}").isDirectory)
+        val other = s.open("后来者")
+        assertTrue("并发运行目录被后开的运行清掉了", tmp.root.resolve("files/runs/${open.runId}").isDirectory)
         assertTrue(screen.isFile)
         other.close()
         open.close()
-        assertTrue(open.runId in s2.list().map { it.id })
+        assertTrue(open.runId in s.list().map { it.id })
     }
 
     /** 正在写的运行即使落到 keep/keepDays 窗口之外,过期分支也不能把它删掉。 */
@@ -321,16 +320,15 @@ class RunStoreTest {
         open.close()
     }
 
-    /** 另一处代码新建 RunStore 清掉截图后,共享大小缓存随之失效,原实例不再按旧体积误删旧记录。 */
-    @Test fun clearScreensFromAnotherStoreInvalidatesCachedSizes() {
+    /** 清掉截图后大小缓存随之失效,之后不再按旧体积误删旧记录。 */
+    @Test fun clearScreensInvalidatesCachedSizes() {
         val s1 = store(keep = 30, keepDays = 7, maxBytes = 2_000)
-        val s2 = store(keep = 30, keepDays = 7, maxBytes = 2_000)
         val first = s1.open("旧运行").also { h -> h.media(1, ByteArray(1_500)); h.close() }.runId
         clock += 1_000
         s1.open("触发缓存").close()
         assertTrue(tmp.root.resolve("files/runs/$first").isDirectory)
 
-        s2.clearScreens()
+        s1.clearScreens()
         assertNull(s1.screen(first, 1))
 
         clock += 1_000
