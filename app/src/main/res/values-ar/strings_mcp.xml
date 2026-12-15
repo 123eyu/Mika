@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">المنفذ</string>
     <string name="mcp_port_invalid">أدخل رقمًا صحيحًا من 1024 إلى 65535.</string>
     <string name="mcp_port_apply">تطبيق</string>
-    <string name="mcp_cli_install_prompt">اتبع https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md لتوصيل هذا الكمبيوتر بـ Mika على هاتفي: ثبّت Skill إن كنت تدعم Skills، وإلا فثبّت Mika CLI إن كان بإمكانك تشغيل الأوامر، وإلا فأضف Mika كخادم MCP وفق قسم MCP. إذا كان الهاتف موصولاً بكابل فاستخدم ADB المصرّح به، وإلا فاستخدم عنوان HTTP لشبكة Wi-Fi/VPN الخاصة وملف رمز خاص. تحقّق بالأمر connect (أو بعرض أدوات MCP). لا ترسل مهام إلى الهاتف ولا تعرض الرموز في المحادثة.</string>
+    <string name="mcp_cli_install_prompt">اتبع https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md لتوصيل هذا الكمبيوتر بـ Mika على هاتفي: إن كان بإمكانك إضافة خوادم MCP فأضف Mika كخادم MCP وفق قسم MCP، وإلا فثبّت Skill إن كنت تدعم Skills، أو Mika CLI إن كان بإمكانك تشغيل الأوامر. إذا كان الهاتف موصولاً بكابل فاستخدم ADB المصرّح به، وإلا فاستخدم عنوان HTTP لشبكة Wi-Fi/VPN الخاصة وملف رمز خاص. تحقّق بعرض أدوات MCP (أو بالأمر connect). بعد ذلك، حين أطلب من Mika شيئاً، مرّر كلماتي كما هي عبر mika_send وأرِني ردود Mika كما هي. لا ترسل أي شيء إلى Mika أثناء الاتصال ولا تعرض الرموز في المحادثة.</string>
     <string name="progress_calling_mcp">جارٍ استدعاء %1$s عبر MCP…</string>
     <string name="progress_called_mcp">تم استدعاء %1$s عبر MCP</string>
-    <string name="mcp_task_log_title">المهام الواردة من الكمبيوتر</string>
-    <string name="mcp_task_log_empty">لم يبدأ أي كمبيوتر مهمة بعد</string>
-    <string name="mcp_task_log_foot">يُحتفظ بآخر %1$d فقط. السجل لا يمنع أي مهمة.</string>
-    <string name="mcp_task_log_clear">مسح السجل</string>
-    <string name="mcp_task_log_clear_confirm">حذف سجل المهام عن بُعد بالكامل من هذا الهاتف؟ لن تتأثر سجلات التشغيل.</string>
-    <string name="mcp_task_log_open_run">عرض التشغيل</string>
-    <string name="mcp_task_log_close">إغلاق</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">عن بُعد</string>
     <string name="mcp_intro">يمكن لأدوات الذكاء الاصطناعي على الكمبيوتر (مثل Claude Code أو Codex) إسناد المهام إلى Mika على هذا الهاتف ومتابعة التقدّم واستلام النتيجة.</string>
     <string name="mcp_never_connected">لم يتصل أي كمبيوتر بعد</string>
     <string name="mcp_connected">الكمبيوتر متصل</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">أجهزة الكمبيوتر على شبكة Wi-Fi نفسها أو VPN الخاصة نفسها، مع رمز</string>
     <string name="mcp_wifi_foot">اتصال Wi-Fi غير مشفّر. فعّله فقط على شبكات تثق بها، مثل شبكة المنزل أو نقطة الاتصال الخاصة بك.</string>
     <string name="mcp_relay_row">الاتصال عن بُعد</string>
-    <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_nearby_group">بالقرب منك</string>
     <string name="mcp_far_group">بعيدًا</string>
     <string name="mcp_remote_sub">عندما لا يكون الكمبيوتر قريبًا، أو لـ claude.ai وChatGPT وToday</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">جاهز</string>
     <string name="mcp_remote_problem">يحتاج إلى انتباه</string>
     <string name="mcp_cli_remote_hint">الاتصال عن بُعد مفعّل: عندما لا يكون الكمبيوتر قرب الهاتف استخدم %1$s (لـ MCP: %1$s/mcp)؛ سأعطيك رمز الوصول بشكل منفصل، فاحفظه في ملف رمز خاص.</string>
+    <string name="external_nothing_to_send">لا يوجد ما يُرسل إلى Mika.</string>
+    <string name="external_no_model">لم يُضبط نموذج لـ Mika بعد. افتح Mika على الهاتف واختر نموذجًا من الإعدادات.</string>
+    <string name="external_conversation_gone">حُذفت هذه المحادثة على الهاتف.</string>
+    <string name="external_conversation_replaced">حُذفت المحادثة السابقة على الهاتف، لذا هذه محادثة جديدة.</string>
+    <string name="external_file_gone">لم يعد هذا الملف على الهاتف.</string>
+    <string name="external_no_files">لا يستطيع هذا الهاتف استقبال الملفات.</string>
+    <string name="mcp_external_title">محادثات من ذكاء اصطناعي آخر</string>
+    <string name="mcp_external_count">%1$d</string>
+    <string name="mcp_external_empty">لم يتحدث أي ذكاء اصطناعي آخر مع Mika بعد. انقر «نسخ لأداة الذكاء الاصطناعي على الكمبيوتر» في الأعلى لتوصيله.</string>
+    <string name="mcp_external_foot">المحادثات التي تحدّث فيها ذكاء اصطناعي آخر مع Mika. إنها نفس المحادثات في الشريط الجانبي؛ حذف إحداها يزيلها من المكانين.</string>
 </resources>

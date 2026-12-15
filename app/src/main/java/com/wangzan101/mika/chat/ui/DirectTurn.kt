@@ -45,13 +45,8 @@ internal fun LazyListScope.directTurnHead(
                         if (attempt < ORIGIN_READS - 1) kotlinx.coroutines.delay(ORIGIN_RETRY_MS)
                     }
                 }
-                sourceLabel(origin)?.let { label ->
-                    Text(
-                        stringResource(label), Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
-                        style = MikaType.Micro, color = MikaTheme.colors.ink3, textAlign = TextAlign.End,
-                    )
-                }
-                UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index)
+                UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index,
+                    source = sourceLabel(origin)?.let { stringResource(it) })
             }
         }
     }
@@ -78,7 +73,7 @@ private const val NEED_TITLE_CHARS = 14
 /** 这一轮画不画卡片那一行:在办的都画;办完的只有真跑过、有运行记录可看的才收成一行(通知那一轮之类没有)。 */
 internal fun directCardShown(ex: Exchange): Boolean = ex.status.isActive() || ex.recordedRun != null
 
-/** 运行记录里记下的发起方(`RunOrigin` 小写名)对应气泡上方那行来源;手机上发起的(胶囊、浏览器、在这页打字)不写。 */
+/** 运行记录里记下的发起方(`RunOrigin` 小写名)对应气泡里那行来源小字;手机上发起的(胶囊、浏览器、在这页打字)不写。 */
 internal fun sourceLabel(origin: String?): Int? = when (origin) {
     RunOrigin.Mcp.name.lowercase() -> R.string.chat_source_mcp
     RunOrigin.Channel.name.lowercase() -> R.string.chat_source_channel

@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">ポート</string>
     <string name="mcp_port_invalid">1024～65535 の整数を入力してください。</string>
     <string name="mcp_port_apply">適用</string>
-    <string name="mcp_cli_install_prompt">https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md に従って、このパソコンを私のスマホの Mika に接続してください。Skill に対応していれば Skill を、対応していなくてもコマンドを実行できれば Mika CLI を入れ、どちらも無理なら MCP の節に従って Mika を MCP サーバーとして追加してください。スマホがケーブルでつながっていれば許可済みの ADB を、つながっていなければ Wi-Fi/プライベート VPN の HTTP アドレスと非公開のトークンファイルを使ってください。接続後は connect（または MCP ツールの一覧）で確認してください。スマホの作業は送らず、トークンを会話に貼らないでください。</string>
+    <string name="mcp_cli_install_prompt">https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md に従って、このパソコンを私のスマホの Mika に接続してください。MCP サーバーを追加できるなら、MCP の節に従って Mika を MCP サーバーとして追加し、できなければ Skill に対応していれば Skill を、コマンドを実行できれば Mika CLI を入れてください。スマホがケーブルでつながっていれば許可済みの ADB を、つながっていなければ Wi-Fi/プライベート VPN の HTTP アドレスと非公開のトークンファイルを使ってください。MCP ツールの一覧表示（または connect）で確認してください。その後、私が Mika に何かを頼んだら、私の言葉をそのまま mika_send で渡し、Mika の返答をそのまま見せてください。接続中は Mika に何も送らず、トークンを会話に貼らないでください。</string>
     <string name="progress_calling_mcp">MCP で %1$s を呼び出し中…</string>
     <string name="progress_called_mcp">MCP で %1$s を呼び出しました</string>
-    <string name="mcp_task_log_title">パソコンからの作業</string>
-    <string name="mcp_task_log_empty">パソコンから開始されたタスクはまだありません</string>
-    <string name="mcp_task_log_foot">最新の %1$d 件のみ保持します。記録がタスクを止めることはありません。</string>
-    <string name="mcp_task_log_clear">記録を消去</string>
-    <string name="mcp_task_log_clear_confirm">この端末のリモートタスク記録をすべて削除しますか？実行記録自体は影響を受けません。</string>
-    <string name="mcp_task_log_open_run">実行内容を見る</string>
-    <string name="mcp_task_log_close">閉じる</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">リモート</string>
     <string name="mcp_intro">パソコンの AI ツール（Claude Code や Codex など）から、このスマホの Mika に作業を任せて、進み具合や結果を受け取れます。</string>
     <string name="mcp_never_connected">まだパソコンと接続していません</string>
     <string name="mcp_connected">パソコンと接続済み</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">同じ Wi-Fi やプライベート VPN のパソコン（トークンが必要）</string>
     <string name="mcp_wifi_foot">Wi-Fi 接続は暗号化されません。自宅や自分のテザリングなど、信頼できるネットワークでだけオンにしてください。</string>
     <string name="mcp_relay_row">リモート接続</string>
-    <string name="mcp_task_log_count">%1$d 件</string>
     <string name="mcp_nearby_group">手元で</string>
     <string name="mcp_far_group">離れた場所から</string>
     <string name="mcp_remote_sub">パソコンが手元にないとき、または claude.ai、ChatGPT、Today から</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">準備完了</string>
     <string name="mcp_remote_problem">対応が必要</string>
     <string name="mcp_cli_remote_hint">リモート接続がオンです。パソコンがスマホの近くにないときは %1$s（MCP は %1$s/mcp）を使ってください。アクセストークンは別に渡すので、非公開のトークンファイルに保存してください。</string>
+    <string name="external_nothing_to_send">Mika に渡す内容がありません。</string>
+    <string name="external_no_model">Mika にまだモデルが設定されていません。スマホで Mika を開いて設定してください。</string>
+    <string name="external_conversation_gone">この会話はスマホで削除されました。</string>
+    <string name="external_conversation_replaced">前の会話はスマホで削除されたため、新しい会話を始めました。</string>
+    <string name="external_file_gone">そのファイルはもうスマホにありません。</string>
+    <string name="external_no_files">このスマホはファイルを受け取れません。</string>
+    <string name="mcp_external_title">ほかの AI との会話</string>
+    <string name="mcp_external_count">%1$d 件</string>
+    <string name="mcp_external_empty">ほかの AI はまだ Mika と話していません。上の「パソコンの AI 用にコピー」から接続してください。</string>
+    <string name="mcp_external_foot">ほかの AI が Mika と話した会話です。サイドバーと同じ会話で、削除すると両方から消えます。</string>
 </resources>

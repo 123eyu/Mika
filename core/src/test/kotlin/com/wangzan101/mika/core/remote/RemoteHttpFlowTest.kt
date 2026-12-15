@@ -1,6 +1,5 @@
 package com.wangzan101.mika.core.remote
 
-import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.calls.PhoneCallPort
 import com.wangzan101.mika.core.calls.PhoneCallTask
 import com.wangzan101.mika.core.device.CredentialKind
@@ -26,8 +25,8 @@ import org.junit.rules.TemporaryFolder
 import java.net.InetAddress
 import java.util.Base64
 
-/** MCP 与 HTTP(CLI)两个入口能力对等:同一份服务方法和手机工具,同样的字段名。 */
-class RemoteParityTest {
+/** HTTP 接口(CLI 用)走一遍:手机工具、上传附件、取结果文件、分块导出(每块都在网关的单条消息上限以内)。 */
+class RemoteHttpFlowTest {
     @get:Rule val temp = TemporaryFolder()
     private val writes = mutableListOf<String>()
     private val calls = object : PhoneCallPort {
@@ -81,7 +80,7 @@ class RemoteParityTest {
             RunExportLookup.Found(RunExportRecord(id, "mcp-c", null, null, events)) else RunExportLookup.Missing
     }
     private val endpoints by lazy { RemoteEndpoints(tasks, "test", device = DeviceAccess(device, store), calls = calls,
-        records = records, protocol = McpEndpoint) }
+        records = records) }
 
     private fun http(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {
         val r = endpoints.handle(HttpRequest(method, "/api/v1$path", mapOf("content-type" to "application/json"),
@@ -89,48 +88,49 @@ class RemoteParityTest {
         return r.status to Json.parseToJsonElement(r.body.decodeToString()).jsonObject
     }
 
-    private fun mcp(name: String, args: String = "{}"): JsonObject {
-        val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$name","arguments":$args}}"""
-        val r = endpoints.handle(HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json", "accept" to "application/json, text/event-stream"),
-            body.toByteArray(), InetAddress.getLoopbackAddress()))
-        val result = Json.parseToJsonElement(r.body.decodeToString()).jsonObject.getValue("result").jsonObject
-        val text = result.getValue("content").jsonArray[0].jsonObject.getValue("text").jsonPrimitive.content
-        return if (result["isError"]?.jsonPrimitive?.content == "true") buildJsonObject { put("error", text) }
-            else Json.parseToJsonElement(text).jsonObject
+    private fun start(goal: String, attachments: List<String> = emptyList()): String {
+        val ids = attachments.joinToString(",") { "\"$it\"" }
+        val (code, task) = http("POST", "/tasks", """{"goal":"$goal","attachments":[$ids]}""")
+        assertEquals(201, code)
+        return task.getValue("task_id").jsonPrimitive.content
     }
 
-    @Test fun httpReachesTheSamePhoneToolsAsMcp() {
+    @Test fun httpReachesThePhoneTools() {
         val caps = http("GET", "").second.getValue("capabilities").jsonArray.map { it.jsonPrimitive.content }
         assertTrue(caps.containsAll(listOf("device_control", "calls")))
         assertEquals(200, http("POST", "/device/wake", "{}").first)
-        assertEquals(mcp("mika_call_state"), http("GET", "/calls").second)
+        assertEquals("idle", http("GET", "/calls").second.getValue("phase").jsonPrimitive.content)
         assertEquals(200, http("POST", "/calls/dial", """{"number":"10086"}""").first)
         assertEquals(listOf("wake", "dial:10086"), writes)
-        // 参数校验是同一份:未知字段两边都拒
-        assertEquals(400, http("POST", "/device/wake", """{"pin":"1234"}""").first)
-        assertTrue(mcp("mika_wake_device", """{"pin":"1234"}""").containsKey("error"))
+        // 参数校验和手机工具同一份:未知字段拒绝,不碰手机
+        val (code, error) = http("POST", "/device/wake", """{"pin":"1234"}""")
+        assertEquals(400, code)
+        assertEquals("invalid_argument", error.getValue("error").jsonObject.getValue("code").jsonPrimitive.content)
+        assertEquals(listOf("wake", "dial:10086"), writes)
     }
 
-    @Test fun mcpUploadsAttachesDownloadsAndExportsLikeTheHttpApi() {
-        val id = mcp("mika_upload_file", """{"name":"a.txt","size":2}""").getValue("upload_id").jsonPrimitive.content
+    @Test fun uploadsAttachAndResultFilesDownloadInChunks() {
+        val (created, upload) = http("POST", "/uploads", """{"name":"a.txt","size":2}""")
+        assertEquals(201, created)
+        val id = upload.getValue("upload_id").jsonPrimitive.content
         val data = Base64.getEncoder().encodeToString(byteArrayOf(1, 2))
-        assertEquals("2", mcp("mika_upload_file", """{"upload_id":"$id","offset":0,"data":"$data"}""").getValue("next_offset").jsonPrimitive.content)
-        val task = mcp("mika_run_task", """{"goal":"use it","attachments":["$id"]}""").getValue("task_id").jsonPrimitive.content
+        assertEquals("2", http("POST", "/uploads/$id", """{"offset":0,"data":"$data"}""").second.getValue("next_offset").jsonPrimitive.content)
+        val task = start("use it", listOf(id))
         assertEquals(listOf(listOf(id)), attached)
 
         fake.tasks[task] = fake.tasks.getValue(task).copy(files = listOf(TaskFile("out", "out.txt", 5)))
-        val viaMcp = mcp("mika_download_file", """{"task_id":"$task","file_id":"out","offset":1}""")
-        val viaHttp = endpoints.handle(HttpRequest("GET", "/api/v1/tasks/$task/files/out", emptyMap(), byteArrayOf(),
+        val chunk = endpoints.handle(HttpRequest("GET", "/api/v1/tasks/$task/files/out", emptyMap(), byteArrayOf(),
             InetAddress.getLoopbackAddress(), query = "offset=1")).body.decodeToString().let { Json.parseToJsonElement(it).jsonObject }
-        assertEquals(viaHttp, viaMcp)
-        assertEquals("ello", String(Base64.getDecoder().decode(viaMcp.getValue("data").jsonPrimitive.content)))
+        assertEquals("ello", String(Base64.getDecoder().decode(chunk.getValue("data").jsonPrimitive.content)))
+        assertEquals("5", chunk.getValue("size").jsonPrimitive.content)
 
-        assertEquals(task, mcp("mika_export_task", """{"task_id":"$task"}""").getValue("task_id").jsonPrimitive.content)
-        assertEquals(http("GET", "/tasks/$task/export").second, mcp("mika_export_task", """{"task_id":"$task"}"""))
+        val (code, export) = http("GET", "/tasks/$task/export")
+        assertEquals(200, code)
+        assertEquals(task, export.getValue("task_id").jsonPrimitive.content)
     }
 
-    @Test fun largeExportsArriveInChunksUnderTheRelayLimitOverBothEntries() {
-        val task = mcp("mika_run_task", """{"goal":"big"}""").getValue("task_id").jsonPrimitive.content
+    @Test fun largeExportsArriveInChunksUnderTheRelayLimit() {
+        val task = start("big")
         events = List(300) { com.wangzan101.mika.core.run.record.RunEvent.Observed(it.toLong(), it, "屏幕".repeat(2000)) }
         val whole = http("GET", "/tasks/$task/export").second.toString().toByteArray()
         assertTrue(whole.size > 2 * RemoteTaskService.EXPORT_CHUNK_BYTES)
@@ -143,7 +143,6 @@ class RemoteParityTest {
                 InetAddress.getLoopbackAddress(), query = "offset=$offset")).body
             assertTrue(raw.size < RelayLimit)
             val chunk = Json.parseToJsonElement(raw.decodeToString()).jsonObject
-            assertEquals(chunk, mcp("mika_export_task", """{"task_id":"$task","offset":$offset}"""))
             joined.write(Base64.getDecoder().decode(chunk.getValue("data").jsonPrimitive.content))
             offset = chunk.getValue("next_offset").jsonPrimitive.content.toLongOrNull()
             chunks++

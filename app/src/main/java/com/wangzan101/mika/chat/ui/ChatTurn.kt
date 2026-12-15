@@ -110,10 +110,12 @@ internal fun LazyListScope.exchange(
     onTaskDetail: (String) -> Unit = {},
     /** 没经前台直接开跑的这一轮,任务卡片上的名字(见 [directTitle])。 */
     taskTitle: String = "",
+    /** 用户的话要在气泡里写「经 …」时那个 AI 的名字(见 [viaShown]);不写为 null。 */
+    via: String? = null,
 ) {
     // 前台的一轮:用户的话、前台回的话、派出的每件事一张卡片
     if (ex.deskReply != null) {
-        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail)
+        deskExchange(index, ex, conversationId, reduceMotion, highlightKey, gapAbove, vm, deskCards, onTaskDetail, via)
         return
     }
     // 没经前台直接开跑的一轮:和前台的事同一种样子(气泡、任务卡片、回话)
@@ -175,6 +177,8 @@ internal fun UserBubble(
     edited: Boolean = false,
     editHistory: List<String> = emptyList(),
     turnIndex: Int = -1,
+    /** 气泡里文字末尾那行来源小字(「经 Claude」「电脑交来」…);在这页打的为 null。 */
+    source: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -251,8 +255,8 @@ internal fun UserBubble(
                     MessageArea(
                         key, QuoteMessage.From.You, words, "selectable-user",
                         Modifier.widthIn(max = max).background(bubble, MikaShapes.UserBubble),
-                        lifted = { LiftedMessage(MikaShapes.UserBubble, bubble) { UserBubbleText(words) } },
-                    ) { UserBubbleText(words) }
+                        lifted = { LiftedMessage(MikaShapes.UserBubble, bubble) { UserBubbleText(words, source) } },
+                    ) { UserBubbleText(words, source) }
                 }
             }
             note?.let { Text(it, Modifier.padding(top = 3.dp, end = 4.dp), style = MikaType.Hint, color = MikaTheme.colors.ink3) }
@@ -278,8 +282,40 @@ internal fun UserBubble(
 }
 
 @Composable
-private fun UserBubbleText(words: String) {
-    Text(words, Modifier.padding(horizontal = 13.dp, vertical = 9.dp), style = BubbleText, color = MikaTheme.colors.ink)
+private fun UserBubbleText(words: String, source: String? = null) {
+    val padding = Modifier.padding(horizontal = 13.dp, vertical = 9.dp)
+    if (source == null) {
+        Text(words, padding, style = BubbleText, color = MikaTheme.colors.ink)
+        return
+    }
+    // 来源贴在文字最后一行的右下角(像聊天软件里的时间):放得下就和最后一行同一行、底线对齐,放不下另起一行靠右
+    val lastLine = remember { IntArray(1) }
+    androidx.compose.ui.layout.Layout(
+        content = {
+            Text(words, style = BubbleText, color = MikaTheme.colors.ink, onTextLayout = { r ->
+                lastLine[0] = if (r.lineCount == 0) 0 else kotlin.math.ceil(r.getLineRight(r.lineCount - 1)).toInt()
+            })
+            Text(source, style = MikaType.Micro, color = MikaTheme.colors.ink3, maxLines = 1)
+        },
+        modifier = padding,
+    ) { measurables, constraints ->
+        val text = measurables[0].measure(constraints.copy(minWidth = 0))
+        val tag = measurables[1].measure(androidx.compose.ui.unit.Constraints())
+        val gap = 8.dp.roundToPx()
+        val tail = lastLine[0] + gap + tag.width
+        val inline = !constraints.hasBoundedWidth || tail <= constraints.maxWidth
+        val width = maxOf(text.width, if (inline) tail else tag.width).coerceAtMost(if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE)
+        val textBase = text[androidx.compose.ui.layout.LastBaseline]
+        val tagBase = tag[androidx.compose.ui.layout.FirstBaseline]
+        val tagY = if (inline && textBase != androidx.compose.ui.layout.AlignmentLine.Unspecified && tagBase != androidx.compose.ui.layout.AlignmentLine.Unspecified) {
+            textBase - tagBase
+        } else if (inline) text.height - tag.height else text.height + 2.dp.roundToPx()
+        val height = maxOf(text.height, tagY + tag.height)
+        layout(width, height) {
+            text.placeRelative(0, 0)
+            tag.placeRelative(width - tag.width, tagY)
+        }
+    }
 }
 
 /** 长按抬起的那条消息:[color] 底、带阴影;太长时(最高半屏)只露开头,下面裁掉。 */
@@ -353,6 +389,17 @@ internal val TurnGap = 12.dp
 internal fun turnGapAbove(exchanges: List<Exchange>, i: Int): androidx.compose.ui.unit.Dp {
     val ex = exchanges.getOrNull(i) ?: return 0.dp
     return if (i > 0 && ex.deskReply != null && ex.goal.isEmpty()) TurnGap - ReplyGap else 0.dp
+}
+
+/**
+ * 第 [i] 轮用户的话要在气泡里写「经 …」时那个 AI 的名字:只在来源换了的那一句写——
+ * 同一个 AI 连着说只写第一句,中间在 Mika 里打过一句(没有来源)之后它再说时再写。
+ */
+internal fun viaShown(exchanges: List<Exchange>, i: Int): String? {
+    val ex = exchanges.getOrNull(i) ?: return null
+    val via = ex.via?.takeIf { it.isNotBlank() && ex.goal.isNotEmpty() } ?: return null
+    val before = (i - 1 downTo 0).asSequence().map { exchanges[it] }.firstOrNull { it.goal.isNotEmpty() }
+    return via.takeIf { before?.via != it }
 }
 
 /** 转圈:淡色圆环,顶上一段实色。[spinning] 为假(关了动画、停下来等你)时停在原处。 */

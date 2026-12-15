@@ -26,7 +26,7 @@ class RemoteAccess(
     private val protocol: ProtocolEndpoint? = null,
 ) {
     sealed interface Verdict {
-        data class Pass(val owner: String) : Verdict
+        data class Pass(val owner: String, val client: RemoteOAuth.ClientRef? = null) : Verdict
         data class Reject(val status: Int, val message: String, val headers: Map<String, String> = emptyMap()) : Verdict
     }
 
@@ -50,7 +50,8 @@ class RemoteAccess(
         // 两个都比,不因对上了第一个就少比一次。
         val networkMatch = given != null && matches(given, token())
         val usbMatch = given != null && matches(given, loopback)
-        val oauthMatch = given != null && !networkMatch && !usbMatch && oauth?.accepts(given) == true
+        val client = if (given != null && !networkMatch && !usbMatch) oauth?.clientFor(given) else null
+        val oauthMatch = client != null
         if (given == null || !(networkMatch || usbMatch || oauthMatch)) {
             fail(who, now)
             return Verdict.Reject(401, "Missing or wrong access token", mapOf("WWW-Authenticate" to (oauth?.challenge() ?: "Bearer")))
@@ -58,7 +59,7 @@ class RemoteAccess(
         synchronized(failures) { failures.remove(who) }
 
         // 归属认令牌位,不认令牌值:换令牌后旧任务仍归这个令牌位([RemoteOwnership])。
-        return Verdict.Pass(if (networkMatch || oauthMatch) RemoteOwnership.NETWORK else RemoteOwnership.USB)
+        return Verdict.Pass(if (networkMatch || oauthMatch) RemoteOwnership.NETWORK else RemoteOwnership.USB, client)
     }
 
     /** 本地监听与远程转发共用鉴权和协议错误;只有通过后才进入任务层。 */
@@ -66,7 +67,7 @@ class RemoteAccess(
         is Verdict.Reject -> if (protocol != null && req.path == protocol.path)
             protocol.rejected(verdict.status, verdict.message, verdict.headers)
         else RemoteTaskApi.error(verdict.status, "access_denied", verdict.message, verdict.headers)
-        is Verdict.Pass -> next(req.ownedBy(verdict.owner))
+        is Verdict.Pass -> next(req.ownedBy(verdict.owner, verdict.client))
     }
 
     private fun presented(req: HttpRequest) = req.header("authorization")?.let { h ->

@@ -457,6 +457,7 @@ fun ChatScreen(
                         deskCards = desk.at(i),
                         onTaskDetail = openDeskTask,
                         taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
+                        via = viaShown(ui.exchanges, i),
                     )
                     // 「去设置」挂在发现手机没就绪的那一轮后面;配不上具体轮次时(下面)照旧挂在最后
                     if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }

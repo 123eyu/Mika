@@ -136,7 +136,7 @@ class VoiceCallPageTest {
         private var count = 0
         val cancelled = mutableListOf<String>()
         @Synchronized
-        override fun dispatch(words: String, note: String, parentConversation: String): DispatchOutcome =
+        override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome =
             DispatchOutcome.Started("t${++count}")
         override fun state(taskId: String): StateFlow<TaskState>? = flows[taskId]
         override fun queuePosition(taskId: String): Int? = null

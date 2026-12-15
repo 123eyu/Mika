@@ -41,7 +41,7 @@ class ComputerAccessScreenTest {
     private val portChanges = mutableListOf<Int>()
     private val copied = mutableListOf<String>()
 
-    private var logOpened = 0
+    private var conversationsOpened = 0
     private var docsOpened = 0
 
     private fun page(initial: ComputerAccessUi = example) {
@@ -51,7 +51,7 @@ class ComputerAccessScreenTest {
                 ComputerAccessPage(state.value, {}, usbChanges::add, networkChanges::add, portChanges::add, copied::add, {},
                     onOpenDocs = { docsOpened++ },
                     relayGuide = { Text("Remote guide") },
-                    onOpenLog = { logOpened++ })
+                    onOpenConversations = { conversationsOpened++ })
             }
         }
     }
@@ -63,9 +63,10 @@ class ComputerAccessScreenTest {
         compose.onNodeWithText("还没连过电脑").assertIsDisplayed()
         compose.onNodeWithText("Claude Code", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("computer-copy-ai").performScrollTo().performClick()
-        // 一段指引同时讲 Skill、CLI 和 MCP,由电脑上的 AI 自己选
+        // 一段指引:能加 MCP 就用 MCP(用 mika_send 交原话),不能再用 Skill / CLI
         assertTrue(copied.single().contains("agent-quickstart"))
         assertTrue(copied.single().contains("MCP"))
+        assertTrue(copied.single().contains("mika_send"))
         assertFalse(copied.single().contains(example.token!!))
         // 按距离分:在手边两个开关,在远处一行远程连接;查看历史、解锁都不在这页
         compose.onNodeWithText("在手边").performScrollTo().assertIsDisplayed()
@@ -75,8 +76,9 @@ class ComputerAccessScreenTest {
         compose.onNodeWithText("查看历史记录").assertDoesNotExist()
         compose.onNodeWithText("允许远程亮屏与解锁").assertDoesNotExist()
         compose.onAllNodesWithText("高级设置").assertCountEquals(0)
-        // 没开过任务,就没有「电脑交来的任务」入口
-        compose.onNodeWithTag("remote-task-log-open").assertDoesNotExist()
+        // 「别的 AI 的对话」没有时也列着,行尾不写数
+        compose.onNodeWithTag("external-conversations-open").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("0 段").assertDoesNotExist()
         assertTrue(networkChanges.isEmpty()); assertTrue(usbChanges.isEmpty())
     }
 
@@ -108,15 +110,15 @@ class ComputerAccessScreenTest {
         assertTrue(networkChanges.isEmpty()); assertTrue(usbChanges.isEmpty())
     }
 
-    @Test fun connectedShowsTimeTaskLogEntryAndCompactConnectRows() {
-        page(example.copy(activity = RemoteActivity(1, 1_700_000_000_000), logCount = 12))
+    @Test fun connectedShowsTimeConversationsEntryAndCompactConnectRows() {
+        page(example.copy(activity = RemoteActivity(1, 1_700_000_000_000), conversations = 12))
         compose.onNodeWithText("已连上电脑").assertIsDisplayed()
         compose.onNodeWithText("上次请求", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Claude Code", substring = true).assertDoesNotExist()
         compose.onNodeWithText("再连一台电脑").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("12 条").assertIsDisplayed()
-        compose.onNodeWithTag("remote-task-log-open").performClick()
-        assertEquals(1, logOpened)
+        compose.onNodeWithText("12 段").assertIsDisplayed()
+        compose.onNodeWithTag("external-conversations-open").performClick()
+        assertEquals(1, conversationsOpened)
         compose.onNodeWithTag("computer-copy-ai").performScrollTo().performClick()
         assertTrue(copied.single().contains("agent-quickstart"))
     }
@@ -154,7 +156,7 @@ class ComputerAccessScreenTest {
     }
 
     @Test fun remoteConnectionWaitsForActualRequestAndShowsRevocation() {
-        page(example.copy(networkEnabled = false, server = McpServerState.Off, relayEnabled = true, relayState = RelayState.Online, logCount = 3))
+        page(example.copy(networkEnabled = false, server = McpServerState.Off, relayEnabled = true, relayState = RelayState.Online, conversations = 3))
         compose.onNodeWithText("等待电脑连接").assertIsDisplayed()
         compose.runOnIdle { state.value = state.value.copy(activity = RemoteActivity(1, 1_700_000_000_000)) }
         compose.onNodeWithText("已连上电脑").assertIsDisplayed()

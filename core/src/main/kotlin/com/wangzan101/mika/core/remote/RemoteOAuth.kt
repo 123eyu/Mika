@@ -84,16 +84,22 @@ class RemoteOAuth(
     fun challenge(): String = issuer()?.let { "Bearer resource_metadata=\"$it$RESOURCE_METADATA\"" } ?: "Bearer"
 
     /** 访问令牌有效就记一下用过的时间。 */
-    @Synchronized fun accepts(token: String): Boolean {
-        if (issuer() == null) return false
+    fun accepts(token: String): Boolean = clientFor(token) != null
+
+    /** 访问令牌有效时是哪个授权过的客户端(并记一下用过的时间);无效为 null。 */
+    @Synchronized fun clientFor(token: String): ClientRef? {
+        if (issuer() == null) return null
         val now = clock()
         val h = hash(token)
-        val c = clientMap.values.firstOrNull { it.accessHash != null && RemoteAccess.same(it.accessHash, h) && it.accessExpires > now } ?: return false
+        val c = clientMap.values.firstOrNull { it.accessHash != null && RemoteAccess.same(it.accessHash, h) && it.accessExpires > now } ?: return null
         clientMap[c.id] = c.copy(lastUsedAt = now)
         // 用过的时间十分钟写一次盘,不让每个请求都写
         if (now - (lastSavedUse[c.id] ?: 0) > 10 * 60_000L) { lastSavedUse[c.id] = now; persist() } else publish()
-        return true
+        return ClientRef(c.id, c.name)
     }
+
+    /** 一个授权过的客户端:[id] 认它是谁(接它最近的对话),[name] 是它登记时报的名字(如 Claude)。 */
+    data class ClientRef(val id: String, val name: String)
 
     /** 授权路径就处理并返回响应;不是授权路径返回 null,交给后面的鉴权。 */
     fun handle(req: HttpRequest): HttpResponse? {

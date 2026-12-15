@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">Masukkan angka bulat dari 1024 sampai 65535.</string>
     <string name="mcp_port_apply">Terapkan</string>
-    <string name="mcp_cli_install_prompt">Ikuti https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md untuk menghubungkan komputer ini ke Mika di ponsel saya: pasang Skill jika kamu mendukung Skill; jika tidak tetapi bisa menjalankan perintah, pasang Mika CLI; jika keduanya tidak bisa, tambahkan Mika sebagai server MCP sesuai bagian MCP. Jika ponsel tersambung kabel, gunakan ADB yang diizinkan; jika tidak, gunakan alamat HTTP Wi-Fi/VPN pribadi dan file token pribadi. Verifikasi dengan connect (atau dengan menampilkan alat MCP). Jangan kirim tugas ke ponsel dan jangan tampilkan token di percakapan.</string>
+    <string name="mcp_cli_install_prompt">Ikuti https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md untuk menghubungkan komputer ini ke Mika di ponsel saya: jika kamu bisa menambahkan server MCP, tambahkan Mika sebagai server MCP sesuai bagian MCP; jika tidak, pasang Skill jika kamu mendukung Skill, atau Mika CLI jika bisa menjalankan perintah. Jika ponsel tersambung kabel, gunakan ADB yang diizinkan; jika tidak, gunakan alamat HTTP Wi-Fi/VPN pribadi dan file token pribadi. Verifikasi dengan menampilkan alat MCP (atau dengan connect). Setelah itu, saat saya meminta sesuatu kepada Mika, teruskan kata-kata saya apa adanya dengan mika_send dan tampilkan balasan Mika apa adanya. Jangan kirim apa pun ke Mika saat menghubungkan dan jangan tampilkan token di percakapan.</string>
     <string name="progress_calling_mcp">Memanggil %1$s via MCP…</string>
     <string name="progress_called_mcp">%1$s telah dipanggil via MCP</string>
-    <string name="mcp_task_log_title">Tugas dari komputer</string>
-    <string name="mcp_task_log_empty">Belum ada komputer yang memulai tugas</string>
-    <string name="mcp_task_log_foot">Hanya %1$d terbaru yang disimpan. Log tidak pernah memblokir tugas.</string>
-    <string name="mcp_task_log_clear">Hapus log</string>
-    <string name="mcp_task_log_clear_confirm">Hapus seluruh log tugas jarak jauh di ponsel ini? Catatan proses tidak terpengaruh.</string>
-    <string name="mcp_task_log_open_run">Lihat proses</string>
-    <string name="mcp_task_log_close">Tutup</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Jarak jauh</string>
     <string name="mcp_intro">Alat AI di komputer (seperti Claude Code atau Codex) bisa memberi tugas ke Mika di ponsel ini, memantau prosesnya, dan menerima hasilnya.</string>
     <string name="mcp_never_connected">Belum ada komputer yang terhubung</string>
     <string name="mcp_connected">Komputer terhubung</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">Komputer di Wi-Fi atau VPN pribadi yang sama, dengan token</string>
     <string name="mcp_wifi_foot">Koneksi Wi-Fi tidak dienkripsi. Aktifkan hanya di jaringan tepercaya, seperti di rumah atau hotspot sendiri.</string>
     <string name="mcp_relay_row">Koneksi jarak jauh</string>
-    <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_nearby_group">Di dekat</string>
     <string name="mcp_far_group">Dari jauh</string>
     <string name="mcp_remote_sub">Saat komputer tidak di dekat, atau untuk claude.ai, ChatGPT, dan Today</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">Siap</string>
     <string name="mcp_remote_problem">Perlu ditangani</string>
     <string name="mcp_cli_remote_hint">Koneksi jarak jauh aktif: saat komputer tidak di dekat ponsel, pakai %1$s (MCP: %1$s/mcp); token akses akan saya berikan terpisah, simpan sebagai file token pribadi.</string>
+    <string name="external_nothing_to_send">Tidak ada yang dikirim ke Mika.</string>
+    <string name="external_no_model">Mika belum punya model. Buka Mika di ponsel dan pilih model di Setelan.</string>
+    <string name="external_conversation_gone">Percakapan ini sudah dihapus di ponsel.</string>
+    <string name="external_conversation_replaced">Percakapan sebelumnya sudah dihapus di ponsel, jadi ini percakapan baru.</string>
+    <string name="external_file_gone">File itu sudah tidak ada di ponsel.</string>
+    <string name="external_no_files">Ponsel ini tidak bisa menerima file.</string>
+    <string name="mcp_external_title">Percakapan dari AI lain</string>
+    <string name="mcp_external_count">%1$d</string>
+    <string name="mcp_external_empty">Belum ada AI lain yang berbicara dengan Mika. Ketuk “Salin untuk AI di komputer” di atas untuk menghubungkannya.</string>
+    <string name="mcp_external_foot">Percakapan tempat AI lain berbicara dengan Mika. Sama dengan yang ada di bilah samping; menghapus satu akan menghapusnya dari keduanya.</string>
 </resources>

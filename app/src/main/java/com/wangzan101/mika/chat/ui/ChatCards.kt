@@ -308,7 +308,7 @@ internal fun TextLink(text: String, onClick: () -> Unit) {
     Text(text, Modifier.clip(MikaShapes.Pill).clickable(onClick = onClick).padding(4.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3)
 }
 
-/** 导出到「下载/Mika」的文件:小卡片,名字、大小和存放处;点了能看的在 App 里打开([FileViewer]),其余交给系统里能打开它的 App。 */
+/** 任务交给用户的文件:小卡片,名字、大小,存到了手机的再写存放处;点了能看的在 App 里打开([FileViewer]),其余交给系统里能打开它的 App。 */
 @Composable
 internal fun FileCards(files: List<SharedFile>) {
     val context = LocalContext.current
@@ -328,7 +328,8 @@ internal fun FileCards(files: List<SharedFile>) {
                 Column(Modifier.weight(1f)) {
                     Text(f.name, style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        "${ChatViewModel.sizeLabel(f.size)} · ${f.savedAs.substringBeforeLast('/')}",
+                        // 放在对话里的(没存到手机)只写大小
+                        listOf(ChatViewModel.sizeLabel(f.size), f.savedAs.substringBeforeLast('/', "")).filter { it.isNotEmpty() }.joinToString(" · "),
                         style = FileMeta, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

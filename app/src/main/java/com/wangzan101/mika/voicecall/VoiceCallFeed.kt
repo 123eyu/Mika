@@ -52,7 +52,7 @@ class VoiceCallFeed(private val maxItems: Int = MAX_ITEMS) {
     private var ignored: Set<String>? = null
     // recent 只有 3 条,收集方合并丢中间快照时会滚过中间步骤;快照自带的全程 steps 才是完整账目。
     private fun steps(view: DeskTaskView) =
-        (view.steps.map { it.text } + view.recent + listOfNotNull(view.line)).distinct()
+        (view.steps.map { it.text } + listOfNotNull(view.line)).distinct()
 
     fun onUser(text: String, isFinal: Boolean) = said(VoiceCallFeedItem.Speaker.User, text, partial = !isFinal)
 

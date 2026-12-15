@@ -332,6 +332,7 @@
     <string name="drawer_update">Update</string>
     <string name="plus_no_attach">This phone can\'t send photos or files: the runtime Mika uses for files only supports 64-bit ARM phones.</string>
     <string name="chat_source_mcp">From a computer</string>
+    <string name="chat_source_via">via %1$s</string>
     <string name="chat_source_channel">From a channel</string>
     <string name="chat_source_trigger">Scheduled task</string>
 </resources>

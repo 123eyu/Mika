@@ -1,8 +1,6 @@
-package com.wangzan101.mika.core.mcp
+package com.wangzan101.mika.core.remote
 
-import com.wangzan101.mika.core.remote.PhoneTools
-import com.wangzan101.mika.core.remote.MiniAppTools
-import com.wangzan101.mika.core.remote.RemoteToolError
+import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import com.wangzan101.mika.core.miniapp.ActionResult
 import com.wangzan101.mika.core.miniapp.AppOrigin
 import com.wangzan101.mika.core.miniapp.JdbcOpener
@@ -17,7 +15,6 @@ import com.wangzan101.mika.core.miniapp.MiniAppStore
 import com.wangzan101.mika.core.miniapp.PackageContent
 import com.wangzan101.mika.core.miniapp.PackageMeta
 import com.wangzan101.mika.core.miniapp.parseManifest
-import com.wangzan101.mika.core.remote.RemoteTaskService
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -37,19 +34,19 @@ import java.io.File
 import java.time.ZoneOffset
 import kotlin.random.Random
 
-/** 电脑经 MCP 直接用小应用：真的存储和库，只假宿主。 */
-class McpMiniAppToolsTest {
+/** 电脑直接用小应用（手机工具，HTTP 接口 /api/v1/miniapps… 调的就是它）：真的存储和库，只假宿主。 */
+class PhoneMiniAppToolsTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private val store by lazy { MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { 1_800_000_000_000L }, Random(7)) }
     private val saver by lazy { MiniAppSaver(store, { _, _ -> emptyList() }, ZoneOffset.UTC) }
     private val port by lazy { LocalMiniAppPort(store, saver, NoHost, ZoneOffset.UTC) { _, _ -> } }
-    private val tools by lazy { McpTaskTools(RemoteTaskService(FakeRemoteTasks()), PhoneTools(miniapps = port)) }
+    private val tools by lazy { PhoneTools(miniapps = port) }
     /** 带装包的：和 App 里的导入一样清绑定、经保存器的 install，来源记导入。 */
     private val install: suspend (PackageContent) -> InstallResult = { c ->
         InstallResult(saver.install(MiniAppPackage.stripBindings(c.manifest), c.files, AppOrigin.Imported, c.meta.note))
     }
-    private val importing by lazy { McpTaskTools(RemoteTaskService(FakeRemoteTasks()), PhoneTools(miniapps = port, miniappInstall = install)) }
+    private val importing by lazy { PhoneTools(miniapps = port, miniappInstall = install) }
 
     @After fun closeAll() = store.list().forEach { store.delete(it.id) }
 
@@ -84,12 +81,11 @@ class McpMiniAppToolsTest {
         // 对话绑定、改进建议是本机的事，不给电脑
         assertFalse(r.toString().contains("conv-x"))
 
-        // 只读、不改手机：annotations 照 readOnly
-        val defs = tools.definitions().associateBy { it.jsonObject.s("name") }
-        fun readOnly(n: String) = defs.getValue(n).jsonObject["annotations"]!!.jsonObject.s("readOnlyHint")
-        assertEquals("true", readOnly(MiniAppTools.LIST))
-        assertEquals("true", readOnly(MiniAppTools.QUERY))
-        assertEquals("false", readOnly(MiniAppTools.RUN))
+        // 只读、不改手机：工具照 readOnly 标
+        fun readOnly(n: String) = tools.tools.single { it.name == n }.readOnly
+        assertTrue(readOnly(MiniAppTools.LIST))
+        assertTrue(readOnly(MiniAppTools.QUERY))
+        assertFalse(readOnly(MiniAppTools.RUN))
     }
 
     @Test fun listMarksImportedAndSaysWhenEmpty() = runTest {
@@ -177,32 +173,31 @@ class McpMiniAppToolsTest {
     }
 
     @Test fun absentWhenNoPort() {
-        val bare = McpTaskTools(RemoteTaskService(FakeRemoteTasks()), PhoneTools(miniapps = null))
+        val bare = PhoneTools(miniapps = null)
         for (n in listOf(MiniAppTools.LIST, MiniAppTools.QUERY, MiniAppTools.RUN, MiniAppTools.SAVE)) assertFalse(n, bare.has(n))
-        assertEquals(McpTaskTools(RemoteTaskService(FakeRemoteTasks())).tools.size, bare.tools.size)
+        assertEquals(0, bare.tools.size)
         // 列出、查询、跑动作、写法、打开、保存；没给装包的就没有导入
         assertEquals(bare.tools.size + 6, tools.tools.size)
         assertFalse(tools.has(MiniAppTools.IMPORT))
         assertTrue(importing.has(MiniAppTools.IMPORT))
     }
-    /** 服务端每次请求现问一次端口：总开关关着（给 null）时这些工具不出现，开了马上出现。 */
-    @Test fun endpointsOfferTheToolsOnlyWhileThePortIsThere() {
+    /** 服务端每次请求现问一次端口：总开关关着（给 null）时这些接口不存在，开了马上出现。 */
+    @Test fun endpointsOfferTheRoutesOnlyWhileThePortIsThere() {
         var on = false
-        val endpoints = com.wangzan101.mika.core.remote.RemoteEndpoints(FakeRemoteTasks(), "test", miniapps = { port.takeIf { on } }, protocol = McpEndpoint)
-        fun list() = endpoints.handle(com.wangzan101.mika.core.remote.HttpRequest("POST", "/mcp",
-            mapOf("content-type" to "application/json"), """{"jsonrpc":"2.0","id":1,"method":"tools/list"}""".toByteArray(),
-            java.net.InetAddress.getLoopbackAddress())).body.toString(Charsets.UTF_8)
-        val off = list()
-        assertTrue(off.contains("mika_run_task"))
-        assertFalse(off.contains(MiniAppTools.LIST))
+        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", miniapps = { port.takeIf { on } })
+        fun get(path: String) = endpoints.handle(HttpRequest("GET", path, emptyMap(), ByteArray(0), java.net.InetAddress.getLoopbackAddress()))
+        assertFalse(get("/api/v1").body.toString(Charsets.UTF_8).contains("miniapps"))
+        assertEquals(404, get("/api/v1/miniapps").status)
         on = true
-        val listed = list()
-        for (n in listOf(MiniAppTools.LIST, MiniAppTools.QUERY, MiniAppTools.RUN)) assertTrue(n, listed.contains(n))
+        assertTrue(get("/api/v1").body.toString(Charsets.UTF_8).contains("miniapps"))
+        val listed = get("/api/v1/miniapps")
+        assertEquals(200, listed.status)
+        assertEquals("0", Json.parseToJsonElement(listed.body.toString(Charsets.UTF_8)).jsonObject.s("count"))
     }
 
     // ---- 电脑上的编程助手写小应用 ----
 
-    private suspend fun call(name: String, a: String, t: McpTaskTools = tools) = t.call(name, args(a))
+    private suspend fun call(name: String, a: String, t: PhoneTools = tools) = t.call(name, args(a))
 
     private suspend fun guide(): JsonObject = tools.call(MiniAppTools.AUTHORING, none)
 
@@ -230,11 +225,10 @@ class McpMiniAppToolsTest {
         assertEquals(listed, examples.map { it.s("name") }.toSet())
         assertTrue(listed.size >= 3)
         examples.forEach { assertTrue(it.s("name"), "manifest" in it["save"]!!.jsonObject) }
-        val defs = tools.definitions().associateBy { it.jsonObject.s("name") }
-        fun readOnly(n: String) = defs.getValue(n).jsonObject["annotations"]!!.jsonObject.s("readOnlyHint")
-        assertEquals("true", readOnly(MiniAppTools.AUTHORING))
-        assertEquals("true", readOnly(MiniAppTools.OPEN))
-        assertEquals("false", readOnly(MiniAppTools.SAVE))
+        fun readOnly(n: String) = tools.tools.single { it.name == n }.readOnly
+        assertTrue(readOnly(MiniAppTools.AUTHORING))
+        assertTrue(readOnly(MiniAppTools.OPEN))
+        assertFalse(readOnly(MiniAppTools.SAVE))
     }
 
     @Test fun everyExampleSavesAsAnOwnAppThatListsAndRuns() = runTest {

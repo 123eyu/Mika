@@ -2,6 +2,7 @@ package com.wangzan101.mika.core.remote
 
 import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.agent.TaskState
+import com.wangzan101.mika.core.mcp.FakeDesk
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +55,8 @@ class RelayGatewayIntegrationTest {
             val gateway = RelayGateway(RelayGateway.parse(base, allowLoopbackHttp = true), http)
             val pairing = gateway.pair(code)
             val tasks = FakeRemoteTasks()
-            val endpoints = RemoteEndpoints(tasks, "integration", protocol = McpEndpoint)
+            val desk = FakeDesk()
+            val endpoints = RemoteEndpoints(tasks, "integration", protocol = McpEndpoint, desk = desk)
             val phoneToken = AtomicReference("phone-common-access-token")
             val oauth = RemoteOAuth({ base }, McpEndpoint.path)
             val access = RemoteAccess(phoneToken::get, loopbackToken = { "usb-only-token" }, oauth = oauth, protocol = McpEndpoint)
@@ -75,13 +77,21 @@ class RelayGatewayIntegrationTest {
             val init = post("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"remote-check","version":"1"}}}""")
             assertEquals(200, init.first); assertTrue(init.second.contains("2025-11-25"))
             val tools = post("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}""")
-            assertEquals(200, tools.first); assertTrue(tools.second.contains("mika_run_task"))
-            val run = post("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mika_run_task","arguments":{"goal":"test remote dispatch"}}}""")
-            assertEquals(200, run.first); assertTrue(run.second, run.second.contains("\"task_id\":\"t1\""))
-            tasks.set("t1", TaskState.Succeeded("remote result"))
-            val result = post("""{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"mika_wait_task","arguments":{"task_id":"t1","timeout_s":1}}}""")
-            assertTrue(result.second, result.second.contains("remote result"))
+            assertEquals(200, tools.first); assertTrue(tools.second.contains("mika_send"))
+            val send = post("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"mika_send","arguments":{"text":"test remote dispatch"}}}""")
+            assertEquals(200, send.first)
+            val sent = Json.parseToJsonElement(send.second).jsonObject["result"]!!.jsonObject
+            assertFalse(send.second, sent["isError"]!!.jsonPrimitive.boolean)
+            assertTrue(send.second, send.second.contains("test remote dispatch"))
+            // 经网关交来的话进了前台
+            assertEquals("test remote dispatch", desk.sent.single()[1])
             assertTrue(endpoints.activity.value.recentClients > 0)
+            // 下面 CLI 查的 t1 经网关由任务 API 开(MCP 不再直接开任务)
+            val started = http.newCall(Request.Builder().url("$base/api/v1/tasks").header("Authorization", "Bearer ${phoneToken.get()}")
+                .header("X-Forwarded-For", "198.51.100.7").post("""{"goal":"test remote dispatch"}""".toRequestBody("application/json".toMediaType()))
+                .build()).execute().use { it.code to it.body!!.string() }
+            assertEquals(started.second, 201, started.first); assertTrue(started.second, started.second.contains("\"task_id\":\"t1\""))
+            tasks.set("t1", TaskState.Succeeded("remote result"))
             // Run the shipped Python CLI through the real Go gateway and Kotlin phone API.
             val tokenFile = tmp.newFile("phone-token").apply { writeText(phoneToken.get()) }
             val script = File("../companions/mika/scripts/mika_cli.py").canonicalPath
@@ -143,7 +153,7 @@ class RelayGatewayIntegrationTest {
                 .use { assertEquals(200, it.code); Json.parseToJsonElement(it.body!!.string()).jsonObject }
             val webToken = tokens["access_token"]!!.jsonPrimitive.content
             val webTools = post("""{"jsonrpc":"2.0","id":9,"method":"tools/list"}""", webToken)
-            assertEquals(200, webTools.first); assertTrue(webTools.second.contains("mika_run_task"))
+            assertEquals(200, webTools.first); assertTrue(webTools.second.contains("mika_send"))
             assertFalse(tmp.root.resolve("relay.json").readText().contains(webToken))
             oauth.remove(client)
             assertEquals(401, post("{}", webToken).first)

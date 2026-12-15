@@ -12,8 +12,10 @@ interface ProtocolEndpoint {
     val path: String
     /** 门口([RemoteAccess])拒绝这条路径上的请求时,按这种协议的格式回错误。 */
     fun rejected(status: Int, message: String, headers: Map<String, String>): HttpResponse
-    /** [onClient]:对方报上的客户端名,记进近期连接。 */
-    fun handle(req: HttpRequest, service: RemoteTaskService, phone: PhoneTools, serverVersion: String, onClient: (String?) -> Unit): HttpResponse
+    /** [desk]:别的 AI 交来的话进对话前台的那条路(手机没接时为 null);[onClient]:对方报上的客户端名,记进近期连接。 */
+    fun handle(
+        req: HttpRequest, service: RemoteTaskService, phone: PhoneTools, desk: ExternalDesk?, serverVersion: String, onClient: (String?) -> Unit,
+    ): HttpResponse
 }
 
 /**
@@ -37,6 +39,8 @@ class RemoteEndpoints(
     private val miniappInstall: (suspend (com.wangzan101.mika.core.miniapp.PackageContent) -> com.wangzan101.mika.core.miniapp.InstallResult)? = null,
     /** 并列的 MCP 入口;为 null 时只有任务 API。 */
     private val protocol: ProtocolEndpoint? = null,
+    /** 别的 AI 经 MCP 交来的话进对话前台;为 null 时 MCP 是旧的任务工具。 */
+    private val desk: ExternalDesk? = null,
 ) {
     private val companionApi = companion?.let(::CompanionApi)
     private val clients = LinkedHashMap<String, Long>()
@@ -53,7 +57,7 @@ class RemoteEndpoints(
         val service = RemoteTaskService(scopedTasks, records = records?.scope(owner))
         // 亮屏/通话/小应用:MCP 工具和 HTTP 接口用同一份
         val phone = PhoneTools(device.takeIf { deviceAccess }, calls.takeIf { deviceAccess }, miniapps(), miniappInstall)
-        if (protocol != null && req.path == protocol.path) return protocol.handle(req, service, phone, serverVersion) { seen(req, it) }
+        if (protocol != null && req.path == protocol.path) return protocol.handle(req, service, phone, desk, serverVersion) { seen(req, it) }
         if (req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/")) {
             seen(req, req.header("x-mika-client")?.take(64))
             if (companionApi != null && CompanionApi.owns(req.path)) return companionApi.handle(req)

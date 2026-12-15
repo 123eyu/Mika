@@ -74,7 +74,9 @@ class RemoteOAuthTest {
 
         val access2 = RemoteAccess(token = { "lan-token" }, oauth = oauth)
         val pass = access2.check(req("POST", "/mcp", headers = mapOf("authorization" to "Bearer $access")))
-        assertEquals(RemoteAccess.Verdict.Pass(RemoteOwnership.NETWORK), pass)
+        // 和令牌同一个归属,另带上是哪个授权过的客户端(外部入口按它接这个 AI 最近的对话、标「经 Claude」)
+        val granted = oauth.clients.value.single()
+        assertEquals(RemoteAccess.Verdict.Pass(RemoteOwnership.NETWORK, RemoteOAuth.ClientRef(granted.id, "Claude")), pass)
         assertEquals(listOf("Claude"), oauth.clients.value.map { it.name })
         assertEquals("claude.ai", oauth.clients.value.single().host)
         assertEquals("persisted across restarts", 1, server().clients.value.size)

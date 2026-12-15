@@ -52,11 +52,11 @@ mika --url https://mika.example.com --token-file /path/to/token doctor
 mika --url https://mika.example.com --token-file /path/to/token task list --limit 5
 ```
 
-每次远程调用都须传入 `--url` 和 `--token-file`；`mika connect` 只验证连接，不保存远程配置。两种协议都访问手机同一份任务服务，任务创建、查询、等待、回答、插话和取消行为与局域网一致。
+每次远程调用都须传入 `--url` 和 `--token-file`；`mika connect` 只验证连接，不保存远程配置。经网关的 HTTP 接口和局域网访问同一份任务服务，行为一致；MCP 经网关和局域网一样只有 `mika_send`、`mika_read`、`mika_file` 三件工具，话交给对话的前台。
 
 ### 经网关唤醒和解锁
 
-远程唤醒和解锁让持有令牌的人在手机上输入锁屏 PIN/密码。经网关、经 Tailscale 来的请求和局域网、USB 一样看得到屏幕能力（`mika_device_state`、`mika_wake_device`、`mika_unlock_device` 与 `/api/v1/device`），能不能真的亮屏和解锁只看手机 设置 › 手机操作 的「亮屏和解锁」（默认开，Mika 自己的任务、定时任务、聊天软件和电脑交来的任务共用这一个开关），锁屏凭据存在同一行。远程页不再按连法另设唤醒解锁开关；关掉「亮屏和解锁」时调用返回 `disabled`。
+远程唤醒和解锁让持有令牌的人在手机上输入锁屏 PIN/密码。经网关、经 Tailscale 来的请求和局域网、USB 一样能亮屏和解锁（MCP 上跟 Mika 说「把手机解锁」，HTTP 是 `/api/v1/device`），能不能真的亮屏和解锁只看手机 设置 › 手机操作 的「亮屏和解锁」（默认开，Mika 自己的任务、定时任务、聊天软件和电脑交来的任务共用这一个开关），锁屏凭据存在同一行。远程页不再按连法另设唤醒解锁开关；关掉「亮屏和解锁」时调用返回 `disabled`。
 
 在手机更换访问令牌后，局域网和远程的旧令牌立即失效，无须同步网关；客户端须更新配置。任务归属按令牌位（`RemoteOwnership.NETWORK`）而不是令牌值，换令牌后新令牌照样能查询、下载和导出原来的任务；USB 每次开机换令牌也是同样处理（`RemoteOwnership.USB`）。解除配对仅撤销设备通道，不更换访问令牌；重新配对后持有该令牌的客户端仍能访问。若需使这些客户端失效，应在手机更换令牌。
 

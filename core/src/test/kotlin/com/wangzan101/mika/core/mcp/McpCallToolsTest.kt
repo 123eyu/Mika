@@ -1,7 +1,5 @@
 package com.wangzan101.mika.core.mcp
 
-import com.wangzan101.mika.core.remote.CallTools
-import com.wangzan101.mika.core.remote.RemoteToolError
 import com.wangzan101.mika.core.calls.PhoneCallPort
 import com.wangzan101.mika.core.calls.PhoneCallScene
 import com.wangzan101.mika.core.calls.PhoneCallTask
@@ -12,6 +10,10 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.net.InetAddress
 
+/**
+ * 通话:手机工具本身,和 HTTP 接口(/api/v1/calls…)上的令牌、浏览器、设备权限门。
+ * MCP 已不再直接给通话工具;文件名和位置不动,因为 licenses/THIRD_PARTY_NOTICES.md 按这个路径登记了它的来源。
+ */
 class McpCallToolsTest {
     private var writes = 0
     private var requested: Pair<String, String?>? = null
@@ -28,10 +30,10 @@ class McpCallToolsTest {
         override suspend fun takeover() = dial("takeover", null)
     }
     @Test fun callsStayBehindDeviceAccessAndExistingAuthentication() {
-        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", calls = port, protocol = McpEndpoint)
-        val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", endpoints = endpoints, protocol = McpEndpoint)
-        val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"mika_call_dial","arguments":{"number":"13800000000"}}}"""
-        fun req(token: String?, origin: String? = null, payload: String = body) = HttpRequest("POST", "/mcp", buildMap {
+        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", calls = port)
+        val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", endpoints = endpoints)
+        val body = """{"number":"13800000000"}"""
+        fun req(token: String?, origin: String? = null, payload: String = body) = HttpRequest("POST", "/api/v1/calls/dial", buildMap {
             put("content-type", "application/json")
             token?.let { put("authorization", "Bearer $it") }
             origin?.let { put("origin", it) }
@@ -39,23 +41,36 @@ class McpCallToolsTest {
         assertEquals(401, host.handle(req(null)).status)
         assertEquals(401, host.handle(req("wrong")).status)
         assertEquals(403, host.handle(req("test-token", "https://example.com")).status)
-        val denied = endpoints.handle(req(null), false).body.toString(Charsets.UTF_8)
-        assertTrue(denied.contains("Unknown tool"))
+        // 没有设备权限时通话这条路不存在
+        assertEquals(404, endpoints.handle(req(null), false).status)
         assertEquals(0, writes)
         assertEquals(200, host.handle(req("test-token")).status)
         assertEquals(1, writes)
         assertEquals("13800000000" to null, requested)
         assertNull(requestedTask)
 
-        val withTask = """{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mika_call_dial","arguments":{"number":"13800000000","sim_id":"sim-2","task":{"goal":"确认今晚几点关门","questions":["今天几点关门？","关门前多久停止入场？"],"context":"今天是假日","constraints":"不要预约，也不要留号码"}}}}"""
+        val withTask = """{"number":"13800000000","sim_id":"sim-2","task":{"goal":"确认今晚几点关门","questions":["今天几点关门？","关门前多久停止入场？"],"context":"今天是假日","constraints":"不要预约，也不要留号码"}}"""
         assertEquals(401, host.handle(req(null, payload = withTask)).status)
-        assertTrue(endpoints.handle(req(null, payload = withTask), false).body.toString(Charsets.UTF_8).contains("Unknown tool"))
+        assertEquals(404, endpoints.handle(req(null, payload = withTask), false).status)
         assertEquals(1, writes)
         assertEquals(200, host.handle(req("test-token", payload = withTask)).status)
         assertEquals(2, writes)
         assertEquals("13800000000" to "sim-2", requested)
         assertEquals(PhoneCallTask("确认今晚几点关门", listOf("今天几点关门？", "关门前多久停止入场？"), "今天是假日", "不要预约，也不要留号码"), requestedTask)
+        // 参数不对:400 invalid_argument,不碰手机
+        val bad = host.handle(req("test-token", payload = """{"number":"13800000000","api_key":"secret"}"""))
+        assertEquals(400, bad.status)
+        assertTrue(bad.body.toString(Charsets.UTF_8).contains("invalid_argument"))
+        assertEquals(2, writes)
     }
+
+    @Test fun phoneToolsOfferCallsOnlyWithAPort() {
+        assertFalse(PhoneTools().has(CallTools.DIAL))
+        val phone = PhoneTools(calls = port)
+        assertEquals(CallTools(port).tools.map { it.name }, phone.tools.map { it.name })
+        assertTrue(phone.has(CallTools.STATE))
+    }
+
     @Test fun credentialsAndBadArgumentTypesNeverReachPhone() = runTest {
         val calls = CallTools(port)
         for (arguments in listOf(

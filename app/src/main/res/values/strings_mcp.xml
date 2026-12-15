@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">Enter a whole number from 1024 to 65535.</string>
     <string name="mcp_port_apply">Apply</string>
-    <string name="mcp_cli_install_prompt">Follow https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md to connect this computer to Mika on my phone: install the Skill if you support Skills; otherwise install Mika CLI if you can run commands; otherwise add Mika as an MCP server following its MCP section. If the phone is plugged in, use authorized ADB; if not, use the Wi-Fi/private VPN HTTP address and a private token file. Verify with connect (or by listing the MCP tools). Do not submit phone tasks or print tokens in the conversation.</string>
+    <string name="mcp_cli_install_prompt">Follow https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md to connect this computer to Mika on my phone: if you can add MCP servers, add Mika as an MCP server following its MCP section; otherwise install the Skill if you support Skills, or Mika CLI if you can run commands. If the phone is plugged in, use authorized ADB; if not, use the Wi-Fi/private VPN HTTP address and a private token file. Verify by listing the MCP tools (or with connect). Afterwards, when I ask Mika for something, pass on my own words with mika_send and show me Mika’s replies as they are. Do not send Mika anything while connecting, and do not print tokens in the conversation.</string>
     <string name="progress_calling_mcp">Calling %1$s via MCP…</string>
     <string name="progress_called_mcp">Called %1$s via MCP</string>
-    <string name="mcp_task_log_title">Tasks from computers</string>
-    <string name="mcp_task_log_empty">No computer has started a task yet</string>
-    <string name="mcp_task_log_foot">Only the latest %1$d are kept. Recording never blocks a task.</string>
-    <string name="mcp_task_log_clear">Clear log</string>
-    <string name="mcp_task_log_clear_confirm">Delete the whole remote task log on this phone? Run records are not affected.</string>
-    <string name="mcp_task_log_open_run">View run</string>
-    <string name="mcp_task_log_close">Close</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Remote</string>
     <string name="mcp_intro">AI tools on your computer (like Claude Code or Codex) can hand tasks to Mika on this phone, check progress and get the results.</string>
     <string name="mcp_never_connected">No computer connected yet</string>
     <string name="mcp_connected">Computer connected</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">Computers on the same Wi-Fi or private VPN, with a token</string>
     <string name="mcp_wifi_foot">The Wi-Fi connection is not encrypted. Turn it on only on networks you trust, like at home or your own hotspot.</string>
     <string name="mcp_relay_row">Remote connection</string>
-    <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_nearby_group">Nearby</string>
     <string name="mcp_far_group">Away</string>
     <string name="mcp_remote_sub">When the computer isn’t nearby, or for claude.ai, ChatGPT and Today</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">Ready</string>
     <string name="mcp_remote_problem">Needs attention</string>
     <string name="mcp_cli_remote_hint">Remote connection is on: when the computer isn’t near the phone, use %1$s (MCP: %1$s/mcp); I’ll give you the access token separately, save it as a private token file.</string>
+    <string name="external_nothing_to_send">There is nothing to send to Mika.</string>
+    <string name="external_no_model">Mika has no model set up yet. Please open Mika on the phone and set one in Settings.</string>
+    <string name="external_conversation_gone">This conversation was deleted on the phone.</string>
+    <string name="external_conversation_replaced">The earlier conversation was deleted on the phone, so this is a new conversation.</string>
+    <string name="external_file_gone">That file is no longer on the phone.</string>
+    <string name="external_no_files">This phone cannot take files.</string>
+    <string name="mcp_external_title">Conversations from other AIs</string>
+    <string name="mcp_external_count">%1$d</string>
+    <string name="mcp_external_empty">No other AI has talked to Mika yet. Tap “Copy for your computer’s AI” above to connect one.</string>
+    <string name="mcp_external_foot">Conversations where another AI talked to Mika. They are the same conversations as in the sidebar; deleting one removes it from both.</string>
 </resources>

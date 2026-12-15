@@ -131,8 +131,9 @@ internal fun TaskCard(
                 Text(
                     line ?: steps.lastOrNull()?.text ?: stringResource(R.string.desk_card_preparing),
                     Modifier.padding(top = 1.dp).then(onLine?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
+                    // 此刻这一步是任务写的原话(App 名、标题都在),最多折两行
                     style = TrayText, color = if (waiting) c.warn else c.ink2,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
             startedAt?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }

@@ -317,6 +317,7 @@
     <string name="drawer_update">Cập nhật</string>
     <string name="plus_no_attach">Điện thoại này không gửi được ảnh và tệp: môi trường chạy Mika dùng cho tệp chỉ hỗ trợ điện thoại ARM 64 bit.</string>
     <string name="chat_source_mcp">Từ máy tính</string>
+    <string name="chat_source_via">qua %1$s</string>
     <string name="chat_source_channel">Từ kênh nhắn tin</string>
     <string name="chat_source_trigger">Tác vụ đã lên lịch</string>
 </resources>

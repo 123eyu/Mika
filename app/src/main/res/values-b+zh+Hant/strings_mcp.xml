@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">埠</string>
     <string name="mcp_port_invalid">請輸入 1024 到 65535 的整數。</string>
     <string name="mcp_port_apply">套用</string>
-    <string name="mcp_cli_install_prompt">請按 https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.md 把這台電腦連到我手機上的 Mika：你支援 Skill 就裝 Skill，不支援但能執行指令就裝 Mika CLI，都不行就按文中「MCP」一節把 Mika 加成 MCP 伺服器。手機用傳輸線接著時用已授權的 ADB；沒接線時用 Wi-Fi/私有 VPN 的 HTTP 位址和私有權杖檔案。連好後執行 connect（或列出 MCP 工具）驗證。不提交手機任務，也不要將權杖貼回對話。</string>
+    <string name="mcp_cli_install_prompt">請按 https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.md 把這台電腦連到我手機上的 Mika：你能加 MCP 伺服器就按文中「MCP」一節把 Mika 加成 MCP 伺服器，不能就在支援 Skill 時裝 Skill、能執行指令時裝 Mika CLI。手機用傳輸線接著時用已授權的 ADB；沒接線時用 Wi-Fi/私有 VPN 的 HTTP 位址和私有權杖檔案。連好後列出 MCP 工具（或執行 connect）驗證。之後我要 Mika 做什麼，就用 mika_send 把我的原話交給它，把 Mika 的回話原樣給我看。連線時不要給 Mika 傳訊息，也不要將權杖貼回對話。</string>
     <string name="progress_calling_mcp">正在呼叫 %1$s MCP…</string>
     <string name="progress_called_mcp">已呼叫 %1$s MCP</string>
-    <string name="mcp_task_log_title">電腦交來的任務</string>
-    <string name="mcp_task_log_empty">還沒有電腦開過任務</string>
-    <string name="mcp_task_log_foot">只保留最近 %1$d 筆。記錄不會攔下任何任務。</string>
-    <string name="mcp_task_log_clear">清除記錄</string>
-    <string name="mcp_task_log_clear_confirm">刪除本機保存的全部遠端任務記錄？執行記錄本身不受影響。</string>
-    <string name="mcp_task_log_open_run">查看執行過程</string>
-    <string name="mcp_task_log_close">關閉</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">區域網路 / 私有網路</string>
-    <string name="mcp_task_log_via_relay">遠端</string>
     <string name="mcp_intro">電腦上的 AI 工具（例如 Claude Code、Codex）可以把事情交給手機上的 Mika 去辦，查進度、拿結果。</string>
     <string name="mcp_never_connected">還沒連過電腦</string>
     <string name="mcp_connected">已連上電腦</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">同一 Wi-Fi 或私有 VPN 裡的電腦，要帶權杖</string>
     <string name="mcp_wifi_foot">Wi-Fi 連線不加密，只在家裡、自己的熱點這類信得過的網路裡開。</string>
     <string name="mcp_relay_row">遠端連線</string>
-    <string name="mcp_task_log_count">%1$d 筆</string>
     <string name="mcp_nearby_group">在手邊</string>
     <string name="mcp_far_group">在遠處</string>
     <string name="mcp_remote_sub">電腦不在身邊，或用 claude.ai、ChatGPT、Today</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">已就緒</string>
     <string name="mcp_remote_problem">要處理</string>
     <string name="mcp_cli_remote_hint">手機開了遠端連線：電腦不在身邊時用 %1$s（MCP 用 %1$s/mcp），存取權杖我會另外給你，存成私有權杖檔案。</string>
+    <string name="external_nothing_to_send">沒有要交給 Mika 的話。</string>
+    <string name="external_no_model">Mika 還沒設定模型，請在手機上打開 Mika 設定。</string>
+    <string name="external_conversation_gone">這段對話已在手機上刪除。</string>
+    <string name="external_conversation_replaced">之前那段對話已在手機上刪除，這是一段新對話。</string>
+    <string name="external_file_gone">這個檔案已不在手機上。</string>
+    <string name="external_no_files">這支手機收不了檔案。</string>
+    <string name="mcp_external_title">其他 AI 的對話</string>
+    <string name="mcp_external_count">%1$d 段</string>
+    <string name="mcp_external_empty">還沒有其他 AI 跟 Mika 說過話。點上面「複製給電腦上的 AI」把它連上。</string>
+    <string name="mcp_external_foot">其他 AI 說過話的對話都在這裡，和側欄裡是同一段，刪掉就兩邊都沒了。</string>
 </resources>

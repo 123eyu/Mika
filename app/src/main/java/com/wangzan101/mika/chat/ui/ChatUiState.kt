@@ -154,6 +154,8 @@ data class Exchange(
     val callId: String? = null,
     /** 存下这一轮的时刻;还没存的(正在进行的)为 null。没说话的通话按它排进对话里。 */
     val atMs: Long? = null,
+    /** 这一轮的话是经哪个 AI 说的([com.wangzan101.mika.core.agent.Turn.via]);在 Mika 里打的为 null。 */
+    val via: String? = null,
 )
 
 /**

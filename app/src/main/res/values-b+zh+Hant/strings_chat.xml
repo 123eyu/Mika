@@ -319,6 +319,7 @@
     <string name="drawer_update">更新</string>
     <string name="plus_no_attach">這台手機不能傳送圖片和檔案（Mika 處理檔案的執行環境只支援 64 位元 ARM 手機）。</string>
     <string name="chat_source_mcp">電腦交來</string>
+    <string name="chat_source_via">經 %1$s</string>
     <string name="chat_source_channel">渠道發來</string>
     <string name="chat_source_trigger">定時任務</string>
 </resources>

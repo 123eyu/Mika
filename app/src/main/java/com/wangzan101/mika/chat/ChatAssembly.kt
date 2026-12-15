@@ -148,37 +148,10 @@ internal fun chatViewModel(app: MikaApp): ChatViewModel = with(app) {
             desk = com.wangzan101.mika.chat.ui.DeskChatDeps(
                 desk = { id -> desks.desk(id) },
                 executor = { id, words -> desks.executor(id, words) },
-                brain = { id, mainOverride ->
-                    com.wangzan101.mika.frontdesk.deskModel(app,
-                        com.wangzan101.mika.core.model.ModelSession.of(id), mainOverride,
-                        conversations.runReasoningEffort(id))?.let { model ->
-                        com.wangzan101.mika.core.frontdesk.LlmBrain(
-                            model,
-                            com.wangzan101.mika.core.frontdesk.DeskPrompt.user(
-                                spoken = false, persona = com.wangzan101.mika.frontdesk.deskPersona(app),
-                                toolIndex = com.wangzan101.mika.core.assembly.DeskToolIndex.text,
-                            ),
-                            com.wangzan101.mika.core.frontdesk.DeskTools.specs(com.wangzan101.mika.core.frontdesk.DeskToolSet.User)
-                                .map(com.wangzan101.mika.core.frontdesk.LlmBrain::toolSpec),
-                            background = desks.background(id),
-                            log = { MikaLog.w("MikaDesk", it) },
-                            // 「嘴上答应了却没开工」的检查用轻量模型,没配时用前台自己的
-                            judge = tasks.modelSnapshot(app, com.wangzan101.mika.core.model.ModelSession.of(id), mainOverride)
-                                .oneShotLight ?: model,
-                        )
-                    }
-                },
-                // 前台接的新对话不经任务那边起标题,这里按第一句话起一次;轻量模型在前,主模型兜底,用量记在这条对话上
-                title = { id, first ->
-                    kotlinx.coroutines.withContext(conversations.meter(id)) {
-                        com.wangzan101.mika.chat.ConversationTitler.ensure(conversations, id, first, {
-                            val session = com.wangzan101.mika.core.model.ModelSession.of(id)
-                            val models = tasks.modelSnapshot(session = session, context = app,
-                                mainOverride = conversations.settings(id).main)
-                            listOfNotNull(models.oneShotLight, models.oneShotMain)
-                        }, language = AppLanguage.resolved(app).tag)
-                    }
-                },
+                brain = { id, mainOverride -> com.wangzan101.mika.frontdesk.textDeskBrain(app, id, mainOverride) },
+                title = { id, first -> com.wangzan101.mika.frontdesk.titleDeskConversation(app, id, first) },
+                // 和外部入口共用:同一段对话一个回话队列
+                turns = deskTurns,
             ),
         )
 }

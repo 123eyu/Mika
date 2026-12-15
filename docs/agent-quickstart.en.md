@@ -18,9 +18,9 @@ Below, `<tag>` is that value (e.g. `v0.1.31`) and `<ver>` is the version without
 
 ## 2. Skill, CLI or MCP
 
-- Agent supports skills: **install the Skill by default**; it bundles the CLI script.
-- No skills, but you can run commands: install the CLI: `pipx install 'git+https://github.com/wangzan101/Mika.git@<tag>#subdirectory=companions/mika'`.
-- Neither, but you are an MCP client: skip steps 1, 3 and 4 and follow "5. Connect over MCP" below.
+- You are an MCP client (you can add MCP servers): **use MCP by default**; skip steps 1, 3 and 4 and follow "5. Connect over MCP" below. Over MCP you talk to Mika the way the user does: the same conversations and the same abilities as the user has with Mika on the phone.
+- No MCP, but you support skills: install the Skill; it bundles the CLI script.
+- Neither, but you can run commands: install the CLI: `pipx install 'git+https://github.com/wangzan101/Mika.git@<tag>#subdirectory=companions/mika'`.
 
 ## 3. Install the Skill
 
@@ -66,7 +66,7 @@ State `unauthorized`: ask the user to allow USB debugging on the phone. `offline
 
 ## 5. Connect over MCP
 
-Without the Skill or the CLI, add Mika as your MCP server (Streamable HTTP, also called "HTTP"). Full details: [Computer connection (MCP)](mcp.en.md).
+Add Mika as your MCP server (Streamable HTTP, also called "HTTP"). Full details: [Computer connection (MCP)](mcp.en.md).
 
 1. USB (if you can run commands):
    ```sh
@@ -79,7 +79,8 @@ Without the Skill or the CLI, add Mika as your MCP server (Streamable HTTP, also
    ```json
    { "mcpServers": { "mika": { "type": "http", "url": "<url>", "headers": { "Authorization": "Bearer <token>" } } } }
    ```
-   Put the token in the config file only; never show it in the conversation. After adding it, list the tools: once Mika's tools appear, you are connected.
+   Put the token in the config file only; never show it in the conversation. After adding it, list the tools: once `mika_send`, `mika_read` and `mika_file` appear, you are connected.
+4. Use: when the user wants Mika to do something, pass the user's own words with `mika_send` and show Mika's reply to the user as it is; follow work in progress with `mika_read` and the returned `cursor` until it is done. Connecting itself needs no message.
 
 ## Export a run record
 

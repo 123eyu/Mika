@@ -358,6 +358,7 @@
     <string name="drawer_update">Обновить</string>
     <string name="plus_no_attach">На этом телефоне нельзя отправлять фото и файлы: среда выполнения Mika для файлов работает только на 64-битных ARM-телефонах.</string>
     <string name="chat_source_mcp">С компьютера</string>
+    <string name="chat_source_via">через %1$s</string>
     <string name="chat_source_channel">Из канала</string>
     <string name="chat_source_trigger">Задача по расписанию</string>
 </resources>

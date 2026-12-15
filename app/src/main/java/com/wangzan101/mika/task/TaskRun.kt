@@ -510,7 +510,7 @@ class TaskRun(
     fun dequeue() = runControl.dequeue()
 
     /** 本任务的沙箱:一个任务一份(导出额度按任务算),工作区是本对话的。 */
-    internal val sandbox by lazy { AndroidSandbox(service, SandboxState.get(service), onShared = ::addShared) }
+    internal val sandbox by lazy { AndroidSandbox(service, SandboxState.get(service), onShared = ::addShared, keeper = { g, n -> com.wangzan101.mika.chat.KeptFiles.keep(service, conversationId, g, n) }) }
 
     internal val audioSettings by lazy { com.wangzan101.mika.settings.VoiceSettings.get(service) }
 

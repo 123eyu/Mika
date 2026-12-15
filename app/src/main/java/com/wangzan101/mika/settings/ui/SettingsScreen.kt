@@ -133,8 +133,8 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit = {},
     /** 常用任务页点一条:开新对话、把它填进输入框。 */
     onUseSavedTask: (String) -> Unit = {},
-    /** 打开某次运行的过程(远程任务记录里点进去用)。 */
-    onOpenRun: ((String) -> Unit)? = null,
+    /** 回到聊天页打开一段对话(「别的 AI 的对话」里点进去用)。 */
+    onOpenConversation: ((String) -> Unit)? = null,
     /** 外部 MCP server 设置(outbound);为空时不显示入口。 */
     mcpServers: com.wangzan101.mika.settings.McpServerStore? = null,
     /** 人格设置;为空时不显示入口。 */
@@ -432,7 +432,7 @@ fun SettingsScreen(
         }
         SettingsPage.Sandbox -> SandboxScreen(onBack = back)
         SettingsPage.SelfCheck -> SelfCheckScreen(status, onBack = back)
-        SettingsPage.ComputerAccess -> McpScreen(mcp, onBack = back, onOpenRun = onOpenRun)
+        SettingsPage.ComputerAccess -> McpScreen(mcp, onBack = back, onOpenConversation = onOpenConversation)
         SettingsPage.McpServers -> mcpServers?.let { McpServersScreen(it, onBack = back) }
         SettingsPage.Root -> RootScreen(helperRow = status.sdkInt >= Prerequisites.MIN_SDK, onBack = back)
         SettingsPage.Developer -> DeveloperOptionsScreen(

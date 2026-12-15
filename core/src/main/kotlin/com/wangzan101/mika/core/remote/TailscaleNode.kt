@@ -164,7 +164,8 @@ class TailscaleNode(
         val caller = req.header(HEADER_CALLER)?.takeIf { CALLER.matches(it) } ?: "?"
         val headers = req.headers - HEADER_SECRET - HEADER_CALLER
         // 和经网关来的一样:对方地址记成 0.0.0.0(不是回环,USB 令牌不认),来源记 relay|调用方
-        return handler(HttpRequest(req.method, req.path, headers, req.body, ANY, req.query, source = "relay|$caller"))
+        // 本机回环这条连接就是 Tailscale 替对方开的:对方放弃时它关掉,照样看得到
+        return handler(HttpRequest(req.method, req.path, headers, req.body, ANY, req.query, source = "relay|$caller", watch = req.watch))
     }
 
     internal fun secretForTest() = secret

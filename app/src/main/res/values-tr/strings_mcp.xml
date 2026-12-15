@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">Port</string>
     <string name="mcp_port_invalid">1024 ile 65535 arasında bir tam sayı girin.</string>
     <string name="mcp_port_apply">Uygula</string>
-    <string name="mcp_cli_install_prompt">Bu bilgisayarı telefonumdaki Mika’ya bağlamak için https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md adresindeki adımları izle: Skill destekliyorsan Skill’i kur; desteklemiyor ama komut çalıştırabiliyorsan Mika CLI’yı kur; ikisi de olmuyorsa MCP bölümüne göre Mika’yı MCP sunucusu olarak ekle. Telefon kabloyla bağlıysa yetkili ADB’yi, değilse Wi-Fi/özel VPN HTTP adresini ve özel bir belirteç dosyasını kullan. connect ile (ya da MCP araçlarını listeleyerek) doğrula. Telefona görev gönderme ve belirteçleri sohbete yazma.</string>
+    <string name="mcp_cli_install_prompt">Bu bilgisayarı telefonumdaki Mika’ya bağlamak için https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md adresindeki adımları izle: MCP sunucusu ekleyebiliyorsan MCP bölümüne göre Mika’yı MCP sunucusu olarak ekle; yoksa Skill destekliyorsan Skill’i, komut çalıştırabiliyorsan Mika CLI’yı kur. Telefon kabloyla bağlıysa yetkili ADB’yi, değilse Wi-Fi/özel VPN HTTP adresini ve özel bir belirteç dosyasını kullan. MCP araçlarını listeleyerek (ya da connect ile) doğrula. Sonrasında Mika’dan bir şey istediğimde sözlerimi olduğu gibi mika_send ile ilet ve Mika’nın yanıtlarını bana olduğu gibi göster. Bağlanırken Mika’ya hiçbir şey gönderme ve belirteçleri sohbete yazma.</string>
     <string name="progress_calling_mcp">MCP üzerinden %1$s çağrılıyor…</string>
     <string name="progress_called_mcp">MCP üzerinden %1$s çağrıldı</string>
-    <string name="mcp_task_log_title">Bilgisayarlardan gelen işler</string>
-    <string name="mcp_task_log_empty">Henüz hiçbir bilgisayar görev başlatmadı</string>
-    <string name="mcp_task_log_foot">Yalnızca son %1$d kayıt tutulur. Kayıt hiçbir görevi engellemez.</string>
-    <string name="mcp_task_log_clear">Kaydı temizle</string>
-    <string name="mcp_task_log_clear_confirm">Bu telefondaki tüm uzak görev kaydı silinsin mi? Çalıştırma kayıtları etkilenmez.</string>
-    <string name="mcp_task_log_open_run">Çalıştırmayı görüntüle</string>
-    <string name="mcp_task_log_close">Kapat</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Uzaktan</string>
     <string name="mcp_intro">Bilgisayarındaki yapay zekâ araçları (Claude Code veya Codex gibi) bu telefondaki Mika’ya iş verebilir, ilerlemeyi izleyip sonucu alabilir.</string>
     <string name="mcp_never_connected">Henüz bilgisayar bağlanmadı</string>
     <string name="mcp_connected">Bilgisayar bağlı</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">Aynı Wi-Fi veya özel VPN’deki bilgisayarlar, belirteçle</string>
     <string name="mcp_wifi_foot">Wi-Fi bağlantısı şifrelenmez. Yalnızca ev ağı ya da kendi erişim noktanız gibi güvendiğiniz ağlarda açın.</string>
     <string name="mcp_relay_row">Uzaktan bağlantı</string>
-    <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_nearby_group">Yakında</string>
     <string name="mcp_far_group">Uzakta</string>
     <string name="mcp_remote_sub">Bilgisayar yakında değilken ya da claude.ai, ChatGPT ve Today için</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">Hazır</string>
     <string name="mcp_remote_problem">İlgilenilmeli</string>
     <string name="mcp_cli_remote_hint">Uzaktan bağlantı açık: bilgisayar telefonun yanında değilken %1$s adresini kullan (MCP: %1$s/mcp); erişim belirtecini ayrıca vereceğim, özel bir belirteç dosyasına kaydet.</string>
+    <string name="external_nothing_to_send">Mika\'ya gönderilecek bir şey yok.</string>
+    <string name="external_no_model">Mika için henüz bir model ayarlanmadı. Telefonda Mika\'yı açıp Ayarlar\'dan bir model seçin.</string>
+    <string name="external_conversation_gone">Bu konuşma telefonda silindi.</string>
+    <string name="external_conversation_replaced">Önceki konuşma telefonda silindiği için bu yeni bir konuşma.</string>
+    <string name="external_file_gone">O dosya artık telefonda değil.</string>
+    <string name="external_no_files">Bu telefon dosya alamıyor.</string>
+    <string name="mcp_external_title">Diğer yapay zekâların sohbetleri</string>
+    <string name="mcp_external_count">%1$d</string>
+    <string name="mcp_external_empty">Henüz başka bir yapay zekâ Mika ile konuşmadı. Bağlamak için yukarıdaki “Bilgisayardaki yapay zekâ için kopyala”ya dokunun.</string>
+    <string name="mcp_external_foot">Başka bir yapay zekânın Mika ile konuştuğu sohbetler. Kenar çubuğundakilerle aynıdır; birini silmek iki yerden de kaldırır.</string>
 </resources>

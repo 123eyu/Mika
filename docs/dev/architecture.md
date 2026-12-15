@@ -76,7 +76,7 @@
 | `calls/` | AI 电话能力:`PhoneCallsCapability` 和 `phone_call_*` 工具、电话端口(§19) |
 | `proactive/` | 通知主动学习:筛选、判定、归纳、话题与联系人(§21) |
 | `trigger/` | 定时与条件触发(§10) |
-| `remote/`、`mcp/` | `remote/`:电脑连接的本机服务、门口、中继客户端、任务服务与 HTTP 接口,以及和协议无关的手机工具(`PhoneTools`);`mcp/`:只做 MCP 的 JSON-RPC 适配(`McpRpc`、`McpTaskTools`、`McpEndpoint`),依赖 `remote/`,反过来不引用 |
+| `remote/`、`mcp/` | `remote/`:电脑连接的本机服务、门口、中继客户端、任务服务与 HTTP 接口,以及和协议无关的手机工具(`PhoneTools`);`mcp/`:只做 MCP 的 JSON-RPC 适配(`McpRpc`、`McpEndpoint`)和对外的三件工具(`McpDeskTools`,话经 `remote/ExternalDesk` 交给对话的前台),依赖 `remote/`,反过来不引用 |
 | `search/`、`net/` | 网页搜索服务商;HTTP、代理、本机地址与限流 |
 | `export/` | 对话导出:Markdown、JSON 后端,脱敏与带附件时的 zip 打包(`ExportPackage`);警告文案和文档里的时间格式在 `ExportLabels`,各后端共用 |
 | `prompt/` | 提示词加载与人格 |
@@ -234,7 +234,7 @@ REST 和长连接都经 `NetProxy`。
 新增一个渠道:实现 `ChannelRuntime` 并在 `MikaApp.channels` 加一行;另在设置页入口(`SettingsNavigation`/`SettingsScreen`/`SettingsSearchIndex`)、清单里的保活服务(继承 `ChannelKeepAliveService`)、备份列表里的加密凭证(`BackupEngine`)各加一行。
 `ChannelRuntime` 另有 `sync`(保活服务启动时调,决定继续监听还是停下)和 `setEnabled`(接收开关)。
 
-微信图片收发复用现有工作区附件和任务导出文件：入站图片整批下载、解密并导入后，附件路径与原话先记入 pending，再交任务；出站只发送本任务明确导出的图片，每张图片与文字都有独立的 Outbox 记录。截图工具可用 `savePath` 保存到工作区，再经 `share_file` 交付。图片限额、失败与恢复语义、验证入口见 [微信图片收发](wechat-images.md)。
+微信图片收发复用现有工作区附件和任务导出文件：入站图片整批下载、解密并导入后，附件路径与原话先记入 pending，再交任务；出站只发送本任务明确交给用户的图片(存进「下载」的,或放在对话里的)，每张图片与文字都有独立的 Outbox 记录。截图工具可用 `savePath` 保存到工作区，再经 `share_file` 交付。图片限额、失败与恢复语义、验证入口见 [微信图片收发](wechat-images.md)。
 
 渠道任务能不能自动亮屏解锁不再按渠道单设开关,只看 设置 › 手机操作 的「亮屏和解锁」(`DeviceAccessSettings.enabled`,所有来源共用);旧版微信的独立授权文件 `unlock.json` 启动时删掉。
 关闭接收时不能解锁;关闭接收先在内存里生效,落盘失败也立刻停止接收和解锁。

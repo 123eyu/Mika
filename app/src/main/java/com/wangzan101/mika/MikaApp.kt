@@ -372,6 +372,18 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     /** 每条会话一个常驻前台:聊天页、语音通话等入口从这里拿同一个前台、它的工具执行器和背景。 */
     val desks: DeskRegistry by deskRegistry
 
+    /** 前台的一轮(回话队列、原话核对、存下这一轮):聊天页和外部入口(别的 AI)共用,同一段对话只有一个回话队列。 */
+    val deskTurns: com.wangzan101.mika.frontdesk.DeskTurns by lazy {
+        val app = this
+        com.wangzan101.mika.frontdesk.DeskTurns(
+            conversations,
+            { id, words -> desks.executor(id, words) },
+            { id, first -> com.wangzan101.mika.frontdesk.titleDeskConversation(app, id, first) },
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),
+            kotlinx.coroutines.Dispatchers.IO,
+        )
+    }
+
     /**
      * 给任务服务问的:运行 runKey 以 end 收尾时,是不是有前台正跟着这次运行、会把结局说出来(见 [DeskRegistry.reportsEnding]);
      * 是的话任务不再自己发「任务完成」。一个前台都还没建过时不为这一问去建。
@@ -394,7 +406,11 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 SandboxDirs(app).deleteWorkspace(WorkspaceKey.Conversation(id))
             },
             isSharedWorkspace = { id -> workspaceResolver.isShared(id) },
-            onDeleted = { id -> com.wangzan101.mika.task.DeviceImportStore.get(app).removeConversation(id) },
+            onDeleted = { id ->
+                com.wangzan101.mika.task.DeviceImportStore.get(app).removeConversation(id)
+                // 任务交给用户、放在这段对话里的文件(没存到手机的那份)跟着对话删
+                com.wangzan101.mika.chat.KeptFiles.deleteFor(app, id)
+            },
         )
     }
 

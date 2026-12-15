@@ -28,19 +28,9 @@
     <string name="mcp_port_custom">Cổng</string>
     <string name="mcp_port_invalid">Nhập một số nguyên từ 1024 đến 65535.</string>
     <string name="mcp_port_apply">Áp dụng</string>
-    <string name="mcp_cli_install_prompt">Làm theo https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md để kết nối máy tính này với Mika trên điện thoại của tôi: nếu hỗ trợ Skill thì cài Skill; nếu không nhưng chạy được lệnh thì cài Mika CLI; nếu cũng không thì thêm Mika làm máy chủ MCP theo mục MCP. Nếu điện thoại cắm cáp thì dùng ADB đã cấp quyền; nếu không thì dùng địa chỉ HTTP Wi-Fi/VPN riêng và tệp token riêng tư. Kiểm tra bằng connect (hoặc liệt kê công cụ MCP). Không gửi việc cho điện thoại và không dán token vào cuộc trò chuyện.</string>
+    <string name="mcp_cli_install_prompt">Làm theo https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md để kết nối máy tính này với Mika trên điện thoại của tôi: nếu thêm được máy chủ MCP thì thêm Mika làm máy chủ MCP theo mục MCP; nếu không thì cài Skill nếu hỗ trợ Skill, hoặc cài Mika CLI nếu chạy được lệnh. Nếu điện thoại cắm cáp thì dùng ADB đã cấp quyền; nếu không thì dùng địa chỉ HTTP Wi-Fi/VPN riêng và tệp token riêng tư. Kiểm tra bằng cách liệt kê công cụ MCP (hoặc dùng connect). Sau đó, khi tôi nhờ Mika việc gì, hãy chuyển nguyên văn lời tôi bằng mika_send và cho tôi xem nguyên văn câu trả lời của Mika. Khi đang kết nối, đừng gửi gì cho Mika và đừng dán token vào cuộc trò chuyện.</string>
     <string name="progress_calling_mcp">Đang gọi %1$s qua MCP…</string>
     <string name="progress_called_mcp">Đã gọi %1$s qua MCP</string>
-    <string name="mcp_task_log_title">Việc từ máy tính</string>
-    <string name="mcp_task_log_empty">Chưa có máy tính nào khởi chạy tác vụ</string>
-    <string name="mcp_task_log_foot">Chỉ giữ %1$d mục gần nhất. Nhật ký không bao giờ chặn tác vụ.</string>
-    <string name="mcp_task_log_clear">Xóa nhật ký</string>
-    <string name="mcp_task_log_clear_confirm">Xóa toàn bộ nhật ký tác vụ từ xa trên điện thoại này? Bản ghi chạy không bị ảnh hưởng.</string>
-    <string name="mcp_task_log_open_run">Xem quá trình chạy</string>
-    <string name="mcp_task_log_close">Đóng</string>
-    <string name="mcp_task_log_via_usb">USB</string>
-    <string name="mcp_task_log_via_network">Wi-Fi / VPN</string>
-    <string name="mcp_task_log_via_relay">Từ xa</string>
     <string name="mcp_intro">Công cụ AI trên máy tính (như Claude Code, Codex) có thể giao việc cho Mika trên điện thoại này, theo dõi tiến độ và nhận kết quả.</string>
     <string name="mcp_never_connected">Chưa kết nối máy tính nào</string>
     <string name="mcp_connected">Đã kết nối máy tính</string>
@@ -56,7 +46,6 @@
     <string name="mcp_wifi_sub">Máy tính cùng Wi-Fi hoặc VPN riêng, cần token</string>
     <string name="mcp_wifi_foot">Kết nối Wi-Fi không được mã hóa. Chỉ bật trên mạng đáng tin như ở nhà hoặc điểm phát của bạn.</string>
     <string name="mcp_relay_row">Kết nối từ xa</string>
-    <string name="mcp_task_log_count">%1$d</string>
     <string name="mcp_nearby_group">Ở gần</string>
     <string name="mcp_far_group">Ở xa</string>
     <string name="mcp_remote_sub">Khi máy tính không ở gần, hoặc cho claude.ai, ChatGPT và Today</string>
@@ -66,4 +55,14 @@
     <string name="mcp_remote_ready">Sẵn sàng</string>
     <string name="mcp_remote_problem">Cần xử lý</string>
     <string name="mcp_cli_remote_hint">Kết nối từ xa đang bật: khi máy tính không ở gần điện thoại, hãy dùng %1$s (MCP: %1$s/mcp); mã truy cập mình sẽ đưa riêng, hãy lưu vào tệp mã riêng tư.</string>
+    <string name="external_nothing_to_send">Không có gì để gửi cho Mika.</string>
+    <string name="external_no_model">Mika chưa được thiết lập mô hình. Hãy mở Mika trên điện thoại và chọn một mô hình trong Cài đặt.</string>
+    <string name="external_conversation_gone">Cuộc trò chuyện này đã bị xóa trên điện thoại.</string>
+    <string name="external_conversation_replaced">Cuộc trò chuyện trước đã bị xóa trên điện thoại, nên đây là cuộc trò chuyện mới.</string>
+    <string name="external_file_gone">Tệp đó không còn trên điện thoại.</string>
+    <string name="external_no_files">Điện thoại này không nhận được tệp.</string>
+    <string name="mcp_external_title">Cuộc trò chuyện từ AI khác</string>
+    <string name="mcp_external_count">%1$d</string>
+    <string name="mcp_external_empty">Chưa có AI nào khác nói chuyện với Mika. Nhấn “Sao chép cho AI trên máy tính” ở trên để kết nối.</string>
+    <string name="mcp_external_foot">Các cuộc trò chuyện mà AI khác đã nói với Mika. Chúng giống với thanh bên; xóa ở đâu cũng mất cả hai nơi.</string>
 </resources>

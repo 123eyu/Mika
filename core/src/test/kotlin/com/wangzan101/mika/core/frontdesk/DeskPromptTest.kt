@@ -7,6 +7,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeskPromptTest {
+    @Test fun aMessageFromAnotherAssistantSaysTheUserSeesOnlyTheWords() {
+        val via = DeskPrompt.user(spoken = false, via = "Claude")
+        assertTrue(via.contains("through Claude, another AI"))
+        assertTrue(via.contains("no progress bar, no\ncards"))
+        assertTrue(via.startsWith(DeskPrompt.user(spoken = false)))
+        // 洗完什么都不剩的名字不能落成默认的 Mika
+        assertTrue(DeskPrompt.user(spoken = false, via = "{{}}").contains("through another assistant, another AI"))
+        assertFalse(DeskPrompt.user(spoken = false).contains("another AI"))
+    }
+
     @Test fun spokenUserPromptCarriesTheSpokenStyle() {
         assertTrue(DeskPrompt.user(spoken = true).contains(LlmBrain.SPOKEN_STYLE))
         assertFalse(DeskPrompt.user(spoken = false).contains(LlmBrain.SPOKEN_STYLE))

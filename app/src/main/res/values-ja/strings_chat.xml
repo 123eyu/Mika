@@ -319,6 +319,7 @@
     <string name="drawer_update">更新</string>
     <string name="plus_no_attach">この端末では画像やファイルを送れません（Mika がファイルを扱うランタイムは 64 ビット ARM 端末のみ対応）。</string>
     <string name="chat_source_mcp">パソコンから</string>
+    <string name="chat_source_via">%1$s 経由</string>
     <string name="chat_source_channel">チャネルから</string>
     <string name="chat_source_trigger">スケジュールされたタスク</string>
 </resources>

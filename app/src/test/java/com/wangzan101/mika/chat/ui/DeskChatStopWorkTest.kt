@@ -82,7 +82,7 @@ class DeskChatStopWorkTest {
         val answered = mutableListOf<Pair<String, String>>()
         val cancelled = mutableListOf<String>()
 
-        override fun dispatch(words: String, note: String, parentConversation: String): DispatchOutcome {
+        override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome {
             val id = "child-${states.size + 1}"
             states[id] = MutableStateFlow(TaskState.Running(1, ""))
             dispatched += words

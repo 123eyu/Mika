@@ -108,6 +108,8 @@ class AndroidSandbox internal constructor(
     private val version: String = "",
     /** 存到「下载/Mika」:(已过关口核实的文件, 保存名) → 导出的文件;为空时不能导出。 */
     private val exporter: (suspend (GatedFile, String) -> SharedFile)? = null,
+    /** 放进对话:(已过关口核实的文件, 保存名) → 对话里的文件;为空(没有对话)时交文件一律存到「下载/Mika」。 */
+    private val keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
     /** 导出成功后告诉任务(文件卡片)。 */
     private val onShared: (SharedFile) -> Unit = {},
     /** 每次运行前做的准备(把技能目录核对成打包的那份)。 */
@@ -130,9 +132,16 @@ class AndroidSandbox internal constructor(
 ) : SandboxPort {
     override val tree get() = dirs.tree
 
-    constructor(context: Context, state: SandboxState, onShared: (SharedFile) -> Unit = {}) : this(
+    /** [keeper] 把交给用户的文件放进任务所在的对话;不给时存到「下载/Mika」。 */
+    constructor(
+        context: Context, state: SandboxState,
+        keeper: (suspend (GatedFile, String) -> SharedFile)? = null,
+        onShared: (SharedFile) -> Unit = {},
+    ) : this(
         SandboxDirs(context), { state.status.value }, { dns(context) }, bridges = true, version = versionOf(context),
-        exporter = ShareExporter(context)::export, onShared = onShared, sync = { SkillsSync.sync(SandboxDirs(context)) { state.status.value is SandboxStatus.Ready } },
+        exporter = ShareExporter(context)::export,
+        keeper = keeper,
+        onShared = onShared, sync = { SkillsSync.sync(SandboxDirs(context)) { state.status.value is SandboxStatus.Ready } },
         skillFiles = { SkillsSync.bundled },
         startPreparing = { RuntimePreparer.ensure(context, retryFailed = true) },
         allowNetwork = { state.networkAllowed },
@@ -372,8 +381,9 @@ class AndroidSandbox internal constructor(
      * [file] 已由 ShareRules 按工作区检查过;导出时经关口打开一次(根目录是它所在的那个工作区),额度按句柄上的大小算,
      * 复制也从这个句柄读。意外的错误只记在 Mika 这边,交出去的只有错误码和一句话,不带 Mika 的私有路径。
      */
-    override suspend fun share(file: File, name: String): String {
-        val export = exporter ?: throw SandboxError("share_unavailable", "Saving files to Downloads is not available in this version.")
+    override suspend fun share(file: File, name: String, download: Boolean): String {
+        val keep = keeper.takeIf { !download }
+        val export = keep ?: exporter ?: throw SandboxError("share_unavailable", "Saving files to Downloads is not available in this version.")
         val (within, rel) = withContext(Dispatchers.IO) { workspaceOf(file) }
             ?: throw SandboxError("path_outside_workspace", "Only files inside /workspace can be shared.", recoverable = true)
         val opened = withContext(Dispatchers.IO) { files.openRead(within, rel) }
@@ -388,7 +398,7 @@ class AndroidSandbox internal constructor(
             }
             quota.settle(reserved, shared.size)
             onShared(shared)
-            shared.savedAs
+            if (keep != null) shared.name else shared.savedAs
         }
     }
 
@@ -486,7 +496,8 @@ class AndroidSandbox internal constructor(
         onProgress = onProgress,
         onShare = { path, name ->
             val (f, n) = withContext(Dispatchers.IO) { ShareRules.check(this@AndroidSandbox, workspace, path, name) }
-            share(f, n)
+            // `mika share` 照旧存到「下载/Mika」(脚本和技能按这个写的)
+            share(f, n, download = true)
         },
         info = {
             buildJsonObject { put("version", version); put("network", network); put("workspace", SandboxPaths.WORKSPACE) }

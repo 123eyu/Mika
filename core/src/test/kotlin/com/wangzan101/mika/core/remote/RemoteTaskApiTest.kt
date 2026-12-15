@@ -33,22 +33,17 @@ class RemoteTaskApiTest {
         return client.newCall(builder.build()).execute().use { r -> r.code to Json.parseToJsonElement(r.body!!.string()).jsonObject }
     }
 
-    private fun mcp(name: String, args: JsonObject): JsonObject = request("/mcp", "POST", buildJsonObject {
-        put("jsonrpc", "2.0"); put("id", 1); put("method", "tools/call")
-        putJsonObject("params") { put("name", name); put("arguments", args) }
-    }.toString()).second["result"]!!.jsonObject
-
-    @Test fun bothAdaptersUseTheSameTasksAndConversationNamespace() {
+    @Test fun tasksShareOneConversationNamespace() {
         assertTrue(request("/api/v1").second["capabilities"]!!.jsonArray.any { it.jsonPrimitive.content == "task_recovery" })
         assertEquals(400, request("/api/v1/tasks", "POST", """{"goal":"invalid","request_id":null}""").first)
         val (code, first) = request("/api/v1/tasks", "POST", """{"goal":"from CLI"}""")
         assertEquals(201, code)
         val id = first["task_id"]!!.jsonPrimitive.content
-        val viaMcp = mcp("mika_task_status", buildJsonObject { put("task_id", id) })["structuredContent"]!!.jsonObject
-        assertEquals(first, viaMcp)
-        val second = mcp("mika_run_task", buildJsonObject {
-            put("goal", "from MCP"); put("conversation", first["conversation"]!!)
-        })["structuredContent"]!!.jsonObject
+        assertEquals(first, request("/api/v1/tasks/$id").second)
+        val (again, second) = request("/api/v1/tasks", "POST", buildJsonObject {
+            put("goal", "same conversation"); put("conversation", first["conversation"]!!)
+        }.toString())
+        assertEquals(201, again)
         assertEquals(first["conversation"], second["conversation"])
         val list = request("/api/v1/tasks?limit=1").second["tasks"]!!.jsonArray
         assertEquals(1, list.size)
@@ -60,7 +55,6 @@ class RemoteTaskApiTest {
         request("/api/v1/tasks", "POST", """{"goal":"a task"}""")
         tasks.set("t1", TaskState.WaitingTakeover("payment", "Use the phone"))
         assertEquals(409, request("/api/v1/tasks/t1/answer", "POST", """{"text":"yes"}""").first)
-        assertTrue(mcp("mika_answer", buildJsonObject { put("task_id", "t1"); put("text", "yes") })["isError"]!!.jsonPrimitive.boolean)
         assertTrue(tasks.answers.isEmpty())
         tasks.set("t1", TaskState.WaitingInput("Which account?"))
         assertEquals(200, request("/api/v1/tasks/t1/answer", "POST", """{"text":"personal"}""").first)
@@ -71,7 +65,7 @@ class RemoteTaskApiTest {
         assertNull(cancelled["status"])
         assertEquals("waiting_for_answer", request("/api/v1/tasks/t1").second["status"]!!.jsonPrimitive.content)
         tasks.set("t1", TaskState.Cancelled)
-        assertEquals("cancelled", mcp("mika_task_status", buildJsonObject { put("task_id", "t1") })["structuredContent"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+        assertEquals("cancelled", request("/api/v1/tasks/t1").second["status"]!!.jsonPrimitive.content)
     }
 
     @Test fun resultsPreserveVerificationUnknownFalseAndTrue() {
@@ -81,13 +75,11 @@ class RemoteTaskApiTest {
         for (verified in listOf(false, true)) {
             tasks.set("t1", TaskState.Succeeded("answer", verified = verified, reviewed = true))
             val viaApi = request("/api/v1/tasks/t1").second
-            val viaMcp = mcp("mika_task_status", buildJsonObject { put("task_id", "t1") })["structuredContent"]!!.jsonObject
-            assertEquals(viaMcp, viaApi)
             assertEquals(verified, viaApi["verified"]!!.jsonPrimitive.boolean)
         }
     }
 
-    @Test fun httpAndMcpSteerTheSameTaskAndReportReceiptSeparatelyFromConsumption() {
+    @Test fun steersReachTheSameTaskAndReportReceiptSeparatelyFromConsumption() {
         val info = request("/api/v1").second
         assertTrue(info["capabilities"]!!.jsonArray.any { it.jsonPrimitive.content == "task_steer" })
         assertEquals(RemoteTaskService.MAX_STEER, info["limits"]!!.jsonObject["max_steer"]!!.jsonPrimitive.int)
@@ -98,13 +90,13 @@ class RemoteTaskApiTest {
         assertTrue(ack["accepted"]!!.jsonPrimitive.boolean)
         assertEquals("s1", ack["message_id"]!!.jsonPrimitive.content)
         assertNull(ack["status"])
-        val viaMcp = mcp("mika_steer_task", buildJsonObject { put("task_id", "t1"); put("text", "only read") })["structuredContent"]!!.jsonObject
-        assertEquals("s2", viaMcp["message_id"]!!.jsonPrimitive.content)
+        val (code2, ack2) = request("/api/v1/tasks/t1/steer", "POST", """{"text":"only read"}""")
+        assertEquals(202, code2)
+        assertEquals("s2", ack2["message_id"]!!.jsonPrimitive.content)
         val task = tasks.get("t1")!!
         assertEquals(listOf("t1" to "only today", "t1" to "only read"), tasks.steered)
         tasks.tasks["t1"] = task.copy(steers = listOf(RemoteSteer("s1", "joined"), RemoteSteer("s2", "received")))
         val status = request("/api/v1/tasks/t1").second
-        assertEquals(status, mcp("mika_task_status", buildJsonObject { put("task_id", "t1") })["structuredContent"]!!.jsonObject)
         assertEquals(listOf("joined", "received"), status["steers"]!!.jsonArray.map { it.jsonObject["state"]!!.jsonPrimitive.content })
         assertEquals(1, tasks.tasks.size)
     }

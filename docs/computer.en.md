@@ -10,15 +10,15 @@ On the phone: install the APK ([Releases](https://github.com/wangzan101/Mika/rel
 
 ## Step 1: pick an entry point (CLI + Skill or MCP)
 
-Both entry points reach the same task service on the phone. **Normally one is enough**; you can use both if you need to connect different clients.
+**Normally one is enough**; you can use both if you need to connect different clients. They differ: over MCP, the AI on your computer talks to Mika the way you do, in the same conversations and with the same abilities as you have on the phone; the CLI starts tasks and reads their state directly, which suits scripts.
 
 | Your situation | Pick | Read |
 | --- | --- | --- |
-| Your computer agent can run commands and supports Skills | **Skill**: includes its own CLI script, so no separate CLI install and no MCP configuration | [Install the Skill](computer-install.en.md#skill-install) |
+| You use a client that speaks MCP (Claude Code, claude.ai, ChatGPT and others) | **MCP**: Mika acts as an MCP server | [Computer access (MCP)](mcp.en.md) |
+| Your computer agent can't add MCP servers but can run commands and supports Skills | **Skill**: includes its own CLI script, so no separate CLI install | [Install the Skill](computer-install.en.md#skill-install) |
 | You want to submit tasks from a terminal or script | **CLI**: the `mika` command | [Install the CLI](computer-install.en.md#cli-install), [connection and task commands](cli.en.md) |
-| You use a client that speaks MCP | **MCP**: Mika acts as an MCP server | [Computer access (MCP)](mcp.en.md) |
 
-Not sure? If your agent supports Skills, use the Skill; otherwise use MCP.
+Not sure? If you can add MCP servers, use MCP; otherwise use the Skill.
 
 ## Step 2: pick a connection (USB or Wi-Fi / VPN)
 

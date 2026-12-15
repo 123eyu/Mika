@@ -66,11 +66,22 @@ import kotlinx.coroutines.withContext
  * 端口被占时状态卡上「换个端口」。不把启用开关或监听端口当作电脑已连接。刷新仍只在本页,沿用两秒间隔。
  */
 @Composable
-fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> Unit)? = null) {
+fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((String) -> Unit)? = null) {
     val context = LocalContext.current
-    var showLog by rememberSaveable { mutableStateOf(false) }
-    if (showLog) {
-        McpTaskLogScreen(runtime.taskLog, runtime::runIdFor, onOpenRun, onBack = { showLog = false })
+    val conversationStore = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).conversations }
+    var showConversations by rememberSaveable { mutableStateOf(false) }
+    var conversations by remember { mutableStateOf<List<com.wangzan101.mika.chat.ConversationSummary>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        // 别的 AI 来过的对话:开着这页时也会有新的进来
+        while (true) {
+            conversations = withContext(Dispatchers.IO) {
+                runCatching { externalConversations(conversationStore.list(includeArchived = true)) }.getOrDefault(conversations)
+            }
+            delay(2_000)
+        }
+    }
+    if (showConversations) {
+        ExternalConversationsScreen(conversations, onOpenConversation, onBack = { showConversations = false })
         return
     }
     val enabled by runtime.settings.enabled.collectAsState()
@@ -87,15 +98,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
     var addresses by remember { mutableStateOf<List<String>>(emptyList()) }
     var activity by remember { mutableStateOf(RemoteActivity()) }
     var token by remember { mutableStateOf<String?>(null) }
-    var logCount by remember { mutableStateOf(0) }
     var confirmRegenerate by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        // 电脑交来的任务有几条:开着这页时也会有新任务进来
-        while (true) {
-            logCount = withContext(Dispatchers.IO) { runCatching { runtime.taskLog.list().size }.getOrDefault(0) }
-            delay(2_000)
-        }
-    }
     LaunchedEffect(enabled, usbOn, remoteOn, relayConfig.paired) {
         token = if (enabled || relayConfig.paired || remoteOn) withContext(Dispatchers.IO) { runCatching { runtime.settings.token() }.getOrNull() } else null
         if (!enabled) addresses = emptyList()
@@ -113,7 +116,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
         if (remoteReady && publicBase != null) " " + stringResource(R.string.mcp_cli_remote_hint, publicBase) else ""
     ComputerAccessPage(
         ComputerAccessUi(state, enabled, usbOn, (state as? McpServerState.Listening)?.port ?: runtime.settings.port,
-            activity, addresses, token, usbCommand, remoteOn, relayState, relayConfig.paired || useTailscale, logCount,
+            activity, addresses, token, usbCommand, remoteOn, relayState, relayConfig.paired || useTailscale, conversations.size,
             tailscale = tailscaleState.takeIf { useTailscale }, prompt = prompt),
         onBack, runtime::setUsbEnabled, runtime::setEnabled,
         onPortChange = runtime::setPort,
@@ -123,7 +126,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(DOCS_BASE + doc)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         },
         relayGuide = { RelaySection(runtime) { copy(context, it) } },
-        onOpenLog = { showLog = true },
+        onOpenConversations = { showConversations = true },
     )
     if (confirmRegenerate) MikaDialog(
         onDismissRequest = { confirmRegenerate = false },
@@ -147,8 +150,8 @@ internal data class ComputerAccessUi(
     val relayEnabled: Boolean = false,
     val relayState: RelayState = RelayState.Off,
     val relayPaired: Boolean = false,
-    /** 「电脑交来的任务」有几条;有才显示入口。 */
-    val logCount: Int = 0,
+    /** 「别的 AI 的对话」有几段(别的 AI 或 CLI 来过的对话)。 */
+    val conversations: Int = 0,
     /** 用 Tailscale 连远程时它的状态(那时 relay* 说的是它);用网关时为空。 */
     val tailscale: com.wangzan101.mika.core.remote.TailscaleNode.State? = null,
     /** 「复制给电脑上的 AI」复制的那段指引;为空时用不带远程地址的那段。 */
@@ -187,7 +190,7 @@ internal fun ComputerAccessPage(
     onRegenerate: () -> Unit,
     onOpenDocs: () -> Unit = {},
     relayGuide: (@Composable () -> Unit)? = null,
-    onOpenLog: (() -> Unit)? = null,
+    onOpenConversations: (() -> Unit)? = null,
 ) {
     var relayOpen by rememberSaveable { mutableStateOf(false) }
     var editingPort by remember { mutableStateOf(false) }
@@ -197,7 +200,7 @@ internal fun ComputerAccessPage(
     }
     val prompt = ui.prompt ?: stringResource(R.string.mcp_cli_install_prompt)
     PageScaffold(stringResource(R.string.mcp_title), onBack) {
-        val received = ConnectionStatus(ui, onCopyForAi = { onCopy(prompt) }, onOpenLog = onOpenLog, onFixPort = { editingPort = true })
+        val received = ConnectionStatus(ui, onCopyForAi = { onCopy(prompt) }, onOpenConversations = onOpenConversations, onFixPort = { editingPort = true })
         if (received) {
             GroupLabel(stringResource(R.string.mcp_again_group))
             GroupCard {
@@ -301,7 +304,7 @@ private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Uni
  * 起不来时带「换个端口」;电脑开过任务时底部一行进「电脑交来的任务」。
  */
 @Composable
-private fun ConnectionStatus(ui: ComputerAccessUi, onCopyForAi: () -> Unit, onOpenLog: (() -> Unit)?, onFixPort: () -> Unit): Boolean {
+private fun ConnectionStatus(ui: ComputerAccessUi, onCopyForAi: () -> Unit, onOpenConversations: (() -> Unit)?, onFixPort: () -> Unit): Boolean {
     val c = MikaTheme.colors
     val enabled = ui.networkEnabled || ui.usbEnabled || ui.relayEnabled
     val ts = ui.tailscale
@@ -317,14 +320,14 @@ private fun ConnectionStatus(ui: ComputerAccessUi, onCopyForAi: () -> Unit, onOp
         onlyRelay && ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Funnel -> stringResource(R.string.ts_wait_funnel, ts.user)
         onlyRelay && ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Failed -> stringResource(R.string.ts_failed)
         onlyRelay && ts != null && !remoteUp -> stringResource(R.string.ts_starting)
-        onlyRelay && ts != null -> if (received) stringResource(R.string.mcp_connected) else if (ui.logCount == 0) stringResource(R.string.mcp_never_connected) else stringResource(R.string.mcp_waiting)
+        onlyRelay && ts != null -> if (received) stringResource(R.string.mcp_connected) else if (ui.conversations == 0) stringResource(R.string.mcp_never_connected) else stringResource(R.string.mcp_waiting)
         onlyRelay && ui.relayState == RelayState.Incompatible -> stringResource(R.string.relay_incompatible)
         onlyRelay && ui.relayState == RelayState.Unauthorized -> stringResource(R.string.relay_unauthorized)
         onlyRelay && ui.relayState == RelayState.Offline -> stringResource(R.string.relay_offline)
         onlyRelay && ui.relayState != RelayState.Online -> stringResource(R.string.relay_connecting)
         ui.server is McpServerState.Off && !onlyRelay -> stringResource(R.string.mcp_starting)
         received -> stringResource(R.string.mcp_connected)
-        ui.logCount == 0 -> stringResource(R.string.mcp_never_connected)
+        ui.conversations == 0 -> stringResource(R.string.mcp_never_connected)
         else -> stringResource(R.string.mcp_waiting)
     }
     val detail = when {
@@ -347,9 +350,11 @@ private fun ConnectionStatus(ui: ComputerAccessUi, onCopyForAi: () -> Unit, onOp
             Text(stringResource(R.string.mcp_copy_for_ai_hint), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp),
                 style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center)
         }
-        if (onOpenLog != null && ui.logCount > 0) ListRow(MikaIcons.ListChecks, stringResource(R.string.mcp_task_log_title),
-            onClick = onOpenLog, modifier = Modifier.testTag("remote-task-log-open")) {
-            RowValue(stringResource(R.string.mcp_task_log_count, ui.logCount)); RowChevron()
+        // 没有时也列着,让人知道别的 AI 说过的话在哪看
+        if (onOpenConversations != null) ListRow(MikaIcons.ListChecks, stringResource(R.string.mcp_external_title),
+            onClick = onOpenConversations, modifier = Modifier.testTag("external-conversations-open")) {
+            if (ui.conversations > 0) RowValue(stringResource(R.string.mcp_external_count, ui.conversations))
+            RowChevron()
         }
     }
     return received

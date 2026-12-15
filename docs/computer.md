@@ -10,15 +10,15 @@ AI Agent 请直接看 [Agent 快速路径](agent-quickstart.md)。
 
 ## 第一步：选入口（CLI + Skill 或 MCP）
 
-两种入口接的是手机上同一份任务服务，**通常选一种就够了**；要同时接入不同的客户端时，也可以并用。
+**通常选一种就够了**；要同时接入不同的客户端时，也可以并用。两种入口不一样：经 MCP，电脑上的 AI 像你一样跟 Mika 说话，和你在手机上用 Mika 是同一段对话、同样的能力；CLI 直接开任务、查状态，适合脚本。
 
 | 你的情况 | 选 | 去看 |
 | --- | --- | --- |
-| 电脑上的 Agent 能执行命令、支持 Skill | **Skill**：自带 CLI 脚本，不用另装 CLI，也不用配 MCP | [安装 Skill](computer-install.md#skill安装) |
+| 用的是支持 MCP 的客户端（Claude Code、claude.ai、ChatGPT 等） | **MCP**：Mika 当 MCP 服务器 | [电脑连接（MCP）](mcp.md) |
+| 电脑上的 Agent 加不了 MCP，但能执行命令、支持 Skill | **Skill**：自带 CLI 脚本，不用另装 CLI | [安装 Skill](computer-install.md#skill安装) |
 | 想在终端或脚本里派任务 | **CLI**：`mika` 命令 | [安装 CLI](computer-install.md#cli安装)，[连接与任务命令](cli.md) |
-| 用的是支持 MCP 的客户端 | **MCP**：Mika 当 MCP 服务器 | [电脑连接（MCP）](mcp.md) |
 
-拿不准时：Agent 支持 Skill 就用 Skill，否则用 MCP。
+拿不准时：能加 MCP 就用 MCP，否则用 Skill。
 
 ## 第二步：选连法（USB 或 Wi-Fi / VPN）
 

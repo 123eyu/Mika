@@ -95,7 +95,7 @@ object LibraryFileActions {
                 }
                 is LibraryFileHandle.Exported -> {
                     val uri = Uri.parse(source.file.uri)
-                    require(uri.scheme == "content" && uri.authority == "media")
+                    require(uri.scheme == "content" && (uri.authority == "media" || com.wangzan101.mika.chat.KeptFiles.isKept(context, uri)))
                     requireNotNull(context.contentResolver.openInputStream(uri)).use { it.read() }
                 }
             }
@@ -340,7 +340,7 @@ object LibraryFileActions {
                     }
                     is LibraryFileHandle.Exported -> {
                         val uri = Uri.parse(source.file.uri)
-                        require(uri.scheme == "content" && uri.authority == "media")
+                        require(uri.scheme == "content" && (uri.authority == "media" || com.wangzan101.mika.chat.KeptFiles.isKept(context, uri)))
                         requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
                             SharedDraftCopy.copy(input, tmp, file) { dir.usableSpace }
                         }
