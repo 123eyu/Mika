@@ -37,17 +37,7 @@ internal object ChatReduce {
 
     internal fun reduce(ex: Exchange, s: TaskState, appLabel: (String) -> String = { it }, toolLabel: (String) -> String = { it }): Exchange =
         state(ex, s, appLabel).let {
-            it.copy(steps = rows(it, toolLabel, appLabel), stepActions = actionsOf(it.activities, appLabel, toolLabel))
-        }
-
-    /** 按步号归好的动作明细:点开一步时列出来。 */
-    internal fun actionsOf(activities: List<RunEvent.Activity>, appLabel: (String) -> String, toolLabel: (String) -> String) =
-        activities.groupBy { it.step }.mapValues { (_, list) ->
-            // 用工具的界面说法(和运行过程页同一份),不把工具名露给用户;经 MCP 的调用说连接器名
-            list.map { a ->
-                val label = a.mcpConnector?.let(StatusCopy::calledMcp) ?: toolLabel(a.label)
-                StepAction(label, a.target?.let { where(it, appLabel) }, a.effect, a.failed)
-            }
+            it.copy(steps = rows(it, toolLabel, appLabel))
         }
 
     /**
@@ -77,7 +67,7 @@ internal object ChatReduce {
             val said = (s.narration ?: s.reason)?.takeIf(String::isNotBlank)
             val waiting = progress == null && s.tool == null && said == null
             ex.copy(
-                status = ExchangeStatus.Working, waitingForModel = waiting, draft = s.preview, goals = goals ?: ex.goals,
+                status = ExchangeStatus.Working, waitingForModel = waiting, draft = s.preview,
                 line = if (waiting) "" else progress ?: said.orEmpty(),
                 notes = if (s.step > 0 && said != null) ex.notes + (s.step to said) else ex.notes,
             )

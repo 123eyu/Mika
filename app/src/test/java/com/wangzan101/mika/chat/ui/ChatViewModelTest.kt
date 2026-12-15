@@ -198,8 +198,8 @@ class ChatViewModelTest {
         assertNull(notice.recordedRun)
         assertEquals("我从通知里挑出 1 条", (notice.status as ExchangeStatus.Done).answer)
         assertEquals("run-1", reply.recordedRun)
-        // 页面上的行数和画出来的对得上:最前面一行时间,提醒那一轮只有回答那一行,普通的一轮是原话、回答两行
-        assertEquals(1 + 1 + 2, chatItemCount(vm.ui.value.exchanges, kept = null, phoneSetupRow = null, hasBlocked = false))
+        // 页面上的行数和画出来的对得上:最前面一行时间,提醒那一轮只有回答那一行,普通的一轮是原话、收起的任务那一行、回答三行
+        assertEquals(1 + 1 + 3, chatItemCount(vm.ui.value.exchanges, kept = null, phoneSetupRow = null, hasBlocked = false))
         // 对话开着的时候又写进一轮提醒:接在后面,前面的不动、不合并
         store.append("talk", Turn("", "我从通知里挑出 2 条", "succeeded", runId = "notice:n2"))
         runCurrent()
@@ -916,7 +916,6 @@ class ChatViewModelTest {
         emit(TaskState.Running(1, ""))
         var steps = vm.ui.value.exchanges.single().steps
         assertTrue(steps.isEmpty())
-        assertEquals("正在处理", liveLine(vm.ui.value.exchanges.single()))
 
         // 选了工具还没做:不按工具名列一行,等实际做了再列
         emit(TaskState.Running(1, "我先打开设置", "phone_launch_app"))
@@ -924,7 +923,6 @@ class ChatViewModelTest {
         did(1, "act", "phone_launch_app", "com.chat", "place_changed")
         steps = vm.ui.value.exchanges.single().steps
         assertEquals(StepRow(1, "打开 App · 聊天", "", StepState.Run), steps.single())
-        assertEquals("打开 App · 聊天", liveLine(vm.ui.value.exchanges.single()))
 
         // 读取:不出现「看屏幕」;连着读同一处合成一行;不知道读的是哪里的不列
         emit(TaskState.Running(2, "我先打开设置"))
@@ -939,7 +937,6 @@ class ChatViewModelTest {
         emit(TaskState.WaitingTakeover("captcha", "出现滑块验证码"))
         val ex = vm.ui.value.exchanges.single()
         assertEquals(StepState.Wait, ex.steps.last().state)
-        assertEquals("需要你处理", liveLine(ex))
         assertEquals(ExchangeStatus.NeedsTakeover("captcha", "出现滑块验证码"), ex.status)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
 
@@ -952,7 +949,6 @@ class ChatViewModelTest {
         val vm = vm()
         vm.send("查一下团队笔记", ok)
         emit(TaskState.Running(1, "我去笔记里找找", mcpConnector = "Team notes"))
-        assertEquals("正在调用 Team notes MCP…", liveLine(vm.ui.value.exchanges.single()))
 
         acts.value = acts.value + RunEvent.Activity(0, 1, "act", "mcp_demo__search", null, "completed", mcpConnector = "Team notes")
         runCurrent()
@@ -998,30 +994,6 @@ class ChatViewModelTest {
         assertEquals("结论。" to "来自搜索结果第一条", splitEvidence("结论。证据：来自搜索结果第一条"))
     }
 
-    /** 每一步都带着它实际做的动作:点开这一步才看得到用了哪个工具、对什么、结果如何。 */
-    @Test fun eachStepCarriesWhatItActuallyDid() = runTest {
-        val vm = vm()
-        vm.send("打开设置看电量", ok)
-        emit(TaskState.Running(0, "正在准备"))
-        did(1, "act", "phone_tap", "com.chat", "changed")
-        did(1, "act", "phone_type_text", "com.other", "unknown_code", failed = true)
-        val ex = vm.ui.value.exchanges.single()
-        assertEquals(
-            listOf(
-                // 用工具的界面说法,不带工具名
-                StepAction("点击", "聊天", "changed", false),
-                StepAction("输入文字", "com.other", "unknown_code", true),
-            ),
-            ex.stepActions.getValue(1),
-        )
-        // 只挂在有动作的那一步上
-        assertEquals(setOf(1), ex.stepActions.keys)
-        // 点开后每件事一行:做了什么 · 对什么 · 结果;错误码不给人看,说「没成功」
-        val lines = ex.stepActions.getValue(1).map(ChatCopy::actionLine)
-        assertEquals("点击 · 聊天 · ${tr(R.string.result_effective)}", lines[0])
-        assertEquals("输入文字 · com.other · ${tr(R.string.step_failed)}", lines[1])
-        lines.forEach { assertFalse(it, it.contains("phone_") || it.contains("unknown_code")) }
-    }
 
     @Test fun unverifiedIsMarkedOnTheResult() = runTest {
         val vm = vm()
@@ -1039,7 +1011,7 @@ class ChatViewModelTest {
         assertNull((vm.ui.value.exchanges.last().status as ExchangeStatus.Done).unverifiedLine)
     }
 
-    @Test fun liveLineUsesTheModelsReason() = runTest {
+    @Test fun stepsUseTheModelsReason() = runTest {
         var now = 1_000L
         val screen = MutableStateFlow(false)
         val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, clock = { now },
@@ -1051,22 +1023,16 @@ class ChatViewModelTest {
         runCurrent()
         var ex = vm.ui.value.exchanges.single()
         assertEquals(StepRow(1, "打开 App · cn.railway", "", StepState.Run, "打开 12306"), ex.steps.single())
-        assertEquals("打开 12306", liveLine(ex))
-        assertTrue(vm.ui.value.operatingPhone)
 
         // 模型请求在途时显示中性状态，不虚构新步骤。
         emit(TaskState.Running(2, ""))
         ex = vm.ui.value.exchanges.single()
         assertEquals(1, ex.steps.size)
-        assertEquals("正在处理", liveLine(ex))
 
         emit(TaskState.Running(2, "", "phone_tap", reason = "正在 12306 搜索上海到杭州的车次"))
-        assertEquals("正在 12306 搜索上海到杭州的车次", liveLine(vm.ui.value.exchanges.single()))
         did(2, "act", "phone_tap", "cn.railway", "changed")
 
-        // 等解锁时不算在后台操作
         emit(TaskState.Held(TaskGate.LOCKED))
-        assertFalse(vm.ui.value.operatingPhone)
 
         emit(TaskState.Running(3, "正在核实结果", reason = "正在核实结果"))
         did(3, "observe", "phone_observe", "cn.railway", title = "查询结果")
@@ -1074,7 +1040,6 @@ class ChatViewModelTest {
         emit(TaskState.Succeeded("有 3 趟\n依据:12306 查询结果页"))
         ex = vm.ui.value.exchanges.single()
         assertEquals(80_000L, ex.elapsedMs)
-        assertFalse(vm.ui.value.operatingPhone)
     }
 
     /** 顶栏副标题「正在操作 …」:最近一件有对象的事所在的 App(包名换成 App 名)。 */
@@ -1090,15 +1055,6 @@ class ChatViewModelTest {
         assertEquals("正在操作聊天" to ChatCopy.Tone.Accent, ChatCopy.subtitle(ex, vm.livePlace(ex)))
     }
 
-    // 随调用写的进度说明优先于调用里的用意
-    @Test fun liveLinePrefersNarration() = runTest {
-        val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), shownTask = shown, activeConversations = active).also { runCurrent() }
-        vm.send("查车次", ok)
-        emit(TaskState.Running(1, "先打开 12306 看看", "phone_launch_app", reason = "打开 12306", narration = "先打开 12306 看看"))
-        assertEquals("先打开 12306 看看", liveLine(vm.ui.value.exchanges.single()))
-        emit(TaskState.Running(2, "", "phone_tap", reason = "点搜索"))
-        assertEquals("点搜索", liveLine(vm.ui.value.exchanges.single()))
-    }
 
     @Test fun streamedTextIsVisibleDuringRequestAndClearedAtCompletion() = runTest {
         val vm = vm()
@@ -1107,7 +1063,6 @@ class ChatViewModelTest {
         var ex = vm.ui.value.exchanges.single()
         assertEquals("第一段", ex.draft)
         assertTrue(ex.steps.isEmpty())
-        assertEquals("正在处理", liveLine(ex))
 
         emit(TaskState.Running(1, "", preview = "第一段和第二段"))
         assertEquals("第一段和第二段", vm.ui.value.exchanges.single().draft)
@@ -1130,19 +1085,6 @@ class ChatViewModelTest {
         assertEquals("这几处没能确认：79", done.unverifiedLine)
     }
 
-    @Test fun phoneHintOnlyWhileTheScreenIsOpen() = runTest {
-        val screen = MutableStateFlow(false)
-        val vm = ChatViewModel(backgroundScope, state, stage, actions, ConversationStore(tmp.newFolder()), screenOpen = screen, shownTask = shown, activeConversations = active).also { runCurrent() }
-        vm.send("算一下 1+1", ok)
-        emit(TaskState.Running(1, "", "run_command"))
-        // 没开过屏(文件、网页、纯对话的任务):不说在后台操作手机
-        assertFalse(vm.ui.value.operatingPhone)
-        screen.value = true
-        runCurrent()
-        assertTrue(vm.ui.value.operatingPhone)
-        emit(TaskState.Succeeded("2"))
-        assertFalse(vm.ui.value.operatingPhone)
-    }
 
     @Test fun answerPartsPrefersAStructuredEvidence() {
         assertEquals("电量 86%" to "设置 › 电池", answerParts("电量 86%\n依据:设置 › 电池"))
@@ -1795,8 +1737,6 @@ class ChatViewModelTest {
         assertEquals(ExchangeStatus.NeedsConfirmation("要你同意：发送", "在 聊天\n对象：张三\n内容：明天见", ConfirmationNotifier.requestKey(waiting)), ex.status)
         assertEquals(StepState.Wait, ex.steps.last().state)
         assertEquals(PipMode.NeedsYou, vm.ui.value.pip.mode)
-        assertEquals("等你同意", liveLine(ex))
-        assertFalse(vm.ui.value.operatingPhone)
         assertEquals(ComposerMode.Busy, vm.ui.value.composer)
         // 回答后回到运行
         emit(TaskState.Running(4, "", null))

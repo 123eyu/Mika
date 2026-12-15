@@ -79,6 +79,12 @@ internal fun chatViewModel(app: MikaApp): ChatViewModel = with(app) {
             runState = { taskState.run(it)?.state },
             runStage = { taskState.run(it)?.takeoverStage },
             runActivities = { taskState.run(it)?.activities },
+            // 在跑的那次按任务自己记着的来源(运行记录的小结隔几步才写一次);已结束的读运行记录
+            runOrigin = { id ->
+                taskState.runs.value.firstOrNull { it.runId.value == id }?.provenance?.origin
+                    ?.takeIf { it != com.wangzan101.mika.core.run.RunOrigin.Ui }?.name?.lowercase()
+                    ?: runRecords.reader().summary(id)?.origin
+            },
             runNotes = memory.notes,
             learning = AppLearningActions(app, memory),
             memoryItems = memory.items(),
