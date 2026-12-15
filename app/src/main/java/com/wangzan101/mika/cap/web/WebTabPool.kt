@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.web
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -107,7 +108,7 @@ class WebTabPool(
         val tab = create(taskId)
         url?.let { u ->
             val refused = WebUrlPolicy.checkNavigable(u)
-            if (refused == null) tab.view.loadUrl(u) else Log.w(TAG, "refused to open a non-web address: $refused")
+            if (refused == null) tab.view.loadUrl(u) else MikaLog.w(TAG, "refused to open a non-web address: $refused")
         }
         emit(PoolEvent.NewTab(tab.id, taskId, fromPopup = false))
         return tab

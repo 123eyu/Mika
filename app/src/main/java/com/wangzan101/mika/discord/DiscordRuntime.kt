@@ -1,7 +1,7 @@
 package com.wangzan101.mika.discord
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
-import android.util.Log
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelLinkRuntime
 import com.wangzan101.mika.core.cap.discord.DiscordApi
@@ -97,7 +97,7 @@ class DiscordRuntime(
                     channel.replayPending()
                     // 补收离线期间的消息;补不到不挡实时收件
                     try { channel.catchUp() } catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { Log.w(tag, "Discord catch-up failed", e) }
+                    catch (e: Exception) { MikaLog.w(tag, "Discord catch-up failed", e) }
                 }
                 is DiscordGateway.Event.Message -> channel.handleIncoming(event.message)
             }

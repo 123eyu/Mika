@@ -1,5 +1,6 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.diag.MikaLog
 import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.SystemClock
@@ -239,7 +240,7 @@ class TaskRun(
     internal val chipStages = TaskStages {
         try { service.refreshNotifications(this) } catch (e: RuntimeException) {
             // The action already ran. A notification failure must never turn it into a failed tool call.
-            Log.w(TAG, "could not refresh stage notification", e)
+            MikaLog.w(TAG, "could not refresh stage notification", e)
         }
     }
     internal var provenance = RunProvenance()
@@ -778,7 +779,7 @@ class TaskRun(
             // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +
-                    CoroutineExceptionHandler { _, e -> Log.w(TAG, "task side job failed", e) },
+                    CoroutineExceptionHandler { _, e -> MikaLog.w(TAG, "task side job failed", e) },
             ),
         )
         sideScope = a.side

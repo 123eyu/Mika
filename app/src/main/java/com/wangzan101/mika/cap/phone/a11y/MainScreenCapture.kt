@@ -1,7 +1,7 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.diag.MikaLog
 import android.graphics.Bitmap
-import android.util.Log
 import android.view.Display
 import android.view.accessibility.AccessibilityWindowInfo
 import com.wangzan101.mika.core.screen.uistate.ScreenSnapshot
@@ -70,7 +70,7 @@ internal object MainScreenCapture {
         val label = pkg?.let(appLabel)
         when (shot) {
             is ScreenAccessibility.MainShot.Failed -> {
-                Log.w(TAG, "screenshot failed: ${shot.code}")
+                MikaLog.w(TAG, "screenshot failed: ${shot.code}")
                 Result.Unavailable
             }
             ScreenAccessibility.MainShot.Secure -> Result.Captured(CapturedScreen(null, UserScreen("", now, pkg, label, blocked = true)))
@@ -115,7 +115,7 @@ internal object MainScreenCapture {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Log.w(TAG, "text recognition failed", e)
+        MikaLog.w(TAG, "text recognition failed", e)
         null
     }
 }

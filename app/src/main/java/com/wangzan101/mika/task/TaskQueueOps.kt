@@ -1,6 +1,6 @@
 package com.wangzan101.mika.task
 
-import android.util.Log
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.i18n.tr
 import android.os.Build
@@ -160,6 +160,6 @@ internal fun TaskService.tellChannelCancelledWhileQueued(run: TaskRun) {
     val peer = run.channelPeer ?: return
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
         runCatching { outbox.deliver(channelFor(peer), peer, queuedCancelDelivery(peer, run.key, run.conversationId)) }
-            .onFailure { Log.w(TAG, "queued cancel notice failed", it) }
+            .onFailure { MikaLog.w(TAG, "queued cancel notice failed", it) }
     }
 }

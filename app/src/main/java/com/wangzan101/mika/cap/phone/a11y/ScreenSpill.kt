@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.diag.MikaLog
 import android.accounts.AccountManager
 import android.content.ComponentName
 import android.content.Intent
@@ -246,7 +247,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
     /** 把开到主屏上的任务挪到 Mika 的屏(只挪,不替它重新打开),等它到最上面;挪不动为 null。 */
     internal suspend fun pullBack(a: MainScreenSpill.Arrival, pkg: String, byUser: Boolean = false): Spill? {
         if (!runCatching { screen.shell.moveTask(a.taskId, screen.displayId) }.getOrDefault(false)) {
-            Log.w(AndroidScreen.TAG, "could not move task ${a.taskId} ($pkg) from the main screen")
+            MikaLog.w(AndroidScreen.TAG, "could not move task ${a.taskId} ($pkg) from the main screen")
             return null
         }
         adopted += a.taskId

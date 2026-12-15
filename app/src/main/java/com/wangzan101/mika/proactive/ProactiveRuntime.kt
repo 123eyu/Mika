@@ -1,5 +1,6 @@
 package com.wangzan101.mika.proactive
 
+import com.wangzan101.mika.diag.MikaLog
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -575,7 +576,7 @@ class ProactiveRuntime(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "could not open the notice talk: ${e.javaClass.simpleName}")
+            MikaLog.w(TAG, "could not open the notice talk: ${e.javaClass.simpleName}")
             null
         }
     }

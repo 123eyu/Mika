@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
+import com.wangzan101.mika.diag.MikaLog
 import android.app.RemoteInput
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -132,7 +133,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         if (!DeveloperOptionsNavigator.awaitSettingsAfterPairing(service)) return@withContext
         runCatching {
             service.startActivity(Intent().setClassName(service, SystemIntents.MAIN_PAGE_CLASS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        }.onFailure { Log.w(TAG, "could not return to Mika after pairing", it) }
+        }.onFailure { MikaLog.w(TAG, "could not return to Mika after pairing", it) }
     }
 
     /** 发出 [notice];没人理就隔一阵再弹,次数有上限。 */

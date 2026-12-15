@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.core.model.Pcm16
 import android.annotation.SuppressLint
 import android.content.Context
@@ -13,7 +14,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
-import android.util.Log
 import java.io.DataOutputStream
 import kotlin.concurrent.thread
 
@@ -29,7 +29,7 @@ internal class ShellSystemAudio(private val context: Context) {
         val secs = seconds.coerceIn(1, MAX_SECONDS)
         var source = "playback_capture"
         val record = runCatching { playbackCapture() }.getOrElse { e ->
-            Log.w(TAG, "playback capture unavailable, trying submix", e)
+            MikaLog.w(TAG, "playback capture unavailable, trying submix", e)
             source = "submix"
             submix()
         }
@@ -53,7 +53,7 @@ internal class ShellSystemAudio(private val context: Context) {
                     while (left > 0) { val n = minOf(buf.size, left); buf.fill(0, 0, n); out.write(buf, 0, n); left -= n }
                 }
             } catch (t: Throwable) {
-                Log.w(TAG, "system audio capture stopped", t)
+                MikaLog.w(TAG, "system audio capture stopped", t)
             } finally {
                 runCatching { record.stop() }
                 record.release()

@@ -1,8 +1,8 @@
 package com.wangzan101.mika.cap.sandbox
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
 import android.net.ConnectivityManager
-import android.util.Log
 import com.wangzan101.mika.cap.OutputCollector
 import com.wangzan101.mika.core.cap.sandbox.CommandResult
 import com.wangzan101.mika.core.workspace.GatedFile
@@ -396,7 +396,7 @@ class AndroidSandbox internal constructor(
         is CancellationException, is SandboxError -> e
         is FileTooLarge -> SandboxError("file_too_large", "At most ${ShareRules.MAX_BYTES shr 20} MB can be shared.", recoverable = true)
         is Exception -> {
-            Log.w(TAG, "export to Downloads failed", e)
+            MikaLog.w(TAG, "export to Downloads failed", e)
             SandboxError("share_failed", "Saving to Downloads failed.", recoverable = true)
         }
         else -> e
@@ -457,7 +457,7 @@ class AndroidSandbox internal constructor(
     }
 
     override suspend fun prepare() {
-        try { sync() } catch (e: CancellationException) { throw e } catch (e: Exception) { Log.w(TAG, "skill sync failed", e) }
+        try { sync() } catch (e: CancellationException) { throw e } catch (e: Exception) { MikaLog.w(TAG, "skill sync failed", e) }
     }
 
     private val bundledClient: ByteArray? by lazy(clientScript)

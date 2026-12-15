@@ -1,9 +1,9 @@
 package com.wangzan101.mika.frontdesk
 
+import com.wangzan101.mika.diag.MikaLog
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import android.util.Log
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.cap.sandbox.SharedFile
@@ -128,7 +128,7 @@ class DeskNotifier(
                         .build())
             } catch (e: Exception) {
                 // 发不出通知(没有通知权限等)时汇报已经写回会话,打开会话照样看得到。
-                Log.w(TAG, "could not post desk notice", e)
+                MikaLog.w(TAG, "could not post desk notice", e)
             }
         }
     }

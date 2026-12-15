@@ -1,7 +1,7 @@
 package com.wangzan101.mika.cap.web
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.core.workspace.SandboxTree
-import android.util.Log
 import com.wangzan101.mika.core.workspace.GatedFile
 import com.wangzan101.mika.core.workspace.SandboxError
 import com.wangzan101.mika.core.workspace.WorkspaceFileGate
@@ -132,7 +132,7 @@ class WebDownloads(
                 fail(entry, "cancelled")
                 throw e
             } catch (e: Exception) {
-                Log.w(TAG, "download failed", e)
+                MikaLog.w(TAG, "download failed", e)
                 networkError(e)
             }
             if (unreached != null) fallBack(entry, url, unreached, viaPage)
@@ -186,7 +186,7 @@ class WebDownloads(
             } catch (e: BlobRefused) {
                 fail(entry, e.reason)
             } catch (e: Exception) {
-                Log.w(TAG, "blob download failed", e)
+                MikaLog.w(TAG, "blob download failed", e)
                 fail(entry, "unreadable")
             }
         }

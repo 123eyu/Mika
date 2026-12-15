@@ -1,7 +1,7 @@
 package com.wangzan101.mika.slack
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
-import android.util.Log
 import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.cap.slack.SlackMessage
@@ -198,7 +198,7 @@ class SlackStore internal constructor(
     private fun readAccount(): SlackAccount? = runCatching {
         if (!accountFile.isFile) return@runCatching null
         json.decodeFromString(SlackAccount.serializer(), cipher.decrypt(accountFile.readBytes()).decodeToString())
-    }.onFailure { Log.w(TAG, "Failed to read slack account", it) }.getOrNull()
+    }.onFailure { MikaLog.w(TAG, "Failed to read slack account", it) }.getOrNull()
 
     private fun readState(): SlackState = runCatching {
         if (!stateFile.isFile) return@runCatching SlackState()

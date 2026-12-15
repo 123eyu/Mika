@@ -1,9 +1,9 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.core.model.Pcm16
 import android.content.Context
 import android.os.SystemClock
-import android.util.Log
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.KeystoreKeyCipher
 import kotlinx.coroutines.CancellationException
@@ -61,7 +61,7 @@ internal class CallRecorder(private val recordings: CallRecordings, private val 
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "call recording not saved", e)
+            MikaLog.w(TAG, "call recording not saved", e)
         } finally {
             queue.cancel()
             callerRaw.delete()

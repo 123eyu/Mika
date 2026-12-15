@@ -1,7 +1,7 @@
 package com.wangzan101.mika.discord
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
-import android.util.Log
 import com.wangzan101.mika.channel.ChannelGroups
 import com.wangzan101.mika.channel.PendingChannelMessage
 import com.wangzan101.mika.core.run.ChannelPeer
@@ -178,7 +178,7 @@ class DiscordStore internal constructor(
     private fun readAccount(): DiscordAccount? = runCatching {
         if (!accountFile.isFile) return@runCatching null
         json.decodeFromString(DiscordAccount.serializer(), cipher.decrypt(accountFile.readBytes()).decodeToString())
-    }.onFailure { Log.w(TAG, "Failed to read discord account", it) }.getOrNull()
+    }.onFailure { MikaLog.w(TAG, "Failed to read discord account", it) }.getOrNull()
 
     private fun readState(): DiscordState = runCatching {
         if (!stateFile.isFile) return@runCatching DiscordState()

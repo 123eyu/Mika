@@ -1,6 +1,6 @@
 package com.wangzan101.mika.slack
 
-import android.util.Log
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.channel.ChannelGroupMentions
 import com.wangzan101.mika.channel.ChannelInbox
 import com.wangzan101.mika.channel.ChannelPlaceholders
@@ -66,13 +66,13 @@ class SlackChannel(
                 when (delivery) {
                     is Delivery.Image -> {
                         if (!images.verify(peer, delivery)) {
-                            Log.w(TAG, "Skipping unverified outbound Slack image: ${delivery.uri}")
+                            MikaLog.w(TAG, "Skipping unverified outbound Slack image: ${delivery.uri}")
                             return@withContext SendOutcome.Failed
                         }
                         // 本地读图出错:肯定没发出去
                         val bytes = try { images.read(peer, delivery) } catch (e: CancellationException) { throw e }
                         catch (e: Exception) {
-                            Log.w(TAG, "Failed to read outbound Slack image", e)
+                            MikaLog.w(TAG, "Failed to read outbound Slack image", e)
                             return@withContext SendOutcome.Failed
                         }
                         val fileName = delivery.name.ifBlank { delivery.uri.substringAfterLast('/') }.ifBlank { "image.jpg" }
@@ -88,7 +88,7 @@ class SlackChannel(
                 placeholders.retire(delivery) { api.deleteMessage(account.botToken, targetOf(peer), it) }
                 SendOutcome.Delivered
             } catch (e: Exception) {
-                sendOutcomeOf(e).also { Log.w(TAG, "Slack delivery send $it", e) }
+                sendOutcomeOf(e).also { MikaLog.w(TAG, "Slack delivery send $it", e) }
             }
         }
     }

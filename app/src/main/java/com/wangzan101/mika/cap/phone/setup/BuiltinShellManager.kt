@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
+import com.wangzan101.mika.diag.MikaLog
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -242,11 +243,11 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
                 bound.startShellHelper(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app), hub.issueLaunchNonce())
             }.getOrDefault(false)
             if (!started) {
-                Log.w(TAG, "shizuku runs as root and could not start a shell helper; keeping the root one")
+                MikaLog.w(TAG, "shizuku runs as root and could not start a shell helper; keeping the root one")
                 return
             }
             if (withTimeoutOrNull(HANDOFF_WAIT_MS) { hub.shell.first { it != null && it !== bound } } == null) {
-                Log.w(TAG, "shell helper from shizuku root did not hand off; keeping the root one")
+                MikaLog.w(TAG, "shell helper from shizuku root did not hand off; keeping the root one")
                 return
             }
             Log.i(TAG, "shizuku runs as root: switched to a shell helper")

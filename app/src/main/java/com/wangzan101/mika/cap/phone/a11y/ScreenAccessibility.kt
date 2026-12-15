@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.diag.MikaLog
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
@@ -174,7 +175,7 @@ open class ScreenAccessibility : AccessibilityService() {
                 if (!service.dispatchGesture(gesture, callback, null)) done(false)
             }
             if (result != null) return result
-            Log.w(TAG, "gesture result not reported within $waitMs ms; continuing as delivered")
+            MikaLog.w(TAG, "gesture result not reported within $waitMs ms; continuing as delivered")
             return true
         }
         // 注入是在用户屏幕上操作别的 App,不是操作 Mika 自己的浮层;所有单点、双击和拖动统一隔离
@@ -226,7 +227,7 @@ open class ScreenAccessibility : AccessibilityService() {
             })
         }
         if (shot != null) return shot
-        Log.w(TAG, "screenshot result not reported within $SYSTEM_CALLBACK_GRACE_MS ms")
+        MikaLog.w(TAG, "screenshot result not reported within $SYSTEM_CALLBACK_GRACE_MS ms")
         return MainShot.Failed(SHOT_TIMED_OUT)
     }
 

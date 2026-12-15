@@ -1,6 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
-import android.util.Log
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.cap.phone.shell.HelperHub
 import com.wangzan101.mika.core.device.shell.A11yObservation
 import com.wangzan101.mika.core.device.shell.RecoveryCapability
@@ -36,7 +36,7 @@ class RestoreWishSync(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sender = RestoreWishSender<IMikaShell> { shell, wish ->
         runCatching { shell.setRestoreWish(wish.flags) }
-            .onFailure { Log.w(TAG, "cannot hand the restore wish to the helper", it) }
+            .onFailure { MikaLog.w(TAG, "cannot hand the restore wish to the helper", it) }
             .isSuccess
     }
 

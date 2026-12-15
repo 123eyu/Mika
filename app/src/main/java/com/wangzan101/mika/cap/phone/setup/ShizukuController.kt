@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.setup
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -7,7 +8,6 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
-import android.util.Log
 import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.cap.phone.shell.HelperHub
 import com.wangzan101.mika.cap.phone.shell.ShizukuShellUserService
@@ -139,7 +139,7 @@ class ShizukuController internal constructor(
             bridge.addBinderDeadListener(binderDeadListener)
             bridge.addRequestPermissionResultListener(permissionResultListener)
         }.onFailure {
-            runCatching { Log.w(TAG, "failed to register Shizuku listeners", it) }
+            runCatching { MikaLog.w(TAG, "failed to register Shizuku listeners", it) }
         }
     }
 
@@ -171,7 +171,7 @@ class ShizukuController internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            runCatching { Log.w(TAG, "Shizuku bindUserService failed", e) }
+            runCatching { MikaLog.w(TAG, "Shizuku bindUserService failed", e) }
             synchronized(lock) {
                 if (bindGeneration == generation) {
                     bindRequested = false

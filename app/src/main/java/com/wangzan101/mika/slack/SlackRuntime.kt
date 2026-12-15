@@ -1,7 +1,7 @@
 package com.wangzan101.mika.slack
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
-import android.util.Log
 import com.wangzan101.mika.R
 import com.wangzan101.mika.channel.ChannelConnectionState
 import com.wangzan101.mika.channel.ChannelLinkRuntime
@@ -97,7 +97,7 @@ class SlackRuntime(
                 for (signal in wakeInbox) {
                     // 每次连上的第一轮先补收离线期间的消息;补不到不挡实时收件
                     if (replayPending) try { channel.catchUp(account, catchUpFrom) } catch (e: CancellationException) { throw e }
-                        catch (e: Exception) { Log.w(tag, "Slack catch-up failed", e) }
+                        catch (e: Exception) { MikaLog.w(tag, "Slack catch-up failed", e) }
                     channel.drainIncoming(account, replayPending)
                     replayPending = false
                 }

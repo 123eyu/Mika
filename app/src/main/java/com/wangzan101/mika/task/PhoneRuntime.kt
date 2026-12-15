@@ -1,5 +1,6 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.diag.MikaLog
 import android.content.pm.ApplicationInfo
 import android.hardware.display.DisplayManager
 import android.os.SystemClock
@@ -228,13 +229,13 @@ internal class PhoneRuntime(
                 val p = phone() ?: return@mutePipSound
                 val target = p.screen.target.value ?: return@mutePipSound
                 if (!p.audio.muteAgain(target.packageName, copyUser(target.userId))) {
-                    Log.w(TAG, "could not mute again ${target.packageName} from pip")
+                    MikaLog.w(TAG, "could not mute again ${target.packageName} from pip")
                 }
             } else restorePipSound(takeover()) {
                 val p = phone() ?: return@restorePipSound
                 val target = p.screen.target.value ?: return@restorePipSound
                 if (!p.audio.unmute(target.packageName, copyUser(target.userId))) {
-                    Log.w(TAG, "could not restore sound of ${target.packageName} from pip")
+                    MikaLog.w(TAG, "could not restore sound of ${target.packageName} from pip")
                 }
             }
         }

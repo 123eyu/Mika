@@ -1,5 +1,6 @@
 package com.wangzan101.mika.backup
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.chat.ProjectEnvStore
 import com.wangzan101.mika.core.workspace.AtomicFiles
 import com.wangzan101.mika.settings.KeyCipher
@@ -198,7 +199,7 @@ class BackupEngine(
                     com.wangzan101.mika.task.TriggerRuntime.rearm(app)
                 },
                 onRestored = { manifest -> BackupRestoreGate.markRestored(manifest) },
-                onHookError = { android.util.Log.w("BackupEngine", "mini app checkpoint before export failed", it) },
+                onHookError = { MikaLog.w("BackupEngine", "mini app checkpoint before export failed", it) },
             )
         }
     }

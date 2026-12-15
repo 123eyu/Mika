@@ -1,10 +1,10 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.diag.MikaLog
 import com.wangzan101.mika.i18n.AppLanguage
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
-import android.util.Log
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -181,7 +181,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
             window
         } catch (e: RuntimeException) {
             // 服务刚断开时窗口令牌已失效,或系统不允许这类窗口:当作没有浮层
-            Log.w(TAG, "overlay unavailable", e)
+            MikaLog.w(TAG, "overlay unavailable", e)
             owners.destroy()
             null
         }
