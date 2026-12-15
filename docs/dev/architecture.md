@@ -334,7 +334,7 @@ REST 和长连接都经 `NetProxy`。
   审批结论都记进运行记录(`RunEvent.Approval`,对外的、花钱的和没放行的),核查据此知道任务做过对外的事。
   没有审批档位,也没有任务内、长期授权。
 - **先问的几步**:没有「自主模式」,每个任务都装 `confirmations = ConfirmationGate()`、`approvals = ApprovalSettings.ASK`(`RunToolStage`、`RunAgentStage`,子任务也一样),花钱的一步被拦成 `confirmation_required`,下单一类由模型调 `request_confirmation`(必须写出屏上的金额,写不出金额的申请直接退回、不交给用户),用户在对话页的卡片、悬浮胶囊的卡片或通知上回答(只同意这一次 / 不同意;工具声明要问、不花钱的(`Risk.taskWide`,含打电话、卸载、清数据;付款和只在付款时问的 `request_confirmation` 不给)另有「本次任务内都允许」(`ConfirmChoice.Task`):`ConfirmationGate` 记下这一类(`SameKind`:动作、App 或能力、对象,不含内容),本任务里同类的下一步 `ConfirmDecision` 直接放行(这时不另留一次性同意;拨号的对象是号码),任务开始和结束时随 `reset` 清掉),回答经 `TaskService` → `TaskRun.confirm` → `RunInbox` 交给循环。
-  以前设置里有「自主模式」开关(连付款也不问),已去掉;以前打开过的升级后也按先问(旧的 `approvals.json` 不再读)。core 里 `autonomous` 参数还在,只有电脑经 MCP 起的 `McpServer` 自己用。
+  以前设置里有「自主模式」开关(连付款也不问),已去掉;以前打开过的升级后也按先问(旧的 `approvals.json` 不再读)。core 里 `autonomous` 参数还在,生产里没有调用方打开,只有测试用。
   定时任务这类无人在场的运行遇到花钱的一步不暂停等人:执行入口直接拒绝(`approval_unavailable`);遇到拨号、重置清空在机主的绑定渠道里问,没有渠道才拒绝;模型照实说没做成哪一步,别的照常做完,结果照常通知。电脑经 CLI / MCP 交来的任务,付款这一步永远不做(见「电脑连接」一节);子任务只读,花钱的一步一律拒绝。
 - **小应用**(`core/miniapp/MiniAppTools.kt`,除条件检查外的任务都装):`miniapp` 一组收着时只给入口 `miniapp_open`(列出用户的小应用),用到时展开 `miniapp_query`(只读 SQL)、`miniapp_run`(按清单里的动作写)、`miniapp_undo`(撤销一批写入)、`miniapp_save`(新建、改小应用,存成新版本);绑定了小应用的对话、话里提到某个小应用的名字、数据来源排的运行开局就展开(`MiniAppCapability.preload`)。
   前台对话和它派活开的子对话算同一个对话:小应用绑在建它的子对话上,同一个前台对话里后来开的子对话(「改一改」后用户说的话)也按绑定的对话开局(`MiniApps.boundInDesk`)。

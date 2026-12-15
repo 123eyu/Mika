@@ -27,10 +27,10 @@ class McpDeviceToolsTest {
         override suspend fun probeCredential(kind: CredentialKind) = CredentialProbe(false)
         override suspend fun enter(credential: DeviceCredential): Boolean { writes++; return false }
     }
-    private val tools = McpTaskTools(FakeRemoteTasks(), device = DeviceAccess(port, store))
+    private val tools = McpTaskTools(com.wangzan101.mika.core.remote.RemoteTaskService(FakeRemoteTasks()), PhoneTools(device = DeviceAccess(port, store)))
 
     @Test fun productionToolSetAddsOnlyThreeCredentialFreeDeviceTools() = runTest {
-        assertEquals(McpTaskTools(FakeRemoteTasks()).tools.size + 3, tools.tools.size)
+        assertEquals(McpTaskTools(com.wangzan101.mika.core.remote.RemoteTaskService(FakeRemoteTasks())).tools.size + 3, tools.tools.size)
         assertTrue(tools.has("mika_device_state"))
         assertTrue(tools.has("mika_wake_device"))
         assertTrue(tools.has("mika_unlock_device"))

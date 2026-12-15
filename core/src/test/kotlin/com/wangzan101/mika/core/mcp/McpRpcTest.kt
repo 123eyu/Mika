@@ -21,7 +21,7 @@ import java.util.Base64
 class McpRpcTest {
     private val fake = FakeRemoteTasks()
     private val seen = mutableListOf<String?>()
-    private val rpc = McpRpc(McpTaskTools(fake), "0.1.test") { _, name -> seen += name }
+    private val rpc = McpRpc(McpTaskTools(com.wangzan101.mika.core.remote.RemoteTaskService(fake)), "0.1.test") { _, name -> seen += name }
 
     private fun post(body: String, headers: Map<String, String> = emptyMap(), method: String = "POST"): HttpResponse =
         rpc.handle(HttpRequest(method, "/mcp",

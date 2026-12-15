@@ -38,12 +38,6 @@ data class DiscordApplication(
 )
 
 @Serializable
-data class DiscordChannelInfo(
-    val id: String,
-    val type: Int = 1,
-)
-
-@Serializable
 data class DiscordAttachment(
     val id: String,
     val filename: String,
@@ -162,20 +156,6 @@ class DiscordApi(
         )
         val raw = json.decodeFromString(GatewayResponse.serializer(), body).url.trimEnd('/')
         "$raw/?v=10&encoding=json"
-    }
-
-    suspend fun createDm(rawToken: String, recipientUserId: String): DiscordChannelInfo = withContext(Dispatchers.IO) {
-        val token = sanitizeToken(rawToken)
-        val payload = buildJsonObject { put("recipient_id", recipientUserId) }.toString()
-        val body = executeJson(
-            Request.Builder()
-                .url("$baseUrl/users/@me/channels")
-                .header("Authorization", "Bot $token")
-                .header("User-Agent", USER_AGENT)
-                .post(payload.toRequestBody(jsonMedia))
-                .build(),
-        )
-        json.decodeFromString(DiscordChannelInfo.serializer(), body)
     }
 
     /**

@@ -106,6 +106,3 @@ sealed interface Origin {
         )
     }
 }
-
-/** 动作的发起者。保留 Origin 作为旧调用方的名称；RunOrigin 只表示这次运行从哪来。 */
-typealias Invoker = Origin

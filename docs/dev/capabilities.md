@@ -406,7 +406,6 @@ App 侧 `settings/VideoSelection.kt` 的 `VideoProviders` 按登记表筛服务�
 任务开头 `McpServerStore.connectionsFor` 并行连接所有启用项,整段最多等 15 秒(`CONNECT_BUDGET_MS`,和单个 server 自己给工具调用的超时分开),到点没连上的这次不接、关掉,记进健康状态(写明超时跳过),任务卡片上提示一句,不算任务失败;连上的当场归任务的 `ResourceScope`,收尾(结束、取消、失败、连到一半被停)时一起关。
 交给 `toolDispatcher` 的外部端点只有 `mcpServers` 一份列表,由 `TaskRun.mcpEndpoints()` 在一处拼好,以后别的来源也提供这类端点时拼在那里。
 stdio server 的进程活着时拿的是沙箱树的租约(`SandboxTree.lease`),不是普通的共享许可:要独占的(换根文件系统、重置、清工作区)一来先停掉这些进程、收回许可再动手,不等任务结束,也不怕漏关;之后这个 server 的调用照实报连接已断。
-低层工具会话(`core/mcp/McpServer.kt`)是另一个方向。
 用户文档见 [mcp.md](../mcp.md) 与 [cli.md](../cli.md)。
 电脑 CLI 使用普通 HTTP 任务 API,与 MCP 适配器并列,共用一份任务服务。
 The MCP client passes each connected server's `instructions` to the model as bounded, untrusted guidance. The same interface covers Streamable HTTP, legacy SSE and stdio; guidance does not change tool risk or grant user approval.

@@ -41,12 +41,12 @@ class McpMiniAppToolsTest {
     private val store by lazy { MiniAppStore(tmp.root.resolve("miniapps"), JdbcOpener, { 1_800_000_000_000L }, Random(7)) }
     private val saver by lazy { MiniAppSaver(store, { _, _ -> emptyList() }, ZoneOffset.UTC) }
     private val port by lazy { LocalMiniAppPort(store, saver, NoHost, ZoneOffset.UTC) { _, _ -> } }
-    private val tools by lazy { McpTaskTools(RemoteTaskService(FakeRemoteTasks()), miniapps = port) }
+    private val tools by lazy { McpTaskTools(RemoteTaskService(FakeRemoteTasks()), PhoneTools(miniapps = port)) }
     /** 带装包的：和 App 里的导入一样清绑定、经保存器的 install，来源记导入。 */
     private val install: suspend (PackageContent) -> InstallResult = { c ->
         InstallResult(saver.install(MiniAppPackage.stripBindings(c.manifest), c.files, AppOrigin.Imported, c.meta.note))
     }
-    private val importing by lazy { McpTaskTools(RemoteTaskService(FakeRemoteTasks()), miniapps = port, miniappInstall = install) }
+    private val importing by lazy { McpTaskTools(RemoteTaskService(FakeRemoteTasks()), PhoneTools(miniapps = port, miniappInstall = install)) }
 
     @After fun closeAll() = store.list().forEach { store.delete(it.id) }
 
@@ -174,9 +174,9 @@ class McpMiniAppToolsTest {
     }
 
     @Test fun absentWhenNoPort() {
-        val bare = McpTaskTools(RemoteTaskService(FakeRemoteTasks()), miniapps = null)
+        val bare = McpTaskTools(RemoteTaskService(FakeRemoteTasks()), PhoneTools(miniapps = null))
         for (n in listOf(McpMiniAppTools.LIST, McpMiniAppTools.QUERY, McpMiniAppTools.RUN, McpMiniAppTools.SAVE)) assertFalse(n, bare.has(n))
-        assertEquals(McpTaskTools(FakeRemoteTasks()).tools.size, bare.tools.size)
+        assertEquals(McpTaskTools(RemoteTaskService(FakeRemoteTasks())).tools.size, bare.tools.size)
         // 列出、查询、跑动作、写法、打开、保存；没给装包的就没有导入
         assertEquals(bare.tools.size + 6, tools.tools.size)
         assertFalse(tools.has(McpMiniAppTools.IMPORT))

@@ -6,7 +6,6 @@ import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.remote.RemoteTaskService
 import com.wangzan101.mika.core.remote.RemoteTaskError
 import com.wangzan101.mika.core.remote.PendingUploads
-import com.wangzan101.mika.core.device.DeviceAccess
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -26,20 +25,8 @@ import kotlinx.serialization.json.putJsonObject
  */
 class McpTaskTools(
     private val service: RemoteTaskService,
-    private val phone: PhoneTools,
+    private val phone: PhoneTools = PhoneTools(),
 ) {
-    constructor(
-        service: RemoteTaskService,
-        device: DeviceAccess? = null,
-        calls: com.wangzan101.mika.core.calls.PhoneCallPort? = null,
-        miniapps: com.wangzan101.mika.core.miniapp.MiniAppPort? = null,
-        /** 装一个 .mikaapp（和导入页同一条路）；为 null 时没有 mika_miniapp_import。 */
-        miniappInstall: (suspend (com.wangzan101.mika.core.miniapp.PackageContent) -> com.wangzan101.mika.core.miniapp.InstallResult)? = null,
-    ) : this(service, PhoneTools(device, calls, miniapps, miniappInstall))
-
-    constructor(tasks: RemoteTasks, pollMs: Long = 250, device: DeviceAccess? = null) :
-        this(RemoteTaskService(tasks, pollMs), device)
-
     class ToolError(message: String) : Exception(message)
 
     data class Tool(val name: String, val description: String, val schema: JsonObject, val readOnly: Boolean)
@@ -67,11 +54,11 @@ class McpTaskTools(
         Tool(STATUS, "Current state of a task: status, latest progress note, the question it is waiting on, or the final answer.",
             schema(required = listOf("task_id")) { taskIdProp() }, readOnly = true),
         Tool(WAIT, "Wait until the task's status changes or it finishes, up to timeout_s seconds " +
-            "(default $DEFAULT_WAIT_S, at most $MAX_WAIT_S), then return its state. Call again to keep waiting.",
+            "(default ${RemoteTaskService.DEFAULT_WAIT_S}, at most ${RemoteTaskService.MAX_WAIT_S}), then return its state. Call again to keep waiting.",
             schema(required = listOf("task_id")) {
                 taskIdProp()
                 putJsonObject("timeout_s") {
-                    put("type", "integer"); put("minimum", 1); put("maximum", MAX_WAIT_S)
+                    put("type", "integer"); put("minimum", 1); put("maximum", RemoteTaskService.MAX_WAIT_S)
                     put("description", "Longest wait in seconds.")
                 }
             }, readOnly = true),
@@ -93,7 +80,7 @@ class McpTaskTools(
             schema(required = listOf("task_id")) { taskIdProp() }, readOnly = false),
         Tool(LIST, "Recent remote tasks, newest first.",
             schema(required = emptyList()) {
-                putJsonObject("limit") { put("type", "integer"); put("minimum", 1); put("maximum", MAX_LIST); put("description", "How many (default $DEFAULT_LIST).") }
+                putJsonObject("limit") { put("type", "integer"); put("minimum", 1); put("maximum", RemoteTaskService.MAX_LIST); put("description", "How many (default ${RemoteTaskService.DEFAULT_LIST}).") }
                 putJsonObject("before") { put("type", "string"); put("description", "next_before from the previous page, for older tasks.") }
             }, readOnly = true),
     ) + fileTools() + exportTools() + phone.tools
@@ -169,7 +156,7 @@ class McpTaskTools(
                 else service.export(taskId(args)).let { if (jsonl) buildJsonObject { put("text", it.jsonl) } else it.json }
             }
             STATUS -> describe(service.get(taskId(args)))
-            WAIT -> service.wait(taskId(args), optInt(args, "timeout_s") ?: DEFAULT_WAIT_S).let { r ->
+            WAIT -> service.wait(taskId(args), optInt(args, "timeout_s") ?: RemoteTaskService.DEFAULT_WAIT_S).let { r ->
                 buildJsonObject {
                     describe(r.task).forEach { (k, v) -> put(k, v) }
                     put("changed", r.changed)
@@ -187,7 +174,7 @@ class McpTaskTools(
                 r.status?.let { put("status", it) }
             } }
             // 和 HTTP GET /tasks 同一个服务方法、同一份任务描述和翻页游标
-            LIST -> service.page(optInt(args, "limit") ?: DEFAULT_LIST, optString(args, "before")).let { page -> buildJsonObject {
+            LIST -> service.page(optInt(args, "limit") ?: RemoteTaskService.DEFAULT_LIST, optString(args, "before")).let { page -> buildJsonObject {
                 putJsonArray("tasks") { page.tasks.forEach { add(describe(it)) } }
                 page.nextBefore?.let { put("next_before", it) }
             } }
@@ -267,17 +254,8 @@ class McpTaskTools(
         const val ANSWER = "mika_answer"
         const val CANCEL = "mika_cancel_task"
         const val LIST = "mika_list_tasks"
-        const val DEFAULT_WAIT_S = RemoteTaskService.DEFAULT_WAIT_S
-        const val MAX_WAIT_S = RemoteTaskService.MAX_WAIT_S
-        const val DEFAULT_LIST = RemoteTaskService.DEFAULT_LIST
-        const val MAX_LIST = RemoteTaskService.MAX_LIST
-        const val MAX_GOAL = RemoteTaskService.MAX_GOAL
-        const val MAX_ANSWER = RemoteTaskService.MAX_ANSWER
         private const val ON_PHONE_NOTE = "This step needs the user on the phone and cannot be answered over MCP. " +
             "Mika has shown its usual notification there; keep waiting with mika_wait_task or cancel the task."
-
-        fun newConversation(): String = RemoteTaskService.newConversation()
-        fun isConversation(id: String): Boolean = RemoteTaskService.isConversation(id)
 
         private fun schema(required: List<String>, props: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) = buildJsonObject {
             put("type", "object")

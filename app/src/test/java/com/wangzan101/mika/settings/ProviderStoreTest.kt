@@ -558,7 +558,7 @@ class ProviderStoreTest {
                 assertEquals(setOf("Bearer sk-bad", "Bearer sk-good"), setOf(first, second))
                 // 401 的那把已标耗尽:池里只剩接手的那把可用,轮询不会再选回去
                 assertEquals(2, KeyPoolManager.shared.keyCount(pid))
-                assertEquals(1, KeyPoolManager.shared.activeKeyCount(pid))
+                assertEquals(1, (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(pid) }.toSet().size)
                 assertEquals(second?.removePrefix("Bearer "), KeyPoolManager.shared.getActiveKey(pid))
             } finally {
                 KeyPoolManager.shared.reset(pid)
@@ -632,7 +632,7 @@ class ProviderStoreTest {
             assertEquals(emptySet<String>(), s.rejectedProviderKeys.value[p.id].orEmpty())
             s.addProviderKey(p.id, "k1")
             assertEquals(emptySet<String>(), s.rejectedProviderKeys.value[p.id].orEmpty())
-            assertEquals(2, KeyPoolManager.shared.activeKeyCount(p.id))
+            assertEquals(setOf("k1", "k2"), (1..4).mapNotNull { KeyPoolManager.shared.getActiveKey(p.id) }.toSet())
             assertEquals(setOf("k1", "k2"), (1..4).map { pool.nextKey() }.toSet())
         } finally {
             KeyPoolManager.shared.reset(p.id)
