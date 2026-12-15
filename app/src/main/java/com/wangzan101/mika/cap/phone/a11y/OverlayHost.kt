@@ -25,8 +25,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import android.view.Display
-import com.wangzan101.mika.capsule.CapsuleAppBounds
-import com.wangzan101.mika.capsule.CapsuleFullscreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -221,9 +219,9 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
                 val app = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.maxByOrNull { it.layer }
                 val bounds = app?.let { Rect().also(it::getBoundsInScreen) }
                 val safe = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
-                CapsuleFullscreen.matches(metrics.bounds.width(), metrics.bounds.height(),
+                FullscreenApp.matches(metrics.bounds.width(), metrics.bounds.height(),
                     metrics.windowInsets.isVisible(WindowInsets.Type.statusBars()),
-                    bounds?.let { CapsuleAppBounds(it.left, it.top, it.right, it.bottom) },
+                    bounds?.let { AppBounds(it.left, it.top, it.right, it.bottom) },
                     safe.bottom, safe.left, safe.top, safe.right)
             }.getOrDefault(false))
             delay(500)

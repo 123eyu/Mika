@@ -3,7 +3,7 @@ package com.wangzan101.mika.chat.ui
 import com.wangzan101.mika.R
 import com.wangzan101.mika.chat.BranchWorkspace
 import com.wangzan101.mika.chat.RetryAttachmentStatus
-import com.wangzan101.mika.chat.SharedFile
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.core.agent.DeskTurn
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.agent.UserWords

@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.util.Log
 import com.wangzan101.mika.cap.OutputCollector
-import com.wangzan101.mika.chat.SharedFile
 import com.wangzan101.mika.core.cap.sandbox.CommandResult
 import com.wangzan101.mika.core.workspace.GatedFile
 import com.wangzan101.mika.core.workspace.WorkspaceFileGate

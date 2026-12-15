@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
-import com.wangzan101.mika.chat.SharedFile
 import com.wangzan101.mika.core.workspace.GatedFile
 import com.wangzan101.mika.core.workspace.SandboxError
 import com.wangzan101.mika.core.cap.sandbox.ShareRules

@@ -37,6 +37,7 @@
 `:core` 里包之间的依赖方向(`PackageDependencyTest` 检查):
 
 - 能力(`core/cap/<能力>/`)依赖核心,核心不引用任何能力,能力之间也互不引用;只有装配层(`core/assembly/`)同时认识几种能力。App 里 `cap/` 下各能力的目录同样互不引用。
+- App 的能力层(`cap/`)在下、各功能在上:能力层不引用界面(共用的 `ui/theme/` 除外,各功能的 `ui/` 子包都不行),也不引用对话、电话、任务、教学、胶囊、接管这些功能包。上层要的东西由上层注入(构造参数、回调)或向能力层注册:无障碍的原始事件经 `ScreenAccessibility.addEventListener` 分发,AI 电话认来电标签、教 Mika 收示范各自注册;要打开主界面按组件名(`SystemIntents.MAIN_PAGE_CLASS`)。「手机操作」的文案(`PhoneSetupCopy`)在 `cap/phone/setup/`,导出到下载目录的文件卡片(`SharedFile`)在 `cap/sandbox/`。
 - 工具引擎(`core/tool/`:`ToolDispatcher`、`ToolContext`、`AgentTool` 等)不引用界面状态(`core/screen/uistate/`)。引擎只经 `SurfaceLayer`(`core/tool/SurfaceLayer.kt`)用到有界面的那一层,接口里只有屏的 id、工具、参数和结果;实现是 `Interfaces`,由装配层开局造好、放进工具上下文,有界面的工具经 `core/screen/uistate/ScreenContext.kt` 里的扩展从上下文取读屏状态。
 
 按品牌、系统皮肤分别适配(开发者选项引导、调试安全开关提示、通话音频提示、系统识别兼容……)统一查设备档案 `DeviceProfile`(`core/device/DeviceProfile.kt`):

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat
 
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import android.content.Context
 import com.wangzan101.mika.core.agent.NoticeTurn
 import com.wangzan101.mika.core.run.record.RunMetricsStore

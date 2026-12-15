@@ -13,8 +13,7 @@ import com.wangzan101.mika.core.device.shell.BuiltinShellFailure
 import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.device.shell.PairingCode
 import com.wangzan101.mika.core.device.shell.PairingDiscovery
-import com.wangzan101.mika.settings.ui.PhoneSetupCopy
-import com.wangzan101.mika.ui.MainActivity
+import com.wangzan101.mika.cap.phone.shell.SystemIntents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
@@ -132,7 +131,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         val service = ScreenAccessibility.instance.value ?: return@withContext
         if (!DeveloperOptionsNavigator.awaitSettingsAfterPairing(service)) return@withContext
         runCatching {
-            service.startActivity(Intent(service, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            service.startActivity(Intent().setClassName(service, SystemIntents.MAIN_PAGE_CLASS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure { Log.w(TAG, "could not return to Mika after pairing", it) }
     }
 

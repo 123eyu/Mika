@@ -1,7 +1,7 @@
 package com.wangzan101.mika.chat.ui
 
 import com.wangzan101.mika.cap.phone.setup.PhoneSetupPrompt
-import com.wangzan101.mika.chat.SharedFile
+import com.wangzan101.mika.cap.sandbox.SharedFile
 import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import org.junit.Assert.assertEquals

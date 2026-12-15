@@ -12,7 +12,6 @@ import android.util.Log
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
-import com.wangzan101.mika.calls.onCallerLabelEvent
 import com.wangzan101.mika.core.screen.uistate.ScreenEvent
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +24,11 @@ import kotlinx.coroutines.flow.map
 
 /** Mika 的无障碍服务:操作和事件转给当前已连接实例,任务持有旧实例时也能在重连后恢复。 */
 open class ScreenAccessibility : AccessibilityService() {
+    /** 原始事件的订阅方,见 [addEventListener]。 */
+    fun interface EventListener {
+        fun onEvent(service: ScreenAccessibility, event: AccessibilityEvent)
+    }
+
 
     private class DisplayEvent(val displayId: Int, val event: AccessibilityEvent)
 
@@ -104,13 +108,7 @@ open class ScreenAccessibility : AccessibilityService() {
         if (app != null && app.appAccess.sensitiveUi && event.packageName?.toString() == app.packageName) return
         val access = app?.appAccess?.current()
         if (access != null && access.denial(event.packageName?.toString()) != null) return
-        app?.runningCalls?.onCallerLabelEvent(this, event)
-        if (app != null && app.teachReady && app.teach.wantsEvents()) {
-            val displayId = displayOf(event)
-            if (displayId != Display.INVALID_DISPLAY) {
-                com.wangzan101.mika.teach.TeachEvents.capture(event, displayId)?.let(app.teach::offer)
-            }
-        }
+        for (l in listeners) l.onEvent(this, event)
         if (event.eventType == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED && notifications.subscriptionCount.value > 0) {
             val notification = event.parcelableData as? Notification
             val title = notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
@@ -247,7 +245,7 @@ open class ScreenAccessibility : AccessibilityService() {
      * 事件所在的屏。API 33 起事件自带屏号;更早的系统按事件的窗口号去各屏窗口里找,
      * 找不到(如没有窗口号的通知类事件)就丢弃。
      */
-    private fun displayOf(event: AccessibilityEvent): Int {
+    fun displayOf(event: AccessibilityEvent): Int {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return event.displayId
         val windowId = event.windowId
         if (windowId == -1) return Display.INVALID_DISPLAY
@@ -308,6 +306,14 @@ open class ScreenAccessibility : AccessibilityService() {
             extraBufferCapacity = EVENT_BUFFER,
             onBufferOverflow = BufferOverflow.DROP_OLDEST,
         )
+
+        private val listeners = java.util.concurrent.CopyOnWriteArrayList<EventListener>()
+
+        /**
+         * 订阅原始事件(来电标签、教 Mika 等别的功能各自注册):已按 App 访问名单滤掉不许看的,在系统回调线程上同步调用,
+         * 事件对象回调返回后可能被回收,要在回调里读完。
+         */
+        fun addEventListener(listener: EventListener) { listeners += listener }
 
         private const val TAG = "MikaA11y"
         private val _instance = MutableStateFlow<ScreenAccessibility?>(null)

@@ -15,8 +15,7 @@ import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.device.shell.PairingChannelHealth
 import com.wangzan101.mika.core.device.shell.PairingDiscovery
 import com.wangzan101.mika.core.device.shell.PhoneSetupFlow
-import com.wangzan101.mika.ui.MainActivity
-import com.wangzan101.mika.settings.ui.PhoneSetupCopy
+import com.wangzan101.mika.cap.phone.shell.SystemIntents
 import com.wangzan101.mika.setup.PairingCodeReceiver
 
 /** 配对通知此刻该显示什么。 */
@@ -169,7 +168,7 @@ object PairingNotifier {
         val nm = context.getSystemService(NotificationManager::class.java)
         val channel = ensureChannel(context).id
         val open = PendingIntent.getActivity(
-            context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            context, 0, Intent().setClassName(context, SystemIntents.MAIN_PAGE_CLASS).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val b = Notification.Builder(context, channel)

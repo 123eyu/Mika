@@ -1,4 +1,4 @@
-package com.wangzan101.mika.settings.ui
+package com.wangzan101.mika.cap.phone.setup
 
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
@@ -9,7 +9,6 @@ import com.wangzan101.mika.core.device.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.device.shell.HelperRestart
 import com.wangzan101.mika.core.device.shell.SetupStep
 import com.wangzan101.mika.core.device.shell.SetupSuspect
-import com.wangzan101.mika.ui.components.ValueTone
 
 /**
  * 「手机操作」引导、设置页和通知上的文字(纯函数,便于测试)。
@@ -263,14 +262,6 @@ object PhoneSetupCopy {
 
     val ROW_TITLE: String get() = tr(R.string.settings_phone_ops)
     val ROW_SUBTITLE: String get() = tr(R.string.phone_row_sub)
-
-    fun statusValue(s: BuiltinShellStatus): Pair<String, ValueTone> = when (s) {
-        BuiltinShellStatus.Running -> tr(R.string.sandbox_ready) to ValueTone.Ok
-        BuiltinShellStatus.NotPaired -> tr(R.string.settings_not_set) to ValueTone.Bad
-        BuiltinShellStatus.WirelessDebuggingOff -> tr(R.string.phone_wireless_off) to ValueTone.Bad
-        BuiltinShellStatus.Connecting -> tr(R.string.phone_connecting) to ValueTone.Plain
-        is BuiltinShellStatus.Failed -> tr(R.string.phone_error) to ValueTone.Bad
-    }
 
     /**
      * 「高级」里状态那一行的说明。[usbDebugging] 关着时,在运行也提醒一句:断了 Wi-Fi 就会停(经 root 或 Shizuku 起的不靠 Wi-Fi,不提醒)。

@@ -160,6 +160,7 @@ class CallRuntime(internal val app: MikaApp) {
     internal val liveTranscript = mutableListOf<CallTranscriptLine>()
 
     init {
+        ScreenAccessibility.addEventListener { service, event -> onCallerLabelEvent(service, event) }
         scope.launch { loadVoiceProfiles() }
         scope.launch { withContext(Dispatchers.IO) { moveCallNotesToInstructions() } }
         scope.launch {
