@@ -131,15 +131,10 @@ class ChatViewModelTest {
             calls += "withdraw:$messageId"
             return canWithdraw
         }
-        override fun cancel() { calls += "cancel" }
-        override fun resume() { calls += "resume" }
-        override fun takeOver() { calls += "takeOver" }
-        override fun handBack() { calls += "handBack" }
-        override fun finishedMyself() { calls += "finishedMyself" }
-        override fun skip() { calls += "skip" }
-        override fun answer(text: String) { calls += "answer:$text" }
-        override fun approve(key: Int) { calls += "approve:$key" }
-        override fun decline(key: Int) { calls += "decline:$key" }
+        override fun takeOverIn(conversationId: String) { calls += "takeOver" }
+        override fun handBackIn(conversationId: String) { calls += "handBack" }
+        override fun finishedMyselfIn(conversationId: String) { calls += "finishedMyself" }
+        override fun skipIn(conversationId: String) { calls += "skip" }
         override fun show(conversationId: String) { calls += "show:$conversationId" }
         override fun cancelIn(conversationId: String) { calls += "cancel@$conversationId" }
         override fun resumeIn(conversationId: String) { calls += "resume@$conversationId" }

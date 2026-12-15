@@ -576,16 +576,6 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     app.followUpQueue.cancel(messageId) != null
                 override fun drainFollowUps(conversationId: String) = TaskService.drainFollowUps(app, conversationId)
                 override fun withdrawSteer(conversationId: String, messageId: String) = taskState.run(conversationId)?.withdrawSteer(messageId) ?: false
-                override fun cancel() = TaskService.cancel(app)
-                override fun resume() = TaskService.resume(app)
-                override fun takeOver() = TaskService.takeOver(app)
-                override fun handBack() = TaskService.handBack(app)
-                override fun finishedMyself() = TaskService.finishedMyself(app)
-                override fun skip() = TaskService.skip(app)
-                override fun answer(text: String) = TaskService.answer(app, text)
-                override fun approve(key: Int) = TaskService.approve(app, key)
-                override fun approveForTask(key: Int) = TaskService.approveForTask(app, key)
-                override fun decline(key: Int) = TaskService.decline(app, key)
                 override fun show(conversationId: String) = taskState.show(conversationId)
 
                 // 按下那一刻就换成该对话任务的编号:之后切了对话、或那个任务换了,动作也不会落到别的任务上
