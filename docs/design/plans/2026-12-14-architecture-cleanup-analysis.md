@@ -42,6 +42,58 @@
 
 [`2026-12-07-project-optimization-analysis.md`](2026-12-07-project-optimization-analysis.md) 侧重功能缺口（发布包、模型失败路径、机型适配、可诊断性），这份侧重架构、清理和补丁式实现，两份互补。那份里点名而至今没处理的两项（`CircuitBreaker`、收尾核查路径）已并入本文的 CLEAN-2、CLEAN-6。
 
+## 进度（2026-12-14 更新）
+
+第一批和第二批已做完，提交在 main（`ea1aa5383` 到 `a4c1e0d2c`，加上重新生成 lint 基线的那次）。下面的条目正文保留原样作为记录；领活时以这一节为准，已完成的不要再做。
+
+### 已完成
+
+| 条目 | 提交 | 说明 |
+|---|---|---|
+| BUG-1、ARCH-10 | `0d1fd3b43` | 偏好密文登记支持「JSON 映射」形状，登记出图/视频 Key；`BackupPrefs.encryptedKeys` 成为唯一登记表，`PlainData`、`ENCRYPTED_FILES` 从它派生；测试改成核对「每个用 cipher 写偏好的键都已登记」和两份备份 xml 一致；删掉没有写入方的 web_fetch 登记。系统备份 xml 没有从登记表生成，只加了核对测试 |
+| BUG-2、ARCH-11、CLEAN-8 | `a4c1e0d2c` | 守卫码收成 `GuardCode` 枚举（wire 值不变），`StopRules.guard` 穷尽匹配；`same_state`、`state_cycle` 新给一句「反复回到同样几个界面」；`repeating_action` 及周边（含永远为空的 `beforeAction` 和守卫提醒即停）删掉；插话协调用的三个 State 名收成常量 |
+| CLEAN-3 | `a4c1e0d2c` | 任务级 Token 预算整条链删掉；`TaskStarted.tokenBudget` 留着读旧记录，主动能力的每日预算不动 |
+| PATCH-1 | `a4c1e0d2c` | 数字键盘只按结构认，见下面「行为变化」 |
+| PATCH-2 | `a4c1e0d2c` | 回放改由 `RunSpec.replay` 决定，评测强制网页渠道时经 `EvalHooks.skipReplay` 关掉；7 道只在目标里写了「用网页」的评测题补上 `channel` |
+| PATCH-11 | `33a8e1887`、`9ffad9b93` | 三处改走 `DeviceProfiles`；`RepoRulesTest.vendorBuildFieldsOnlyReadThroughDeviceProfiles` 守住；启动时后台预读设备档案 |
+| PATCH-12 | `ddc483130` | `core/run/ChannelPairing.kt`；顺带删了四个渠道 Runtime 的无用 import |
+| CLEAN-4 | `5ee2db017` | `ShellTransport` 整个删掉，引擎收成实际在走的一条 |
+| CLEAN-6 | `43b43b39d`、`a4c1e0d2c`、`9f5c17a69` | `ComponentLib.kt` 未动（待定） |
+| CLEAN-7、ARCH-33 | `f0c77909a`、`9ffad9b93` | `persona` 未动（待定）；关动画只留「还原」一侧 |
+| CLEAN-9 | `c34b3ab83` | |
+| CLEAN-10 | `251f2cd0a` | `voice-input.md` 同步改成现状 |
+| CLEAN-11 | `f1ea06113` | |
+| CLEAN-12 | `9f5c17a69` | |
+| CLEAN-13 | `43b43b39d`、`064160edf`、`5e2e07b0b` | 没删：`MemoryRuntime.wipeAll`（评测跑器在用）、`ToolDispatcher.execute` 的 `pass`（只有执行入口能调的凭证）、`MiniAppIndex.render` 的 `bound`（要连 ContextBuilder 一起改）、`CallAudioPreflight`（待定） |
+| CLEAN-14 | `064160edf` | 删了 29 个 key（清单 23 个加删代码后变死的 6 个）和 39 个空文件 |
+| CLEAN-15 | 最后一次提交 | lint 基线 379 条 → 333 条 |
+| CLEAN-16 | `ea1aa5383` | GitHub noreply 地址保留 |
+| CLEAN-18（失效引用、插件示例、署名） | `ea1aa5383` | 一次性文档和 plans 的去留未动（待定）；calls/ 下带上游版本号的注释是移植出处，保留 |
+| CLEAN-19 | `ea1aa5383` | 14 个移到 `openspec/changes/archive/2026-12-14-*`；`feat-screen-map` 留在原处 |
+
+### 行为变化（需要维护者知道）
+
+- **PATCH-1 数字键盘**：豁免条件是「完整十键盘 + 上方有正在编辑的数 + 不在付款页 + 屏上没有别的不可逆控件」。「正在编辑的数」除了获得焦点或可编辑的输入框，还算「自己画的框里显示着数字」，因为原 PR #256 的真机数据里价格字段既不可编辑也没焦点。要收紧就删 `NumericKeypadEditing.editingNumber` 里的 `name.any(isDigit)`。
+- **PATCH-2 回放**：真实用户说「用网页……」现在也会先匹配学过的路线。
+- **BUG-2 新文案**：`task_fail_guard_circling`「反复回到同样几个界面，一直没有新进展」，13 种语言都有；`GuardWhy.Other` 和它的文案删掉。
+
+### 做的过程中新发现的（没动手）
+
+- `ActionOutcome.before`（及 `Refused`、`Ran`、`Cancelled` 的同名字段、`Refusals.content` 的 `before` 参数、`BatchRunner` 和 `AgentLoop` 对它的判断）在去掉 `beforeAction` 后永远为空，`ActionExecutor.aimed` 里留着 `val before = emptyList<GuardVerdict>()`。
+- `ConfirmDecision`、`ActionExecutor`、`AgentLoop` 的 `autonomous` 参数生产里没人传 true。
+- 只剩测试在用：`ProactiveBudget.limitOf`、`RealtimeSelectionController.callFollows`、`WebLogin.logout(host)`（只剩 androidTest）。
+- 生产里只走默认值：`TaskTools(sandboxBudgetMs)`、`DeviceWorkspaceImports` / `AndroidDeviceFiles` 的 `limits`、`AndroidSandbox` 的 `workspaceMax`、`VoiceCatalogStore.markVerification` 的 `scope`（关系到存盘格式）。
+- `AnimationHold` 的还原一侧和 `releaseAnimations` 只对上一版本关过动画的手机有用，过一个版本可以删。
+- `feature_flags.xml` 和 `web_search.xml` 里有 Keystore 密文，但没被系统备份排除，会以解不开的密文随云备份和换机迁移带走；这两个文件里还有普通设置，不能整份排除。
+- `CallSettings` 的 `volc_credentials_v1` 只剩读旧数据的路径，按 CLEAN-23 保留了备份登记。
+- 关于页的 `licenses_note_calls`（13 种语言）还写着「实时语音经火山引擎」，是界面文字，这轮没改。
+- `app/.../chat/ConversationStore.kt` 的 `persona` / `setPersona` 在 `docs/dev/persona.md` 里注明「已不再使用」，没核查。
+- `docs/dev/roadmap.md:58` 的「网页任务不进经验回放」与 PATCH-2 之后的现状不符。
+
+### 还没做的
+
+第一、二批之外的条目（第 6 节的第三、四批）和第 7 节的待定事项都没动。
+
 ## 1. 总体判断
 
 底子比 2300 多次提交的体量干净，以下几块不用投入：
@@ -56,7 +108,7 @@
 - 原子写已统一到 `C/workspace/AtomicFiles.kt`。
 - 5058 个字符串 key 只有 23 个没人用；drawable、assets、xml 没有孤儿；生产代码里 TODO、FIXME、注释掉的代码块都是 0；35 个依赖全部有 import。
 - 没有真密钥；`*.jks`、`local.properties`、`.env`、根目录 `build/` 都没被跟踪。
-- 内置知识（49 个 App、29 个站点）没有品牌专属内容或写死坐标。
+- 内置知识（App、站点）没有品牌专属内容或写死坐标。
 
 债集中在三类：
 
@@ -765,7 +817,7 @@ ARCH-1、2、3 和 PATCH-4 是同一件事，建议合成一个任务：服务�
 ### PATCH-14 MCP 服务目录的生成校验没进 CI
 
 - **位置**：`tools/check.sh:15-24` 只跑 `tools/mcp/tests`，没跑 `tools/mcp/build_catalog.py --check` 和 `build_logos.py --check`（i18n 有对应的 `translations.py check`）。
-- **证据**：手动跑了两条，当前都通过（74 presets），没有漂移，只是没人守着。
+- **证据**：手动跑了两条，当前都通过，没有漂移，只是没人守着。
 - **改法**：在 `cli()` 段加两行。
 - **风险**：小。**把握**：高。
 
