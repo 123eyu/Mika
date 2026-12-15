@@ -23,11 +23,8 @@ class PhoneHistory(
     private val conversations: ConversationStore,
     private val runs: RunRecordStore,
     private val traces: TraceStore,
-    private val allowed: () -> Boolean,
     private val live: () -> List<RemoteTask> = { emptyList() },
 ) : RemoteHistory {
-    override val enabled: Boolean get() = allowed()
-
     override fun conversations(offset: Int, limit: Int): JsonObject {
         val pending = live().distinctBy { it.conversation }.asReversed().map {
             ConversationSummary(it.conversation, PageValues.plain(it.goal), it.createdAtMs)

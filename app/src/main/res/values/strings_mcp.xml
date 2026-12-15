@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">Replace the access token?</string>
     <string name="mcp_regenerate_body">Computers using the old token stop working until you give them the new one.</string>
     <string name="mcp_regenerate_confirm">Replace</string>
-    <string name="mcp_copy_config">Copy config</string>
+    <string name="mcp_copy_config">Copy MCP config</string>
     <string name="mcp_copied">Copied</string>
     <string name="mcp_notif_title">Computer access is on</string>
     <string name="mcp_notif_body">Listening on port %1$d on Wi-Fi and private networks</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">Computer access is off</string>
     <string name="mcp_waiting">Waiting for a computer</string>
     <string name="mcp_last_request">Last request %1$s</string>
-    <string name="mcp_advanced">Advanced settings</string>
     <string name="mcp_port_title">Listening port</string>
     <string name="mcp_port_dialog_sub">Change it when the default port is taken by another service on this phone. Applies immediately; the computer reconnects on the new port.</string>
     <string name="mcp_port_default">Default (%1$d)</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">Enter a whole number from 1024 to 65535.</string>
     <string name="mcp_port_apply">Apply</string>
     <string name="mcp_cli_install_prompt">Follow https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md to connect this computer to Mika on my phone: install the Skill if you support Skills; otherwise install Mika CLI if you can run commands; otherwise add Mika as an MCP server following its MCP section. If the phone is plugged in, use authorized ADB; if not, use the Wi-Fi/private VPN HTTP address and a private token file. Verify with connect (or by listing the MCP tools). Do not submit phone tasks or print tokens in the conversation.</string>
-    <string name="mcp_copy_command">Copy command</string>
-    <string name="mcp_copy_token">Copy token</string>
-    <string name="mcp_history_title">View history</string>
     <string name="progress_calling_mcp">Calling %1$s via MCP…</string>
     <string name="progress_called_mcp">Called %1$s via MCP</string>
     <string name="mcp_task_log_title">Tasks from computers</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">AI tools on your computer (like Claude Code or Codex) can hand tasks to Mika on this phone, check progress and get the results.</string>
     <string name="mcp_never_connected">No computer connected yet</string>
     <string name="mcp_connected">Computer connected</string>
-    <string name="mcp_access_off_sub">All connection methods under Allow computers are off, so no computer can connect. Turn one on.</string>
+    <string name="mcp_access_off_sub">Every way to connect below is off, so no computer can connect. Turn one on.</string>
     <string name="mcp_copy_for_ai">Copy for your computer’s AI</string>
     <string name="mcp_copy_for_ai_hint">Paste it to the AI: it installs the tools and connects to this phone itself.</string>
     <string name="mcp_change_port">Change port</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">Step-by-step guide (GitHub)</string>
     <string name="mcp_address_copy">Tap to copy</string>
     <string name="mcp_again_group">Connect another computer</string>
-    <string name="mcp_allow_group">Allow computers</string>
     <string name="mcp_usb_sub">A computer plugged in by cable, with USB debugging on</string>
     <string name="mcp_wifi_sub">Computers on the same Wi-Fi or private VPN, with a token</string>
-    <string name="mcp_history_sub">Conversations, run records and traces</string>
     <string name="mcp_wifi_foot">The Wi-Fi connection is not encrypted. Turn it on only on networks you trust, like at home or your own hotspot.</string>
-    <string name="mcp_relay_row">Remote</string>
+    <string name="mcp_relay_row">Remote connection</string>
     <string name="mcp_task_log_count">%1$d</string>
-    <string name="mcp_manual_use">What you use on the computer</string>
-    <string name="mcp_manual_use_cli">Terminal commands or a Skill</string>
-    <string name="mcp_manual_use_cli_sub">The mika command; a Skill bundles the same script</string>
-    <string name="mcp_manual_use_mcp">MCP client</string>
-    <string name="mcp_manual_use_mcp_sub">Apps that support MCP, like Claude Desktop or Cursor</string>
+    <string name="mcp_nearby_group">Nearby</string>
+    <string name="mcp_far_group">Away</string>
+    <string name="mcp_remote_sub">When the computer isn’t nearby, or for claude.ai, ChatGPT and Today</string>
+    <string name="mcp_remote_off">Off</string>
+    <string name="mcp_remote_pending">One step left</string>
+    <string name="mcp_remote_connecting">Connecting</string>
+    <string name="mcp_remote_ready">Ready</string>
+    <string name="mcp_remote_problem">Needs attention</string>
+    <string name="mcp_cli_remote_hint">Remote connection is on: when the computer isn’t near the phone, use %1$s (MCP: %1$s/mcp); I’ll give you the access token separately, save it as a private token file.</string>
 </resources>

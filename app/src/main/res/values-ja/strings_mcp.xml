@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">アクセストークンを置き換えますか？</string>
     <string name="mcp_regenerate_body">古いトークンを使っているパソコンは、新しいトークンを設定し直すまで使えなくなります。</string>
     <string name="mcp_regenerate_confirm">置き換える</string>
-    <string name="mcp_copy_config">設定をコピー</string>
+    <string name="mcp_copy_config">MCP 設定をコピー</string>
     <string name="mcp_copied">コピーしました</string>
     <string name="mcp_notif_title">パソコンからのアクセスはオンです</string>
     <string name="mcp_notif_body">Wi-Fi とプライベートネットワークでポート %1$d を待ち受けています</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">パソコンからのアクセスはオフです</string>
     <string name="mcp_waiting">パソコンを待っています</string>
     <string name="mcp_last_request">最後のリクエスト %1$s</string>
-    <string name="mcp_advanced">詳細設定</string>
     <string name="mcp_port_title">リッスンポート</string>
     <string name="mcp_port_dialog_sub">既定のポートがこの端末の他のサービスに使われているときに変更します。変更はすぐ反映され、パソコンは新しいポートで再接続します。</string>
     <string name="mcp_port_default">既定（%1$d）</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">1024～65535 の整数を入力してください。</string>
     <string name="mcp_port_apply">適用</string>
     <string name="mcp_cli_install_prompt">https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md に従って、このパソコンを私のスマホの Mika に接続してください。Skill に対応していれば Skill を、対応していなくてもコマンドを実行できれば Mika CLI を入れ、どちらも無理なら MCP の節に従って Mika を MCP サーバーとして追加してください。スマホがケーブルでつながっていれば許可済みの ADB を、つながっていなければ Wi-Fi/プライベート VPN の HTTP アドレスと非公開のトークンファイルを使ってください。接続後は connect（または MCP ツールの一覧）で確認してください。スマホの作業は送らず、トークンを会話に貼らないでください。</string>
-    <string name="mcp_copy_command">コマンドをコピー</string>
-    <string name="mcp_copy_token">トークンをコピー</string>
-    <string name="mcp_history_title">履歴の閲覧</string>
     <string name="progress_calling_mcp">MCP で %1$s を呼び出し中…</string>
     <string name="progress_called_mcp">MCP で %1$s を呼び出しました</string>
     <string name="mcp_task_log_title">パソコンからの作業</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">パソコンの AI ツール（Claude Code や Codex など）から、このスマホの Mika に作業を任せて、進み具合や結果を受け取れます。</string>
     <string name="mcp_never_connected">まだパソコンと接続していません</string>
     <string name="mcp_connected">パソコンと接続済み</string>
-    <string name="mcp_access_off_sub">「パソコンに許可」の接続方法がすべてオフなので、パソコンからつながりません。どれか 1 つをオンにしてください。</string>
+    <string name="mcp_access_off_sub">下の接続方法がすべてオフなので、パソコンからつながりません。どれか 1 つをオンにしてください。</string>
     <string name="mcp_copy_for_ai">パソコンの AI 用にコピー</string>
     <string name="mcp_copy_for_ai_hint">AI に貼り付けると、ツールの導入からこのスマホとの接続まで自分で進めます。</string>
     <string name="mcp_change_port">ポートを変更</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">手順のドキュメント（GitHub）</string>
     <string name="mcp_address_copy">タップしてコピー</string>
     <string name="mcp_again_group">別のパソコンを接続</string>
-    <string name="mcp_allow_group">パソコンに許可</string>
     <string name="mcp_usb_sub">ケーブルでつながり、USB デバッグがオンのパソコン</string>
     <string name="mcp_wifi_sub">同じ Wi-Fi やプライベート VPN のパソコン（トークンが必要）</string>
-    <string name="mcp_history_sub">会話、実行記録、トレース</string>
     <string name="mcp_wifi_foot">Wi-Fi 接続は暗号化されません。自宅や自分のテザリングなど、信頼できるネットワークでだけオンにしてください。</string>
-    <string name="mcp_relay_row">リモート</string>
+    <string name="mcp_relay_row">リモート接続</string>
     <string name="mcp_task_log_count">%1$d 件</string>
-    <string name="mcp_manual_use">パソコンで使うもの</string>
-    <string name="mcp_manual_use_cli">ターミナルのコマンドか Skill</string>
-    <string name="mcp_manual_use_cli_sub">mika コマンド。Skill にも同じスクリプトが入っています</string>
-    <string name="mcp_manual_use_mcp">MCP クライアント</string>
-    <string name="mcp_manual_use_mcp_sub">Claude Desktop や Cursor など MCP 対応のアプリ</string>
+    <string name="mcp_nearby_group">手元で</string>
+    <string name="mcp_far_group">離れた場所から</string>
+    <string name="mcp_remote_sub">パソコンが手元にないとき、または claude.ai、ChatGPT、Today から</string>
+    <string name="mcp_remote_off">オフ</string>
+    <string name="mcp_remote_pending">あと 1 ステップ</string>
+    <string name="mcp_remote_connecting">接続中</string>
+    <string name="mcp_remote_ready">準備完了</string>
+    <string name="mcp_remote_problem">対応が必要</string>
+    <string name="mcp_cli_remote_hint">リモート接続がオンです。パソコンがスマホの近くにないときは %1$s（MCP は %1$s/mcp）を使ってください。アクセストークンは別に渡すので、非公開のトークンファイルに保存してください。</string>
 </resources>

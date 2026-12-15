@@ -17,7 +17,6 @@ import com.wangzan101.mika.task.TaskService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -48,8 +47,6 @@ class TelegramRuntime(
         imageFailureText = { tr(R.string.telegram_image_receive_failed) },
         reportImageFailure = ::reportNotice,
     )
-
-    val allowUnlock: StateFlow<Boolean> = store.allowUnlock
 
     override val service = TelegramService::class.java
     override val remoteUnlock = true
@@ -88,8 +85,6 @@ class TelegramRuntime(
             if (token != null) runCatching { api.deleteWebhook(token) }
         }
     }
-
-    fun setUnlockAllowed(allowed: Boolean) = store.setUnlockAllowed(allowed)
 
     suspend fun verifyBotToken(rawToken: String): TelegramBotInfo = withContext(Dispatchers.IO) {
         val token = TelegramApi.sanitizeToken(rawToken)

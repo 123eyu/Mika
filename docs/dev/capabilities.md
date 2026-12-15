@@ -396,7 +396,7 @@ App 侧 `settings/VideoSelection.kt` 的 `VideoProviders` 按登记表筛服务�
 ## 电脑连接:CLI 与 MCP
 
 两个方向。
-**Mika 作为 MCP 服务器**(电脑连接)已经接上,三种连法:经 USB(电脑用 adb 打开,只听回环)、经局域网 / 私有组网(用户在设置里打开,默认关),和经自托管远程网关(手机主动出站 WSS 连 `companions/relay/`,见下文 `RelayGateway` 与 [remote-mcp.md](remote-mcp.md));三种通道都能走 CLI(`/api/v1`)或 MCP(`/mcp`),引导页 `McpScreen` 先选协议再选通道;**Mika 作为 MCP 客户端**去连外部服务器(设置 › MCP 服务器):`core/cap/mcp/HttpMcpClient.kt` 走 Streamable HTTP(2025-03-26),`LegacySseMcpClient.kt` 走旧版 HTTP+SSE(2024-11-05),`StdioMcpClient.kt` 走沙箱里的本地进程;三种传输的握手(initialize → 工具、资源、提示词目录)共用 `McpHandshake.kt`,请求的协议版本写在 `McpProtocol.kt` 一处;`McpOAuth.kt` 支持 OAuth 2.1 发现、动态注册、PKCE 与刷新,也可手动填 Bearer;工具按注解定风险、开局冻结,resources/prompts 合成只读工具。
+**Mika 作为 MCP 服务器**(电脑连接)已经接上,三种连法:经 USB(电脑用 adb 打开,只听回环)、经局域网 / 私有组网(用户在设置里打开,默认关),和经自托管远程网关(手机主动出站 WSS 连 `companions/relay/`,见下文 `RelayGateway` 与 [remote-mcp.md](remote-mcp.md));三种通道都能走 CLI(`/api/v1`)或 MCP(`/mcp`),设置页 `McpScreen` 按远近分组、不让用户选协议;**Mika 作为 MCP 客户端**去连外部服务器(设置 › MCP 服务器):`core/cap/mcp/HttpMcpClient.kt` 走 Streamable HTTP(2025-03-26),`LegacySseMcpClient.kt` 走旧版 HTTP+SSE(2024-11-05),`StdioMcpClient.kt` 走沙箱里的本地进程;三种传输的握手(initialize → 工具、资源、提示词目录)共用 `McpHandshake.kt`,请求的协议版本写在 `McpProtocol.kt` 一处;`McpOAuth.kt` 支持 OAuth 2.1 发现、动态注册、PKCE 与刷新,也可手动填 Bearer;工具按注解定风险、开局冻结,resources/prompts 合成只读工具。
 连接恢复在 `core/cap/mcp/McpLink.kt`:`McpLinkState` 是三种传输共用的「已断」标记(读循环结束、stdio 进程退出、HTTP 会话失效 404);`ResilientMcpEndpoint` 在连接已断时先重连握手再发,请求发出前就发现已断(`McpSessionLostException`)的重连后重发一次,已发出、等回复时断开的直接失败、不重发(结果未知,避免重复副作用),目录沿用第一次连接时的。
 外部 MCP 工具的长结果和结果里的二进制(图片、音频、文件)由 `ConversationMcpResultStore`(`app/mcp/`)写进当前任务工作区的 `mcp-results/`,模型再用 `read_file` 等工具读。
 对外工具名统一为 `mcp_<服务编号>__<工具名>`，非法字符替换为下划线；超过 64 字符或清洗后撞名的工具使用带 SHA-256 摘要的短名。
@@ -440,7 +440,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 
 **App 一侧**:
 
-- 自托管远程方式:`RelaySettings`(`settings/RelaySettings.kt`)整份加密原子保存配对及开关,独立 Keystore 密钥;状态流只含非秘密字段。`McpRuntime` 将这一路与原有监听独立管理,远程开着时沿用 `McpService` 前台服务。通知的关闭动作同时关闭远程访问。配对本身不启用访问,关闭后保留配对,解除配对先关闭再到网关撤销。`RelaySection` 是 MCP 引导中的「远程」项,使用现有组件和中英繁体资源,不显示保存的令牌。
+- 自托管远程方式:`RelaySettings`(`settings/RelaySettings.kt`)整份加密原子保存配对及开关,独立 Keystore 密钥;状态流只含非秘密字段。`McpRuntime` 将这一路与原有监听独立管理,远程开着时沿用 `McpService` 前台服务。通知的关闭动作同时关闭远程访问。配对本身不启用访问,关闭后保留配对,解除配对先关闭再到网关撤销。`RelaySection` 是「远程连接」页里的自建网关部分(Tailscale 部分是 `RelayTailscaleSection.kt`),使用现有组件和中英繁体资源,不显示保存的令牌。
 
 - 局域网那种:开关、端口存在 `files/settings/mcp.json`,访问令牌(32 字节随机数)和服务商的 Key 一样经 `KeyCipher` 加密存在 `mcp-token.bin`(`settings/McpSettings.kt`),默认关。
 - USB 那种(`settings/McpUsbSettings.kt`):另一个开关、另一个令牌,存在 `files/settings/mcp-usb.json`(连同打开时的开机编号 `Settings.Global.BOOT_COUNT`)。打开时生成令牌,已开着再打开沿用;监听起来后把连接信息写到外部文件目录的 `mcp-usb.json`(安卓 11 起别的 App 读不到,shell 读得到;令牌本来就要明文交给电脑,所以私有目录里也存明文);没开起来就删掉。关掉时忘掉令牌(下次换新的)、删掉两个文件。不跨重启:开机编号变了就按关着算,顺手清掉上次的文件。
@@ -465,10 +465,9 @@ The MCP client passes each connected server's `instructions` to the model as bou
   手机上照常弹出提问、接管的通知。
   运行记录的开始事件写明来源(`RunEvent.TaskStarted.origin` = `mcp`,手机上发起的不写),概要里也有。
 - 设置页(`mcp/ui/McpScreen.kt`):顶部区分访问未开启、等待电脑请求、最近收到请求和启动失败;监听或开关打开不表示电脑已经连接。
-  先选 CLI / Skill 或 MCP,再选两者共用的 USB、Wi-Fi / 私有网络或远程网关方式。
-  CLI 只有安装和连接两步,connect 自带验连;网络方式提供 HTTP 根地址、令牌文件命令及令牌复制,MCP 则提供 /mcp 配置。
-  切换引导不改变权限。
-  顶部状态卡带「复制给电脑上的 AI」(复制给电脑上 AI 的安装连接指引,它自己选 Skill、CLI 或 MCP);「自己动手连」一行打开「从电脑使用 Mika」文档(`docs/computer.md`,非中文打开英文版);访问开关、查看历史和远程唤醒平铺在「允许电脑」,开了 Wi-Fi 时开关下面列本机地址(点一下复制);令牌、远程网关在「更多」,远程网关进自己一页(先选终端命令还是 MCP 客户端);端口被占时状态卡上「换个端口」;常驻通知由系统通知设置管。
+  不让用户先选 CLI / Skill 还是 MCP:顶部状态卡带「复制给电脑上的 AI」(复制给电脑上 AI 的安装连接指引,它自己选 Skill、CLI 或 MCP;远程连接就绪时指引里带上手机的公网地址),下面是「电脑交来的任务」。
+  再按远近分组:「在手边」是「经 USB 连接」「经 Wi-Fi 连接」两个开关,开了 Wi-Fi 时开关下面列本机地址(点一下复制);「在远处」只有「远程连接」一行,值写未开启 / 还差一步 / 正在连接 / 已就绪 / 要处理,点进自己一页(默认 Tailscale,小字链接换自建网关;就绪后给 `/mcp` 地址、「复制 MCP 配置」和网页版 AI 授权);「更多」里是访问令牌(复制、换一个)和「自己动手连」(打开「从电脑使用 Mika」文档 `docs/computer.md`,非中文打开英文版)。
+  没有查看历史和唤醒解锁的开关:历史一直可读,亮屏和解锁只看 设置 › 手机操作 的「亮屏和解锁」。端口被占时状态卡上「换个端口」;常驻通知由系统通知设置管。
   地址和请求时间沿用页面内两秒刷新。
   `ComputerAccessScreenTest` 验证引导切换、显式权限操作、状态和配置复制。
 
@@ -482,7 +481,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 MCP 原有认证之后由 `DeviceTools` 调 `core/device/DeviceAccess.kt`:主屏状态 → 唤醒 → 请求显示凭据页 → 必要时输入本机凭据 → 核实系统状态。
 核心只依赖 `DeviceAccessPort`、`DeviceAccessStore`;安卓适配在 `app/device/`,主屏输入的 shell 实现在 `cap/phone/shell/DeviceUnlockInput.kt`,AIDL 有单独方法,普通虚拟屏按键白名单保持不变。
 
-`DeviceAccess` 每进程一份、Mutex 串行化;远程许可默认关,凭据只能手机端设置。
+`DeviceAccess` 每进程一份、Mutex 串行化;许可是 设置 › 手机操作 的「亮屏和解锁」一个开关(默认开,所有来源共用,本机和远程的失败占位各记各的),凭据只能手机端设置。
 `unlock(authorized)` 在取得锁后及唤醒、显示凭据页、提交凭据前复核来源授权,它只能收窄本机总开关。
 `DeviceAccessSettings` 用独立 Keystore 密钥加密原子写整个配置,仅缓存非秘密状态。
 输入前持久化失败占位,只有系统已解锁才清掉;失败/中断后必须本机重新保存凭据。例外:输入失败后助手报告按键被系统以缺权限拒绝(`KeyInjection.DENIED`,一个键都没进锁屏;有的系统关着开发者选项里的调试安全开关时会这样),凭据没被试过,撤掉这次的占位、返回 `key_inject_denied`,给用户的文案按厂商点名要开的开关(`ShellGrantHints`)。

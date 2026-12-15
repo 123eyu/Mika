@@ -95,7 +95,6 @@ fun SlackSettingsScreen(
 
     val account by runtime.account.collectAsState()
     val state by runtime.state.collectAsState()
-    val unlockAllowed by runtime.unlockAllowed.collectAsState()
 
     var rawBotToken by rememberSaveable { mutableStateOf("") }
     var rawAppToken by rememberSaveable { mutableStateOf("") }
@@ -466,26 +465,6 @@ fun SlackSettingsScreen(
                         onCheckedChange = { target ->
                             scope.launch {
                                 withContext(Dispatchers.IO) { runtime.setEnabled(target) }
-                            }
-                        },
-                    )
-                }
-                ListRow(
-                    icon = MikaIcons.Spark,
-                    title = stringResource(R.string.slack_unlock_title),
-                    subtitle = stringResource(R.string.slack_unlock_subtitle),
-                    onClick = {
-                        val target = !unlockAllowed
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runtime.setUnlockAllowed(target) }
-                        }
-                    },
-                ) {
-                    MikaSwitch(
-                        checked = unlockAllowed,
-                        onCheckedChange = { allowed ->
-                            scope.launch {
-                                withContext(Dispatchers.IO) { runtime.setUnlockAllowed(allowed) }
                             }
                         },
                     )

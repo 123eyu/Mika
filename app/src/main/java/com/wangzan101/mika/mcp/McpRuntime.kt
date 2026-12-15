@@ -85,9 +85,9 @@ class McpRuntime(
         load = { runCatching { oauthStore?.load() }.onFailure { MikaLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
         save = { text -> oauthStore?.save(text) })
     private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint)
-    // 经网关来的请求要另开「允许经网关唤醒和解锁」才看得到屏幕能力;手机上的远程亮屏与解锁许可照样要开。
+    // 亮屏和解锁只看手机操作里那一个开关(DeviceAccess 自己判断),不按连法另设
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
-        oauth.handle(req) ?: relayAccess.handle(req) { endpoints.handle(it, deviceAccess = relaySettings.config.value.deviceAccess, historyAccess = false) }
+        oauth.handle(req) ?: relayAccess.handle(req) { endpoints.handle(it) }
     })
     private val relayNetwork = RelayNetwork(context, relay::networkChanged)
     val relayState get() = relay.state
@@ -96,9 +96,7 @@ class McpRuntime(
     /** 「用 Tailscale」:这台手机的架构带了那个程序(arm64)才有,没有就只有自建网关。 */
     val tailscale: TailscaleNode? = File(context.applicationInfo.nativeLibraryDir, TailscaleNode.BINARY).takeIf { it.isFile }?.let { bin ->
         TailscaleNode(bin, File(context.noBackupFilesDir, "tailscale"), CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
-            oauth.handle(req) ?: tailscaleAccess.handle(req) {
-                endpoints.handle(it, deviceAccess = tailscaleSettings.config.value.deviceAccess, historyAccess = false)
-            }
+            oauth.handle(req) ?: tailscaleAccess.handle(req) { endpoints.handle(it) }
         }, onError = { MikaLog.w(TAG, "tailscale link error", it) })
     }
     private val tailscaleNetwork = TailscaleNetwork(context) { tailscale?.networkChanged(it) }
@@ -130,8 +128,6 @@ class McpRuntime(
         if (on) apply()
     }
 
-    fun setTailscaleDeviceAccess(on: Boolean) = tailscaleSettings.setDeviceAccess(on)
-
     /** 退出 Tailscale:这台手机从用户的 Tailscale 网络里注销,远程访问关上;授权是对这个地址给的,一并撤销。 */
     fun logoutTailscale() {
         tailscaleNetwork.stop()
@@ -158,8 +154,6 @@ class McpRuntime(
             throw e
         }
     }
-
-    fun setRelayDeviceAccess(on: Boolean) = relaySettings.setDeviceAccess(on)
 
     fun setRelayEnabled(on: Boolean) {
         if (!on) { relayNetwork.stop(); relay.stop() }

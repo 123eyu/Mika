@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">Заменить токен доступа?</string>
     <string name="mcp_regenerate_body">Компьютеры со старым токеном перестанут работать, пока вы не дадите им новый.</string>
     <string name="mcp_regenerate_confirm">Заменить</string>
-    <string name="mcp_copy_config">Копировать конфигурацию</string>
+    <string name="mcp_copy_config">Копировать конфигурацию MCP</string>
     <string name="mcp_copied">Скопировано</string>
     <string name="mcp_notif_title">Доступ с компьютера включён</string>
     <string name="mcp_notif_body">Ожидание подключений на порту %1$d в Wi-Fi и частных сетях</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">Доступ с компьютера выключен</string>
     <string name="mcp_waiting">Ожидание компьютера</string>
     <string name="mcp_last_request">Последний запрос: %1$s</string>
-    <string name="mcp_advanced">Расширенные настройки</string>
     <string name="mcp_port_title">Порт прослушивания</string>
     <string name="mcp_port_dialog_sub">Смените, если порт по умолчанию занят другим сервисом на этом телефоне. Применяется сразу; компьютер переподключается по новому порту.</string>
     <string name="mcp_port_default">По умолчанию (%1$d)</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">Введите целое число от 1024 до 65535.</string>
     <string name="mcp_port_apply">Применить</string>
     <string name="mcp_cli_install_prompt">Следуя https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md, подключи этот компьютер к Mika на моём телефоне: если поддерживаешь Skills, установи Skill; если нет, но можешь запускать команды, установи Mika CLI; иначе добавь Mika как MCP-сервер по разделу MCP. Если телефон подключён кабелем, используй авторизованный ADB, если нет — HTTP-адрес Wi-Fi/частной VPN и закрытый файл с токеном. Проверь подключение через connect (или список MCP-инструментов). Не отправляй задачи на телефон и не выводи токены в разговор.</string>
-    <string name="mcp_copy_command">Копировать команду</string>
-    <string name="mcp_copy_token">Копировать токен</string>
-    <string name="mcp_history_title">Просмотр истории</string>
     <string name="progress_calling_mcp">Вызов %1$s через MCP…</string>
     <string name="progress_called_mcp">Вызван %1$s через MCP</string>
     <string name="mcp_task_log_title">Задачи с компьютеров</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">ИИ-инструменты на компьютере (например, Claude Code или Codex) могут поручать задачи Mika на этом телефоне, следить за ходом и получать результат.</string>
     <string name="mcp_never_connected">Компьютер ещё не подключался</string>
     <string name="mcp_connected">Компьютер подключён</string>
-    <string name="mcp_access_off_sub">Все способы подключения в разделе «Разрешить компьютерам» выключены, поэтому компьютер не подключится. Включите любой.</string>
+    <string name="mcp_access_off_sub">Все способы подключения ниже выключены, поэтому компьютер не подключится. Включите любой.</string>
     <string name="mcp_copy_for_ai">Скопировать для ИИ на компьютере</string>
     <string name="mcp_copy_for_ai_hint">Вставьте это в ИИ: он сам установит инструменты и подключится к телефону.</string>
     <string name="mcp_change_port">Сменить порт</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">Пошаговая инструкция (GitHub)</string>
     <string name="mcp_address_copy">Нажмите, чтобы скопировать</string>
     <string name="mcp_again_group">Подключить ещё компьютер</string>
-    <string name="mcp_allow_group">Разрешить компьютерам</string>
     <string name="mcp_usb_sub">Компьютер, подключённый кабелем, с включённой отладкой по USB</string>
     <string name="mcp_wifi_sub">Компьютеры в той же Wi-Fi или частной VPN, с токеном</string>
-    <string name="mcp_history_sub">Разговоры, записи запусков и трассировки</string>
     <string name="mcp_wifi_foot">Подключение по Wi-Fi не шифруется. Включайте его только в доверенных сетях: дома или через свою точку доступа.</string>
-    <string name="mcp_relay_row">Удалённо</string>
+    <string name="mcp_relay_row">Удалённое подключение</string>
     <string name="mcp_task_log_count">%1$d</string>
-    <string name="mcp_manual_use">Что вы используете на компьютере</string>
-    <string name="mcp_manual_use_cli">Команды терминала или Skill</string>
-    <string name="mcp_manual_use_cli_sub">Команда mika; в Skill тот же скрипт</string>
-    <string name="mcp_manual_use_mcp">MCP-клиент</string>
-    <string name="mcp_manual_use_mcp_sub">Приложения с поддержкой MCP, например Claude Desktop или Cursor</string>
+    <string name="mcp_nearby_group">Рядом</string>
+    <string name="mcp_far_group">Издалека</string>
+    <string name="mcp_remote_sub">Когда компьютера нет рядом, или для claude.ai, ChatGPT и Today</string>
+    <string name="mcp_remote_off">Выключено</string>
+    <string name="mcp_remote_pending">Остался один шаг</string>
+    <string name="mcp_remote_connecting">Подключение</string>
+    <string name="mcp_remote_ready">Готово</string>
+    <string name="mcp_remote_problem">Требует внимания</string>
+    <string name="mcp_cli_remote_hint">Удалённое подключение включено: когда компьютер не рядом с телефоном, используй %1$s (MCP: %1$s/mcp); токен доступа я дам отдельно — сохрани его в закрытый файл токена.</string>
 </resources>

@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">هل تريد استبدال رمز الوصول؟</string>
     <string name="mcp_regenerate_body">سيتوقف الكمبيوتر عن العمل بالرمز القديم حتى تزوده بالرمز الجديد.</string>
     <string name="mcp_regenerate_confirm">استبدال</string>
-    <string name="mcp_copy_config">نسخ الإعدادات</string>
+    <string name="mcp_copy_config">نسخ إعدادات MCP</string>
     <string name="mcp_copied">تم النسخ</string>
     <string name="mcp_notif_title">الوصول من الكمبيوتر مفعّل</string>
     <string name="mcp_notif_body">يستمع على المنفذ %1$d عبر Wi-Fi والشبكات الخاصة</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">الوصول من الكمبيوتر متوقف</string>
     <string name="mcp_waiting">بانتظار كمبيوتر</string>
     <string name="mcp_last_request">آخر طلب %1$s</string>
-    <string name="mcp_advanced">الإعدادات المتقدمة</string>
     <string name="mcp_port_title">منفذ الاستماع</string>
     <string name="mcp_port_dialog_sub">غيّره إذا كان المنفذ الافتراضي مستخدمًا من خدمة أخرى على هذا الهاتف. يُطبَّق فورًا ويعيد الحاسوب الاتصال عبر المنفذ الجديد.</string>
     <string name="mcp_port_default">الافتراضي (%1$d)</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">أدخل رقمًا صحيحًا من 1024 إلى 65535.</string>
     <string name="mcp_port_apply">تطبيق</string>
     <string name="mcp_cli_install_prompt">اتبع https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md لتوصيل هذا الكمبيوتر بـ Mika على هاتفي: ثبّت Skill إن كنت تدعم Skills، وإلا فثبّت Mika CLI إن كان بإمكانك تشغيل الأوامر، وإلا فأضف Mika كخادم MCP وفق قسم MCP. إذا كان الهاتف موصولاً بكابل فاستخدم ADB المصرّح به، وإلا فاستخدم عنوان HTTP لشبكة Wi-Fi/VPN الخاصة وملف رمز خاص. تحقّق بالأمر connect (أو بعرض أدوات MCP). لا ترسل مهام إلى الهاتف ولا تعرض الرموز في المحادثة.</string>
-    <string name="mcp_copy_command">نسخ الأمر</string>
-    <string name="mcp_copy_token">نسخ الرمز</string>
-    <string name="mcp_history_title">عرض السجل</string>
     <string name="progress_calling_mcp">جارٍ استدعاء %1$s عبر MCP…</string>
     <string name="progress_called_mcp">تم استدعاء %1$s عبر MCP</string>
     <string name="mcp_task_log_title">المهام الواردة من الكمبيوتر</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">يمكن لأدوات الذكاء الاصطناعي على الكمبيوتر (مثل Claude Code أو Codex) إسناد المهام إلى Mika على هذا الهاتف ومتابعة التقدّم واستلام النتيجة.</string>
     <string name="mcp_never_connected">لم يتصل أي كمبيوتر بعد</string>
     <string name="mcp_connected">الكمبيوتر متصل</string>
-    <string name="mcp_access_off_sub">كل طرق الاتصال ضمن «السماح لأجهزة الكمبيوتر» متوقفة، لذا لا يمكن لأي كمبيوتر الاتصال. فعّل إحداها.</string>
+    <string name="mcp_access_off_sub">كل طرق الاتصال أدناه متوقفة، لذا لا يمكن لأي كمبيوتر الاتصال. فعّل إحداها.</string>
     <string name="mcp_copy_for_ai">نسخ لأداة الذكاء الاصطناعي على الكمبيوتر</string>
     <string name="mcp_copy_for_ai_hint">الصقه في أداة الذكاء الاصطناعي وستثبّت الأدوات وتتصل بهذا الهاتف بنفسها.</string>
     <string name="mcp_change_port">تغيير المنفذ</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">دليل الخطوات (GitHub)</string>
     <string name="mcp_address_copy">انقر للنسخ</string>
     <string name="mcp_again_group">توصيل كمبيوتر آخر</string>
-    <string name="mcp_allow_group">السماح لأجهزة الكمبيوتر</string>
     <string name="mcp_usb_sub">كمبيوتر موصول بكابل مع تفعيل تصحيح أخطاء USB</string>
     <string name="mcp_wifi_sub">أجهزة الكمبيوتر على شبكة Wi-Fi نفسها أو VPN الخاصة نفسها، مع رمز</string>
-    <string name="mcp_history_sub">المحادثات وسجلات التشغيل والتتبّعات</string>
     <string name="mcp_wifi_foot">اتصال Wi-Fi غير مشفّر. فعّله فقط على شبكات تثق بها، مثل شبكة المنزل أو نقطة الاتصال الخاصة بك.</string>
-    <string name="mcp_relay_row">عن بُعد</string>
+    <string name="mcp_relay_row">الاتصال عن بُعد</string>
     <string name="mcp_task_log_count">%1$d</string>
-    <string name="mcp_manual_use">ما تستخدمه على الكمبيوتر</string>
-    <string name="mcp_manual_use_cli">أوامر الطرفية أو Skill</string>
-    <string name="mcp_manual_use_cli_sub">الأمر mika؛ وتتضمن Skill النص البرمجي نفسه</string>
-    <string name="mcp_manual_use_mcp">عميل MCP</string>
-    <string name="mcp_manual_use_mcp_sub">تطبيقات تدعم MCP مثل Claude Desktop أو Cursor</string>
+    <string name="mcp_nearby_group">بالقرب منك</string>
+    <string name="mcp_far_group">بعيدًا</string>
+    <string name="mcp_remote_sub">عندما لا يكون الكمبيوتر قريبًا، أو لـ claude.ai وChatGPT وToday</string>
+    <string name="mcp_remote_off">متوقف</string>
+    <string name="mcp_remote_pending">بقيت خطوة</string>
+    <string name="mcp_remote_connecting">جارٍ الاتصال</string>
+    <string name="mcp_remote_ready">جاهز</string>
+    <string name="mcp_remote_problem">يحتاج إلى انتباه</string>
+    <string name="mcp_cli_remote_hint">الاتصال عن بُعد مفعّل: عندما لا يكون الكمبيوتر قرب الهاتف استخدم %1$s (لـ MCP: %1$s/mcp)؛ سأعطيك رمز الوصول بشكل منفصل، فاحفظه في ملف رمز خاص.</string>
 </resources>

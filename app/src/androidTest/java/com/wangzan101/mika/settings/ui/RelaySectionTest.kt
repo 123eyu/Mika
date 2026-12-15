@@ -37,7 +37,6 @@ class RelaySectionTest {
     private val state = mutableStateOf(RelayState.Off)
     private val failure = mutableStateOf<RelayFailure?>(null)
     private val changes = mutableListOf<Boolean>()
-    private val deviceChanges = mutableListOf<Boolean>()
     private var paired: Pair<String, String>? = null
     private var unpaired = 0
     private var copied = 0
@@ -46,8 +45,7 @@ class RelaySectionTest {
         compose.setContent { MikaTheme {
             PageScaffold("远程", {}) {
                 RelayControls(config.value, state.value, false, failure.value,
-                    { url, code -> paired = url to code }, changes::add, { unpaired++ }, { copied++ }, { copied++ },
-                    onDeviceAccess = deviceChanges::add)
+                    { url, code -> paired = url to code }, changes::add, { unpaired++ }, { copied++ }, { copied++ })
             }
         } }
     }
@@ -71,8 +69,7 @@ class RelaySectionTest {
         compose.onNodeWithTag("relay-code").assertDoesNotExist()
         compose.onNodeWithTag("relay-enabled").performClick()
         assertEquals(listOf(true), changes)
-        compose.onNodeWithTag("relay-device-access").performScrollTo().assertIsOff().performClick()
-        assertEquals(listOf(true), deviceChanges)
+        compose.onNodeWithTag("relay-device-access").assertDoesNotExist()
         compose.onNodeWithText("复制 MCP 地址").performScrollTo().performClick()
         assertEquals(1, copied)
         compose.onNodeWithText("解除网关配对").performScrollTo().performClick()
@@ -135,39 +132,44 @@ class RelaySectionTest {
         assertEquals(1, newCodes)
     }
 
-    /** 用 Tailscale:开关下面那一行随状态变(去登录 → 去开启公网 → 地址),就绪时才有网页版 AI 一组。 */
+    /** 用 Tailscale:没开时只有说明和「登录 Tailscale」;之后主卡随状态变(登录 → 开公网 → 地址),就绪时才有网页版 AI 一组。 */
     @Test fun tailscaleWalksFromSignInToPublicAddress() {
-        val ts = mutableStateOf<TailscaleNode.State>(TailscaleNode.State.Login("https://login.tailscale.com/a/x"))
-        val tsConfig = mutableStateOf(TailscaleConfig(mode = "tailscale", enabled = true))
+        val ts = mutableStateOf<TailscaleNode.State>(TailscaleNode.State.Off)
+        val tsConfig = mutableStateOf(TailscaleConfig(mode = "tailscale"))
         val opened = mutableListOf<String>()
-        var mode = "tailscale"
+        var started = 0
+        var gateway = 0
         var loggedOut = 0
         compose.setContent { MikaTheme {
-            PageScaffold("远程", {}) {
-                RemoteModePicker(mode) { mode = it }
-                TailscaleControls(tsConfig.value, ts.value, false, mcp = true,
-                    onEnabled = {}, onDeviceAccess = { tsConfig.value = tsConfig.value.copy(deviceAccess = it) }, onOpen = opened::add,
-                    onCopyAddress = { copied++ }, onCopyConfig = {}, onCopyToken = {}, onLogout = { loggedOut++ },
+            PageScaffold("远程连接", {}) {
+                TailscaleControls(tsConfig.value, ts.value, false,
+                    onStart = { started++; tsConfig.value = tsConfig.value.copy(enabled = true) }, onCancel = {}, onOpen = opened::add,
+                    onUseGateway = { gateway++ }, onCopyAddress = { copied++ }, onCopyConfig = {}, onLogout = { loggedOut++ },
                     webAi = { androidx.compose.material3.Text("WEB-AI") })
             }
         } }
-        compose.onNodeWithText("用 Tailscale").assertIsDisplayed()
-        compose.onNodeWithText("等你登录 Tailscale").assertIsDisplayed()
+        compose.onNodeWithText("从任何地方连这台手机").assertIsDisplayed()
+        compose.onNodeWithTag("ts-login").assertDoesNotExist()
+        compose.onNodeWithTag("remote-use-gateway").performClick()
+        assertEquals(1, gateway)
+        compose.onNodeWithTag("ts-start").performClick()
+        assertEquals(1, started)
+
+        compose.runOnIdle { ts.value = TailscaleNode.State.Login("https://login.tailscale.com/a/x") }
         compose.onNodeWithTag("ts-login").performClick()
         compose.onNodeWithText("WEB-AI").assertDoesNotExist()
 
-        ts.value = TailscaleNode.State.Funnel("https://login.tailscale.com/f/funnel?node=n", "me@github")
-        compose.onNodeWithText("已登录 me@github，还差公网访问").assertIsDisplayed()
+        compose.runOnIdle { ts.value = TailscaleNode.State.Funnel("https://login.tailscale.com/f/funnel?node=n", "me@github") }
+        compose.onNodeWithText("已登录 me@github", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("ts-funnel").performClick()
         assertEquals(listOf("https://login.tailscale.com/a/x", "https://login.tailscale.com/f/funnel?node=n"), opened)
 
-        ts.value = TailscaleNode.State.Ready("https://mika.tail1.ts.net", "me@github")
-        compose.onNodeWithText("已连上，等待请求").assertIsDisplayed()
+        compose.runOnIdle { ts.value = TailscaleNode.State.Ready("https://mika.tail1.ts.net", "me@github") }
+        compose.onNodeWithText("任何地方都能连").assertIsDisplayed()
         compose.onNodeWithText("https://mika.tail1.ts.net/mcp").assertIsDisplayed()
         compose.onNodeWithText("WEB-AI").performScrollTo()
-        compose.onNodeWithTag("ts-device-access").performScrollTo().performClick()
-        assertFalse(tsConfig.value.deviceAccess)
-        compose.onNodeWithText("复制 MCP 地址").performScrollTo().performClick()
+        compose.onNodeWithTag("ts-device-access").assertDoesNotExist()
+        compose.onNodeWithTag("ts-copy-address").performClick()
         assertEquals(1, copied)
         InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.let { bitmap ->
             val dir = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
@@ -177,8 +179,5 @@ class RelaySectionTest {
         compose.onNodeWithTag("ts-logout").performScrollTo().performClick()
         compose.onAllNodes(hasText("退出 Tailscale") and hasClickAction()).onLast().performClick()
         assertEquals(1, loggedOut)
-
-        compose.onNodeWithText("自建网关").performScrollTo().performClick()
-        assertEquals("gateway", mode)
     }
 }

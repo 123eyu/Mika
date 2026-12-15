@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">换一个访问令牌？</string>
     <string name="mcp_regenerate_body">用旧令牌的电脑会连不上，换上新令牌才能接着用。</string>
     <string name="mcp_regenerate_confirm">换</string>
-    <string name="mcp_copy_config">复制配置</string>
+    <string name="mcp_copy_config">复制 MCP 配置</string>
     <string name="mcp_copied">已复制</string>
     <string name="mcp_notif_title">电脑连接已打开</string>
     <string name="mcp_notif_body">正在 Wi-Fi 和私有网络上监听端口 %1$d</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">电脑访问未开启</string>
     <string name="mcp_waiting">等待电脑连接</string>
     <string name="mcp_last_request">上次请求 %1$s</string>
-    <string name="mcp_advanced">高级设置</string>
     <string name="mcp_port_title">监听端口</string>
     <string name="mcp_port_dialog_sub">默认端口被手机上其他服务占用时换一个。改完立即生效，电脑按新端口重新连接。</string>
     <string name="mcp_port_default">默认（%1$d）</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">请输入 1024 到 65535 的整数。</string>
     <string name="mcp_port_apply">应用</string>
     <string name="mcp_cli_install_prompt">请按 https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.md 把这台电脑连到我手机上的 Mika：你支持 Skill 就装 Skill，不支持但能执行命令就装 Mika CLI，都不行就按文中「MCP」一节把 Mika 加成 MCP 服务器。手机用数据线连着时用已授权的 ADB；没插线时用 Wi-Fi/私有 VPN 的 HTTP 地址和私有令牌文件。连好后执行 connect（或列出 MCP 工具）验证。不提交手机任务，也不要将令牌贴回对话。</string>
-    <string name="mcp_copy_command">复制命令</string>
-    <string name="mcp_copy_token">复制令牌</string>
-    <string name="mcp_history_title">查看历史记录</string>
     <string name="progress_calling_mcp">正在调用 %1$s MCP…</string>
     <string name="progress_called_mcp">已调用 %1$s MCP</string>
     <string name="mcp_task_log_title">电脑交来的任务</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">电脑上的 AI 工具（比如 Claude Code、Codex）可以把事情交给手机上的 Mika 去办，查进度、拿结果。</string>
     <string name="mcp_never_connected">还没连过电脑</string>
     <string name="mcp_connected">已连上电脑</string>
-    <string name="mcp_access_off_sub">「允许电脑」里的连接方式都关着，电脑连不上。打开其中一个就行。</string>
+    <string name="mcp_access_off_sub">下面的连接方式都关着，电脑连不上。打开其中一个就行。</string>
     <string name="mcp_copy_for_ai">复制给电脑上的 AI</string>
     <string name="mcp_copy_for_ai_hint">发给它，它会自己装好工具、连上这台手机。</string>
     <string name="mcp_change_port">换个端口</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">看步骤文档（GitHub）</string>
     <string name="mcp_address_copy">点一下复制</string>
     <string name="mcp_again_group">再连一台电脑</string>
-    <string name="mcp_allow_group">允许电脑</string>
     <string name="mcp_usb_sub">数据线连着、开了 USB 调试的电脑</string>
     <string name="mcp_wifi_sub">同一 Wi-Fi 或私有 VPN 里的电脑，要带令牌</string>
-    <string name="mcp_history_sub">对话、运行记录和 Trace</string>
     <string name="mcp_wifi_foot">Wi-Fi 连接不加密，只在家里、自己的热点这类信得过的网络里开。</string>
-    <string name="mcp_relay_row">远程</string>
+    <string name="mcp_relay_row">远程连接</string>
     <string name="mcp_task_log_count">%1$d 条</string>
-    <string name="mcp_manual_use">在电脑上用什么</string>
-    <string name="mcp_manual_use_cli">终端命令或 Skill</string>
-    <string name="mcp_manual_use_cli_sub">mika 命令；Skill 带着同样的脚本</string>
-    <string name="mcp_manual_use_mcp">MCP 客户端</string>
-    <string name="mcp_manual_use_mcp_sub">Claude Desktop、Cursor 这类支持 MCP 的应用</string>
+    <string name="mcp_nearby_group">在手边</string>
+    <string name="mcp_far_group">在远处</string>
+    <string name="mcp_remote_sub">电脑不在身边，或用 claude.ai、ChatGPT、Today</string>
+    <string name="mcp_remote_off">未开启</string>
+    <string name="mcp_remote_pending">还差一步</string>
+    <string name="mcp_remote_connecting">正在连接</string>
+    <string name="mcp_remote_ready">已就绪</string>
+    <string name="mcp_remote_problem">要处理</string>
+    <string name="mcp_cli_remote_hint">手机开了远程连接：电脑不在身边时用 %1$s（MCP 用 %1$s/mcp），访问令牌我会另外给你，存成私有令牌文件。</string>
 </resources>

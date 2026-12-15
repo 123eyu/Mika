@@ -43,9 +43,9 @@ class RemoteEndpoints(
     private val mutable = MutableStateFlow(RemoteActivity())
     val activity = mutable.asStateFlow()
 
-    fun handle(req: HttpRequest, deviceAccess: Boolean = true, historyAccess: Boolean = true): HttpResponse {
+    fun handle(req: HttpRequest, deviceAccess: Boolean = true): HttpResponse {
         // Relay adapters do not carry the phone's bearer token. They still get one isolated task namespace,
-        // never the internal unscoped view and never local history.
+        // never the internal unscoped view.
         val owner = req.accessOwner ?: "relay"
         val scopedTasks = tasks.scope(owner).let { scoped ->
             log?.let { RemoteTaskLog.origin(req).let { (via, from) -> LoggedRemoteTasks(scoped, it, via, from) } } ?: scoped
@@ -57,7 +57,7 @@ class RemoteEndpoints(
         if (req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/")) {
             seen(req, req.header("x-mika-client")?.take(64))
             if (companionApi != null && CompanionApi.owns(req.path)) return companionApi.handle(req)
-            val api = RemoteTaskApi(service, serverVersion, device.takeIf { deviceAccess }, history.takeIf { historyAccess }, companion = companion != null, phone = phone)
+            val api = RemoteTaskApi(service, serverVersion, device.takeIf { deviceAccess }, history, companion = companion != null, phone = phone)
             return api.handle(req)
         }
         return RemoteTaskApi.error(404, "not_found", "No such endpoint")

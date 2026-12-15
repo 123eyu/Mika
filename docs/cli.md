@@ -142,7 +142,7 @@ mika task download TASK_ID FILE_ID --output 核对结果.csv
 
 ## 亮屏解锁、通话与小应用
 
-这些命令和 MCP 的 `mika_wake_device`、`mika_call_*`、`mika_miniapp_*` 是同一份手机工具，参数名、返回字段和拒绝原因都一样。手机发现响应里有对应能力（`device_control`、`calls`、`miniapps`、`miniapp_import`）时才可用；机主在「连接电脑」里没打开的项不会出现，CLI 会报缺哪项能力。
+这些命令和 MCP 的 `mika_wake_device`、`mika_call_*`、`mika_miniapp_*` 是同一份手机工具，参数名、返回字段和拒绝原因都一样。手机发现响应里有对应能力（`device_control`、`calls`、`miniapps`、`miniapp_import`）时才可用；手机不支持的项不会出现，CLI 会报缺哪项能力。亮屏和解锁还要手机 设置 › 手机操作 里的「亮屏和解锁」开着（默认开），关着时返回 `disabled`。
 
 ```bash
 mika device state --json                       # 只读设备状态
@@ -204,7 +204,7 @@ mika ui --device SERIAL --no-open
 
 业务校验失败为 400,任务不存在为 404,当前状态不能回答为 409,任务服务拒绝启动为 503。认证、来源和限流策略与 `/mcp` 共用。两种入口使用同一远程任务索引；任务控制接口只认电脑交来的任务。MCP 和 HTTP 由同一份服务方法和手机工具实现，能力对等：MCP 的 `mika_upload_file`、`mika_download_file`、`mika_export_task` 对应这里的上传、文件和导出接口。状态中有运行记录时额外返回 `"run_id"`，任务 ID 与运行 ID 各自保留。
 
-支持历史查询的手机在发现响应中报告 `history` 能力及 `"history_enabled"` 字段。机主先在手机「设置 › 连接电脑」的「允许电脑」里打开「查看历史记录」，以下 GET 接口才可读取本机对话与运行记录。未授权或读取期间撤销授权返回 `403 history_disabled`，缺失的对话、运行或请求返回 404。
+支持历史查询的手机在发现响应中报告 `history` 能力及 `"history_enabled"` 字段（新版手机始终为 `true`，留给旧版电脑端识别）。连上的电脑都可以用以下 GET 接口读取本机对话与运行记录，手机上不用另开。旧版手机关着「查看历史记录」时会返回 `403 history_disabled`；缺失的对话、运行或请求返回 404。
 
 | 路径 | 返回 |
 | --- | --- |

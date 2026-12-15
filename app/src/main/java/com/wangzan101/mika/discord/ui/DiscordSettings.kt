@@ -91,7 +91,6 @@ fun DiscordSettingsScreen(
 
     val account by runtime.account.collectAsState()
     val state by runtime.state.collectAsState()
-    val unlockAllowed by runtime.unlockAllowed.collectAsState()
 
     var rawToken by rememberSaveable { mutableStateOf("") }
     var showToken by rememberSaveable { mutableStateOf(false) }
@@ -419,26 +418,6 @@ fun DiscordSettingsScreen(
                         onCheckedChange = { target ->
                             scope.launch {
                                 withContext(Dispatchers.IO) { runtime.setEnabled(target) }
-                            }
-                        },
-                    )
-                }
-                ListRow(
-                    icon = MikaIcons.Spark,
-                    title = stringResource(R.string.discord_unlock_title),
-                    subtitle = stringResource(R.string.discord_unlock_subtitle),
-                    onClick = {
-                        val target = !unlockAllowed
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runtime.setUnlockAllowed(target) }
-                        }
-                    },
-                ) {
-                    MikaSwitch(
-                        checked = unlockAllowed,
-                        onCheckedChange = { allowed ->
-                            scope.launch {
-                                withContext(Dispatchers.IO) { runtime.setUnlockAllowed(allowed) }
                             }
                         },
                     )

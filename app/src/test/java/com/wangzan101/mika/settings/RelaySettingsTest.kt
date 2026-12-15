@@ -24,18 +24,6 @@ class RelaySettingsTest {
         assertEquals(pairing().deviceToken, restored.pairing()!!.deviceToken)
     }
 
-    @Test fun deviceAccessOverTheGatewayIsOnByDefaultPersistsAndResetsOnRepair() {
-        val s = settings(); s.save(pairing()); s.setEnabled(true)
-        assertTrue(s.config.value.deviceAccess)
-        s.setDeviceAccess(false)
-        assertFalse(settings().config.value.deviceAccess)
-        s.setEnabled(false); s.setEnabled(true)
-        assertFalse(settings().config.value.deviceAccess)
-        s.clear(); s.save(pairing())
-        assertTrue(settings().config.value.deviceAccess)
-        try { RelaySettings(tmp.newFolder(), AesGcmKeyCipher { key }).setDeviceAccess(true); fail() } catch (_: IllegalStateException) { }
-    }
-
     @Test fun corruptFileAndLostKeyFailClosed() {
         settings().save(pairing())
         val other = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()

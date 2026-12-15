@@ -75,7 +75,7 @@ mika connect --device SERIAL --json
 mika doctor --device SERIAL --json
 ```
 
-直接经 Wi-Fi／私有网络（先在手机 设置 › 连接电脑 的「允许电脑」里打开「经 Wi-Fi 连接」）：
+直接经 Wi-Fi／私有网络（先在手机 设置 › 连接电脑 的「在手边」里打开「经 Wi-Fi 连接」）：
 
 ```bash
 mika --url http://PHONE:8765 --token-file /path/to/private-token-file doctor --json

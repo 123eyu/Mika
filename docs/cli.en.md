@@ -142,7 +142,7 @@ Use the file ID, name, size and export digest in the task’s `files` field. The
 
 ## Wake, unlock, calls and mini apps
 
-These commands are the same phone tools as MCP `mika_wake_device`, `mika_call_*` and `mika_miniapp_*`: same argument names, result fields and refusals. Each needs its capability in the discovery response (`device_control`, `calls`, `miniapps`, `miniapp_import`); items the owner has not allowed under Connect a computer are absent, and the CLI names the missing capability.
+These commands are the same phone tools as MCP `mika_wake_device`, `mika_call_*` and `mika_miniapp_*`: same argument names, result fields and refusals. Each needs its capability in the discovery response (`device_control`, `calls`, `miniapps`, `miniapp_import`); items the phone does not support are absent, and the CLI names the missing capability. Wake and unlock also need "Wake and unlock" on under Settings › Phone control on the phone (on by default); with it off they return `disabled`.
 
 ```bash
 mika device state --json                       # read-only device state
@@ -204,7 +204,7 @@ All paths below are relative to `/api/v1` and use the same Bearer authentication
 
 Business validation errors return 400, missing tasks 404, answers incompatible with the current state 409, and refused starts 503. Authentication, origin and rate-limit policies are shared with `/mcp`. Both adapters control tasks in the same remote task index. MCP and HTTP are built on the same service methods and phone tools: MCP `mika_upload_file`, `mika_download_file` and `mika_export_task` match the upload, file and export endpoints here. When available, status also includes `"run_id"`, separate from the remote task ID.
 
-Phones with history support advertise the `history` capability and the `"history_enabled"` field. The owner must enable history viewing (**View history** under **Allow computers** in **Settings › Connect a computer**) on the phone before these GET endpoints can read saved conversations and runs. Missing permission, including revocation during a read, returns `403 history_disabled`. Missing conversations, runs or requests return 404.
+Phones with history support advertise the `history` capability and the `"history_enabled"` field (always `true` on current phones; kept for older clients). Any connected computer can read saved conversations and runs through these GET endpoints; nothing needs to be turned on at the phone. Older phone versions with **View history** off may still return `403 history_disabled`. Missing conversations, runs or requests return 404.
 
 | Path | Response |
 | --- | --- |

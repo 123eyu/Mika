@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">Ganti token akses?</string>
     <string name="mcp_regenerate_body">Komputer yang memakai token lama berhenti berfungsi sampai Anda memberinya token yang baru.</string>
     <string name="mcp_regenerate_confirm">Ganti</string>
-    <string name="mcp_copy_config">Salin konfigurasi</string>
+    <string name="mcp_copy_config">Salin konfigurasi MCP</string>
     <string name="mcp_copied">Disalin</string>
     <string name="mcp_notif_title">Akses komputer aktif</string>
     <string name="mcp_notif_body">Mendengarkan di port %1$d pada Wi-Fi dan jaringan pribadi</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">Akses komputer nonaktif</string>
     <string name="mcp_waiting">Menunggu komputer</string>
     <string name="mcp_last_request">Permintaan terakhir %1$s</string>
-    <string name="mcp_advanced">Pengaturan lanjutan</string>
     <string name="mcp_port_title">Port pendengaran</string>
     <string name="mcp_port_dialog_sub">Ubah jika port bawaan dipakai layanan lain di ponsel ini. Berlaku langsung; komputer tersambung ulang lewat port baru.</string>
     <string name="mcp_port_default">Bawaan (%1$d)</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">Masukkan angka bulat dari 1024 sampai 65535.</string>
     <string name="mcp_port_apply">Terapkan</string>
     <string name="mcp_cli_install_prompt">Ikuti https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md untuk menghubungkan komputer ini ke Mika di ponsel saya: pasang Skill jika kamu mendukung Skill; jika tidak tetapi bisa menjalankan perintah, pasang Mika CLI; jika keduanya tidak bisa, tambahkan Mika sebagai server MCP sesuai bagian MCP. Jika ponsel tersambung kabel, gunakan ADB yang diizinkan; jika tidak, gunakan alamat HTTP Wi-Fi/VPN pribadi dan file token pribadi. Verifikasi dengan connect (atau dengan menampilkan alat MCP). Jangan kirim tugas ke ponsel dan jangan tampilkan token di percakapan.</string>
-    <string name="mcp_copy_command">Salin perintah</string>
-    <string name="mcp_copy_token">Salin token</string>
-    <string name="mcp_history_title">Lihat riwayat</string>
     <string name="progress_calling_mcp">Memanggil %1$s via MCP…</string>
     <string name="progress_called_mcp">%1$s telah dipanggil via MCP</string>
     <string name="mcp_task_log_title">Tugas dari komputer</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">Alat AI di komputer (seperti Claude Code atau Codex) bisa memberi tugas ke Mika di ponsel ini, memantau prosesnya, dan menerima hasilnya.</string>
     <string name="mcp_never_connected">Belum ada komputer yang terhubung</string>
     <string name="mcp_connected">Komputer terhubung</string>
-    <string name="mcp_access_off_sub">Semua cara koneksi di Izinkan komputer nonaktif, jadi komputer tidak bisa terhubung. Aktifkan salah satunya.</string>
+    <string name="mcp_access_off_sub">Semua cara koneksi di bawah nonaktif, jadi komputer tidak bisa terhubung. Aktifkan salah satunya.</string>
     <string name="mcp_copy_for_ai">Salin untuk AI di komputer</string>
     <string name="mcp_copy_for_ai_hint">Tempelkan ke AI: ia akan memasang alat dan terhubung ke ponsel ini sendiri.</string>
     <string name="mcp_change_port">Ganti port</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">Panduan langkah demi langkah (GitHub)</string>
     <string name="mcp_address_copy">Ketuk untuk menyalin</string>
     <string name="mcp_again_group">Hubungkan komputer lain</string>
-    <string name="mcp_allow_group">Izinkan komputer</string>
     <string name="mcp_usb_sub">Komputer yang tersambung kabel, dengan USB debugging aktif</string>
     <string name="mcp_wifi_sub">Komputer di Wi-Fi atau VPN pribadi yang sama, dengan token</string>
-    <string name="mcp_history_sub">Percakapan, catatan jalannya tugas, dan trace</string>
     <string name="mcp_wifi_foot">Koneksi Wi-Fi tidak dienkripsi. Aktifkan hanya di jaringan tepercaya, seperti di rumah atau hotspot sendiri.</string>
-    <string name="mcp_relay_row">Jarak jauh</string>
+    <string name="mcp_relay_row">Koneksi jarak jauh</string>
     <string name="mcp_task_log_count">%1$d</string>
-    <string name="mcp_manual_use">Yang Anda pakai di komputer</string>
-    <string name="mcp_manual_use_cli">Perintah terminal atau Skill</string>
-    <string name="mcp_manual_use_cli_sub">Perintah mika; Skill membawa skrip yang sama</string>
-    <string name="mcp_manual_use_mcp">Klien MCP</string>
-    <string name="mcp_manual_use_mcp_sub">Aplikasi yang mendukung MCP, seperti Claude Desktop atau Cursor</string>
+    <string name="mcp_nearby_group">Di dekat</string>
+    <string name="mcp_far_group">Dari jauh</string>
+    <string name="mcp_remote_sub">Saat komputer tidak di dekat, atau untuk claude.ai, ChatGPT, dan Today</string>
+    <string name="mcp_remote_off">Nonaktif</string>
+    <string name="mcp_remote_pending">Tinggal satu langkah</string>
+    <string name="mcp_remote_connecting">Menghubungkan</string>
+    <string name="mcp_remote_ready">Siap</string>
+    <string name="mcp_remote_problem">Perlu ditangani</string>
+    <string name="mcp_cli_remote_hint">Koneksi jarak jauh aktif: saat komputer tidak di dekat ponsel, pakai %1$s (MCP: %1$s/mcp); token akses akan saya berikan terpisah, simpan sebagai file token pribadi.</string>
 </resources>

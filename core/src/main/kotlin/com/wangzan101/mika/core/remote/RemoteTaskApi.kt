@@ -81,7 +81,8 @@ class RemoteTaskApi(
                     if (history != null) add("history")
                     if (companion) { add("conversations"); add("running") }
                 }
-                if (history != null) put("history_enabled", history.enabled)
+                // 历史一直开着;字段留着给旧版电脑端看
+                if (history != null) put("history_enabled", true)
                 putJsonObject("limits") {
                     put("max_wait_s", RemoteTaskService.MAX_WAIT_S)
                     put("max_goal", RemoteTaskService.MAX_GOAL)
@@ -213,7 +214,6 @@ class RemoteTaskApi(
     private fun history(req: HttpRequest, query: Map<String, String>): HttpResponse {
         method(req, "GET")
         val source = history ?: throw ApiError(404, "not_found", "History is not supported by this phone")
-        if (!source.enabled) throw ApiError(403, "history_disabled", "Allow history viewing in Connect a computer on the phone")
         if (query.keys.any { it !in setOf("offset", "limit") }) invalid("Only offset and limit are supported")
         val parts = req.path.removePrefix("$ROOT/history/").split('/')
         if (parts.firstOrNull() != "conversations" || parts.drop(1).any { !HISTORY_ID.matches(it) })
@@ -234,7 +234,6 @@ class RemoteTaskApi(
         } catch (_: IOException) {
             throw ApiError(503, "history_unavailable", "This record could not be read; try again")
         } ?: throw ApiError(404, "not_found", "The conversation, run or request is no longer available")
-        if (!source.enabled) throw ApiError(403, "history_disabled", "History viewing was turned off on the phone")
         return ok(result)
     }
 

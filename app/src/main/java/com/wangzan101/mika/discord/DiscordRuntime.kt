@@ -63,7 +63,6 @@ class DiscordRuntime(
     )
 
     val account: StateFlow<DiscordAccount?> = store.account
-    val unlockAllowed: StateFlow<Boolean> = store.unlockAllowed
 
     override val service = DiscordService::class.java
     override val remoteUnlock = true
@@ -79,8 +78,6 @@ class DiscordRuntime(
     override fun ownerPeer() = store.current()?.let { ChannelPeer(DiscordChannel.ID, it.ownerUserId, it.dmChannelId) }
     override fun clearBinding() = store.clear()
     override fun isRevoked(e: Exception) = e is DiscordAuthException
-
-    fun setUnlockAllowed(allowed: Boolean) = store.setUnlockAllowed(allowed)
 
     /** 网关续接信息,每次重新开始监听时清空。 */
     @Volatile private var resume = DiscordGateway.ResumeState()

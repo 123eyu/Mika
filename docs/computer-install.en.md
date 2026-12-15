@@ -75,7 +75,7 @@ mika connect --device SERIAL --json
 mika doctor --device SERIAL --json
 ```
 
-Directly over Wi-Fi / a private network (first turn on "Connect through Wi-Fi" under "Allow computers" in Settings › Connect a computer on the phone):
+Directly over Wi-Fi / a private network (first turn on "Connect through Wi-Fi" under "Nearby" in Settings › Connect a computer on the phone):
 
 ```bash
 mika --url http://PHONE:8765 --token-file /path/to/private-token-file doctor --json

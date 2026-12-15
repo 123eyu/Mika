@@ -10,7 +10,7 @@
     <string name="mcp_regenerate_title">Erişim belirteci değiştirilsin mi?</string>
     <string name="mcp_regenerate_body">Eski belirteci kullanan bilgisayarlar, onlara yenisini verene kadar çalışmayı durdurur.</string>
     <string name="mcp_regenerate_confirm">Değiştir</string>
-    <string name="mcp_copy_config">Yapılandırmayı kopyala</string>
+    <string name="mcp_copy_config">MCP yapılandırmasını kopyala</string>
     <string name="mcp_copied">Kopyalandı</string>
     <string name="mcp_notif_title">Bilgisayar erişimi açık</string>
     <string name="mcp_notif_body">Wi-Fi ve özel ağlarda %1$d portunda dinleniyor</string>
@@ -22,7 +22,6 @@
     <string name="mcp_access_off">Bilgisayar erişimi kapalı</string>
     <string name="mcp_waiting">Bir bilgisayar bekleniyor</string>
     <string name="mcp_last_request">Son istek %1$s</string>
-    <string name="mcp_advanced">Gelişmiş ayarlar</string>
     <string name="mcp_port_title">Dinleme portu</string>
     <string name="mcp_port_dialog_sub">Varsayılan port bu telefondaki başka bir hizmet tarafından alındığında değiştirin. Anında geçerli olur; bilgisayar yeni porta yeniden bağlanır.</string>
     <string name="mcp_port_default">Varsayılan (%1$d)</string>
@@ -30,9 +29,6 @@
     <string name="mcp_port_invalid">1024 ile 65535 arasında bir tam sayı girin.</string>
     <string name="mcp_port_apply">Uygula</string>
     <string name="mcp_cli_install_prompt">Bu bilgisayarı telefonumdaki Mika’ya bağlamak için https://github.com/wangzan101/Mika/blob/main/docs/agent-quickstart.en.md adresindeki adımları izle: Skill destekliyorsan Skill’i kur; desteklemiyor ama komut çalıştırabiliyorsan Mika CLI’yı kur; ikisi de olmuyorsa MCP bölümüne göre Mika’yı MCP sunucusu olarak ekle. Telefon kabloyla bağlıysa yetkili ADB’yi, değilse Wi-Fi/özel VPN HTTP adresini ve özel bir belirteç dosyasını kullan. connect ile (ya da MCP araçlarını listeleyerek) doğrula. Telefona görev gönderme ve belirteçleri sohbete yazma.</string>
-    <string name="mcp_copy_command">Komutu kopyala</string>
-    <string name="mcp_copy_token">Belirteci kopyala</string>
-    <string name="mcp_history_title">Geçmişi görüntüleme</string>
     <string name="progress_calling_mcp">MCP üzerinden %1$s çağrılıyor…</string>
     <string name="progress_called_mcp">MCP üzerinden %1$s çağrıldı</string>
     <string name="mcp_task_log_title">Bilgisayarlardan gelen işler</string>
@@ -48,7 +44,7 @@
     <string name="mcp_intro">Bilgisayarındaki yapay zekâ araçları (Claude Code veya Codex gibi) bu telefondaki Mika’ya iş verebilir, ilerlemeyi izleyip sonucu alabilir.</string>
     <string name="mcp_never_connected">Henüz bilgisayar bağlanmadı</string>
     <string name="mcp_connected">Bilgisayar bağlı</string>
-    <string name="mcp_access_off_sub">Bilgisayarlara izin ver altındaki bağlantı yollarının hepsi kapalı, bu yüzden hiçbir bilgisayar bağlanamaz. Birini açın.</string>
+    <string name="mcp_access_off_sub">Aşağıdaki bağlantı yollarının hepsi kapalı, bu yüzden hiçbir bilgisayar bağlanamaz. Birini açın.</string>
     <string name="mcp_copy_for_ai">Bilgisayardaki yapay zekâ için kopyala</string>
     <string name="mcp_copy_for_ai_hint">Yapay zekâya yapıştırın; araçları kurup bu telefona kendisi bağlanır.</string>
     <string name="mcp_change_port">Portu değiştir</string>
@@ -56,16 +52,18 @@
     <string name="mcp_manual_docs">Adım adım rehber (GitHub)</string>
     <string name="mcp_address_copy">Kopyalamak için dokunun</string>
     <string name="mcp_again_group">Başka bir bilgisayar bağla</string>
-    <string name="mcp_allow_group">Bilgisayarlara izin ver</string>
     <string name="mcp_usb_sub">Kabloyla bağlı ve USB hata ayıklaması açık bir bilgisayar</string>
     <string name="mcp_wifi_sub">Aynı Wi-Fi veya özel VPN’deki bilgisayarlar, belirteçle</string>
-    <string name="mcp_history_sub">Sohbetler, çalışma kayıtları ve izler</string>
     <string name="mcp_wifi_foot">Wi-Fi bağlantısı şifrelenmez. Yalnızca ev ağı ya da kendi erişim noktanız gibi güvendiğiniz ağlarda açın.</string>
-    <string name="mcp_relay_row">Uzaktan</string>
+    <string name="mcp_relay_row">Uzaktan bağlantı</string>
     <string name="mcp_task_log_count">%1$d</string>
-    <string name="mcp_manual_use">Bilgisayarda ne kullanıyorsunuz</string>
-    <string name="mcp_manual_use_cli">Terminal komutları veya bir Skill</string>
-    <string name="mcp_manual_use_cli_sub">mika komutu; Skill aynı betiği içerir</string>
-    <string name="mcp_manual_use_mcp">MCP istemcisi</string>
-    <string name="mcp_manual_use_mcp_sub">Claude Desktop veya Cursor gibi MCP destekli uygulamalar</string>
+    <string name="mcp_nearby_group">Yakında</string>
+    <string name="mcp_far_group">Uzakta</string>
+    <string name="mcp_remote_sub">Bilgisayar yakında değilken ya da claude.ai, ChatGPT ve Today için</string>
+    <string name="mcp_remote_off">Kapalı</string>
+    <string name="mcp_remote_pending">Bir adım kaldı</string>
+    <string name="mcp_remote_connecting">Bağlanıyor</string>
+    <string name="mcp_remote_ready">Hazır</string>
+    <string name="mcp_remote_problem">İlgilenilmeli</string>
+    <string name="mcp_cli_remote_hint">Uzaktan bağlantı açık: bilgisayar telefonun yanında değilken %1$s adresini kullan (MCP: %1$s/mcp); erişim belirtecini ayrıca vereceğim, özel bir belirteç dosyasına kaydet.</string>
 </resources>

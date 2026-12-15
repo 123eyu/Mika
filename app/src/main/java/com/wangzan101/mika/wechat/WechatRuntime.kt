@@ -16,7 +16,6 @@ import com.wangzan101.mika.task.TaskService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -38,8 +37,6 @@ class WechatRuntime(
         imageFiles = androidWechatImages(context, api) { Attachments.MAX_BYTES },
         imageFailureText = { tr(R.string.wechat_image_receive_failed) },
         reportImageFailure = ::reportNotice)
-
-    val allowUnlock: StateFlow<Boolean> = store.allowUnlock
 
     override val service = WechatService::class.java
     override val remoteUnlock = true
@@ -66,8 +63,6 @@ class WechatRuntime(
         if (enabled) check(store.account() != null) { "Bind WeChat before enabling it" }
         super.setEnabled(enabled)
     }
-
-    fun setUnlockAllowed(allowed: Boolean) = store.setUnlockAllowed(allowed)
 
     suspend fun startLogin(): WechatQrStart = withContext(Dispatchers.IO) { api.startLogin() }
 

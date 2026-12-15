@@ -33,13 +33,10 @@ import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.remote.RelayState
 import com.wangzan101.mika.core.remote.RemoteActivity
-import com.wangzan101.mika.device.ui.DeviceAccessSection
 import com.wangzan101.mika.mcp.McpRuntime
 import com.wangzan101.mika.mcp.McpServerState
-import com.wangzan101.mika.memory.ui.Link
 import com.wangzan101.mika.settings.McpSettings
 import com.wangzan101.mika.settings.ui.RelaySection
-import com.wangzan101.mika.settings.ui.SettingsFocusKey
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.GroupCard
@@ -55,7 +52,6 @@ import com.wangzan101.mika.ui.components.RowActions
 import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.TileTone
-import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -64,10 +60,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * 连接电脑页:顶上状态卡说清这是干什么的、连上没有,最大的按钮把一段指引复制给电脑上的 AI;
- * 「自己动手连」一行打开「从电脑使用 Mika」文档;开关平铺在「允许电脑」,开了 Wi-Fi 时下面列本机地址(点一下复制);
- * 令牌、远程网关在「更多」。端口被占时状态卡上「换个端口」。
- * 不把启用开关或监听端口当作电脑已连接。刷新仍只在本页,沿用两秒间隔。
+ * 连接电脑页:顶上状态卡说清这是干什么的、连上没有,最大的按钮把一段指引复制给电脑上的 AI(远程开着时指引里带公网地址)。
+ * 下面按距离分:「在手边」USB、同一 Wi-Fi 两个开关,开了 Wi-Fi 时下面列本机地址(点一下复制);
+ * 「在远处」只有一行「远程连接」,行尾写它的状态,点进去才看得到 Tailscale。令牌、「自己动手连」在「更多」。
+ * 端口被占时状态卡上「换个端口」。不把启用开关或监听端口当作电脑已连接。刷新仍只在本页,沿用两秒间隔。
  */
 @Composable
 fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> Unit)? = null) {
@@ -88,8 +84,6 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
     val remoteOn = remember(tailscaleConfig, relayConfig) { runtime.remoteOn }
     val usbCommand = remember { runtime.usbCommand() }
     val state by runtime.state.collectAsState()
-    val historyEnabled by runtime.settings.historyEnabled.collectAsState()
-    val deviceConfig by runtime.device.settings.config.collectAsState()
     var addresses by remember { mutableStateOf<List<String>>(emptyList()) }
     var activity by remember { mutableStateOf(RemoteActivity()) }
     var token by remember { mutableStateOf<String?>(null) }
@@ -112,10 +106,15 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
             delay(2_000)
         }
     }
+    // 远程就绪时,复制给 AI 的指引带上公网地址,电脑在哪都能连
+    val publicBase = remember(tailscaleState, relayState, relayConfig, tailscaleConfig) { if (remoteOn) runtime.publicBase() else null }
+    val remoteReady = if (useTailscale) tailscaleState is com.wangzan101.mika.core.remote.TailscaleNode.State.Ready else relayState == RelayState.Online
+    val prompt = stringResource(R.string.mcp_cli_install_prompt) +
+        if (remoteReady && publicBase != null) " " + stringResource(R.string.mcp_cli_remote_hint, publicBase) else ""
     ComputerAccessPage(
         ComputerAccessUi(state, enabled, usbOn, (state as? McpServerState.Listening)?.port ?: runtime.settings.port,
             activity, addresses, token, usbCommand, remoteOn, relayState, relayConfig.paired || useTailscale, logCount,
-            tailscale = tailscaleState.takeIf { useTailscale }),
+            tailscale = tailscaleState.takeIf { useTailscale }, prompt = prompt),
         onBack, runtime::setUsbEnabled, runtime::setEnabled,
         onPortChange = runtime::setPort,
         onCopy = { copy(context, it) }, onRegenerate = { confirmRegenerate = true },
@@ -123,18 +122,7 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenRun: ((String) -> U
             val doc = if (java.util.Locale.getDefault().language == "zh") "computer.md" else "computer.en.md"
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(DOCS_BASE + doc)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         },
-        allowRows = {
-            ListRow(
-                MikaIcons.Clock, stringResource(R.string.mcp_history_title), stringResource(R.string.mcp_history_sub),
-                onClick = { runtime.settings.setHistoryEnabled(!historyEnabled) },
-                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.MCP_HISTORY),
-            ) {
-                MikaSwitch(historyEnabled, runtime.settings::setHistoryEnabled, Modifier.testTag("computer-history"))
-            }
-            DeviceAccessSection(runtime.device.settings, embedded = true)
-        },
-        allowNote = if (deviceConfig.enabled) stringResource(R.string.device_access_foot) else null,
-        relayGuide = { mcp -> RelaySection(runtime, mcp) { copy(context, it) } },
+        relayGuide = { RelaySection(runtime) { copy(context, it) } },
         onOpenLog = { showLog = true },
     )
     if (confirmRegenerate) MikaDialog(
@@ -163,12 +151,31 @@ internal data class ComputerAccessUi(
     val logCount: Int = 0,
     /** 用 Tailscale 连远程时它的状态(那时 relay* 说的是它);用网关时为空。 */
     val tailscale: com.wangzan101.mika.core.remote.TailscaleNode.State? = null,
-)
+    /** 「复制给电脑上的 AI」复制的那段指引;为空时用不带远程地址的那段。 */
+    val prompt: String? = null,
+) {
+    /** 「在远处 › 远程连接」行尾写的状态。 */
+    val remote: RemoteRow get() {
+        val ts = tailscale
+        return when {
+            !relayEnabled -> RemoteRow.Off
+            ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Login || ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Funnel -> RemoteRow.Pending
+            ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Ready -> RemoteRow.Ready
+            ts is com.wangzan101.mika.core.remote.TailscaleNode.State.Failed -> RemoteRow.Problem
+            ts != null -> RemoteRow.Connecting
+            relayState == RelayState.Online -> RemoteRow.Ready
+            relayState == RelayState.Unauthorized || relayState == RelayState.Incompatible -> RemoteRow.Problem
+            else -> RemoteRow.Connecting
+        }
+    }
+}
 
-/**
- * [allowRows] 接在「允许电脑」卡片里 USB、Wi-Fi(和它下面的地址)几行后面(历史记录、远程亮屏与解锁),[allowNote] 接在这张卡片的脚注后面。
- * 「远程」是页内子页,不进设置导航。
- */
+internal enum class RemoteRow(val label: Int) {
+    Off(R.string.mcp_remote_off), Pending(R.string.mcp_remote_pending), Connecting(R.string.mcp_remote_connecting),
+    Ready(R.string.mcp_remote_ready), Problem(R.string.mcp_remote_problem),
+}
+
+/** 「远程连接」是页内子页,不进设置导航。 */
 @Composable
 internal fun ComputerAccessPage(
     ui: ComputerAccessUi,
@@ -178,10 +185,8 @@ internal fun ComputerAccessPage(
     onPortChange: (Int) -> Unit,
     onCopy: (String) -> Unit,
     onRegenerate: () -> Unit,
-    allowRows: @Composable () -> Unit = {},
-    allowNote: String? = null,
     onOpenDocs: () -> Unit = {},
-    relayGuide: (@Composable (Boolean) -> Unit)? = null,
+    relayGuide: (@Composable () -> Unit)? = null,
     onOpenLog: (() -> Unit)? = null,
 ) {
     var relayOpen by rememberSaveable { mutableStateOf(false) }
@@ -190,7 +195,7 @@ internal fun ComputerAccessPage(
         RelayPage(onBack = { relayOpen = false }, relayGuide)
         return
     }
-    val prompt = stringResource(R.string.mcp_cli_install_prompt)
+    val prompt = ui.prompt ?: stringResource(R.string.mcp_cli_install_prompt)
     PageScaffold(stringResource(R.string.mcp_title), onBack) {
         val received = ConnectionStatus(ui, onCopyForAi = { onCopy(prompt) }, onOpenLog = onOpenLog, onFixPort = { editingPort = true })
         if (received) {
@@ -198,20 +203,11 @@ internal fun ComputerAccessPage(
             GroupCard {
                 ListRow(MikaIcons.Copy, stringResource(R.string.mcp_copy_for_ai), first = true, onClick = { onCopy(prompt) },
                     modifier = Modifier.testTag("computer-copy-ai"))
-                ListRow(MikaIcons.Wrench, stringResource(R.string.mcp_manual), stringResource(R.string.mcp_manual_docs), onClick = onOpenDocs,
-                    modifier = Modifier.testTag("computer-manual")) { RowChevron() }
             }
-        } else GroupCard {
-            ListRow(MikaIcons.Wrench, stringResource(R.string.mcp_manual), stringResource(R.string.mcp_manual_docs), first = true,
-                onClick = onOpenDocs, modifier = Modifier.testTag("computer-manual")) { RowChevron() }
         }
 
-        GroupLabel(stringResource(R.string.mcp_allow_group))
-        val foot = listOfNotNull(
-            if (ui.networkEnabled) stringResource(R.string.mcp_wifi_foot) else null,
-            allowNote,
-        ).joinToString("\n").ifEmpty { null }
-        GroupCard(note = foot) {
+        GroupLabel(stringResource(R.string.mcp_nearby_group))
+        GroupCard(note = if (ui.networkEnabled) stringResource(R.string.mcp_wifi_foot) else null) {
             ListRow(MikaIcons.Usb, stringResource(R.string.mcp_usb_title), stringResource(R.string.mcp_usb_sub), first = true,
                 onClick = { onUsbEnabled(!ui.usbEnabled) }) {
                 MikaSwitch(ui.usbEnabled, onUsbEnabled, Modifier.testTag("mcp-usb"))
@@ -229,12 +225,21 @@ internal fun ComputerAccessPage(
                         modifier = Modifier.testTag("computer-address"))
                 }
             }
-            allowRows()
+        }
+
+        if (relayGuide != null) {
+            GroupLabel(stringResource(R.string.mcp_far_group))
+            GroupCard {
+                ListRow(MikaIcons.Globe, stringResource(R.string.mcp_relay_row), stringResource(R.string.mcp_remote_sub), first = true,
+                    onClick = { relayOpen = true }, modifier = Modifier.testTag("computer-relay")) {
+                    RowValue(stringResource(ui.remote.label)); RowChevron()
+                }
+            }
         }
 
         GroupLabel(stringResource(R.string.more))
         GroupCard {
-            // 令牌只在经网络或网关连接时用得上;USB 的令牌由电脑上的启动命令自己拿
+            // 令牌只在经网络或远程连接时用得上;USB 的令牌由电脑上的启动命令自己拿
             val showToken = ui.networkEnabled || ui.relayEnabled
             if (showToken) {
                 ListRow(MikaIcons.Key, stringResource(R.string.mcp_token), ui.token?.let { it.take(6) + "…" + it.takeLast(4) } ?: "…", first = true)
@@ -243,35 +248,18 @@ internal fun ComputerAccessPage(
                     MikaButton(stringResource(R.string.mcp_regenerate), onRegenerate, kind = ButtonKind.Tonal, size = ButtonSize.Small)
                 }
             }
-            if (relayGuide != null) ListRow(MikaIcons.Cloud, stringResource(R.string.mcp_relay_row), first = !showToken, onClick = { relayOpen = true },
-                modifier = Modifier.testTag("computer-relay")) {
-                RowValue(stringResource(when {
-                    !ui.relayPaired -> R.string.relay_unpaired
-                    ui.relayEnabled -> R.string.state_on
-                    else -> R.string.state_off
-                }))
-                RowChevron()
-            }
+            ListRow(MikaIcons.Wrench, stringResource(R.string.mcp_manual), stringResource(R.string.mcp_manual_docs), first = !showToken,
+                onClick = onOpenDocs, modifier = Modifier.testTag("computer-manual")) { RowChevron() }
         }
     }
     if (editingPort) PortDialog(current = ui.port, onPick = { onPortChange(it); editingPort = false }, onDismiss = { editingPort = false })
 }
 
-/** 「远程网关」:先选在电脑上用什么(决定复制的是命令还是 MCP 配置),下面是配对、开关和复制。 */
+/** 「远程连接」子页:内容见 RelaySection。 */
 @Composable
-private fun RelayPage(onBack: () -> Unit, relayGuide: @Composable (Boolean) -> Unit) {
+private fun RelayPage(onBack: () -> Unit, relayGuide: @Composable () -> Unit) {
     BackHandler(onBack = onBack)
-    var use by rememberSaveable { mutableStateOf(0) }
-    PageScaffold(stringResource(R.string.mcp_relay_row), onBack) {
-        GroupLabel(stringResource(R.string.mcp_manual_use))
-        GroupCard {
-            RadioRow(stringResource(R.string.mcp_manual_use_cli), use == 0, { use = 0 }, subtitle = stringResource(R.string.mcp_manual_use_cli_sub),
-                first = true, modifier = Modifier.testTag("computer-cli"))
-            RadioRow(stringResource(R.string.mcp_manual_use_mcp), use == 1, { use = 1 }, subtitle = stringResource(R.string.mcp_manual_use_mcp_sub),
-                modifier = Modifier.testTag("computer-mcp"))
-        }
-        relayGuide(use == 1)
-    }
+    PageScaffold(stringResource(R.string.mcp_relay_row), onBack) { relayGuide() }
 }
 
 /** 监听端口的编辑:默认 8765 一个快捷项,别的口在输入框里填(1024–65535)。 */

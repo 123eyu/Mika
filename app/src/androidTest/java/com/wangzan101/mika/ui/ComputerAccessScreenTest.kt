@@ -49,8 +49,8 @@ class ComputerAccessScreenTest {
         compose.setContent {
             MikaTheme {
                 ComputerAccessPage(state.value, {}, usbChanges::add, networkChanges::add, portChanges::add, copied::add, {},
-                    allowRows = { Text("Allow rows slot") }, onOpenDocs = { docsOpened++ },
-                    relayGuide = { mcp -> Text(if (mcp) "Remote MCP guide" else "Remote CLI guide") },
+                    onOpenDocs = { docsOpened++ },
+                    relayGuide = { Text("Remote guide") },
                     onOpenLog = { logOpened++ })
             }
         }
@@ -67,10 +67,13 @@ class ComputerAccessScreenTest {
         assertTrue(copied.single().contains("agent-quickstart"))
         assertTrue(copied.single().contains("MCP"))
         assertFalse(copied.single().contains(example.token!!))
-        // 开关平铺,不再藏在「高级设置」后面
+        // 按距离分:在手边两个开关,在远处一行远程连接;查看历史、解锁都不在这页
+        compose.onNodeWithText("在手边").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("mcp-usb").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("mcp-enabled").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Allow rows slot").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("在远处").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("查看历史记录").assertDoesNotExist()
+        compose.onNodeWithText("允许远程亮屏与解锁").assertDoesNotExist()
         compose.onAllNodesWithText("高级设置").assertCountEquals(0)
         // 没开过任务,就没有「电脑交来的任务」入口
         compose.onNodeWithTag("remote-task-log-open").assertDoesNotExist()
@@ -118,15 +121,25 @@ class ComputerAccessScreenTest {
         assertTrue(copied.single().contains("agent-quickstart"))
     }
 
-    // 「远程网关」进自己的一页:默认按终端命令给,换成 MCP 客户端就给 MCP 的;选哪个都不改别的连法
-    @Test fun gatewayRowOpensItsOwnPage() {
+    // 「在远处 › 远程连接」行尾写状态,点进自己的一页;不改别的连法
+    @Test fun remoteRowShowsItsStateAndOpensItsOwnPage() {
         page(example.copy(networkEnabled = false, relayPaired = false))
-        compose.onNodeWithText("未配对").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("远程连接").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("未开启").assertIsDisplayed()
+        compose.runOnIdle { state.value = state.value.copy(relayEnabled = true, tailscale = com.wangzan101.mika.core.remote.TailscaleNode.State.Login("https://x")) }
+        compose.onNodeWithText("还差一步").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { state.value = state.value.copy(tailscale = com.wangzan101.mika.core.remote.TailscaleNode.State.Ready("https://m.ts.net", "me")) }
+        compose.onNodeWithText("已就绪").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("computer-relay").performScrollTo().performClick()
-        compose.onNodeWithText("Remote CLI guide").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("computer-mcp").performScrollTo().performClick()
-        compose.onNodeWithText("Remote MCP guide").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Remote guide").performScrollTo().assertIsDisplayed()
         assertTrue(networkChanges.isEmpty()); assertTrue(usbChanges.isEmpty())
+    }
+
+    // 复制给 AI 的指引用页面给的那段(远程就绪时带公网地址)
+    @Test fun copyForAiUsesThePromptThePageWasGiven() {
+        page(example.copy(networkEnabled = false, usbEnabled = true, prompt = "PROMPT https://m.ts.net"))
+        compose.onNodeWithTag("computer-copy-ai").performScrollTo().performClick()
+        assertEquals(listOf("PROMPT https://m.ts.net"), copied)
     }
 
     @Test fun remoteOnlyStartupFailureIsShownUntilTheRelayStarts() {

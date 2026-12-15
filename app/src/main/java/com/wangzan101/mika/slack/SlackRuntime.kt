@@ -66,7 +66,6 @@ class SlackRuntime(
     )
 
     val account: StateFlow<SlackAccount?> = store.account
-    val unlockAllowed: StateFlow<Boolean> = store.unlockAllowed
 
     override val service = SlackService::class.java
     override val remoteUnlock = true
@@ -84,8 +83,6 @@ class SlackRuntime(
     override fun isRevoked(e: Exception) = e is SlackAuthException
     override fun failureMessage(e: Exception) =
         if (e is SlackSocketDisabledException) SOCKET_DISABLED else super.failureMessage(e)
-
-    fun setUnlockAllowed(allowed: Boolean) = store.setUnlockAllowed(allowed)
 
     override suspend fun runSession(connected: () -> Unit) {
         val account = store.current()?.takeIf { it.enabled } ?: return
