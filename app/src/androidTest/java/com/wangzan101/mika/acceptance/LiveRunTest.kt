@@ -403,7 +403,7 @@ class LiveRunTest {
             File(dir, "result.txt").writeText(results.toString())
             // 还在跑的停掉,不留在手机上
             board().filter { it.state !in ended }.forEach { v ->
-                DeviceTaskState.runs.value.firstOrNull { it.conversationId == v.taskId }?.let { TaskService.cancel(context, it.key) }
+                DeviceTaskState.run(v.taskId)?.let { TaskService.cancel(context, it.key) }
             }
         }
     }

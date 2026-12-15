@@ -601,9 +601,9 @@ private fun MikaRoot(
                 app.chat.openConversationAt(id, com.wangzan101.mika.chat.ui.ChatTarget.Call(callId))
                 nav.reset()
             },
-            liveRun = { id -> app.taskState.runs.value.firstOrNull { it.conversationId == id }?.runId?.value },
+            liveRun = { id -> app.taskState.run(id)?.runId?.value },
             screens = app.taskState.screenConversations(app.appScope),
-            frames = { id -> app.taskState.runs.value.firstOrNull { it.conversationId == id }?.frames },
+            frames = { id -> app.taskState.run(id)?.frames },
             meter = { ConversationStore.shared(context).meter(it) },
         )
     }
@@ -804,7 +804,7 @@ private fun MikaRoot(
                             onVoiceCall = { localVoiceCall++ },
                             openDeskRun = { id, phase ->
                                 voiceCallScope.launch {
-                                    val live = app.taskState.runs.value.firstOrNull { it.conversationId == id }?.runId?.value
+                                    val live = app.taskState.run(id)?.runId?.value
                                     val run = withContext(Dispatchers.IO) {
                                         com.wangzan101.mika.voicecall.VoiceCallTaskLink.runFor(phase, live) { ConversationStore.shared(context).turns(id) }
                                     }
@@ -900,11 +900,9 @@ private fun MikaRoot(
             versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
             update = updateState,
             issueUrl = remember {
+                val d = com.wangzan101.mika.device.DeviceProfiles.identity
                 MikaLinks.issueUrl(
-                    MikaLinks.Device(
-                        Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
-                        BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH,
-                    ),
+                    MikaLinks.Device(d.manufacturer, d.model, d.androidRelease, d.sdk, BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH),
                 )
             },
             onCheck = app.updates::checkInBackground,

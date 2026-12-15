@@ -107,14 +107,14 @@ class TaskModelSnapshotExecutionTest {
         val primaryCalled = firstPrimaryRequest.await(45, TimeUnit.SECONDS)
         assertTrue("the scheduled Agent did not call the conversation primary; states=${DeviceTaskState.runs.value.map { it.state.value }}; snapshots=${DeviceTaskState.runs.value.map { it.modelSnapshot != null }}; kits=${DeviceTaskState.runs.value.map { it.kit != null }}; requests=$requests",
             primaryCalled)
-        val run = pollUntil(5_000) { DeviceTaskState.runs.value.firstOrNull { it.conversationId == id } }
+        val run = pollUntil(5_000) { DeviceTaskState.run(id) }
         assertNotNull(run)
         conversations.setSettings(id, ConversationSettings())
         providers.removeProvider(fixture.selectedProvider.id)
         releasePrimaryRequest.countDown()
 
         val end = pollUntil(20_000) {
-            DeviceTaskState.runs.value.firstOrNull { it.conversationId == id }?.state?.value as? TaskState.Failed
+            DeviceTaskState.run(id)?.state?.value as? TaskState.Failed
         }
         assertNotNull("scheduled run did not fail locally", end)
         assertTrue("retest hint did not retain the run-start provider: ${end!!.reason}",
@@ -175,7 +175,7 @@ class TaskModelSnapshotExecutionTest {
 
     private fun awaitIdle(id: String) {
         val end = pollUntil(20_000) {
-            DeviceTaskState.runs.value.firstOrNull { it.conversationId == id }?.state?.value?.takeIf {
+            DeviceTaskState.run(id)?.state?.value?.takeIf {
                 it is TaskState.Succeeded || it is TaskState.Failed || it is TaskState.Cancelled
             }
         }

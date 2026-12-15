@@ -71,11 +71,11 @@ object DiagnosticsCollector {
         return DiagnosticsSnapshot(
             generatedAtMs = System.currentTimeMillis(),
             app = DiagnosticsSnapshot.App(BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH, installer(app), language(app)),
-            device = DiagnosticsSnapshot.Device(
-                Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS.toList(),
+            device = com.wangzan101.mika.device.DeviceProfiles.identity.let { d -> DiagnosticsSnapshot.Device(
+                d.manufacturer, d.model, d.androidRelease, d.sdk, d.abis,
                 sandbox(SandboxState.get(app).status.value),
                 rom = com.wangzan101.mika.device.DeviceProfiles.current.rom,
-            ),
+            ) },
             setup = inputs,
             phone = DiagnosticsSnapshot.Phone(
                 accessibility = status.accessibility,
