@@ -233,6 +233,8 @@ class EvalRunTest {
         val tasks = prepared.filter { it.second == null }.map { it.first }
         testTasks.evalHooks.autoAnswer = { prompt, _ -> tasks.firstNotNullOfOrNull { t -> t.answers.entries.firstOrNull { it.key in prompt }?.value } }
         testTasks.evalHooks.maxSteps = tasks.mapNotNull { it.maxSteps }.maxOrNull()
+        // 和步数上限一样按组设:组里有强制网页渠道的题就整组不回放
+        testTasks.evalHooks.skipReplay = tasks.any { it.channel == "web" }
         if (!waitFor(BUSY_WAIT_MS) { !DeviceTaskState.busy.value }) return group.map { it to harness("上一组任务一直没有收尾") }
         runBlocking { EvalSites.clearStorage() }
 
@@ -322,6 +324,7 @@ class EvalRunTest {
         val task = EvalTasks.substitute(t, run, before)
         testTasks.evalHooks.autoAnswer = { prompt, _ -> task.answers.entries.firstOrNull { it.key in prompt }?.value }
         testTasks.evalHooks.maxSteps = task.maxSteps
+        testTasks.evalHooks.skipReplay = task.channel == "web"
 
         if (!waitFor(BUSY_WAIT_MS) { !DeviceTaskState.busy.value }) return task to harness("上一个任务一直没有收尾")
         runBlocking { EvalSites.clearStorage() }

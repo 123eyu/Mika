@@ -215,6 +215,6 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
         preauthorizedCallNumber = preauthorizedCallNumber,
         // 条件检查只读、不装小应用,限定只给写入的那一次
         miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck },
-        guest = guest)
+        guest = guest, replay = !env.evalHooks.skipReplay)
     return RunPrompt(userScreens, basePrompt, personaLabel, runSpec)
 }
