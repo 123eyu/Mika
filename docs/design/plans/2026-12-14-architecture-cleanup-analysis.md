@@ -44,7 +44,7 @@
 
 ## 进度（2026-12-14 更新）
 
-第一批和第二批已做完，提交在 main（`ea1aa5383` 到 `a4c1e0d2c`，加上重新生成 lint 基线的那次）。下面的条目正文保留原样作为记录；领活时以这一节为准，已完成的不要再做。
+第一批和第二批（含 2-E、2-F）已做完，提交在 main。下面的条目正文保留原样作为记录；领活时以这一节为准，已完成的不要再做。
 
 ### 已完成
 
@@ -70,12 +70,27 @@
 | CLEAN-16 | `ea1aa5383` | GitHub noreply 地址保留 |
 | CLEAN-18（失效引用、插件示例、署名） | `ea1aa5383` | 一次性文档和 plans 的去留未动（待定）；calls/ 下带上游版本号的注释是移植出处，保留 |
 | CLEAN-19 | `ea1aa5383` | 14 个移到 `openspec/changes/archive/2026-12-14-*`；`feat-screen-map` 留在原处 |
+| PATCH-13 | `153d0d920` | 客户端只认终态和要人处理两个集合，其余按进行中；`RemoteCliContractTest` 钉住 `RemoteStatus` 全集并核对 CLI、飞书；CLI 的 api_version 判断收成 `speaks_api`，`pyproject.toml` 版本号读 `mika_cli.VERSION` |
+| PATCH-14 | `2018d878a`、`ee14c5e13` | `build_catalog.py --check` 进 CI；`build_logos.py --check` 要联网拉 unpkg，没放进 CI |
+| ARCH-26 | `f47bf35b2` | HTTP 客户端走 `mcpHandshake`，版本常量在 `McpProtocol.kt`；手机工具挪进 `core/remote`（`DeviceTools` 等、`RemoteTool`、`RemoteToolError`），remote 经 `ProtocolEndpoint` 接口，`PackageDependencyTest.remoteDoesNotKnowMcp` 守着 |
+| ARCH-31 | `6984eb60e` | 导出契约的无读者字段删掉，格式→后端就是 `ExportProcessor` 里一张表；`ExportWarning.Code` 枚举，`ExportLabels.line/time` 在 core 共用 |
+| ARCH-9 | `f339b09a7` | `RunRecordStore`，MikaApp 持有一份，静态 `dirStates` 改成实例字段 |
+| ARCH-13 | `ce1ae6c3f` | `media/ChatMedia`、`chat/ChatAssembly`、`StartupChores`（清单形式，各条仍各自 launch） |
+| CLEAN-22 | `50b7c66aa`、`efb32047d` | 设备信息走 `DeviceIdentity` / `DeviceProfiles.identity`；按对话找任务改用 `TaskCenterState.run`；pocket 三个 Java 改 Kotlin；下载文件名只留 `WebDownloads.cleanName`；`SystemPackages.SYSTEM_UI`。`ON_PHONE_NOTE` 合并碰对外文案，没做 |
+| PATCH-17 | `e4636e499` | 收尾改等运行流（口径仍是 `hasActiveRuns`）；`AutomaticUpdates` 的下载器没有状态流，保留轮询 |
+| ARCH-29 | `1c6fbdf3d` | 文案挪进 cap、按组件名开主界面、无障碍事件订阅分发、沙箱不再认 chat 类型；`PackageDependencyTest.appCapabilitiesDoNotKnowFeatures` 守着 |
+| ARCH-32 | `525c535a1` | `core/model/Pcm16.kt`：WAV 头、解码、音量（刻度作参数）；重采样和分句算法不同，只搬到一处不合并 |
+| CLEAN-20 | `dccfb881a` | `Log.w/e` 全换 `MikaLog`，`diag/LogRuleTest` 守着 |
 
 ### 行为变化（需要维护者知道）
 
 - **PATCH-1 数字键盘**：豁免条件是「完整十键盘 + 上方有正在编辑的数 + 不在付款页 + 屏上没有别的不可逆控件」。「正在编辑的数」除了获得焦点或可编辑的输入框，还算「自己画的框里显示着数字」，因为原 PR #256 的真机数据里价格字段既不可编辑也没焦点。要收紧就删 `NumericKeypadEditing.editingNumber` 里的 `name.any(isDigit)`。
 - **PATCH-2 回放**：真实用户说「用网页……」现在也会先匹配学过的路线。
 - **BUG-2 新文案**：`task_fail_guard_circling`「反复回到同样几个界面，一直没有新进展」，13 种语言都有；`GuardWhy.Other` 和它的文案删掉。
+
+- **下载文件名**（CLEAN-22）：浏览器下载名上限由 100 字变 80 字并去掉不可见字符；Agent 下载名里的 `:*?"<>|` 换成下划线。
+- **WAV 解码**（ARCH-32）：块长度极大的坏文件现在返回 null，不再抛越界异常。
+- **启动清理**（ARCH-13）：原来 onCreate 后段才 launch 的清理现在和第一块一起 launch，开始得早一点。
 
 ### 做的过程中新发现的（没动手）
 
@@ -90,9 +105,17 @@
 - `app/.../chat/ConversationStore.kt` 的 `persona` / `setPersona` 在 `docs/dev/persona.md` 里注明「已不再使用」，没核查。
 - `docs/dev/roadmap.md:58` 的「网页任务不进经验回放」与 PATCH-2 之后的现状不符。
 
+- 同类「有状态却轮询」还有 `task/RunPhoneStage.kt` 的 `while (otherRunHasDisplay) delay(...)`、`selfcheck/AndroidSelfCheck.kt` 的 `taskBusy()`。
+- 还各有一套文件名清洗：`cap/sandbox/Attachments.safeName`、`channel/ChannelImages.safeName`。
+- `AndroidSandbox.workspaceEnv`、`NotificationData`、`ScreenAccessibility` 的访问名单过滤经 `(applicationContext as MikaApp)` 取业务对象，包级规则拦不住，要在装配层改成注入。
+- `CallRecorder` 里第三个重采样器、`TtsModel.finalizeStreamingWavHeader` 自己的找块循环没并进 `Pcm16`（算法或停止条件不同）。
+- 网关控制台把 `statusClass` 也用在对话轮次上，轮次状态（succeeded、unverified）不在映射里，一直没颜色。
+- `ExportLabels` 的 `answer`、`screens` 没人读，删要连带 13 种语言的字符串。
+- `cap/phonedata/DeviceData.kt` 的机型拼法和 `DeviceIdentity.modelName` 不一致，是工具输出，没动。
+
 ### 还没做的
 
-第一、二批之外的条目（第 6 节的第三、四批）和第 7 节的待定事项都没动。
+第三、四批（第 6 节）和第 7 节的待定事项都没动。
 
 ## 1. 总体判断
 
