@@ -113,6 +113,12 @@
 - `ExportLabels` 的 `answer`、`screens` 没人读，删要连带 13 种语言的字符串。
 - `cap/phonedata/DeviceData.kt` 的机型拼法和 `DeviceIdentity.modelName` 不一致，是工具输出，没动。
 
+### 真机回归（2026-12-15，荣耀 Android 14，Mika Dev）
+
+- 挑了和这三批改动相关的 34 个真机测试类（任务、静音、确认、接管、报告与时间线、导出、开关、自检、无障碍、沙箱、朗读、对话页、小窗、浏览器、备份对话框、配对页、渠道收图），187 条里 12 条失败；在改动前的 `70e20870f` 上跑同样几组，失败的就是这 12 条、原因一样，都是原来就有的：`TaskServiceTest` 的 `scheduledPartialOutcomeKeepsOneShotPlan`、`stopLeavesASummaryAsTheAnswer`，`CancelLeakDeviceTest.quickCancelLeavesNoDisplay`，`TakeoverTest.handOverMovesToMainAndBack`，`TaskReportScreenTest` 三条，`RunTimelineDeviceTest.opensFromTaskCard`，`ChatScreenDeviceTest` 四条。
+- 手动跑了一个真实任务：冷启动、手机助手交接、在副屏打开设置、停下来问问题、停止、运行过程页都正常。
+- 看到的体验问题（不是这轮改的）：任务在「要你回答」时，从对话框发的话被前台当成新任务派出去，原任务还停在等回答。
+
 ### 还没做的
 
 第三、四批（第 6 节）和第 7 节的待定事项都没动。
