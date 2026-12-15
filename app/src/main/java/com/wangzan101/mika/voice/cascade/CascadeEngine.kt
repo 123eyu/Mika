@@ -18,7 +18,7 @@ import com.wangzan101.mika.frontdesk.phoneEffortCap
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.VoiceSettings
 import com.wangzan101.mika.settings.modelFor
-import com.wangzan101.mika.voice.Pcm16
+import com.wangzan101.mika.core.model.Pcm16
 import com.wangzan101.mika.voice.model.CallEngine
 import com.wangzan101.mika.voice.model.SttSelection
 import com.wangzan101.mika.voice.model.SttSelectionController

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.shell
 
+import com.wangzan101.mika.core.model.Pcm16
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes
@@ -14,8 +15,6 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import java.io.DataOutputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import kotlin.concurrent.thread
 
 /**
@@ -107,11 +106,7 @@ internal class ShellSystemAudio(private val context: Context) {
         setAudioSource(MediaRecorder.AudioSource.REMOTE_SUBMIX); setAudioFormat(format()); setBufferSizeInBytes(bufferSize())
     }.build()
 
-    private fun header(dataBytes: Int): ByteArray = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
-        put("RIFF".toByteArray()); putInt(36 + dataBytes); put("WAVE".toByteArray())
-        put("fmt ".toByteArray()); putInt(16); putShort(1); putShort(2); putInt(RATE); putInt(RATE * FRAME); putShort(FRAME.toShort()); putShort(16)
-        put("data".toByteArray()); putInt(dataBytes)
-    }.array()
+    private fun header(dataBytes: Int): ByteArray = Pcm16.wavHeader(dataBytes, RATE, FRAME / 2)
 
     companion object {
         private const val TAG = "MikaSystemAudio"

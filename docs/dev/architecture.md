@@ -69,7 +69,7 @@
 | `screen/` | 读屏:`uistate/`、`observation/`、`map/`(屏图,§20)、`user/`(用户发来的屏)、`vision/`、`visual/` |
 | `safety/` | `gate/`(确认闸、不可逆判定)、`guard/`(含脚本源码检查 `JsSource`)、`verify/`(核查与来源) |
 | `learn/` | `memory/`、`knowledge/`、`skills/`、`teach/`、`replay/` |
-| `model/` | 模型调用;`chatgpt/`、`oauth/`(账号登录)、`decision/`、`usage/`(用量) |
+| `model/` | 模型调用;`chatgpt/`、`oauth/`(账号登录)、`decision/`、`usage/`(用量);16 位 PCM 与 WAV 的小工具 `Pcm16`(写头、读 WAV、重采样、音量,声音模型和 App 的语音、通话、录音共用) |
 | `device/` | 设备访问;`adb/`、`shell/`(内置手机助手)、`access/`(App 访问名单) |
 | `miniapp/` | 小应用:清单与校验(`MiniAppManifest`、`ManifestCheck`)、每个小应用的版本与库(`MiniAppStore`)、写入与撤销(`ActionEngine`)、数据来源(`Feeds`)、导入导出包(`MiniAppPackage`)、开局索引(`MiniAppIndex`)和 `miniapp_*` 工具 |
 | `frontdesk/` | 前台:陪用户说话、派单、任务板与汇报(§18) |
@@ -92,7 +92,7 @@
 | `frontdesk/` | 前台的安卓一侧:每条对话一个前台(`DeskRegistry`)、派单端口、相关记忆、兜底通知(§18) |
 | `task/` | 任务服务、任务中心、手机座位、定时触发、计划页 |
 | `calls/`、`voicecall/` | AI 接打电话;应用内语音通话(§19) |
-| `voice/` | 语音:语音目录、识别与朗读、按住说话;`voice/ondevice/` 是本机离线识别(§16) |
+| `voice/` | 语音:语音目录、识别与朗读、按住说话,要读出来的文字怎么分段(`SpeechSplit.kt`:通话边收边切、朗读整条回答按长度切);`voice/ondevice/` 是本机离线识别(§16) |
 | `channel/` | 远程渠道登记表 `RemoteChannels`、渠道运行时接口 `ChannelRuntime`,以及各渠道共用的保活服务、任务路由、收件规则、网络切换(§2「送达」) |
 | `wechat/`、`telegram/`、`discord/`、`slack/` | 微信渠道,以及 Telegram Bot、Discord Bot、Slack 应用渠道(默认只收私聊,群聊开关打开后也收 @ 它的消息)(§2「送达」「群聊 @」) |
 | `proactive/` | 通知主动学习的监听、判定与归纳(§21) |
