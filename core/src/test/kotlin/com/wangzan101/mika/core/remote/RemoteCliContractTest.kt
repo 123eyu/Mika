@@ -93,4 +93,27 @@ class RemoteCliContractTest {
             directory.deleteRecursively()
         }
     }
+
+    /**
+     * 客户端只认终态和要人处理两类,别的状态(包括以后新加的)一律当进行中。这里钉住手机会报的全集:
+     * 加新状态时这条会红,提醒先想清楚它是不是终态或要人处理,是就同步各客户端的两个集合。
+     */
+    @Test fun clientsHardcodeOnlyTerminalAndHandoffStatuses() {
+        val all = RemoteStatus::class.java.declaredFields
+            .filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == String::class.java && it.name != "ON_PHONE_NOTE" }
+            .map { it.get(null) as String }.toSet()
+        val terminal = setOf(RemoteStatus.DONE, RemoteStatus.FAILED, RemoteStatus.CANCELLED)
+        val handoff = setOf(RemoteStatus.WAITING_FOR_ANSWER, RemoteStatus.WAITING_ON_PHONE)
+        assertEquals(terminal + handoff + setOf(RemoteStatus.STARTING, RemoteStatus.RUNNING, RemoteStatus.QUEUED, RemoteStatus.PAUSED), all)
+        val read = "import json, mika_cli; from mika_feishu import bridge; print(json.dumps([sorted(mika_cli.TERMINAL), " +
+            "sorted(mika_cli.HANDOFF), sorted(bridge.TERMINAL), sorted(bridge.HANDOFF)]))"
+        val roots = listOf("../companions/mika/scripts", "../companions/mika-feishu/src").map { File(it).canonicalPath }
+        val process = ProcessBuilder(System.getProperty("mika.python", "python3"), "-c", read)
+            .apply { environment()["PYTHONPATH"] = roots.joinToString(File.pathSeparator) }
+            .redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().readText()
+        assertEquals(output, 0, process.waitFor())
+        val sets = Json.parseToJsonElement(output).jsonArray.map { a -> a.jsonArray.map { it.jsonPrimitive.content }.toSet() }
+        assertEquals(listOf(terminal, handoff, terminal, handoff), sets)
+    }
 }
