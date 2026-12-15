@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 「连接 AI」:别的 AI 经 MCP 用 Mika。路默认是远程连接(Tailscale),USB、Wi-Fi、自建网关收在「其他连接方式」。
+ * 「让 AI 用 Mika」:别的 AI 经 MCP 用 Mika。路默认是远程连接(Tailscale),USB、Wi-Fi、自建网关收在「其他连接方式」。
  * 一层一页(见 ConnectAiPages):主页说能不能连、地址是什么;已接入的 AI、接一个新的 AI、其他连接方式各进一页。
  * 这里把 McpRuntime 的状态读成页面快照、把按钮接回 McpRuntime,连法和鉴权都不改。刷新仍只在本页,两秒一次。
  */

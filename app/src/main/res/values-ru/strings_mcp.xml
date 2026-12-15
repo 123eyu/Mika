@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Подключить ИИ</string>
+    <string name="mcp_title">Mika для других ИИ</string>
     <string name="mcp_starting">Запуск…</string>
     <string name="mcp_failed">Не удалось запустить: %1$s</string>
     <string name="mcp_no_address">Сейчас нет подключения к Wi-Fi или частной сети</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB, Wi-Fi, свой шлюз</string>
     <string name="connect_down_body">Подключённые ИИ не нужно авторизовать заново: они продолжат, когда связь вернётся.</string>
     <string name="connect_local_title">Доступно только рядом</string>
-    <string name="connect_intro_title">Дайте другим ИИ пользоваться Mika</string>
+    <string name="connect_intro_title">Подключите ИИ, которым вы пользуетесь</string>
     <string name="connect_intro_body">Claude Code, claude.ai, Manus, Today и другие ИИ могут поручать дела Mika на этом телефоне, следить за ходом и получать результаты. Сначала включите удалённое подключение: с вашим бесплатным аккаунтом Tailscale Mika будет доступна откуда угодно.</string>
     <string name="connect_intro_body_gateway">Claude Code, claude.ai, Manus, Today и другие ИИ могут поручать дела Mika на этом телефоне, следить за ходом и получать результаты. Сначала настройте удалённое подключение через свой шлюз, чтобы Mika была доступна откуда угодно.</string>
     <string name="connect_setup_remote">Настроить удалённое подключение</string>

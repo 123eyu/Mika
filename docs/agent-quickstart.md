@@ -74,7 +74,7 @@ py -3 "<技能目录>\mika\scripts\mika_cli.py" --version
    adb forward tcp:8765 tcp:8765
    ```
    第一条打印的 JSON 里有 `url`（`http://127.0.0.1:8765/mcp`）和令牌；以手机上显示的端口为准。
-2. Wi-Fi / 私有 VPN：请用户在手机 设置 › 连接 AI › 其他连接方式 打开「经 Wi-Fi 连接」，复制下面列出的地址，再在 连接 AI 页「接一个新的 AI」第三块复制「请求头的值」（`Bearer ` 后面是令牌），自己按 [MCP 说明](mcp.md) 填进 MCP 设置（地址加 `/mcp`，请求头 `Authorization: Bearer <令牌>`）。用户发来的连接说明里已经带了令牌和地址时，直接用它填，不用再找用户要。
+2. Wi-Fi / 私有 VPN：请用户在手机 设置 › 让 AI 用 Mika › 其他连接方式 打开「经 Wi-Fi 连接」，复制下面列出的地址，再在 让 AI 用 Mika 页「接一个新的 AI」第三块复制「请求头的值」（`Bearer ` 后面是令牌），自己按 [MCP 说明](mcp.md) 填进 MCP 设置（地址加 `/mcp`，请求头 `Authorization: Bearer <令牌>`）。用户发来的连接说明里已经带了令牌和地址时，直接用它填，不用再找用户要。
 3. 配置写法：
    ```json
    { "mcpServers": { "mika": { "type": "http", "url": "<url>", "headers": { "Authorization": "Bearer <令牌>" } } } }

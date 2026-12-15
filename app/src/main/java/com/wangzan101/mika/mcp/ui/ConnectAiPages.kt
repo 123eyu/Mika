@@ -67,7 +67,7 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 
 /*
- * 「连接 AI」各页。别的 AI 都经 MCP 连 Mika,路默认是远程连接(Tailscale),别的路(USB、Wi-Fi、自建网关)收在「其他连接方式」。
+ * 「让 AI 用 Mika」各页。别的 AI 都经 MCP 连 Mika,路默认是远程连接(Tailscale),别的路(USB、Wi-Fi、自建网关)收在「其他连接方式」。
  * 一层一页:主页顶上一行是远程连接(就绪时一行,要处理时换成说明卡),下面「接一个新的 AI」「和 Mika 的对话」,
  * 再下面已接入的 AI 一个一行(名字后面的小标签是接入方式),点进去是它自己那页;最底下「其他连接方式」。
  * 这里只是展示和用户动作回调,连法、鉴权都在 McpRuntime,页面不碰。
@@ -376,7 +376,7 @@ private fun Cancel(busy: Boolean, onCancel: () -> Unit) {
     }
 }
 
-/** 行右边的灰胶囊:点了做一件事(复制、换一个、去打开)。整个「连接 AI」只用这一种按钮样子。 */
+/** 行右边的灰胶囊:点了做一件事(复制、换一个、去打开)。整个「让 AI 用 Mika」只用这一种按钮样子。 */
 @Composable
 private fun Pill(text: String, onClick: () -> Unit, tag: String? = null, enabled: Boolean = true) {
     MikaButton(text, onClick, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = enabled,

@@ -625,7 +625,7 @@ internal fun SettingsContent(
                 RowChevron()
             }
             computerAccess?.let { on ->
-                ListRow(MikaIcons.Globe, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
+                ListRow(MikaIcons.Link, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
                     RowValue(if (on && connectedAis > 0) stringResource(R.string.connect_ais_in_use, connectedAis)
                         else stringResource(if (on) R.string.state_on else R.string.state_off))
                     RowChevron()

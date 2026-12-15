@@ -34,7 +34,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** 「连接 AI」各页:一层一页,主页顶上远程连接一行,下面接新的、对话、已接入的 AI;按钮只回调,不碰真的连法。 */
+/** 「让 AI 用 Mika」各页:一层一页,主页顶上远程连接一行,下面接新的、对话、已接入的 AI;按钮只回调,不碰真的连法。 */
 @RunWith(AndroidJUnit4::class)
 class ConnectAiScreenTest {
     @get:Rule(order = Int.MIN_VALUE) val chinese = ChineseUi()
@@ -81,8 +81,8 @@ class ConnectAiScreenTest {
 
     @Test fun firstVisitHasOnlySignIn() {
         show(off)
-        compose.onNodeWithText("连接 AI").assertIsDisplayed()
-        compose.onNodeWithText("让别的 AI 用 Mika").assertIsDisplayed()
+        compose.onNodeWithText("让 AI 用 Mika").assertIsDisplayed()
+        compose.onNodeWithText("接上你在用的 AI").assertIsDisplayed()
         tag("ts-start").performClick()
         assertEquals(1, started)
         // 别的路、令牌、开关都不在主页

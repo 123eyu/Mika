@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">اتصال هوش مصنوعی</string>
+    <string name="mcp_title">استفاده از Mika در هوش‌های مصنوعی دیگر</string>
     <string name="mcp_starting">در حال شروع…</string>
     <string name="mcp_failed">شروع نشد: %1$s</string>
     <string name="mcp_no_address">اکنون به Wi-Fi یا شبکهٔ خصوصی متصل نیستید</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB، Wi-Fi، درگاه شخصی</string>
     <string name="connect_down_body">هوش‌های مصنوعیِ متصل نیازی به مجوز دوباره ندارند و پس از بازگشت ادامه می‌دهند.</string>
     <string name="connect_local_title">فقط از نزدیک در دسترس</string>
-    <string name="connect_intro_title">بگذارید هوش‌های مصنوعی دیگر از Mika استفاده کنند</string>
+    <string name="connect_intro_title">هوش مصنوعی‌ای را که استفاده می‌کنید وصل کنید</string>
     <string name="connect_intro_body">هوش‌های مصنوعی مانند Claude Code، claude.ai، Manus و Today می‌توانند کار را به Mika روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه بگیرند. اول اتصال از راه دور را روشن کنید: با حساب رایگان Tailscale خودتان، از هر جا به Mika می‌رسند.</string>
     <string name="connect_intro_body_gateway">هوش‌های مصنوعی مانند Claude Code، claude.ai، Manus و Today می‌توانند کار را به Mika روی این گوشی بسپارند، پیشرفت را ببینند و نتیجه بگیرند. اول اتصال از راه دور را با درگاه شخصی‌تان راه بیندازید تا از هر جا به Mika برسند.</string>
     <string name="connect_setup_remote">راه‌اندازی اتصال از راه دور</string>

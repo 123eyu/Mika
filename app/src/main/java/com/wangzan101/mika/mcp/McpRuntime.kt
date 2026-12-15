@@ -67,7 +67,7 @@ class McpRuntime(
     /** 远程任务记录:电脑开的每个任务一条,「电脑连接」页里看。 */
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     /**
-     * 凭令牌连进来的 AI(名字、经哪条路、什么时候用过),「连接 AI」里列出来,一个一个能移除。
+     * 凭令牌连进来的 AI(名字、经哪条路、什么时候用过),「让 AI 用 Mika」里列出来,一个一个能移除。
      * 复制连接说明、配置时发给每个 AI 的令牌也在这,只存摘要;名字不是秘密,明文存。
      */
     val tokenClients = com.wangzan101.mika.core.remote.TokenClients(

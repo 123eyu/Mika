@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">AI と接続</string>
+    <string name="mcp_title">AI から Mika を使う</string>
     <string name="mcp_starting">起動中…</string>
     <string name="mcp_failed">起動できませんでした: %1$s</string>
     <string name="mcp_no_address">今は Wi-Fi にもプライベートネットワークにも接続していません</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB、Wi-Fi、自前のゲートウェイ</string>
     <string name="connect_down_body">接続済みの AI は再認可不要です。復旧すればそのまま使えます。</string>
     <string name="connect_local_title">近くからのみ接続可</string>
-    <string name="connect_intro_title">ほかの AI に Mika を使わせる</string>
+    <string name="connect_intro_title">いつも使っている AI をつなぐ</string>
     <string name="connect_intro_body">Claude Code、claude.ai、Manus、Today などの AI が、このスマホの Mika に用事を任せ、進み具合と結果を受け取れます。まずリモート接続をオンに。自分の無料 Tailscale アカウントで、どこからでも接続できます。</string>
     <string name="connect_intro_body_gateway">Claude Code、claude.ai、Manus、Today などの AI が、このスマホの Mika に用事を任せ、進み具合と結果を受け取れます。まず自前のゲートウェイでリモート接続を設定すると、どこからでも接続できます。</string>
     <string name="connect_setup_remote">リモート接続を設定</string>

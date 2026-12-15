@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Connect AI</string>
+    <string name="mcp_title">Use from other AIs</string>
     <string name="mcp_starting">Starting…</string>
     <string name="mcp_failed">Couldn’t start: %1$s</string>
     <string name="mcp_no_address">Not on Wi-Fi or a private network right now</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB, Wi-Fi, self-hosted gateway</string>
     <string name="connect_down_body">AIs you already connected don’t need to be authorized again; they carry on once it’s back.</string>
     <string name="connect_local_title">Only reachable nearby</string>
-    <string name="connect_intro_title">Let other AIs use Mika</string>
+    <string name="connect_intro_title">Connect the AI you already use</string>
     <string name="connect_intro_body">AIs like Claude Code, claude.ai, Manus and Today can hand tasks to Mika on this phone, follow the progress and get the results. First turn on remote connection: with your own free Tailscale account, they can reach Mika from anywhere.</string>
     <string name="connect_intro_body_gateway">AIs like Claude Code, claude.ai, Manus and Today can hand tasks to Mika on this phone, follow the progress and get the results. First set up remote connection through your own gateway, so they can reach Mika from anywhere.</string>
     <string name="connect_setup_remote">Set up remote connection</string>

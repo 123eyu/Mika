@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Kết nối AI</string>
+    <string name="mcp_title">Cho AI dùng Mika</string>
     <string name="mcp_starting">Đang khởi động…</string>
     <string name="mcp_failed">Không khởi động được: %1$s</string>
     <string name="mcp_no_address">Hiện không ở trên Wi-Fi hoặc mạng riêng</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB, Wi-Fi, cổng tự dựng</string>
     <string name="connect_down_body">AI đã kết nối không cần cấp quyền lại; khi khôi phục sẽ dùng tiếp.</string>
     <string name="connect_local_title">Chỉ kết nối được ở gần</string>
-    <string name="connect_intro_title">Cho AI khác dùng Mika</string>
+    <string name="connect_intro_title">Kết nối AI bạn đang dùng</string>
     <string name="connect_intro_body">Các AI như Claude Code, claude.ai, Manus, Today có thể giao việc cho Mika trên điện thoại này, xem tiến độ và nhận kết quả. Trước hết bật kết nối từ xa: với tài khoản Tailscale miễn phí của bạn, có thể kết nối từ mọi nơi.</string>
     <string name="connect_intro_body_gateway">Các AI như Claude Code, claude.ai, Manus, Today có thể giao việc cho Mika trên điện thoại này, xem tiến độ và nhận kết quả. Trước hết thiết lập kết nối từ xa qua cổng tự dựng để kết nối từ mọi nơi.</string>
     <string name="connect_setup_remote">Thiết lập kết nối từ xa</string>

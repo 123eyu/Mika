@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Conectar IA</string>
+    <string name="mcp_title">Usar Mika desde otras IA</string>
     <string name="mcp_starting">Iniciando…</string>
     <string name="mcp_failed">No se pudo iniciar: %1$s</string>
     <string name="mcp_no_address">Ahora mismo no hay Wi-Fi ni red privada</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB, Wi-Fi, pasarela propia</string>
     <string name="connect_down_body">Las IA ya conectadas no necesitan otra autorización; seguirán cuando vuelva.</string>
     <string name="connect_local_title">Solo accesible de cerca</string>
-    <string name="connect_intro_title">Deja que otras IA usen Mika</string>
+    <string name="connect_intro_title">Conecta la IA que ya usas</string>
     <string name="connect_intro_body">IA como Claude Code, claude.ai, Manus y Today pueden encargar tareas a Mika en este teléfono, seguir el progreso y recibir los resultados. Primero activa la conexión remota: con tu propia cuenta gratuita de Tailscale, podrán llegar a Mika desde cualquier lugar.</string>
     <string name="connect_intro_body_gateway">IA como Claude Code, claude.ai, Manus y Today pueden encargar tareas a Mika en este teléfono, seguir el progreso y recibir los resultados. Primero configura la conexión remota con tu propia pasarela para que lleguen a Mika desde cualquier lugar.</string>
     <string name="connect_setup_remote">Configurar la conexión remota</string>

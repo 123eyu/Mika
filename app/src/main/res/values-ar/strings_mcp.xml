@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="mcp_title">ربط الذكاء الاصطناعي</string>
+    <string name="mcp_title">استخدام Mika من ذكاء اصطناعي آخر</string>
     <string name="mcp_starting">جارٍ البدء…</string>
     <string name="mcp_failed">تعذّر البدء: %1$s</string>
     <string name="mcp_no_address">غير متصل حاليًا بشبكة Wi-Fi أو شبكة خاصة</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB، Wi-Fi، بوابة خاصة</string>
     <string name="connect_down_body">لا يحتاج الذكاء الاصطناعي المتصل إلى إذن جديد؛ سيتابع عند عودة الاتصال.</string>
     <string name="connect_local_title">متاح من قرب فقط</string>
-    <string name="connect_intro_title">اسمح لذكاء اصطناعي آخر باستخدام Mika</string>
+    <string name="connect_intro_title">اربط الذكاء الاصطناعي الذي تستخدمه</string>
     <string name="connect_intro_body">يمكن لأدوات ذكاء اصطناعي مثل Claude Code وclaude.ai وManus وToday أن تُسند المهام إلى Mika على هذا الهاتف وتتابع التقدم وتحصل على النتائج. شغّل الاتصال عن بُعد أولًا: بحسابك المجاني في Tailscale يمكن الوصول إلى Mika من أي مكان.</string>
     <string name="connect_intro_body_gateway">يمكن لأدوات ذكاء اصطناعي مثل Claude Code وclaude.ai وManus وToday أن تُسند المهام إلى Mika على هذا الهاتف وتتابع التقدم وتحصل على النتائج. اضبط الاتصال عن بُعد أولًا عبر بوابتك الخاصة ليصلوا إلى Mika من أي مكان.</string>
     <string name="connect_setup_remote">إعداد الاتصال عن بُعد</string>

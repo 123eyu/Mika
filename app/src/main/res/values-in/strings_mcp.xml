@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Hubungkan AI</string>
+    <string name="mcp_title">Pakai Mika dari AI lain</string>
     <string name="mcp_starting">Memulai…</string>
     <string name="mcp_failed">Gagal memulai: %1$s</string>
     <string name="mcp_no_address">Saat ini tidak terhubung ke Wi-Fi atau jaringan pribadi</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB, Wi-Fi, gateway sendiri</string>
     <string name="connect_down_body">AI yang sudah terhubung tidak perlu diotorisasi ulang; lanjut saat pulih.</string>
     <string name="connect_local_title">Hanya bisa dijangkau dari dekat</string>
-    <string name="connect_intro_title">Biarkan AI lain memakai Mika</string>
+    <string name="connect_intro_title">Hubungkan AI yang kamu pakai</string>
     <string name="connect_intro_body">AI seperti Claude Code, claude.ai, Manus, dan Today bisa menyerahkan tugas ke Mika di ponsel ini, memantau kemajuan, dan menerima hasilnya. Nyalakan dulu koneksi jarak jauh: dengan akun Tailscale gratis milikmu, Mika bisa dijangkau dari mana saja.</string>
     <string name="connect_intro_body_gateway">AI seperti Claude Code, claude.ai, Manus, dan Today bisa menyerahkan tugas ke Mika di ponsel ini, memantau kemajuan, dan menerima hasilnya. Atur dulu koneksi jarak jauh lewat gateway sendiri agar Mika bisa dijangkau dari mana saja.</string>
     <string name="connect_setup_remote">Atur koneksi jarak jauh</string>

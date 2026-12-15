@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">連接 AI</string>
+    <string name="mcp_title">讓 AI 用 Mika</string>
     <string name="mcp_starting">正在開啟…</string>
     <string name="mcp_failed">沒能開啟：%1$s</string>
     <string name="mcp_no_address">現在沒連著 Wi-Fi 或私有網路</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB、Wi-Fi、自建閘道</string>
     <string name="connect_down_body">已接入的 AI 不用重新授權，恢復後接著用。</string>
     <string name="connect_local_title">只在身邊能連</string>
-    <string name="connect_intro_title">讓別的 AI 用 Mika</string>
+    <string name="connect_intro_title">接上你在用的 AI</string>
     <string name="connect_intro_body">Claude Code、claude.ai、Manus、Today 這些 AI 可以把事交給手機上的 Mika 去辦，看進度、拿結果。先打開遠端連接：用你自己的免費 Tailscale 帳號，在哪都能連。</string>
     <string name="connect_intro_body_gateway">Claude Code、claude.ai、Manus、Today 這些 AI 可以把事交給手機上的 Mika 去辦，看進度、拿結果。先設定遠端連接：經你自建的閘道，在哪都能連。</string>
     <string name="connect_setup_remote">設定遠端連接</string>

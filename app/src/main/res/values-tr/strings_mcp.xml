@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mcp_title">Yapay zekâ bağla</string>
+    <string name="mcp_title">Yapay zekâlar Mika’yı kullansın</string>
     <string name="mcp_starting">Başlatılıyor…</string>
     <string name="mcp_failed">Başlatılamadı: %1$s</string>
     <string name="mcp_no_address">Şu an Wi-Fi\'da veya özel bir ağda değil</string>
@@ -48,7 +48,7 @@
     <string name="connect_other_sub">USB, Wi-Fi, kendi ağ geçidin</string>
     <string name="connect_down_body">Bağlı yapay zekâların yeniden yetki alması gerekmez; bağlantı dönünce devam ederler.</string>
     <string name="connect_local_title">Yalnızca yakından erişilebilir</string>
-    <string name="connect_intro_title">Başka yapay zekâlar Mika’yı kullansın</string>
+    <string name="connect_intro_title">Kullandığın yapay zekâyı bağla</string>
     <string name="connect_intro_body">Claude Code, claude.ai, Manus ve Today gibi yapay zekâlar bu telefondaki Mika’ya iş verip ilerlemeyi izleyebilir ve sonuçları alabilir. Önce uzaktan bağlantıyı aç: kendi ücretsiz Tailscale hesabınla Mika’ya her yerden ulaşılabilir.</string>
     <string name="connect_intro_body_gateway">Claude Code, claude.ai, Manus ve Today gibi yapay zekâlar bu telefondaki Mika’ya iş verip ilerlemeyi izleyebilir ve sonuçları alabilir. Önce kendi ağ geçidinle uzaktan bağlantıyı kur; Mika’ya her yerden ulaşılsın.</string>
     <string name="connect_setup_remote">Uzaktan bağlantıyı kur</string>
