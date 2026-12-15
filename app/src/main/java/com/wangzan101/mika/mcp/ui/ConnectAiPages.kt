@@ -450,13 +450,9 @@ internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
     }
     FooterNote(stringResource(if (mcp != null) R.string.connect_code_once else R.string.connect_url_needs_remote))
     Way(TEXT_PRODUCTS.joinToString(sep), stringResource(R.string.connect_way_text_how), "connect-way-text") {
-        StepRow("1", stringResource(R.string.connect_step_send_text), first = true) {
-            Pill(stringResource(R.string.mcp_copy), { a.copy(ui.prompt) }, "computer-copy-ai-action")
-        }
-        val token = ui.token
-        if (token != null) StepRow("2", stringResource(R.string.connect_step_give_token), value = { Mono(masked(token)) }) {
-            Pill(stringResource(R.string.mcp_copy), { a.copy(token) }, "connect-text-token-action")
-        }
+        StepRow("1", stringResource(R.string.connect_step_send_text), first = true, value = {
+            Text(stringResource(R.string.connect_text_has_token), style = MikaType.Hint, color = MikaTheme.colors.ink3)
+        }) { Pill(stringResource(R.string.mcp_copy), { a.copy(ui.prompt) }, "computer-copy-ai-action") }
     }
     FooterNote(stringResource(if (mcp != null) R.string.connect_text_remote else R.string.connect_text_local))
     Way(listOf("WorkBuddy", stringResource(R.string.connect_doubao)).joinToString(sep), stringResource(R.string.connect_way_config_how), "connect-way-config") {

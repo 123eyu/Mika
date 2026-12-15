@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">Aynı Wi-Fi veya özel VPN’deki bilgisayarlar, belirteçle</string>
     <string name="mcp_wifi_foot">Wi-Fi bağlantısı şifrelenmez. Yalnızca ev ağı ya da kendi erişim noktanız gibi güvendiğiniz ağlarda açın.</string>
     <string name="mcp_relay_row">Uzaktan bağlantı</string>
-    <string name="mcp_cli_remote_hint">Uzaktan bağlantı açık: bilgisayar telefonun yanında değilken %1$s adresini kullan (MCP: %1$s/mcp); erişim belirtecini ayrıca vereceğim, özel bir belirteç dosyasına kaydet.</string>
+    <string name="mcp_cli_remote_hint">Uzaktan bağlantı açık. Bu telefona USB kablosuyla değil, uzaktan bağlan: %1$s (MCP: %1$s/mcp), erişim belirteci %2$s. Belirteci özel bir belirteç dosyasına kaydet; gösterme ve sohbete geri yapıştırma.</string>
     <string name="external_nothing_to_send">Mika\'ya gönderilecek bir şey yok.</string>
     <string name="external_no_model">Mika için henüz bir model ayarlanmadı. Telefonda Mika\'yı açıp Ayarlar\'dan bir model seçin.</string>
     <string name="external_conversation_gone">Bu konuşma telefonda silindi.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">Her kod bir kez çalışır.</string>
     <string name="connect_url_needs_remote">Adres, uzaktan bağlantı açılınca oluşur.</string>
     <string name="connect_step_send_text">Talimatları kopyala ve gönder</string>
-    <string name="connect_step_give_token">İsterse jetonu ver</string>
-    <string name="connect_text_remote">Talimatlarda uzak adres var; her yerden bağlanır.</string>
-    <string name="connect_text_local">Uzaktan bağlantı kapalıyken telefonla aynı ağda olmalı.</string>
+    <string name="connect_text_remote">Talimatlarda erişim belirtecin var; yalnızca kendi yapay zekâna gönder. Her yerden bağlanır.</string>
+    <string name="connect_text_local">Talimatlarda erişim belirtecin var; yalnızca kendi yapay zekâna gönder. Uzaktan bağlantı kapalıyken telefonla aynı ağda olmalı.</string>
     <string name="connect_step_server_url">Sunucu adresi</string>
     <string name="connect_step_header_name">Başlık adı</string>
     <string name="connect_step_header_value">Başlık değeri</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">Her yerden erişim</string>
     <string name="connect_gateway_use_sub">Herkese açık sunucun varsa Tailscale yerine</string>
     <string name="connect_use">Geç</string>
+    <string name="mcp_cli_token_hint">Erişim belirteci: %1$s; kablo yokken Wi-Fi ya da özel VPN ile bağlanırken kullan. Özel bir belirteç dosyasına kaydet; gösterme ve sohbete geri yapıştırma.</string>
+    <string name="connect_text_has_token">Adres ve erişim belirteci içinde</string>
 </resources>

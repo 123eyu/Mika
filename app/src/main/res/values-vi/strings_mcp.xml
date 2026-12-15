@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">Máy tính cùng Wi-Fi hoặc VPN riêng, cần token</string>
     <string name="mcp_wifi_foot">Kết nối Wi-Fi không được mã hóa. Chỉ bật trên mạng đáng tin như ở nhà hoặc điểm phát của bạn.</string>
     <string name="mcp_relay_row">Kết nối từ xa</string>
-    <string name="mcp_cli_remote_hint">Kết nối từ xa đang bật: khi máy tính không ở gần điện thoại, hãy dùng %1$s (MCP: %1$s/mcp); mã truy cập mình sẽ đưa riêng, hãy lưu vào tệp mã riêng tư.</string>
+    <string name="mcp_cli_remote_hint">Kết nối từ xa đang bật. Hãy kết nối tới điện thoại này từ xa, không qua cáp USB: %1$s (MCP: %1$s/mcp), mã truy cập %2$s. Lưu mã vào tệp mã riêng tư; đừng hiển thị hay dán lại vào cuộc trò chuyện.</string>
     <string name="external_nothing_to_send">Không có gì để gửi cho Mika.</string>
     <string name="external_no_model">Mika chưa được thiết lập mô hình. Hãy mở Mika trên điện thoại và chọn một mô hình trong Cài đặt.</string>
     <string name="external_conversation_gone">Cuộc trò chuyện này đã bị xóa trên điện thoại.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">Mỗi mã chỉ dùng một lần.</string>
     <string name="connect_url_needs_remote">Địa chỉ chỉ có khi bật kết nối từ xa.</string>
     <string name="connect_step_send_text">Sao chép hướng dẫn kết nối rồi gửi</string>
-    <string name="connect_step_give_token">Đưa mã truy cập khi nó hỏi</string>
-    <string name="connect_text_remote">Hướng dẫn có sẵn địa chỉ từ xa, nó kết nối được từ mọi nơi.</string>
-    <string name="connect_text_local">Khi chưa bật từ xa, nó phải ở cùng mạng với điện thoại.</string>
+    <string name="connect_text_remote">Hướng dẫn có mã truy cập, chỉ gửi cho AI của bạn. Nó kết nối được từ mọi nơi.</string>
+    <string name="connect_text_local">Hướng dẫn có mã truy cập, chỉ gửi cho AI của bạn. Khi chưa bật từ xa, nó phải ở cùng mạng với điện thoại.</string>
     <string name="connect_step_server_url">Địa chỉ máy chủ</string>
     <string name="connect_step_header_name">Tên header</string>
     <string name="connect_step_header_value">Giá trị header</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">Kết nối từ mọi nơi</string>
     <string name="connect_gateway_use_sub">Thay Tailscale khi bạn có máy chủ công khai</string>
     <string name="connect_use">Chuyển</string>
+    <string name="mcp_cli_token_hint">Mã truy cập: %1$s, dùng khi kết nối qua Wi-Fi hoặc VPN riêng mà không cắm cáp. Lưu vào tệp mã riêng tư; đừng hiển thị hay dán lại vào cuộc trò chuyện.</string>
+    <string name="connect_text_has_token">Đã gồm địa chỉ và mã truy cập</string>
 </resources>

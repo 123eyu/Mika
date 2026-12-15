@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">Komputer di Wi-Fi atau VPN pribadi yang sama, dengan token</string>
     <string name="mcp_wifi_foot">Koneksi Wi-Fi tidak dienkripsi. Aktifkan hanya di jaringan tepercaya, seperti di rumah atau hotspot sendiri.</string>
     <string name="mcp_relay_row">Koneksi jarak jauh</string>
-    <string name="mcp_cli_remote_hint">Koneksi jarak jauh aktif: saat komputer tidak di dekat ponsel, pakai %1$s (MCP: %1$s/mcp); token akses akan saya berikan terpisah, simpan sebagai file token pribadi.</string>
+    <string name="mcp_cli_remote_hint">Koneksi jarak jauh aktif. Hubungkan ke ponsel ini dari jarak jauh, bukan lewat kabel USB: %1$s (MCP: %1$s/mcp), token akses %2$s. Simpan token sebagai file token pribadi; jangan tampilkan atau tempel kembali ke obrolan.</string>
     <string name="external_nothing_to_send">Tidak ada yang dikirim ke Mika.</string>
     <string name="external_no_model">Mika belum punya model. Buka Mika di ponsel dan pilih model di Setelan.</string>
     <string name="external_conversation_gone">Percakapan ini sudah dihapus di ponsel.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">Setiap kode hanya berlaku sekali.</string>
     <string name="connect_url_needs_remote">URL tersedia setelah akses jarak jauh aktif.</string>
     <string name="connect_step_send_text">Salin petunjuk lalu kirim</string>
-    <string name="connect_step_give_token">Berikan token saat diminta</string>
-    <string name="connect_text_remote">Petunjuknya memuat alamat jarak jauh, jadi bisa terhubung dari mana saja.</string>
-    <string name="connect_text_local">Tanpa akses jarak jauh, ia harus satu jaringan dengan ponsel.</string>
+    <string name="connect_text_remote">Petunjuknya memuat token akses; kirim hanya ke AI Anda sendiri. Bisa terhubung dari mana saja.</string>
+    <string name="connect_text_local">Petunjuknya memuat token akses; kirim hanya ke AI Anda sendiri. Tanpa akses jarak jauh, ia harus satu jaringan dengan ponsel.</string>
     <string name="connect_step_server_url">URL server</string>
     <string name="connect_step_header_name">Nama header</string>
     <string name="connect_step_header_value">Nilai header</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">Bisa dijangkau dari mana saja</string>
     <string name="connect_gateway_use_sub">Pengganti Tailscale jika punya server publik</string>
     <string name="connect_use">Ganti</string>
+    <string name="mcp_cli_token_hint">Token akses: %1$s, untuk terhubung lewat Wi-Fi atau VPN pribadi tanpa kabel. Simpan sebagai file token pribadi; jangan tampilkan atau tempel kembali ke obrolan.</string>
+    <string name="connect_text_has_token">Sudah berisi alamat dan token akses</string>
 </resources>

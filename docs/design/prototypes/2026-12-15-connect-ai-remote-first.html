@@ -176,9 +176,8 @@ add:{t:'接一个新的 AI',lv:'第 2 层 · 接一个新的',now:'先找到你�
     step(2,'授权页里输入授权码','<span class="big">'+S.code+'</span>',`<span class="pill" onclick="S.code='${nc()}';render()">换一个</span>`):need)}
   <div class="foot" style="padding-bottom:12px">${on?'授权码用一次就换。':'网址要远程连接打开后才有。'}</div>
   ${card('Manus、Claude Code、Codex','在对话里发给它，它自己连上',
-    step(1,'复制连接说明，发给它','','<span class="pill" onclick="toast(\'已复制连接说明\')">复制</span>')+
-    step(2,'它要令牌时给它','<span class="mv">nkOZ4-…UCbM</span>','<span class="pill" onclick="toast(\'已复制令牌\')">复制</span>'))}
-  <div class="foot" style="padding-bottom:12px">${on?'说明里带着远程地址，它在哪儿都能连。':'没开远程时，它要和手机在同一网络里。'}</div>
+    step(1,'复制连接说明，发给它','<span class="sub">地址和访问令牌都在里面</span>','<span class="pill" onclick="toast(\'已复制连接说明\')">复制</span>'))}
+  <div class="foot" style="padding-bottom:12px">${on?'说明里带着访问令牌，只发给你自己的 AI。它在哪儿都能连。':'说明里带着访问令牌，只发给你自己的 AI。没开远程时，它要和手机在同一网络里。'}</div>
   ${card('WorkBuddy、豆包工作','在它的 MCP 或自定义连接器设置里填',on?
     step(1,'服务器网址','<span class="mv" style="display:block">'+REMOTE+'</span>','<span class="pill" onclick="toast(\'已复制网址\')">复制</span>')+
     step(2,'请求头名称','<span class="mv">Authorization</span>','<span class="pill" onclick="toast(\'已复制请求头名称\')">复制</span>')+

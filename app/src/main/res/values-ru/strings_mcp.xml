@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">Компьютеры в той же Wi-Fi или частной VPN, с токеном</string>
     <string name="mcp_wifi_foot">Подключение по Wi-Fi не шифруется. Включайте его только в доверенных сетях: дома или через свою точку доступа.</string>
     <string name="mcp_relay_row">Удалённое подключение</string>
-    <string name="mcp_cli_remote_hint">Удалённое подключение включено: когда компьютер не рядом с телефоном, используй %1$s (MCP: %1$s/mcp); токен доступа я дам отдельно — сохрани его в закрытый файл токена.</string>
+    <string name="mcp_cli_remote_hint">Удалённое подключение включено. Подключайся к этому телефону удалённо, не по USB-кабелю: %1$s (MCP: %1$s/mcp), токен доступа %2$s. Сохрани токен в закрытый файл токена; не показывай его и не вставляй обратно в чат.</string>
     <string name="external_nothing_to_send">Нечего отправить Mika.</string>
     <string name="external_no_model">В Mika ещё не настроена модель. Откройте Mika на телефоне и выберите её в настройках.</string>
     <string name="external_conversation_gone">Этот разговор удалён на телефоне.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">Каждый код одноразовый.</string>
     <string name="connect_url_needs_remote">Адрес появится после включения удалённого доступа.</string>
     <string name="connect_step_send_text">Скопируйте инструкцию и отправьте</string>
-    <string name="connect_step_give_token">Дайте токен, когда попросит</string>
-    <string name="connect_text_remote">В инструкции есть удалённый адрес — подключится откуда угодно.</string>
-    <string name="connect_text_local">Без удалённого доступа он должен быть в одной сети с телефоном.</string>
+    <string name="connect_text_remote">В инструкции есть токен доступа — отправляй её только своему ИИ. Подключится откуда угодно.</string>
+    <string name="connect_text_local">В инструкции есть токен доступа — отправляй её только своему ИИ. Без удалённого доступа он должен быть в одной сети с телефоном.</string>
     <string name="connect_step_server_url">Адрес сервера</string>
     <string name="connect_step_header_name">Имя заголовка</string>
     <string name="connect_step_header_value">Значение заголовка</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">Доступ откуда угодно</string>
     <string name="connect_gateway_use_sub">Вместо Tailscale, если есть свой сервер</string>
     <string name="connect_use">Перейти</string>
+    <string name="mcp_cli_token_hint">Токен доступа: %1$s — для подключения по Wi-Fi или частному VPN без кабеля. Сохрани его в закрытый файл токена; не показывай и не вставляй обратно в чат.</string>
+    <string name="connect_text_has_token">Адрес и токен доступа внутри</string>
 </resources>

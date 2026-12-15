@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">같은 Wi-Fi나 사설 VPN에 있는 컴퓨터(토큰 필요)</string>
     <string name="mcp_wifi_foot">Wi-Fi 연결은 암호화되지 않아요. 집이나 내 핫스팟처럼 믿을 수 있는 네트워크에서만 켜세요.</string>
     <string name="mcp_relay_row">원격 연결</string>
-    <string name="mcp_cli_remote_hint">원격 연결이 켜져 있어요. 컴퓨터가 휴대전화 근처에 없을 때는 %1$s(MCP는 %1$s/mcp)를 쓰세요. 액세스 토큰은 따로 줄 테니 비공개 토큰 파일로 저장하세요.</string>
+    <string name="mcp_cli_remote_hint">원격 연결이 켜져 있어요. USB 케이블이 아니라 원격으로 이 휴대전화에 연결하세요: %1$s(MCP는 %1$s/mcp), 액세스 토큰은 %2$s. 토큰은 비공개 토큰 파일로 저장하고, 화면에 보이거나 대화에 다시 붙이지 마세요.</string>
     <string name="external_nothing_to_send">Mika에게 보낼 내용이 없습니다.</string>
     <string name="external_no_model">Mika에 아직 모델이 설정되지 않았습니다. 휴대폰에서 Mika를 열어 설정에서 지정해 주세요.</string>
     <string name="external_conversation_gone">이 대화는 휴대폰에서 삭제되었습니다.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">코드는 한 번 쓰면 바뀝니다.</string>
     <string name="connect_url_needs_remote">URL은 원격 연결을 켜야 생깁니다.</string>
     <string name="connect_step_send_text">연결 안내를 복사해 보내기</string>
-    <string name="connect_step_give_token">토큰을 요청하면 주기</string>
-    <string name="connect_text_remote">안내에 원격 주소가 들어 있어 어디서든 연결됩니다.</string>
-    <string name="connect_text_local">원격이 꺼져 있으면 휴대폰과 같은 네트워크에 있어야 합니다.</string>
+    <string name="connect_text_remote">안내에 액세스 토큰이 들어 있으니 내 AI에게만 보내세요. 어디서든 연결됩니다.</string>
+    <string name="connect_text_local">안내에 액세스 토큰이 들어 있으니 내 AI에게만 보내세요. 원격이 꺼져 있으면 휴대폰과 같은 네트워크에 있어야 합니다.</string>
     <string name="connect_step_server_url">서버 URL</string>
     <string name="connect_step_header_name">헤더 이름</string>
     <string name="connect_step_header_value">헤더 값</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">어디서나 연결</string>
     <string name="connect_gateway_use_sub">공개 서버가 있을 때 Tailscale 대신</string>
     <string name="connect_use">전환</string>
+    <string name="mcp_cli_token_hint">액세스 토큰은 %1$s이며, 케이블 없이 Wi-Fi나 개인 VPN으로 연결할 때 씁니다. 비공개 토큰 파일로 저장하고, 화면에 보이거나 대화에 다시 붙이지 마세요.</string>
+    <string name="connect_text_has_token">주소와 액세스 토큰 포함</string>
 </resources>

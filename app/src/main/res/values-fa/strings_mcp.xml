@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">رایانه‌های همان Wi-Fi یا VPN خصوصی، با توکن</string>
     <string name="mcp_wifi_foot">اتصال Wi-Fi رمزگذاری نمی‌شود. فقط در شبکه‌های مطمئن مثل خانه یا هات‌اسپات خودتان روشنش کنید.</string>
     <string name="mcp_relay_row">اتصال از راه دور</string>
-    <string name="mcp_cli_remote_hint">اتصال از راه دور روشن است: وقتی رایانه نزدیک گوشی نیست از %1$s استفاده کن (برای MCP: %1$s/mcp)؛ توکن دسترسی را جدا به تو می‌دهم، آن را در یک فایل توکن خصوصی ذخیره کن.</string>
+    <string name="mcp_cli_remote_hint">اتصال از راه دور روشن است. از راه دور به همین گوشی وصل شو، نه با کابل USB: %1$s (برای MCP: %1$s/mcp)، توکن دسترسی %2$s. توکن را در یک فایل توکن خصوصی ذخیره کن؛ نمایشش نده و در گفتگو برنگردان.</string>
     <string name="external_nothing_to_send">چیزی برای فرستادن به Mika نیست.</string>
     <string name="external_no_model">هنوز مدلی برای Mika تنظیم نشده است. Mika را روی گوشی باز کنید و در تنظیمات یکی انتخاب کنید.</string>
     <string name="external_conversation_gone">این گفتگو روی گوشی حذف شده است.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">هر کد فقط یک بار کار می‌کند.</string>
     <string name="connect_url_needs_remote">نشانی پس از روشن‌شدن اتصال از راه دور ساخته می‌شود.</string>
     <string name="connect_step_send_text">راهنما را کپی کنید و بفرستید</string>
-    <string name="connect_step_give_token">وقتی توکن خواست، بدهید</string>
-    <string name="connect_text_remote">راهنما نشانی راه دور را دارد، پس از هر جا وصل می‌شود.</string>
-    <string name="connect_text_local">وقتی راه دور خاموش است، باید با گوشی در یک شبکه باشد.</string>
+    <string name="connect_text_remote">راهنما توکن دسترسی را دارد؛ فقط برای هوش مصنوعی خودتان بفرستید. از هر جا وصل می‌شود.</string>
+    <string name="connect_text_local">راهنما توکن دسترسی را دارد؛ فقط برای هوش مصنوعی خودتان بفرستید. وقتی راه دور خاموش است، باید با گوشی در یک شبکه باشد.</string>
     <string name="connect_step_server_url">نشانی سرور</string>
     <string name="connect_step_header_name">نام سرآیند</string>
     <string name="connect_step_header_value">مقدار سرآیند</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">از هر جا در دسترس</string>
     <string name="connect_gateway_use_sub">به‌جای Tailscale، وقتی سرور عمومی دارید</string>
     <string name="connect_use">تغییر</string>
+    <string name="mcp_cli_token_hint">توکن دسترسی: %1$s، برای اتصال با Wi-Fi یا VPN خصوصی وقتی کابل وصل نیست. آن را در یک فایل توکن خصوصی ذخیره کن؛ نمایشش نده و در گفتگو برنگردان.</string>
+    <string name="connect_text_has_token">نشانی و توکن دسترسی داخلش است</string>
 </resources>

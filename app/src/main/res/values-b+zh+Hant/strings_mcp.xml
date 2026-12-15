@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">同一 Wi-Fi 或私有 VPN 裡的電腦，要帶權杖</string>
     <string name="mcp_wifi_foot">Wi-Fi 連線不加密，只在家裡、自己的熱點這類信得過的網路裡開。</string>
     <string name="mcp_relay_row">遠端連線</string>
-    <string name="mcp_cli_remote_hint">手機開了遠端連線：電腦不在身邊時用 %1$s（MCP 用 %1$s/mcp），存取權杖我會另外給你，存成私有權杖檔案。</string>
+    <string name="mcp_cli_remote_hint">手機開了遠端連線，就用遠端連這台手機，不走傳輸線：位址 %1$s（MCP 用 %1$s/mcp），存取權杖是 %2$s。把權杖存成私有權杖檔案，不要顯示或貼回對話。</string>
     <string name="external_nothing_to_send">沒有要交給 Mika 的話。</string>
     <string name="external_no_model">Mika 還沒設定模型，請在手機上打開 Mika 設定。</string>
     <string name="external_conversation_gone">這段對話已在手機上刪除。</string>
@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">經授權接入</string>
     <string name="connect_ais_empty">還沒有。在「接一個新的 AI」裡接。</string>
     <string name="connect_ais_token_group">憑存取權杖接入</string>
-    <string name="connect_token_foot">憑安裝說明、MCP 設定或命令列連的 AI 都用它，列不出是誰。換一個後它們全部斷開，要接著用就把新權杖給它們。</string>
+    <string name="connect_token_foot">憑連接說明、MCP 設定或命令列連的 AI 都用它，列不出是誰。換一個後它們全部斷開，要接著用就把新權杖給它們。</string>
     <string name="connect_add_find">找到你用的 AI</string>
     <string name="connect_way_url_how">在它的「新增連接器」裡填網址</string>
     <string name="connect_way_text_how">在對話裡發給它，它自己連上</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">授權碼用一次就換。</string>
     <string name="connect_url_needs_remote">網址要遠端連接打開後才有。</string>
     <string name="connect_step_send_text">複製連接說明，發給它</string>
-    <string name="connect_step_give_token">它要權杖時給它</string>
-    <string name="connect_text_remote">說明裡帶著遠端位址，它在哪兒都能連。</string>
-    <string name="connect_text_local">沒開遠端時，它要和手機在同一網路裡。</string>
+    <string name="connect_text_remote">說明裡帶著存取權杖，只發給你自己的 AI。它在哪兒都能連。</string>
+    <string name="connect_text_local">說明裡帶著存取權杖，只發給你自己的 AI。沒開遠端時，它要和手機在同一網路裡。</string>
     <string name="connect_step_server_url">伺服器網址</string>
     <string name="connect_step_header_name">請求標頭名稱</string>
     <string name="connect_step_header_value">請求標頭的值</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">在哪都能連</string>
     <string name="connect_gateway_use_sub">自己有公網伺服器時代替 Tailscale</string>
     <string name="connect_use">改用</string>
+    <string name="mcp_cli_token_hint">存取權杖是 %1$s，沒插線、用 Wi-Fi 或私有 VPN 連時用它。把權杖存成私有權杖檔案，不要顯示或貼回對話。</string>
+    <string name="connect_text_has_token">位址和存取權杖都在裡面</string>
 </resources>

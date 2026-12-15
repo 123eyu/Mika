@@ -140,12 +140,11 @@ class ConnectAiScreenTest {
         compose.onNodeWithText("482 913").assertIsDisplayed()
         tag("relay-web-code-action").performClick()
         tag("computer-copy-ai-action").performClick()
-        tag("connect-text-token-action").performClick()
         tag("connect-server-url-action").performClick()
         tag("connect-header-name-action").performClick()
         tag("connect-header-value-action").performClick()
         tag("connect-copy-config-action").performClick()
-        assertEquals(listOf("https://m.ts.net/mcp", "PROMPT", "example-ui-test-value", "https://m.ts.net/mcp", "Authorization",
+        assertEquals(listOf("https://m.ts.net/mcp", "PROMPT", "https://m.ts.net/mcp", "Authorization",
             "Bearer example-ui-test-value"), copied)
         assertEquals(1, newCode); assertEquals(1, config)
         // 远程没开:网址和配置两块只让人先去打开远程

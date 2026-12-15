@@ -115,9 +115,15 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         tailscaleMode = tailscaleMode, tailscaleOn = tailscaleConfig.on, tailscale = tailscaleState,
         relayPaired = relayConfig.paired, relayEnabled = relayConfig.enabled, relayState = relayState,
         publicBase = publicBase, clients = clients, code = code, conversations = conversations.size)
-    // 远程就绪时,「发一段话」那段说明带上公网地址,对方在哪都能连
-    val prompt = stringResource(R.string.mcp_cli_install_prompt) +
-        (ui0.remoteReady && publicBase != null).let { if (it) " " + stringResource(R.string.mcp_cli_remote_hint, publicBase!!) else "" }
+    // 「在对话里发给它」那段说明一次给全:令牌反正要给它,不让它连到一半再回头要。
+    // 远程就绪时写明就连这台的公网地址(电脑上插着别的手机也不走数据线);没开远程时令牌给 Wi-Fi / 私有 VPN 用
+    val t = token
+    val hint = when {
+        t == null -> ""
+        ui0.remoteReady && publicBase != null -> " " + stringResource(R.string.mcp_cli_remote_hint, publicBase, t)
+        else -> " " + stringResource(R.string.mcp_cli_token_hint, t)
+    }
+    val prompt = stringResource(R.string.mcp_cli_install_prompt) + hint
     val ui = ui0.copy(prompt = prompt)
     val actions = ConnectActions(
         go = ::go, home = { stack = listOf(ConnectPage.Home.name) }, copy = { copy(context, it) }, openUrl = { open(it) },

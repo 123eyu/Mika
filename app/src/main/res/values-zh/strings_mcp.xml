@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">同一 Wi-Fi 或私有 VPN 里的电脑，要带令牌</string>
     <string name="mcp_wifi_foot">Wi-Fi 连接不加密，只在家里、自己的热点这类信得过的网络里开。</string>
     <string name="mcp_relay_row">远程连接</string>
-    <string name="mcp_cli_remote_hint">手机开了远程连接：电脑不在身边时用 %1$s（MCP 用 %1$s/mcp），访问令牌我会另外给你，存成私有令牌文件。</string>
+    <string name="mcp_cli_remote_hint">手机开了远程连接，就用远程连这台手机，不走数据线：地址 %1$s（MCP 用 %1$s/mcp），访问令牌是 %2$s。把令牌存成私有令牌文件，不要显示或贴回对话。</string>
     <string name="external_nothing_to_send">没有要交给 Mika 的话。</string>
     <string name="external_no_model">Mika 还没设置模型，请在手机上打开 Mika 设置。</string>
     <string name="external_conversation_gone">这段对话已在手机上删除。</string>
@@ -65,7 +65,7 @@
     <string name="connect_ais_authorized">经授权接入</string>
     <string name="connect_ais_empty">还没有。在「接一个新的 AI」里接。</string>
     <string name="connect_ais_token_group">凭访问令牌接入</string>
-    <string name="connect_token_foot">凭安装说明、MCP 配置或命令行连的 AI 都用它，列不出是谁。换一个后它们全部断开，要接着用就把新令牌给它们。</string>
+    <string name="connect_token_foot">凭连接说明、MCP 配置或命令行连的 AI 都用它，列不出是谁。换一个后它们全部断开，要接着用就把新令牌给它们。</string>
     <string name="connect_add_find">找到你用的 AI</string>
     <string name="connect_way_url_how">在它的「添加连接器」里填网址</string>
     <string name="connect_way_text_how">在对话里发给它，它自己连上</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">授权码用一次就换。</string>
     <string name="connect_url_needs_remote">网址要远程连接打开后才有。</string>
     <string name="connect_step_send_text">复制连接说明，发给它</string>
-    <string name="connect_step_give_token">它要令牌时给它</string>
-    <string name="connect_text_remote">说明里带着远程地址，它在哪儿都能连。</string>
-    <string name="connect_text_local">没开远程时，它要和手机在同一网络里。</string>
+    <string name="connect_text_remote">说明里带着访问令牌，只发给你自己的 AI。它在哪儿都能连。</string>
+    <string name="connect_text_local">说明里带着访问令牌，只发给你自己的 AI。没开远程时，它要和手机在同一网络里。</string>
     <string name="connect_step_server_url">服务器网址</string>
     <string name="connect_step_header_name">请求头名称</string>
     <string name="connect_step_header_value">请求头的值</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">在哪都能连</string>
     <string name="connect_gateway_use_sub">自己有公网服务器时代替 Tailscale</string>
     <string name="connect_use">改用</string>
+    <string name="mcp_cli_token_hint">访问令牌是 %1$s，没插线、用 Wi-Fi 或私有 VPN 连时用它。把令牌存成私有令牌文件，不要显示或贴回对话。</string>
+    <string name="connect_text_has_token">地址和访问令牌都在里面</string>
 </resources>

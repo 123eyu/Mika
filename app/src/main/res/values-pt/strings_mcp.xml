@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">Computadores na mesma Wi-Fi ou VPN privada, com token</string>
     <string name="mcp_wifi_foot">A conexão por Wi-Fi não é criptografada. Ative-a apenas em redes confiáveis, como a de casa ou o seu próprio hotspot.</string>
     <string name="mcp_relay_row">Conexão remota</string>
-    <string name="mcp_cli_remote_hint">A conexão remota está ativada: quando o computador não estiver perto do celular, use %1$s (MCP: %1$s/mcp); vou te passar o token de acesso à parte, salve-o num arquivo de token privado.</string>
+    <string name="mcp_cli_remote_hint">A conexão remota está ativada. Conecte-se a este celular remotamente, não pelo cabo USB: %1$s (MCP: %1$s/mcp), token de acesso %2$s. Salve o token num arquivo de token privado; não o mostre nem cole de volta na conversa.</string>
     <string name="external_nothing_to_send">Não há nada para enviar ao Mika.</string>
     <string name="external_no_model">O Mika ainda não tem um modelo configurado. Abra o Mika no telefone e escolha um em Configurações.</string>
     <string name="external_conversation_gone">Esta conversa foi apagada no telefone.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">Cada código vale uma vez.</string>
     <string name="connect_url_needs_remote">A URL aparece quando o acesso remoto estiver ligado.</string>
     <string name="connect_step_send_text">Copie as instruções e envie</string>
-    <string name="connect_step_give_token">Dê o token quando pedir</string>
-    <string name="connect_text_remote">As instruções levam o endereço remoto, então conecta de qualquer lugar.</string>
-    <string name="connect_text_local">Sem acesso remoto, precisa estar na mesma rede do telefone.</string>
+    <string name="connect_text_remote">As instruções levam seu token de acesso; envie só para a sua própria IA. Conecta de qualquer lugar.</string>
+    <string name="connect_text_local">As instruções levam seu token de acesso; envie só para a sua própria IA. Sem acesso remoto, precisa estar na mesma rede do telefone.</string>
     <string name="connect_step_server_url">URL do servidor</string>
     <string name="connect_step_header_name">Nome do cabeçalho</string>
     <string name="connect_step_header_value">Valor do cabeçalho</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">Acessível de qualquer lugar</string>
     <string name="connect_gateway_use_sub">No lugar do Tailscale, se você tem um servidor público</string>
     <string name="connect_use">Trocar</string>
+    <string name="mcp_cli_token_hint">Token de acesso: %1$s, para conectar por Wi-Fi ou VPN privada sem cabo. Salve-o num arquivo de token privado; não o mostre nem cole de volta na conversa.</string>
+    <string name="connect_text_has_token">Inclui endereço e token de acesso</string>
 </resources>

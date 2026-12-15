@@ -33,7 +33,7 @@
     <string name="mcp_wifi_sub">Computers on the same Wi-Fi or private VPN, with a token</string>
     <string name="mcp_wifi_foot">The Wi-Fi connection is not encrypted. Turn it on only on networks you trust, like at home or your own hotspot.</string>
     <string name="mcp_relay_row">Remote connection</string>
-    <string name="mcp_cli_remote_hint">Remote connection is on: when the computer isn’t near the phone, use %1$s (MCP: %1$s/mcp); I’ll give you the access token separately, save it as a private token file.</string>
+    <string name="mcp_cli_remote_hint">Remote connection is on. Connect to this phone remotely, not over a USB cable: %1$s (MCP: %1$s/mcp), access token %2$s. Save the token as a private token file; don’t print it or paste it back into the chat.</string>
     <string name="external_nothing_to_send">There is nothing to send to Mika.</string>
     <string name="external_no_model">Mika has no model set up yet. Please open Mika on the phone and set one in Settings.</string>
     <string name="external_conversation_gone">This conversation was deleted on the phone.</string>
@@ -91,9 +91,8 @@
     <string name="connect_code_once">Each code works once.</string>
     <string name="connect_url_needs_remote">The URL exists once remote access is on.</string>
     <string name="connect_step_send_text">Copy the instructions and send them</string>
-    <string name="connect_step_give_token">Give it the token when it asks</string>
-    <string name="connect_text_remote">The instructions carry the remote address, so it can connect from anywhere.</string>
-    <string name="connect_text_local">With remote access off, it must be on the same network as the phone.</string>
+    <string name="connect_text_remote">The instructions carry your access token; send them only to your own AI. It can connect from anywhere.</string>
+    <string name="connect_text_local">The instructions carry your access token; send them only to your own AI. With remote access off, it must be on the same network as the phone.</string>
     <string name="connect_step_server_url">Server URL</string>
     <string name="connect_step_header_name">Header name</string>
     <string name="connect_step_header_value">Header value</string>
@@ -105,4 +104,6 @@
     <string name="connect_open_remote_sub">Reachable from anywhere</string>
     <string name="connect_gateway_use_sub">Instead of Tailscale, when you have a public server</string>
     <string name="connect_use">Switch</string>
+    <string name="mcp_cli_token_hint">Access token: %1$s, for connecting over Wi-Fi or a private VPN when there’s no cable. Save it as a private token file; don’t print it or paste it back into the chat.</string>
+    <string name="connect_text_has_token">Address and access token included</string>
 </resources>
