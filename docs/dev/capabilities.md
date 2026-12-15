@@ -396,7 +396,7 @@ App 侧 `settings/VideoSelection.kt` 的 `VideoProviders` 按登记表筛服务�
 ## 电脑连接:CLI 与 MCP
 
 两个方向。
-**Mika 作为 MCP 服务器**(电脑连接)已经接上,三种连法:经 USB(电脑用 adb 打开,只听回环)、经局域网 / 私有组网(用户在设置里打开,默认关),和经自托管远程网关(手机主动出站 WSS 连 `companions/relay/`,见下文 `RelayGateway` 与 [remote-mcp.md](remote-mcp.md));三种通道都能走 CLI(`/api/v1`)或 MCP(`/mcp`),引导页 `McpScreen` 先选协议再选通道;**Mika 作为 MCP 客户端**去连外部服务器(设置 › MCP 服务器):`core/cap/mcp/HttpMcpClient.kt` 走 Streamable HTTP(2025-03-26),`LegacySseMcpClient.kt` 走旧版 HTTP+SSE(2024-11-05),`StdioMcpClient.kt` 走沙箱里的本地进程;`McpOAuth.kt` 支持 OAuth 2.1 发现、动态注册、PKCE 与刷新,也可手动填 Bearer;工具按注解定风险、开局冻结,resources/prompts 合成只读工具。
+**Mika 作为 MCP 服务器**(电脑连接)已经接上,三种连法:经 USB(电脑用 adb 打开,只听回环)、经局域网 / 私有组网(用户在设置里打开,默认关),和经自托管远程网关(手机主动出站 WSS 连 `companions/relay/`,见下文 `RelayGateway` 与 [remote-mcp.md](remote-mcp.md));三种通道都能走 CLI(`/api/v1`)或 MCP(`/mcp`),引导页 `McpScreen` 先选协议再选通道;**Mika 作为 MCP 客户端**去连外部服务器(设置 › MCP 服务器):`core/cap/mcp/HttpMcpClient.kt` 走 Streamable HTTP(2025-03-26),`LegacySseMcpClient.kt` 走旧版 HTTP+SSE(2024-11-05),`StdioMcpClient.kt` 走沙箱里的本地进程;三种传输的握手(initialize → 工具、资源、提示词目录)共用 `McpHandshake.kt`,请求的协议版本写在 `McpProtocol.kt` 一处;`McpOAuth.kt` 支持 OAuth 2.1 发现、动态注册、PKCE 与刷新,也可手动填 Bearer;工具按注解定风险、开局冻结,resources/prompts 合成只读工具。
 连接恢复在 `core/cap/mcp/McpLink.kt`:`McpLinkState` 是三种传输共用的「已断」标记(读循环结束、stdio 进程退出、HTTP 会话失效 404);`ResilientMcpEndpoint` 在连接已断时先重连握手再发,请求发出前就发现已断(`McpSessionLostException`)的重连后重发一次,已发出、等回复时断开的直接失败、不重发(结果未知,避免重复副作用),目录沿用第一次连接时的。
 外部 MCP 工具的长结果和结果里的二进制(图片、音频、文件)由 `ConversationMcpResultStore`(`app/mcp/`)写进当前任务工作区的 `mcp-results/`,模型再用 `read_file` 等工具读。
 对外工具名统一为 `mcp_<服务编号>__<工具名>`，非法字符替换为下划线；超过 64 字符或清洗后撞名的工具使用带 SHA-256 摘要的短名。
@@ -424,8 +424,9 @@ The MCP client passes each connected server's `instructions` to the model as bou
   两代协议都认:新一代(2026-07-28)每个请求在 `_meta` 里带版本和客户端能力,HTTP 头里的 `MCP-Protocol-Version`、`Mcp-Method`、`Mcp-Name` 要和正文一致(不一致 -32020),不认的版本回 -32022 并列出认的版本,支持 `server/discover`;老一代(2025-03-26 到 2025-11-25)先 `initialize` 握手,选双方都认的版本。
   工具参数不对、任务找不到是工具执行出错(`isError`),交回给对面的模型看;工具名不认得是协议错误。
 - `McpTaskTools`(`core/mcp/McpTaskTools.kt`):保留原有工具名、schema、MCP 提示文案与返回格式,把参数转为共用服务调用。`mika_run_task`(可带 `attachments`)/ `mika_steer_task` / `mika_task_status` / `mika_wait_task` / `mika_answer` / `mika_cancel_task` / `mika_list_tasks` / `mika_upload_file` / `mika_download_file` / `mika_export_task` 均不另存任务状态;上传、文件读取和导出与 HTTP 调同一个 `RemoteTaskService` 方法(`createUpload` / `appendUpload` / `discardUpload` / `readFile` / `export`)。付款、确认和手机接管不能被普通回答放行。
-- 另外三组手机工具由 `PhoneTools`(`core/mcp/PhoneTools.kt`)汇总,MCP 和 HTTP 共用,按构造时是否传入对应能力才注册(HTTP 发现响应对应 `device_control`、`calls`、`miniapps`、`miniapp_import`):`McpDeviceTools`(`mika_device_state`、`mika_wake_device`、`mika_unlock_device`)、`McpCallTools`(`mika_call_state`、`mika_call_dial`、`mika_call_answer`、`mika_call_hangup`、`mika_call_takeover`)、`McpMiniAppTools`(`mika_miniapp_list`、`mika_miniapp_query`、`mika_miniapp_run`、`mika_miniapp_authoring`、`mika_miniapp_open`、`mika_miniapp_save`、`mika_miniapp_import`)。
+- 另外三组手机工具由 `PhoneTools`(`core/remote/PhoneTools.kt`,和工具描述 `RemoteTool`、参数错误 `RemoteToolError` 一起)汇总,与协议无关,MCP 和 HTTP 共用,按构造时是否传入对应能力才注册(HTTP 发现响应对应 `device_control`、`calls`、`miniapps`、`miniapp_import`):`DeviceTools`(`mika_device_state`、`mika_wake_device`、`mika_unlock_device`)、`CallTools`(`mika_call_state`、`mika_call_dial`、`mika_call_answer`、`mika_call_hangup`、`mika_call_takeover`)、`MiniAppTools`(`mika_miniapp_list`、`mika_miniapp_query`、`mika_miniapp_run`、`mika_miniapp_authoring`、`mika_miniapp_open`、`mika_miniapp_save`、`mika_miniapp_import`)。
 - `RemoteEndpoints`(`core/remote/RemoteEndpoints.kt`):完成传输认证后的共用协议路由,持有 `RemoteTaskService`,把 `/api/v1` 交给普通 API、`/mcp` 交给 MCP,并记录近期活动。它不认证连接,由调用者先完成对应入口的认证。
+  MCP 经 `ProtocolEndpoint` 挂进来(实现是 core/mcp 的 `McpEndpoint`,装配时传给 `RemoteHost` / `RemoteEndpoints` / `RemoteAccess`),门口拒绝 `/mcp` 上的请求时也由它按 JSON-RPC 格式回错误。依赖只有一个方向:core/mcp 依赖 core/remote,core/remote 不引用 core/mcp(`PackageDependencyTest` 守着)。
 - `RemoteTaskLog`(`core/remote/RemoteTaskLog.kt`):电脑交来的任务的记录(连接电脑页状态卡底部进入)。
   `RemoteEndpoints` 把每次请求的任务入口包一层 `LoggedRemoteTasks`,开任务成功时记一条:时间、经哪条路(USB / 局域网与私有组网 / 远程网关)、来源地址、过 `Redactor` 后截短的目标和任务编号(同一任务重发只记一次),存在 `files/remote_task_log.json`,只留最近 100 条。
   只是记录,不拦请求。
@@ -478,7 +479,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 
 普通 API 仅提供只读设备状态供 CLI doctor 使用;MCP 另提供主屏准备工具 `mika_device_state`、`mika_wake_device`、`mika_unlock_device`。
 它们属于宿主设备管理(同配对与恢复),不注册为模型的 `AgentTool`,不进入模型上下文、动作历史或凭据日志。
-MCP 原有认证之后由 `McpDeviceTools` 调 `core/device/DeviceAccess.kt`:主屏状态 → 唤醒 → 请求显示凭据页 → 必要时输入本机凭据 → 核实系统状态。
+MCP 原有认证之后由 `DeviceTools` 调 `core/device/DeviceAccess.kt`:主屏状态 → 唤醒 → 请求显示凭据页 → 必要时输入本机凭据 → 核实系统状态。
 核心只依赖 `DeviceAccessPort`、`DeviceAccessStore`;安卓适配在 `app/device/`,主屏输入的 shell 实现在 `cap/phone/shell/DeviceUnlockInput.kt`,AIDL 有单独方法,普通虚拟屏按键白名单保持不变。
 
 `DeviceAccess` 每进程一份、Mutex 串行化;远程许可默认关,凭据只能手机端设置。

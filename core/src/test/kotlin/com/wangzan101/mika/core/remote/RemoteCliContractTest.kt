@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import kotlinx.serialization.json.*
@@ -13,7 +14,7 @@ import java.util.concurrent.TimeUnit
 class RemoteCliContractTest {
     @Test fun realCliCompletesLifecycleOverThePlainApiOnly() {
         val tasks = FakeRemoteTasks()
-        val host = RemoteHost(tasks, { "contract-test-token" }, 0, false, "test")
+        val host = RemoteHost(tasks, { "contract-test-token" }, 0, false, "test", protocol = McpEndpoint)
         // 自己起监听、记下 CLI 请求过的路径,核对它一次也没走 MCP。
         val paths = java.util.Collections.synchronizedList(mutableListOf<String>())
         val server = MiniHttpServer(RemoteHost.bindAddress(false, 0), { req -> paths += req.path; host.handle(req) })

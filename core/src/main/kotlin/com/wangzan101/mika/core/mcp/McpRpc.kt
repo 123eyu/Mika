@@ -3,6 +3,10 @@ package com.wangzan101.mika.core.mcp
 import com.wangzan101.mika.core.remote.RemoteAccess
 import com.wangzan101.mika.core.remote.HttpResponse
 import com.wangzan101.mika.core.remote.HttpRequest
+import com.wangzan101.mika.core.remote.PhoneTools
+import com.wangzan101.mika.core.remote.ProtocolEndpoint
+import com.wangzan101.mika.core.remote.RemoteTaskService
+import com.wangzan101.mika.core.remote.RemoteToolError
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -156,7 +160,7 @@ class McpRpc(
         }
         val out = try {
             runBlocking { tools.call(name, args) }
-        } catch (e: McpTaskTools.ToolError) {
+        } catch (e: RemoteToolError) {
             return Call.Done(toolResult(e.message ?: "error", null, isError = true))
         } catch (e: Exception) {
             return Call.Done(toolResult("Mika could not do that: ${e.message ?: e::class.simpleName}", null, isError = true))
@@ -243,4 +247,14 @@ class McpRpc(
                 runCatching { String(Base64.getDecoder().decode(v.substring(9, v.length - 2)), Charsets.UTF_8) }.getOrNull()
             } else v
     }
+}
+
+/** 把 MCP 挂到电脑连接的门后([com.wangzan101.mika.core.remote.RemoteEndpoints]):每个请求用当次的任务服务和手机工具现搭一个 [McpRpc]。 */
+object McpEndpoint : ProtocolEndpoint {
+    override val path = McpRpc.PATH
+
+    override fun rejected(status: Int, message: String, headers: Map<String, String>) = McpRpc.transportError(status, message, headers)
+
+    override fun handle(req: HttpRequest, service: RemoteTaskService, phone: PhoneTools, serverVersion: String, onClient: (String?) -> Unit) =
+        McpRpc(McpTaskTools(service, phone), serverVersion) { _, name -> onClient(name) }.handle(req)
 }

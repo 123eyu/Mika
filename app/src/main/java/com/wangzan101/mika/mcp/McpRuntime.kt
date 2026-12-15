@@ -1,6 +1,7 @@
 package com.wangzan101.mika.mcp
 
 import com.wangzan101.mika.diag.MikaLog
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.mcp.McpRpc
 import android.content.Context
 import android.content.Intent
@@ -72,8 +73,9 @@ class McpRuntime(
         // 电脑交来的 .mikaapp 和导入页走同一条路（清绑定、保存器的检查和试跑、带的数据照样核对后拷进去），来源记导入
         miniappInstall = { content ->
             com.wangzan101.mika.miniapp.MiniAppTransfer.install(context, content, com.wangzan101.mika.core.miniapp.AppOrigin.Imported)
-        })
-    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null })
+        },
+        protocol = McpEndpoint)
+    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, protocol = McpEndpoint)
     // 经网关来的请求要另开「允许经网关唤醒和解锁」才看得到屏幕能力;手机上的远程亮屏与解锁许可照样要开。
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
         relayAccess.handle(req) { endpoints.handle(it, deviceAccess = relaySettings.config.value.deviceAccess, historyAccess = false) }
@@ -181,7 +183,7 @@ class McpRuntime(
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
             serverVersion = BuildConfig.VERSION_NAME, onError = { MikaLog.w(TAG, "computer access server error", it) },
-            loopbackToken = usb::token, device = device.access, endpoints = endpoints)
+            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints)
         return try {
             h.start()
             host = h

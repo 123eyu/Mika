@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,7 +40,7 @@ class RemoteTaskLogTest {
 
     @Test fun startingATaskOverTheProtocolRecordsTransportAndSource() {
         val log = log()
-        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", log = log)
+        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", log = log, protocol = McpEndpoint)
         fun run(goal: String, remote: InetAddress, owner: String, source: String = remote.hostAddress!!) {
             val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"mika_run_task","arguments":{"goal":"$goal"}}}"""
             endpoints.handle(HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json"), body.toByteArray(), remote, source = source).ownedBy(owner))

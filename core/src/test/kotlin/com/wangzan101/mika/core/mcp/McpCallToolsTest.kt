@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.mcp
 
+import com.wangzan101.mika.core.remote.CallTools
+import com.wangzan101.mika.core.remote.RemoteToolError
 import com.wangzan101.mika.core.calls.PhoneCallPort
 import com.wangzan101.mika.core.calls.PhoneCallScene
 import com.wangzan101.mika.core.calls.PhoneCallTask
@@ -26,8 +28,8 @@ class McpCallToolsTest {
         override suspend fun takeover() = dial("takeover", null)
     }
     @Test fun callsStayBehindDeviceAccessAndExistingAuthentication() {
-        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", calls = port)
-        val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", endpoints = endpoints)
+        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", calls = port, protocol = McpEndpoint)
+        val host = RemoteHost(FakeRemoteTasks(), { "test-token" }, 0, false, "test", endpoints = endpoints, protocol = McpEndpoint)
         val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"mika_call_dial","arguments":{"number":"13800000000"}}}"""
         fun req(token: String?, origin: String? = null, payload: String = body) = HttpRequest("POST", "/mcp", buildMap {
             put("content-type", "application/json")
@@ -55,7 +57,7 @@ class McpCallToolsTest {
         assertEquals(PhoneCallTask("确认今晚几点关门", listOf("今天几点关门？", "关门前多久停止入场？"), "今天是假日", "不要预约，也不要留号码"), requestedTask)
     }
     @Test fun credentialsAndBadArgumentTypesNeverReachPhone() = runTest {
-        val calls = McpCallTools(port)
+        val calls = CallTools(port)
         for (arguments in listOf(
             buildJsonObject { put("number", 13800000000L) },
             buildJsonObject { put("number", "13800000000"); put("sim_id", false) },
@@ -66,11 +68,11 @@ class McpCallToolsTest {
             buildJsonObject { put("number", "13800000000"); putJsonObject("task") { put("goal", "查营业时间"); put("context", "字".repeat(1001)) } },
             buildJsonObject { put("number", "13800000000"); putJsonObject("task") { put("goal", "订位"); put("scene", "emergency") } },
         )) {
-            try { calls.call(McpCallTools.DIAL, arguments); fail("accepted invalid args") }
-            catch (_: McpTaskTools.ToolError) { }
+            try { calls.call(CallTools.DIAL, arguments); fail("accepted invalid args") }
+            catch (_: RemoteToolError) { }
         }
         assertEquals(0, writes)
-        val result = calls.call(McpCallTools.DIAL, buildJsonObject { put("number", "13800000000"); put("sim_id", "sim-2") })
+        val result = calls.call(CallTools.DIAL, buildJsonObject { put("number", "13800000000"); put("sim_id", "sim-2") })
         assertEquals("13800000000" to "sim-2", requested)
         assertNull(requestedTask)
         assertEquals(JsonPrimitive("dialing"), result["phase"])
@@ -78,7 +80,7 @@ class McpCallToolsTest {
     }
 
     @Test fun dialPublishesOptionalTaskWithClosedSchema() {
-        val schema = McpCallTools(port).tools.single { it.name == McpCallTools.DIAL }.schema
+        val schema = CallTools(port).tools.single { it.name == CallTools.DIAL }.schema
         assertEquals(listOf(JsonPrimitive("number")), schema.getValue("required").jsonArray)
         val task = schema.getValue("properties").jsonObject.getValue("task").jsonObject
         assertEquals(JsonPrimitive(false), task["additionalProperties"])
@@ -90,9 +92,9 @@ class McpCallToolsTest {
     }
 
     @Test fun answerAndHangupRequireAndForwardTheExactCallId() = runTest {
-        val calls = McpCallTools(port)
-        val id = calls.call(McpCallTools.STATE, buildJsonObject {}).getValue("call_id").jsonPrimitive.content
-        for (tool in listOf(McpCallTools.ANSWER, McpCallTools.HANGUP)) {
+        val calls = CallTools(port)
+        val id = calls.call(CallTools.STATE, buildJsonObject {}).getValue("call_id").jsonPrimitive.content
+        for (tool in listOf(CallTools.ANSWER, CallTools.HANGUP)) {
             val schema = calls.tools.single { it.name == tool }.schema
             assertEquals(listOf(JsonPrimitive("call_id")), schema.getValue("required").jsonArray)
             val before = writes
@@ -103,7 +105,7 @@ class McpCallToolsTest {
                 buildJsonObject { put("call_id", " ") },
             )) {
                 try { calls.call(tool, arguments); fail("accepted invalid call_id") }
-                catch (_: McpTaskTools.ToolError) { }
+                catch (_: RemoteToolError) { }
             }
             assertEquals(before, writes)
             calls.call(tool, buildJsonObject { put("call_id", id) })

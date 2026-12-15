@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import com.wangzan101.mika.core.run.record.RunEvent
@@ -18,7 +19,7 @@ import java.net.InetAddress
 class RemoteTaskApiTest {
     private val tasks = FakeRemoteTasks()
     private val records = FakeExports()
-    private val host = RemoteHost(tasks, { TOKEN }, 0, false, "test", records = records)
+    private val host = RemoteHost(tasks, { TOKEN }, 0, false, "test", records = records, protocol = McpEndpoint)
     private val client = OkHttpClient()
     @Before fun start() = host.start()
     @After fun stop() { host.stop(); client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown() }
@@ -151,7 +152,7 @@ class RemoteTaskApiTest {
     @Test fun unknownRoutesAreAuthenticatedAndLoopbackCredentialsStayLocal() {
         assertEquals(401, request("/other", token = null).first)
         assertEquals(404, request("/other").first)
-        val localOnly = RemoteHost(tasks, { null }, 0, false, "test", loopbackToken = { TOKEN })
+        val localOnly = RemoteHost(tasks, { null }, 0, false, "test", loopbackToken = { TOKEN }, protocol = McpEndpoint)
         fun req(address: String) = HttpRequest("GET", "/api/v1", mapOf("authorization" to "Bearer $TOKEN"), byteArrayOf(), InetAddress.getByName(address))
         assertEquals(200, localOnly.handle(req("127.0.0.1")).status)
         assertEquals(401, localOnly.handle(req("192.168.1.20")).status)
@@ -159,7 +160,7 @@ class RemoteTaskApiTest {
 
     @Test fun tokenRotationIsCheckedAgainOnAReusedConnection() {
         var current = "old-token"
-        val rotating = RemoteHost(FakeRemoteTasks(), { current }, 0, false, "test")
+        val rotating = RemoteHost(FakeRemoteTasks(), { current }, 0, false, "test", protocol = McpEndpoint)
         val pooled = OkHttpClient()
         rotating.start()
         fun get(token: String): Int {
@@ -193,7 +194,7 @@ class RemoteTaskApiTest {
             }
             override fun load(id: String) = RunExportLookup.Missing
         }
-        val scoped = RemoteHost(FakeRemoteTasks(), { token }, 0, false, "test", records = source)
+        val scoped = RemoteHost(FakeRemoteTasks(), { token }, 0, false, "test", records = source, protocol = McpEndpoint)
         fun export(id: String) = scoped.handle(HttpRequest("GET", "/api/v1/tasks/$id/export",
             mapOf("authorization" to "Bearer $token"), byteArrayOf(), InetAddress.getLoopbackAddress()))
         try {

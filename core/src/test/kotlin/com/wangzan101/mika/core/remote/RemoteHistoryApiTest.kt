@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import kotlinx.serialization.json.*
 import okhttp3.OkHttpClient
@@ -28,7 +29,7 @@ class RemoteHistoryApiTest {
         override fun run(conversation: String, runId: String, offset: Int, limit: Int) = page(offset, limit)
         override fun body(conversation: String, runId: String, spanId: String, offset: Int, limit: Int) = page(offset, limit)
     }
-    private val host = RemoteHost(FakeRemoteTasks(), { "test-owner" }, 0, false, "test", history = source)
+    private val host = RemoteHost(FakeRemoteTasks(), { "test-owner" }, 0, false, "test", history = source, protocol = McpEndpoint)
     private val client = OkHttpClient()
     @Before fun start() = host.start()
     @After fun stop() { host.stop(); client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown() }
@@ -78,7 +79,7 @@ class RemoteHistoryApiTest {
 
     @Test fun relayRequestsDoNotInheritLocalHistoryPermission() {
         allowed = true
-        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", history = source)
+        val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", history = source, protocol = McpEndpoint)
         fun request(path: String) = HttpRequest("GET", path, emptyMap(), byteArrayOf(), InetAddress.getLoopbackAddress())
         for (deviceAccess in listOf(true, false)) {
             val local = endpoints.handle(request("/api/v1"), deviceAccess = deviceAccess)

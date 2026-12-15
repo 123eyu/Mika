@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.mcp
 
+import com.wangzan101.mika.core.remote.RemoteToolError
 import com.wangzan101.mika.core.remote.RemoteStatus
 import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.agent.FailKind
@@ -46,7 +47,7 @@ class McpTaskToolsTest {
         try {
             call(name, a)
             fail("expected an error for $a")
-        } catch (e: McpTaskTools.ToolError) {
+        } catch (e: RemoteToolError) {
             assertTrue("${e.message} should mention $contains", e.message!!.contains(contains))
         }
     }
@@ -162,7 +163,7 @@ class McpTaskToolsTest {
         try {
             closingTools.call(McpTaskTools.ANSWER, args("task_id" to "t1", "text" to "M"))
             fail("expected an error")
-        } catch (e: McpTaskTools.ToolError) {
+        } catch (e: RemoteToolError) {
             assertEquals("The question is no longer open; check mika_task_status.", e.message)
         }
     }

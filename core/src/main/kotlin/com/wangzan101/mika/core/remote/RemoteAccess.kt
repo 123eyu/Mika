@@ -1,6 +1,5 @@
 package com.wangzan101.mika.core.remote
 
-import com.wangzan101.mika.core.mcp.McpRpc
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -21,6 +20,8 @@ class RemoteAccess(
     private val windowMs: Long = 60_000,
     private val lockMs: Long = 60_000,
     private val loopbackToken: () -> String? = { null },
+    /** 门后并列的 MCP 入口:拒绝它路径上的请求时按它的格式回错误。 */
+    private val protocol: ProtocolEndpoint? = null,
 ) {
     sealed interface Verdict {
         data class Pass(val owner: String) : Verdict
@@ -59,8 +60,8 @@ class RemoteAccess(
 
     /** 本地监听与远程转发共用鉴权和协议错误;只有通过后才进入任务层。 */
     fun handle(req: HttpRequest, next: (HttpRequest) -> HttpResponse): HttpResponse = when (val verdict = check(req)) {
-        is Verdict.Reject -> if (req.path == McpRpc.PATH)
-            McpRpc.transportError(verdict.status, verdict.message, verdict.headers)
+        is Verdict.Reject -> if (protocol != null && req.path == protocol.path)
+            protocol.rejected(verdict.status, verdict.message, verdict.headers)
         else RemoteTaskApi.error(verdict.status, "access_denied", verdict.message, verdict.headers)
         is Verdict.Pass -> next(req.ownedBy(verdict.owner))
     }

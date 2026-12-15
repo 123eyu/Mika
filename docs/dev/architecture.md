@@ -75,7 +75,7 @@
 | `calls/` | AI 电话能力:`PhoneCallsCapability` 和 `phone_call_*` 工具、电话端口(§19) |
 | `proactive/` | 通知主动学习:筛选、判定、归纳、话题与联系人(§21) |
 | `trigger/` | 定时与条件触发(§10) |
-| `mcp/`、`remote/` | Mika 作为 MCP 服务端给电脑的工具;远程 CLI / MCP 的本机服务、中继客户端与任务接口 |
+| `remote/`、`mcp/` | `remote/`:电脑连接的本机服务、门口、中继客户端、任务服务与 HTTP 接口,以及和协议无关的手机工具(`PhoneTools`);`mcp/`:只做 MCP 的 JSON-RPC 适配(`McpRpc`、`McpTaskTools`、`McpEndpoint`),依赖 `remote/`,反过来不引用 |
 | `search/`、`net/` | 网页搜索服务商;HTTP、代理、本机地址与限流 |
 | `export/` | 对话导出:Markdown、JSON 后端,脱敏与带附件时的 zip 打包(`ExportPackage`) |
 | `prompt/` | 提示词加载与人格 |

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.remote
 
+import com.wangzan101.mika.core.mcp.McpEndpoint
 import com.wangzan101.mika.core.calls.PhoneCallPort
 import com.wangzan101.mika.core.calls.PhoneCallTask
 import com.wangzan101.mika.core.device.CredentialKind
@@ -80,7 +81,7 @@ class RemoteParityTest {
             RunExportLookup.Found(RunExportRecord(id, "mcp-c", null, null, events)) else RunExportLookup.Missing
     }
     private val endpoints by lazy { RemoteEndpoints(tasks, "test", device = DeviceAccess(device, store), calls = calls,
-        records = records) }
+        records = records, protocol = McpEndpoint) }
 
     private fun http(method: String, path: String, body: String? = null): Pair<Int, JsonObject> {
         val r = endpoints.handle(HttpRequest(method, "/api/v1$path", mapOf("content-type" to "application/json"),

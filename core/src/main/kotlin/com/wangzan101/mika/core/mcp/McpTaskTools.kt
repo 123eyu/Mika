@@ -6,6 +6,9 @@ import com.wangzan101.mika.core.remote.RemoteTask
 import com.wangzan101.mika.core.remote.RemoteTaskService
 import com.wangzan101.mika.core.remote.RemoteTaskError
 import com.wangzan101.mika.core.remote.PendingUploads
+import com.wangzan101.mika.core.remote.PhoneTools
+import com.wangzan101.mika.core.remote.RemoteTool
+import com.wangzan101.mika.core.remote.RemoteToolError
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -27,12 +30,8 @@ class McpTaskTools(
     private val service: RemoteTaskService,
     private val phone: PhoneTools = PhoneTools(),
 ) {
-    class ToolError(message: String) : Exception(message)
-
-    data class Tool(val name: String, val description: String, val schema: JsonObject, val readOnly: Boolean)
-
-    val tools: List<Tool> = listOf(
-        Tool(RUN, "Hand Mika a task to do on the Android phone. Mika runs its own agent on the phone (apps, web, files) " +
+    val tools: List<RemoteTool> = listOf(
+        RemoteTool(RUN, "Hand Mika a task to do on the Android phone. Mika runs its own agent on the phone (apps, web, files) " +
             "and records the task in a conversation the user can see in the app. Returns a task_id right away; " +
             "follow it with mika_wait_task. Payments and confirmations are never approved over MCP.",
             schema(required = listOf("goal")) {
@@ -51,9 +50,9 @@ class McpTaskTools(
                     put("description", "Optional: upload_ids from $UPLOAD, completely sent, in the order to attach. goal may then be empty.")
                 }
             }, readOnly = false),
-        Tool(STATUS, "Current state of a task: status, latest progress note, the question it is waiting on, or the final answer.",
+        RemoteTool(STATUS, "Current state of a task: status, latest progress note, the question it is waiting on, or the final answer.",
             schema(required = listOf("task_id")) { taskIdProp() }, readOnly = true),
-        Tool(WAIT, "Wait until the task's status changes or it finishes, up to timeout_s seconds " +
+        RemoteTool(WAIT, "Wait until the task's status changes or it finishes, up to timeout_s seconds " +
             "(default ${RemoteTaskService.DEFAULT_WAIT_S}, at most ${RemoteTaskService.MAX_WAIT_S}), then return its state. Call again to keep waiting.",
             schema(required = listOf("task_id")) {
                 taskIdProp()
@@ -62,31 +61,31 @@ class McpTaskTools(
                     put("description", "Longest wait in seconds.")
                 }
             }, readOnly = true),
-        Tool(ANSWER, "Answer the question Mika asked in this task (status waiting_for_answer). " +
+        RemoteTool(ANSWER, "Answer the question Mika asked in this task (status waiting_for_answer). " +
             "Cannot approve payments, confirmations or steps handed to the user; those stay on the phone.",
             schema(required = listOf("task_id", "text")) {
                 taskIdProp()
                 putJsonObject("text") { put("type", "string"); put("description", "The answer.") }
             }, readOnly = false),
-        Tool(STEER, "Add instructions to a running remote task, keeping its task_id and context. " +
+        RemoteTool(STEER, "Add instructions to a running remote task, keeping its task_id and context. " +
             "Accepted means queued, not executed; check steers in mika_task_status for the message_id. " +
             "Does not answer questions, approve payments, resume paused tasks, or start a new task.",
             schema(required = listOf("task_id", "text")) {
                 taskIdProp()
                 putJsonObject("text") { put("type", "string"); put("minLength", 1); put("maxLength", RemoteTaskService.MAX_STEER) }
             }, readOnly = false),
-        Tool(CANCEL, "Ask Mika to stop a remote task. accepted=true means the stop request reached the task, not that it has stopped; " +
+        RemoteTool(CANCEL, "Ask Mika to stop a remote task. accepted=true means the stop request reached the task, not that it has stopped; " +
             "check mika_task_status for status cancelled. accepted=false with status means the task had already finished.",
             schema(required = listOf("task_id")) { taskIdProp() }, readOnly = false),
-        Tool(LIST, "Recent remote tasks, newest first.",
+        RemoteTool(LIST, "Recent remote tasks, newest first.",
             schema(required = emptyList()) {
                 putJsonObject("limit") { put("type", "integer"); put("minimum", 1); put("maximum", RemoteTaskService.MAX_LIST); put("description", "How many (default ${RemoteTaskService.DEFAULT_LIST}).") }
                 putJsonObject("before") { put("type", "string"); put("description", "next_before from the previous page, for older tasks.") }
             }, readOnly = true),
     ) + fileTools() + exportTools() + phone.tools
 
-    private fun fileTools(): List<Tool> = if (service.fileAccess == null) emptyList() else listOf(
-        Tool(UPLOAD, "Send a file from this computer so a task can use it, in order, in base64 chunks of at most " +
+    private fun fileTools(): List<RemoteTool> = if (service.fileAccess == null) emptyList() else listOf(
+        RemoteTool(UPLOAD, "Send a file from this computer so a task can use it, in order, in base64 chunks of at most " +
             "${PendingUploads.CHUNK_BYTES / 1024} KiB raw. First call with name and size to get an upload_id; then call with upload_id, " +
             "offset and data until next_offset equals size; then pass the upload_id in mika_run_task attachments " +
             "(at most ${PendingUploads.MAX_FILES} files, ${PendingUploads.MAX_BYTES shr 20} MiB in all). discard=true drops an unused upload; " +
@@ -99,7 +98,7 @@ class McpTaskTools(
                 putJsonObject("data") { put("type", "string"); put("description", "This chunk, base64.") }
                 putJsonObject("discard") { put("type", "boolean"); put("description", "true to drop this upload.") }
             }, readOnly = false),
-        Tool(DOWNLOAD, "Read one file a task exported (listed in files of mika_task_status), one chunk at a time from offset. " +
+        RemoteTool(DOWNLOAD, "Read one file a task exported (listed in files of mika_task_status), one chunk at a time from offset. " +
             "Returns base64 data, the file's size, and next_offset (null when this chunk reaches the end). Check the file's sha256 after the last chunk.",
             schema(required = listOf("task_id", "file_id")) {
                 taskIdProp()
@@ -108,8 +107,8 @@ class McpTaskTools(
             }, readOnly = true),
     )
 
-    private fun exportTools(): List<Tool> = if (!service.exportEnabled) emptyList() else listOf(
-        Tool(EXPORT, "Export the redacted run record of a remote task (by task_id or run_id) for troubleshooting: a header " +
+    private fun exportTools(): List<RemoteTool> = if (!service.exportEnabled) emptyList() else listOf(
+        RemoteTool(EXPORT, "Export the redacted run record of a remote task (by task_id or run_id) for troubleshooting: a header " +
             "(exportFormat, partial, task_id, conversation_id, run_id, run) and the run's events, without screenshots. " +
             "events=jsonl gives the header line followed by one event per line as text. Large records: pass offset (start at 0) " +
             "to read the UTF-8 text in base64 chunks of at most ${RemoteTaskService.EXPORT_CHUNK_BYTES / 1024} KiB; follow next_offset until null " +
@@ -150,7 +149,7 @@ class McpTaskTools(
             DOWNLOAD -> com.wangzan101.mika.core.remote.RemoteTaskApi.fileChunk(
                 service.readFile(taskId(args), string(args, "file_id").orEmpty(), (optInt(args, "offset") ?: 0).toLong()))
             EXPORT -> {
-                val jsonl = when (optString(args, "events")) { null -> false; "jsonl" -> true; else -> throw ToolError("events must be jsonl") }
+                val jsonl = when (optString(args, "events")) { null -> false; "jsonl" -> true; else -> throw RemoteToolError("events must be jsonl") }
                 val offset = optInt(args, "offset")
                 if (offset != null) com.wangzan101.mika.core.remote.RemoteTaskApi.exportChunk(service.exportChunk(taskId(args), jsonl, offset.toLong()))
                 else service.export(taskId(args)).let { if (jsonl) buildJsonObject { put("text", it.jsonl) } else it.json }
@@ -178,11 +177,11 @@ class McpTaskTools(
                 putJsonArray("tasks") { page.tasks.forEach { add(describe(it)) } }
                 page.nextBefore?.let { put("next_before", it) }
             } }
-            else -> if (phone.has(name)) phone.call(name, args) else throw ToolError("Unknown tool: $name")
+            else -> if (phone.has(name)) phone.call(name, args) else throw RemoteToolError("Unknown tool: $name")
         }
     } catch (e: RemoteTaskError) {
         // 按错误类型换回原 MCP 客户端看到的说法(带 MCP 工具名);共用服务不包含 MCP 命令名。
-        throw ToolError(when (e) {
+        throw RemoteToolError(when (e) {
             is RemoteTaskError.NoSuchTask -> "No MCP task with id ${e.id}"
             is RemoteTaskError.NoSuchRecord -> e.message.orEmpty()
             is RemoteTaskError.BadConversation -> "conversation must be one returned by an earlier MCP task (looks like mcp-<uuid>)"
@@ -196,25 +195,25 @@ class McpTaskTools(
 
     private fun attachments(args: JsonObject): List<String> = when (val v = args["attachments"]) {
         null, JsonNull -> emptyList()
-        is JsonArray -> v.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: throw ToolError("attachments must be upload_ids") }
-        else -> throw ToolError("attachments must be an array of upload_ids")
+        is JsonArray -> v.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: throw RemoteToolError("attachments must be upload_ids") }
+        else -> throw RemoteToolError("attachments must be an array of upload_ids")
     }
 
     /** 三步同 HTTP:POST /uploads、POST /uploads/ID、POST /uploads/ID/discard,都调同一个服务方法。 */
     private fun upload(args: JsonObject): JsonObject {
         val id = optString(args, "upload_id")
         if (id == null) {
-            val name = string(args, "name") ?: throw ToolError("Give name and size to start an upload, or upload_id to continue one")
-            val size = optInt(args, "size") ?: throw ToolError("size is required")
+            val name = string(args, "name") ?: throw RemoteToolError("Give name and size to start an upload, or upload_id to continue one")
+            val size = optInt(args, "size") ?: throw RemoteToolError("size is required")
             return buildJsonObject { put("upload_id", service.createUpload(name, size.toLong())) }
         }
         if ((args["discard"] as? JsonPrimitive)?.contentOrNull == "true") {
             service.discardUpload(id)
             return buildJsonObject { put("discarded", true) }
         }
-        val offset = optInt(args, "offset") ?: throw ToolError("offset is required")
-        val data = string(args, "data") ?: throw ToolError("data is required")
-        val bytes = try { java.util.Base64.getDecoder().decode(data) } catch (_: IllegalArgumentException) { throw ToolError("data must be base64") }
+        val offset = optInt(args, "offset") ?: throw RemoteToolError("offset is required")
+        val data = string(args, "data") ?: throw RemoteToolError("data is required")
+        val bytes = try { java.util.Base64.getDecoder().decode(data) } catch (_: IllegalArgumentException) { throw RemoteToolError("data must be base64") }
         return buildJsonObject { put("next_offset", service.appendUpload(id, offset.toLong(), bytes)) }
     }
 
@@ -228,18 +227,18 @@ class McpTaskTools(
 
     private fun string(args: JsonObject, key: String): String? = when (val v = args[key]) {
         null, JsonNull -> null
-        is JsonPrimitive -> if (v.isString) v.content else throw ToolError("$key must be a string")
-        else -> throw ToolError("$key must be a string")
+        is JsonPrimitive -> if (v.isString) v.content else throw RemoteToolError("$key must be a string")
+        else -> throw RemoteToolError("$key must be a string")
     }
 
     private fun optString(args: JsonObject, key: String) = string(args, key)
 
     private fun optInt(args: JsonObject, key: String): Int? = when (val v = args[key]) {
         null, JsonNull -> null
-        is JsonPrimitive -> if (v.isString) throw ToolError("$key must be an integer")
+        is JsonPrimitive -> if (v.isString) throw RemoteToolError("$key must be an integer")
             else v.intOrNull ?: v.contentOrNull?.toDoubleOrNull()?.takeIf { it % 1.0 == 0.0 && it in -1e9..1e9 }?.toInt()
-                ?: throw ToolError("$key must be an integer")
-        else -> throw ToolError("$key must be an integer")
+                ?: throw RemoteToolError("$key must be an integer")
+        else -> throw RemoteToolError("$key must be an integer")
     }
 
     companion object {
