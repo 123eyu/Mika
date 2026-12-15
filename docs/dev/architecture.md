@@ -108,7 +108,7 @@
 | `media/`、`export/`、`files/`、`backup/` | 图片、音频、视频端口与朗读;对话导出(HTML 后端在 `export/html/`,PDF 经系统打印另存);文件页;备份 |
 | `plugin/` | 插件的安装、登记与页面 |
 | `terminal/` | 用户终端的会话管理(`TerminalHub`,按工作区开 shell,不经模型);页面在 `ui/terminal/` |
-| `takeover/`、`device/` | 接管;锁屏识别与解锁 |
+| `takeover/`、`device/` | 接管;锁屏识别与解锁,设备档案(`DeviceProfiles`),系统组件包名常量(`SystemPackages`) |
 | `self/`、`selfcheck/` | 自身工具的安卓实现;兼容性自检 |
 | `record/` | 运行记录存储与追踪导出 |
 | `about/`、`download/` | 关于与 App 更新;通用的带校验下载器(`VerifiedDownload`)和下载地址白名单(`DownloadUrls`),App 更新和离线语音包共用 |

@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.device.SystemPackages
 import com.wangzan101.mika.diag.MikaLog
 import android.accounts.AccountManager
 import android.content.ComponentName
@@ -76,7 +77,7 @@ internal class ScreenSpill(private val screen: AndroidScreen) {
     internal val notSpills: Set<String> by lazy { homeApps + screen.a11y.packageName }
 
     /** 用户自己打开 App 的系统入口:桌面、系统界面(通知栏、最近任务)。 */
-    internal val launchSurfaces: Set<String> by lazy { homeApps + "com.android.systemui" }
+    internal val launchSurfaces: Set<String> by lazy { homeApps + SystemPackages.SYSTEM_UI }
 
     /** 系统记的最后一次启动是不是用户从系统入口打开 [pkg]([MainScreenSpill.userLaunched]);读不到算不是。 */
     internal fun userLaunched(pkg: String): Boolean {

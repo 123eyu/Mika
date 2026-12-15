@@ -1,5 +1,6 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.device.SystemPackages
 import com.wangzan101.mika.diag.MikaLog
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
@@ -84,7 +85,7 @@ open class ScreenAccessibility : AccessibilityService() {
             packageManager.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME), 0)
                 .mapNotNull { it.activityInfo?.packageName }
         }.getOrDefault(emptyList())
-        (home + SYSTEM_UI).filter { it != packageName }.toSet()
+        (home + SystemPackages.SYSTEM_UI).filter { it != packageName }.toSet()
     }
 
     /** 在用户屏幕上画浮层用的宿主(只在主线程用);服务断开时它加的窗口一起拆掉。 */
@@ -298,7 +299,6 @@ open class ScreenAccessibility : AccessibilityService() {
             AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED, AccessibilityEvent.TYPE_TOUCH_INTERACTION_START,
         )
 
-        private const val SYSTEM_UI = "com.android.systemui"
 
         /** 用户最近一次在主屏上点通知栏、桌面或最近任务的时刻(uptime 毫秒);没点过为 0。 */
         @Volatile var lastMainTapAt = 0L
