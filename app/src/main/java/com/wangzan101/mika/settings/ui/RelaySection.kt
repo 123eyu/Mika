@@ -54,17 +54,16 @@ internal fun GatewayPage(runtime: McpRuntime, onCopy: (String) -> Unit) {
         onUseTailscale = runtime.tailscale?.let { { runtime.setRemoteMode(TailscaleSettings.TAILSCALE) } })
 }
 
-/** 现在远程用的是 Tailscale:说明网关是什么,一个「改用自建网关」;Tailscale 开着时按钮不可点,说先退出。 */
+/** 现在远程用的是 Tailscale:一行「改用自建网关」;Tailscale 开着时胶囊变淡,卡片底下说先退出。 */
 @Composable
 internal fun UseGateway(tailscaleOn: Boolean, onUseGateway: () -> Unit) {
     GroupCard {
-        ListRow(MikaIcons.Cloud, stringResource(R.string.connect_gateway), note = stringResource(R.string.relay_intro), first = true)
-        RowActions {
-            MikaButton(stringResource(R.string.relay_use_gateway), onUseGateway, kind = ButtonKind.Tonal, size = ButtonSize.Small,
+        ListRow(MikaIcons.Cloud, stringResource(R.string.relay_use_gateway), stringResource(R.string.connect_gateway_use_sub), first = true) {
+            MikaButton(stringResource(R.string.connect_use), onUseGateway, kind = ButtonKind.Tonal, size = ButtonSize.Small,
                 enabled = !tailscaleOn, modifier = Modifier.testTag("remote-use-gateway"))
         }
     }
-    if (tailscaleOn) FooterNote(stringResource(R.string.connect_gateway_logout_first))
+    FooterNote(stringResource(if (tailscaleOn) R.string.connect_gateway_logout_first else R.string.relay_intro))
 }
 
 @Composable

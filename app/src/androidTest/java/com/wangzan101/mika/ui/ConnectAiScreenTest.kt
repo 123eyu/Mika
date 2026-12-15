@@ -132,16 +132,21 @@ class ConnectAiScreenTest {
 
     @Test fun addShowsAllThreeWaysOnOnePage() {
         show(ready, ConnectPage.Add)
-        compose.onNodeWithText("填网址").assertIsDisplayed()
+        compose.onNodeWithText("在它的「添加连接器」里填网址").assertIsDisplayed()
         tag("connect-way-text"); tag("connect-way-config")
-        compose.onNodeWithText("Claude Code", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Manus", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("豆包工作", substring = true).assertIsDisplayed()
         tag("connect-web-address-action").performClick()
         compose.onNodeWithText("482 913").assertIsDisplayed()
         tag("relay-web-code-action").performClick()
         tag("computer-copy-ai-action").performClick()
         tag("connect-text-token-action").performClick()
+        tag("connect-server-url-action").performClick()
+        tag("connect-header-name-action").performClick()
+        tag("connect-header-value-action").performClick()
         tag("connect-copy-config-action").performClick()
-        assertEquals(listOf("https://m.ts.net/mcp", "PROMPT", "example-ui-test-value"), copied)
+        assertEquals(listOf("https://m.ts.net/mcp", "PROMPT", "example-ui-test-value", "https://m.ts.net/mcp", "Authorization",
+            "Bearer example-ui-test-value"), copied)
         assertEquals(1, newCode); assertEquals(1, config)
         // 远程没开:网址和配置两块只让人先去打开远程
         compose.runOnIdle { ui.value = off.copy(token = "t") }
@@ -172,7 +177,8 @@ class ConnectAiScreenTest {
         show(off.copy(wifi = true, server = McpServerState.Listening(8765), addresses = listOf("192.168.1.23")), ConnectPage.Other)
         tag("mcp-usb").performClick(); tag("mcp-enabled").performClick()
         assertEquals(listOf(true), usb); assertEquals(listOf(false), wifi)
-        compose.onNodeWithText("http://192.168.1.23:8765").performScrollTo().performClick()
+        compose.onNodeWithText("http://192.168.1.23:8765").performScrollTo().assertIsDisplayed()
+        tag("computer-address-action").performClick()
         assertEquals(listOf("http://192.168.1.23:8765"), copied)
         tag("connect-gateway").performClick(); tag("connect-cli").performClick()
         assertEquals(listOf(ConnectPage.Gateway, ConnectPage.Cli), went)

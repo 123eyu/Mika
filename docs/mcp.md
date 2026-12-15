@@ -87,7 +87,7 @@ adb shell am start-foreground-service -n com.wangzan101.mika/.mcp.McpService -a 
    ```
 4. 在客户端里连接或刷新工具，能列出 Mika 的工具就是连上了。
 
-连别的 AI 都在 连接 AI 页的「接一个新的 AI」里，按那个 AI 要你做什么来选：「填网址」给 claude.ai、ChatGPT 这类，见下面「网页版 AI」；「发一段话」给 Claude Code、Codex 这类，复制「给 AI 的连接说明」发给它，它自己选 Skill、CLI 还是 MCP 并连上，要令牌时再复制下面的「访问令牌」；「填配置」给 Claude Desktop、Cursor 这类，复制「MCP 配置（JSON）」贴进它的 MCP 设置。「填网址」要先打开远程连接；「填配置」开了远程连接或「经 Wi-Fi 连接」就能用。访问令牌的「复制」「换一个」在「已接入的 AI」里。「其他连接方式」里是经 USB、经 Wi-Fi 的开关，还有「自建网关」和「命令行和 Skill」；「命令行和 Skill」页有访问令牌和「安装和命令文档」（打开[命令行说明](cli.md)）。使用 CLI 时网络方式用 HTTP 根地址和令牌文件（`mika connect --url http://地址:8765 --token-file …`），不需要 MCP 配置。常驻通知不想看到时，长按它在系统里关掉这一类通知，电脑连接照常可用。
+连别的 AI 都在 连接 AI 页的「接一个新的 AI」里，按那个 AI 要你做什么来选：每块标题是产品名，下面一步一行，每步右边一个「复制」：只填网址的（claude.ai、Claude Desktop、Today）用第一块，复制网址，在授权页里输入授权码，见下面「网页版 AI」；在对话里发一段话的（Manus、Claude Code、Codex）用第二块，复制连接说明发给它，它自己选 Skill、CLI 还是 MCP 并连上，要令牌时再复制下一步的令牌；要填请求头或配置的（WorkBuddy、豆包工作）用第三块，分别复制服务器网址、请求头名称 `Authorization` 和请求头的值 `Bearer <令牌>`，传输类型选 HTTP，要粘整段的就复制分隔线下面的「MCP 配置（JSON）」。第一块要先打开远程连接；第三块开了远程连接或「经 Wi-Fi 连接」就能用。访问令牌的「复制」「换一个」在「已接入的 AI」里。「其他连接方式」里是经 USB、经 Wi-Fi 的开关，还有「自建网关」和「命令行和 Skill」；「命令行和 Skill」页有访问令牌和「安装和命令文档」（打开[命令行说明](cli.md)）。使用 CLI 时网络方式用 HTTP 根地址和令牌文件（`mika connect --url http://地址:8765 --token-file …`），不需要 MCP 配置。常驻通知不想看到时，长按它在系统里关掉这一类通知，电脑连接照常可用。
 
 令牌和服务商的 API Key 一样加密存在手机上。关掉开关，端口就关了（USB 那种还开着的话，只留本机上的监听）。默认端口 8765 被手机上其他服务占用时，页面上会写「没能开启：…」，点「换个端口」换一个（1024–65535），改完立即生效；电脑上的 `connect` 和 `adb forward` 都以手机上显示的端口为准。
 
@@ -131,7 +131,7 @@ Mika 在手机里跑一个 Tailscale 节点，用你自己的免费 Tailscale �
 
 1. 在顶部卡片点「登录 Tailscale」，再点「去登录」，在浏览器里登录或注册 Tailscale（可用 GitHub、Google、Microsoft 账号）。
 2. 卡片写着「还差一步」时点「去开启」，在打开的网页上点「Enable Funnel」（同时打开 HTTPS 证书和公网权限，只做一次）。
-3. 卡片变成「已就绪 · 在哪都能连」，下面是 MCP 地址（`https://….ts.net/mcp`），点「复制」。接 AI 都在「接一个新的 AI」里：claude.ai 等用「填网址」，见下面「网页版 AI」；Claude Code、Codex 用「发一段话」，远程就绪时说明里已带上手机的公网地址；Claude Desktop、Cursor 用「填配置」。
+3. 卡片变成「已就绪 · 在哪都能连」，下面是 MCP 地址（`https://….ts.net/mcp`），点「复制」。接 AI 都在「接一个新的 AI」里：claude.ai、Claude Desktop、Today 用第一块（填网址），见下面「网页版 AI」；Manus、Claude Code、Codex 用第二块（在对话里发给它），远程就绪时说明里已带上手机的公网地址；WorkBuddy、豆包工作用第三块（填请求头或配置）。
 
 加密在手机上才解开，Tailscale 的中转服务器看不到内容；第一次就绪前手机要申请证书，大约半分钟。这个地址是公开的（证书记录可查），会有扫描请求，没有令牌或授权一律拒绝。点就绪的卡片进「远程连接」页，那里的「退出 Tailscale」让这台手机离开你的 Tailscale 网络、关掉远程连接，并撤销网页版 AI 的授权。只有 arm64 手机带这个功能，别的手机只有自建网关。
 
@@ -139,11 +139,11 @@ Mika 在手机里跑一个 Tailscale 节点，用你自己的免费 Tailscale �
 
 公网远程连接也可使用自托管网关：在「其他连接方式 › 自建网关」换成自建网关、配对后打开「允许远程访问」，用「复制 MCP 地址」「复制 MCP 配置」把 HTTPS 配置给支持 Authorization 请求头的客户端。手机主动连接，不需要同一 Wi-Fi 或 VPN。CLI / Skill 用 `mika connect --url <网关地址> --token-file <令牌文件>` 连，共用手机的局域网访问令牌，由手机鉴权；网关不管理访问令牌。首版为单用户、单设备，部署见[自托管远程 CLI / MCP](dev/remote-mcp.md)。网关终止 HTTPS，可读取转发内容，请使用可信网关。
 
-### 网页版 AI（claude.ai、ChatGPT 等）
+### 网页版 AI（claude.ai、Claude Desktop、Today 等）
 
 这类 AI 跑在别人的服务器上，配置里填不了请求头，只认授权登录（OAuth）。远程访问就绪后（Tailscale 出现了地址，或网关配好、打开了「允许远程访问」）：
 
-1. 在手机 设置 › 连接 AI › 接一个新的 AI 的「填网址」里复制 MCP 地址（`https://….ts.net/mcp` 或 `https://你的域名/mcp`），下面是授权码。
+1. 在手机 设置 › 连接 AI › 接一个新的 AI 的第一块里复制网址（`https://….ts.net/mcp` 或 `https://你的域名/mcp`），下面是授权码。
 2. 在 AI 的「添加连接器」（名字因产品而异）里粘贴这个地址，点连接。
 3. 弹出的授权页由手机上的 Mika 提供（经 Tailscale 或网关转发）。核对授权完要跳回的网站，输入手机上显示的 6 位授权码，点「允许」。
 
