@@ -40,18 +40,31 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * 「远程连接」页:平常是 Tailscale(这台手机带了那个程序才有);还没开时底下一行可以改用自建网关,网关那边一行改回来。
- * 只给 MCP 地址:Claude Code、Codex 用「连接电脑」顶上的「复制给电脑上的 AI」,远程开着时那段指引里就是这个地址。
+ * 「其他连接方式 › 自建网关」。远程平常用 Tailscale;自己有服务器时在这里改用网关,网关这边没配对时一行改回 Tailscale。
+ * 正用着 Tailscale 时不能直接改:先退出 Tailscale,免得两条远程路同时开着。
  */
 @Composable
-internal fun RelaySection(runtime: McpRuntime, onCopy: (String) -> Unit) {
+internal fun GatewayPage(runtime: McpRuntime, onCopy: (String) -> Unit) {
     val tailscaleConfig by runtime.tailscaleSettings.config.collectAsState()
     val relayConfig by runtime.relaySettings.config.collectAsState()
     val mode = remember(tailscaleConfig, relayConfig) { runtime.remoteMode }
     if (mode == TailscaleSettings.TAILSCALE && runtime.tailscale != null)
-        TailscaleSection(runtime, runtime.tailscale, onCopy, onUseGateway = { runtime.setRemoteMode(TailscaleSettings.GATEWAY) })
+        UseGateway(tailscaleOn = tailscaleConfig.on, onUseGateway = { runtime.setRemoteMode(TailscaleSettings.GATEWAY) })
     else GatewaySection(runtime, onCopy,
         onUseTailscale = runtime.tailscale?.let { { runtime.setRemoteMode(TailscaleSettings.TAILSCALE) } })
+}
+
+/** 现在远程用的是 Tailscale:说明网关是什么,一个「改用自建网关」;Tailscale 开着时按钮不可点,说先退出。 */
+@Composable
+internal fun UseGateway(tailscaleOn: Boolean, onUseGateway: () -> Unit) {
+    GroupCard {
+        ListRow(MikaIcons.Cloud, stringResource(R.string.connect_gateway), note = stringResource(R.string.relay_intro), first = true)
+        RowActions {
+            MikaButton(stringResource(R.string.relay_use_gateway), onUseGateway, kind = ButtonKind.Tonal, size = ButtonSize.Small,
+                enabled = !tailscaleOn, modifier = Modifier.testTag("remote-use-gateway"))
+        }
+    }
+    if (tailscaleOn) FooterNote(stringResource(R.string.connect_gateway_logout_first))
 }
 
 @Composable
@@ -82,13 +95,7 @@ private fun GatewaySection(runtime: McpRuntime, onCopy: (String) -> Unit, onUseT
                 withContext(Dispatchers.Main) { onCopy(text) }
             }
         } },
-        onUseTailscale = onUseTailscale,
-        webAi = {
-            val code by runtime.oauth.code.collectAsState()
-            val clients by runtime.oauth.clients.collectAsState()
-            RelayWebAi(config.enabled, code, clients, System.currentTimeMillis(), onNewCode = runtime.oauth::newCode,
-                onRemove = { id -> change { runtime.oauth.remove(id) } }, onRevokeAll = { change { runtime.oauth.revokeAll() } })
-        })
+        onUseTailscale = onUseTailscale)
 }
 
 /** 纯展示与用户动作回调,测试不依赖真实网关。配对码不进可恢复状态;旧令牌不显示。 */
@@ -97,9 +104,7 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
     onPair: (String, String) -> Unit, onEnabled: (Boolean) -> Unit, onUnpair: () -> Unit,
     onCopyAddress: () -> Unit, onCopyConfig: () -> Unit,
     /** 这台手机带了 Tailscale 时,底下一行「改用 Tailscale」。 */
-    onUseTailscale: (() -> Unit)? = null,
-    /** 已配对时下面加的「网页版 AI」一组。 */
-    webAi: @Composable () -> Unit = {}) {
+    onUseTailscale: (() -> Unit)? = null) {
     var gateway by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf(false) }
@@ -140,7 +145,6 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
             }
         }
         FooterNote(stringResource(R.string.relay_client_help))
-        webAi()
     }
     FooterNote(stringResource(R.string.relay_intro))
     if (onUseTailscale != null && !config.paired) Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {

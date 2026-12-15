@@ -430,7 +430,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 - HTTP 接口(CLI、电脑端)这次冻结,照旧经 `RemoteTaskService` 直开任务;MCP 不再走这条路。手机工具由 `PhoneTools`(`core/remote/PhoneTools.kt`,和工具描述 `RemoteTool`、参数错误 `RemoteToolError` 一起)汇总,只给 HTTP 接口用(MCP 上亮屏解锁、打电话、小应用都是跟 Mika 说一句),按构造时是否传入对应能力才注册(HTTP 发现响应对应 `device_control`、`calls`、`miniapps`、`miniapp_import`):`DeviceTools`(`mika_device_state`、`mika_wake_device`、`mika_unlock_device`)、`CallTools`(`mika_call_state`、`mika_call_dial`、`mika_call_answer`、`mika_call_hangup`、`mika_call_takeover`)、`MiniAppTools`(`mika_miniapp_list`、`mika_miniapp_query`、`mika_miniapp_run`、`mika_miniapp_authoring`、`mika_miniapp_open`、`mika_miniapp_save`、`mika_miniapp_import`)。
 - `RemoteEndpoints`(`core/remote/RemoteEndpoints.kt`):完成传输认证后的共用协议路由,持有 `RemoteTaskService`,把 `/api/v1` 交给普通 API、`/mcp` 交给 MCP,并记录近期活动。它不认证连接,由调用者先完成对应入口的认证。
   MCP 经 `ProtocolEndpoint` 挂进来(实现是 core/mcp 的 `McpEndpoint`,装配时传给 `RemoteHost` / `RemoteEndpoints` / `RemoteAccess`),门口拒绝 `/mcp` 上的请求时也由它按 JSON-RPC 格式回错误。依赖只有一个方向:core/mcp 依赖 core/remote,core/remote 不引用 core/mcp(`PackageDependencyTest` 守着)。
-- `RemoteTaskLog`(`core/remote/RemoteTaskLog.kt`):经 HTTP 接口开的任务的记录(只在本机文件里,手机上不再单独列;别的 AI 来过的对话列在连接电脑页「别的 AI 的对话」)。
+- `RemoteTaskLog`(`core/remote/RemoteTaskLog.kt`):经 HTTP 接口开的任务的记录(只在本机文件里,手机上不再单独列;别的 AI 来过的对话列在 连接 AI › 已接入的 AI 的「别的 AI 的对话」)。
   `RemoteEndpoints` 把每次请求的任务入口包一层 `LoggedRemoteTasks`,开任务成功时记一条:时间、经哪条路(USB / 局域网与私有组网 / 远程网关)、来源地址、过 `Redactor` 后截短的目标和任务编号(同一任务重发只记一次),存在 `files/remote_task_log.json`,只留最近 100 条。
   只是记录,不拦请求。
 - `CompanionApi`(`core/remote/CompanionApi.kt`):只读 Web 控制台的三个端点——对话列表、对话轮次(分页、截断)、正在运行的任务;数据由 `RemoteCompanion` 从 App 的对话存储与任务中心现读,不另存状态,也不进入执行路径。网关侧的 `/app` 页面和登录会话在 `companions/relay/console.go`(说明见 `companions/relay/CONSOLE.md`),另见 [anywhere.md](anywhere.md)。
@@ -442,7 +442,7 @@ The MCP client passes each connected server's `instructions` to the model as bou
 
 **App 一侧**:
 
-- 自托管远程方式:`RelaySettings`(`settings/RelaySettings.kt`)整份加密原子保存配对及开关,独立 Keystore 密钥;状态流只含非秘密字段。`McpRuntime` 将这一路与原有监听独立管理,远程开着时沿用 `McpService` 前台服务。通知的关闭动作同时关闭远程访问。配对本身不启用访问,关闭后保留配对,解除配对先关闭再到网关撤销。`RelaySection` 是「远程连接」页里的自建网关部分(Tailscale 部分是 `RelayTailscaleSection.kt`),使用现有组件和中英繁体资源,不显示保存的令牌。
+- 自托管远程方式:`RelaySettings`(`settings/RelaySettings.kt`)整份加密原子保存配对及开关,独立 Keystore 密钥;状态流只含非秘密字段。`McpRuntime` 将这一路与原有监听独立管理,远程开着时沿用 `McpService` 前台服务。通知的关闭动作同时关闭远程访问。配对本身不启用访问,关闭后保留配对,解除配对先关闭再到网关撤销。`RelaySection.kt` 是「其他连接方式 › 自建网关」页(Tailscale 的步骤和「远程连接」页在 `mcp/ui/ConnectAiPages.kt`),使用现有组件和各语言资源,不显示保存的令牌。
 
 - 局域网那种:开关、端口存在 `files/settings/mcp.json`,访问令牌(32 字节随机数)和服务商的 Key 一样经 `KeyCipher` 加密存在 `mcp-token.bin`(`settings/McpSettings.kt`),默认关。
 - USB 那种(`settings/McpUsbSettings.kt`):另一个开关、另一个令牌,存在 `files/settings/mcp-usb.json`(连同打开时的开机编号 `Settings.Global.BOOT_COUNT`)。打开时生成令牌,已开着再打开沿用;监听起来后把连接信息写到外部文件目录的 `mcp-usb.json`(安卓 11 起别的 App 读不到,shell 读得到;令牌本来就要明文交给电脑,所以私有目录里也存明文);没开起来就删掉。关掉时忘掉令牌(下次换新的)、删掉两个文件。不跨重启:开机编号变了就按关着算,顺手清掉上次的文件。
@@ -466,12 +466,11 @@ The MCP client passes each connected server's `instructions` to the model as bou
 - 安全上的几道保证:付款和确认永远不能从电脑放行——HTTP 的回答接口只把回答交给等着追问的任务,经 MCP 来的话由前台按 `answer_task` 交过去,同样放行不了确认;`request_confirmation` 在非手机发起的运行里直接拒绝(`declined_remote`),`ApprovalPolicy` 对非手机发起的付款一律 Deny。
   手机上照常弹出提问、接管的通知。
   运行记录的开始事件写明来源(`RunEvent.TaskStarted.origin` = `mcp`,手机上发起的不写),概要里也有。
-- 设置页(`mcp/ui/McpScreen.kt`):顶部区分访问未开启、等待电脑请求、最近收到请求和启动失败;监听或开关打开不表示电脑已经连接。
-  不让用户先选 CLI / Skill 还是 MCP:顶部状态卡带「复制给电脑上的 AI」(复制给电脑上 AI 的安装连接指引,它自己选 Skill、CLI 或 MCP;远程连接就绪时指引里带上手机的公网地址),下面是「别的 AI 的对话」(`ExternalConversationsScreen`:第一句经别的 AI 说的对话和 CLI 开的 `mcp-` 对话,新的在前,点一下回到聊天页打开它;没有时也列着)。
-  再按远近分组:「在手边」是「经 USB 连接」「经 Wi-Fi 连接」两个开关,开了 Wi-Fi 时开关下面列本机地址(点一下复制);「在远处」只有「远程连接」一行,值写未开启 / 还差一步 / 正在连接 / 已就绪 / 要处理,点进自己一页(默认 Tailscale,小字链接换自建网关;就绪后给 `/mcp` 地址、「复制 MCP 配置」和网页版 AI 授权);「更多」里是访问令牌(复制、换一个)和「自己动手连」(打开「从电脑使用 Mika」文档 `docs/computer.md`,非中文打开英文版)。
-  没有查看历史和唤醒解锁的开关:历史一直可读,亮屏和解锁只看 设置 › 手机操作 的「亮屏和解锁」。端口被占时状态卡上「换个端口」;常驻通知由系统通知设置管。
-  地址和请求时间沿用页面内两秒刷新。
-  `ComputerAccessScreenTest` 验证引导切换、显式权限操作、状态和配置复制。
+- 设置页「连接 AI」(`mcp/ui/McpScreen.kt` 读状态、接动作,各页在 `mcp/ui/ConnectAiPages.kt`):别的 AI 都经 MCP 连,路默认是远程连接(Tailscale),一层一页。
+  主页顶上一张卡(`ConnectAiUi.hero`):远程就绪给 `/mcp` 地址(点卡进「远程连接」页:账号、地址、退出 Tailscale);Tailscale 登录和开公网的步骤就在卡里;远程没开、只开了 USB / Wi-Fi 时写「只在身边能连」和本机地址;本机监听起不来时「换个端口」;都没开时一个「登录 Tailscale」(远程用自建网关时去网关页)。页面不显示「电脑是否连上」,监听或开关打开不表示有人连着。
+  下面三行:「已接入的 AI」(经授权接入的网页版 AI,可移除 / 全部撤销;凭访问令牌接入的列不出是谁,只有令牌的复制和换一个;「别的 AI 的对话」进 `ExternalConversationsScreen`)、「接一个新的 AI」(一页三种接法,按对方要你做什么分:填网址给地址和授权码,发一段话给安装连接指引和令牌,填配置给 MCP 配置;网址和配置要远程就绪,配置开了 Wi-Fi 时也可用本机地址)、「其他连接方式」(经 USB、经 Wi-Fi 两个开关和本机地址;「自建网关」一页,远程正用 Tailscale 时要先退出才能改用;「命令行和 Skill」一页给令牌和 `docs/cli.md`)。
+  没有查看历史和唤醒解锁的开关:历史一直可读,亮屏和解锁只看 设置 › 手机操作 的「亮屏和解锁」。常驻通知由系统通知设置管。地址沿用页面内两秒刷新。
+  `ConnectAiUiTest` 验证顶上那张卡和配置地址怎么选,`ConnectAiScreenTest` 验证各页内容和按钮回调。
 
 `POST /api/v1/tasks/ID/steer`(CLI `task steer`)经 `RemoteTaskService.steer` 追加要求。
 只收 `running` 远程任务;`TaskRun.steerRemote` 再核对运行、暂停/等待与取消状态,`RunInbox.steerCurrent` 和关闭/取消互斥。

@@ -20,7 +20,7 @@ chmod 600 owner-key
 
 在本机私下查看 owner-key 文件。它是管理密钥，不是 MCP 令牌，不填进客户端配置。初始化不会覆盖旧密钥。Caddy 自动申请证书并代理 WebSocket；仅 Caddy 发布主机端口。域名和端口必须可达，保留数据与证书卷。
 
-浏览器打开网关 HTTPS 地址，输入管理密钥，点 Create pairing code。配对码五分钟有效、仅用一次。手机「设置 → 连接电脑 → 远程连接」点小字「用自己的服务器（自建网关）」，填写地址和配对码；配对后仍需显式打开「允许远程访问」。换手机前须撤销旧配对。
+浏览器打开网关 HTTPS 地址，输入管理密钥，点 Create pairing code。配对码五分钟有效、仅用一次。手机「设置 → 连接 AI → 其他连接方式 → 自建网关」点「用自己的服务器（自建网关）」（远程正用 Tailscale 时先退出），填写地址和配对码；配对后仍需显式打开「允许远程访问」。换手机前须撤销旧配对。
 
 ### 服务器已有 Nginx
 
@@ -43,7 +43,7 @@ chmod 600 owner-key
 手机现有 `McpSettings` 访问令牌同时用于局域网、远程 CLI 和 MCP。网关不生成、校验、摘要保存或同步该令牌，只透明转发 `Authorization`，每个请求由手机 `RemoteAccess` 校验。局域网开关关闭时，已显式开启的远程连接仍可使用此令牌。USB 临时令牌继续仅用于回环入口，不能通过远程访问。
 
 - MCP：在手机「远程连接」页点「复制 MCP 地址」或「复制 MCP 配置」，交给支持自定义 Authorization 请求头的客户端，地址为 `https://你的域名/mcp`。
-- CLI：在「连接电脑 › 更多 › 访问令牌」复制访问令牌到电脑私密文件，运行下面的连接命令（远程连接就绪时，「复制给电脑上的 AI」的指引里也带着网关地址）。命令不携带令牌原文。
+- CLI：在「连接 AI › 已接入的 AI › 访问令牌」复制访问令牌到电脑私密文件，运行下面的连接命令（远程连接就绪时，「接一个新的 AI › 发一段话」的连接说明里也带着网关地址）。命令不携带令牌原文。
 
 ```sh
 chmod 600 /path/to/token
@@ -97,7 +97,7 @@ cd ../..
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -PdevInstall
 ```
 
-跨语言测试启动真实 Go 网关，经生产 Kotlin 隧道和手机鉴权调用真实 Python CLI 与 MCP，验证共享任务、统一令牌轮换、USB 令牌拒绝和解除配对。普通 JVM 测试不要求 Go。界面测试为 `RelaySectionTest` 和 `ComputerAccessScreenTest`；开发包通过 `devInstall` 与正式版隔离。
+跨语言测试启动真实 Go 网关，经生产 Kotlin 隧道和手机鉴权调用真实 Python CLI 与 MCP，验证共享任务、统一令牌轮换、USB 令牌拒绝和解除配对。普通 JVM 测试不要求 Go。界面测试为 `RelaySectionTest` 和 `ConnectAiScreenTest`；开发包通过 `devInstall` 与正式版隔离。
 
 `/healthz` 仅证明网关进程可用，不代表手机在线。代理须保留 Host、WebSocket 和协议头，用调用方地址覆盖 X-Forwarded-For，超时大于 65 秒，禁用请求自动重试。默认不记录正文或凭据，反向代理也须如此。备份包含设备身份，恢复旧备份可能恢复被撤销设备；管理密钥轮换需替换私密文件后重启，不改变手机令牌。
 
