@@ -32,7 +32,6 @@ import com.wangzan101.mika.core.device.shell.RecoveryCapability
 import com.wangzan101.mika.core.device.shell.RecoveryConsent
 import com.wangzan101.mika.core.device.shell.WirelessDebuggingAutoOn
 import com.wangzan101.mika.core.device.shell.ShellCommandRunner
-import com.wangzan101.mika.core.device.shell.ShellTransport
 import com.wangzan101.mika.core.device.shell.ShizukuPlatformState
 import com.wangzan101.mika.core.device.shell.SuAnswer
 import com.wangzan101.mika.core.device.shell.SuProbe
@@ -51,7 +50,6 @@ import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
-import java.io.IOException
 import java.net.Inet4Address
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -76,17 +74,11 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
     val root = RootControl(app, scope) { engine.rootChanged() }
 
     /** Shizuku 官方 API 通道:检查安装/运行/授权并绑定 UserService。 */
-    val shizuku = ShizukuController(app, hub, scope) { engine.shizukuChanged() }
-
-    private val _transport = MutableStateFlow(
-        ShellTransport.Auto,
-    )
-    val transport: StateFlow<ShellTransport> = _transport.asStateFlow()
+    val shizuku = ShizukuController(app, hub) { engine.shizukuChanged() }
 
     private val platform: AndroidPlatform by lazy {
         AndroidPlatform(
             app, hub, root, shizuku, scope,
-            { _transport.value = it },
             { lastConnectCandidates = it },
             { _scanningPorts.value = it },
             { lastHelperLaunchStage = it },
@@ -131,8 +123,6 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
             val running = hub.shell.value
             if (running != null) {
                 running.runCommand(command)?.getString("output").orEmpty()
-            } else if (engine.transport == ShellTransport.Shizuku) {
-                throw IOException("Shizuku helper is not running")
             } else {
                 platform.connect().use { it.exec(command).readText() }
             }
@@ -202,7 +192,6 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         private val root: RootControl,
         private val shizuku: ShizukuController,
         private val scope: CoroutineScope,
-        private val onTransportChanged: (ShellTransport) -> Unit,
         private val candidates: (ConnectCandidates) -> Unit,
         private val scanning: (Boolean) -> Unit,
         private val launchStage: (String) -> Unit,
@@ -230,15 +219,6 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         override fun requestRootStart(): Boolean {
             root.requestStart()
             return true
-        }
-
-        override fun transport(): ShellTransport =
-            // 设置里不再选:Shizuku 就绪就优先用,用不了退回无线调试
-            ShellTransport.Auto
-
-        override fun setTransport(transport: ShellTransport) {
-            prefs.edit().putString(KEY_TRANSPORT, transport.name).apply()
-            onTransportChanged(transport)
         }
 
         override fun shizukuState(): ShizukuPlatformState = shizuku.state.value
@@ -426,7 +406,6 @@ class BuiltinShellManager(context: Context, private val hub: HelperHub, private 
         /** 内置助手从安卓 12 起启用;旧系统使用不带较新屏幕标志的兼容路径。 */
         const val MIN_SDK = Build.VERSION_CODES.S
         private const val PREFS = "builtin_shell"
-        private const val KEY_TRANSPORT = "transport"
         private const val SHIZUKU_COMMAND_WAIT_MS = 5_000L
         /** 和配对其余几处(PairingCoordinator、PairingCodeReader)用同一个,按它一条命令就能看完配对经过。 */
         private const val PAIRING_TAG = "MikaPairing"

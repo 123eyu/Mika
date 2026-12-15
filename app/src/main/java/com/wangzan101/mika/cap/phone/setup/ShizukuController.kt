@@ -15,13 +15,9 @@ import com.wangzan101.mika.core.device.shell.BuiltinShellFailure
 import com.wangzan101.mika.core.device.shell.ShizukuPlatformState
 import com.wangzan101.mika.shell.IMikaShell
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
 
 /**
@@ -29,20 +25,16 @@ import rikka.shizuku.Shizuku
  * Never uses reflection into private Shizuku internals and never attempts to start Shizuku itself.
  */
 class ShizukuController internal constructor(
-    private val scope: CoroutineScope,
     private val bridge: Bridge,
     private val attach: (IBinder) -> IMikaShell?,
     private val detach: (IMikaShell?) -> Unit,
     private val onChanged: () -> Unit,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     constructor(
         context: Context,
         hub: HelperHub,
-        scope: CoroutineScope,
         onChanged: () -> Unit,
     ) : this(
-        scope = scope,
         bridge = AndroidBridge(context.applicationContext),
         attach = hub::attachShizuku,
         detach = hub::detachShizuku,
@@ -218,12 +210,6 @@ class ShizukuController internal constructor(
     fun stopHelper() {
         if (prepareStop()) {
             unbindService()
-        }
-    }
-
-    fun stopHelperAsync() {
-        if (prepareStop()) {
-            scope.launch(io) { unbindService() }
         }
     }
 
