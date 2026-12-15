@@ -134,14 +134,14 @@ class BackupEngine(
         /** Largest backup the import will read into memory. */
         const val MAX_BACKUP_BYTES: Long = 128L * 1024 * 1024
         private const val MANIFEST_PATH = "manifest.json"
-        private const val PROVIDER_KEYS_PATH = "settings/provider-keys.json"
+        internal const val PROVIDER_KEYS_PATH = "settings/provider-keys.json"
         internal const val PROVIDER_KEYS_ALIAS = "mika-provider-keys"
 
         /**
-         * Files under [filesDir] read through a per-alias [KeyCipher]: real secrets are one Keystore ciphertext (IV + data);
-         * the [PlainData] ones are plain now, their alias maps to [PlainData.codec] (reads a not-yet-migrated ciphertext too).
+         * 整份用密钥库密钥加密的秘密文件(相对 [filesDir]) -> 别名。这些不进安卓的系统备份,
+         * `res/xml/data_extraction_rules.xml`、`backup_rules.xml` 里都要排除(BackupAliasRegistryTest 核对)。
          */
-        internal val ENCRYPTED_FILES: Map<String, String> = mapOf(
+        internal val SECRET_FILES: Map<String, String> = mapOf(
             "settings/net-proxy.bin" to "mika-net-proxy",
             "settings/container-proxy.bin" to "mika-container-proxy",
             "settings/mcp-token.bin" to "mika-mcp-token",
@@ -149,19 +149,19 @@ class BackupEngine(
             "settings/device-access.bin" to "mika-device-access",
             "settings/mcp-server-secrets.bin" to "mika-mcp-servers",
             "settings/decision-model.bin" to "mika-decision-key",
-            "memory/memory.bin" to "mika-memory",
-            "memory/profile.bin" to "mika-memory",
-            "task_memory/task_memory.bin" to "mika-memory",
-            "proactive/topics.bin" to "mika-proactive-topics",
-            "proactive/contacts.bin" to "mika-proactive-contacts",
-            "proactive/digest.bin" to "mika-proactive-digest",
             "proactive/journal.bin" to "mika-proactive-journal",
-            "call-history-v2.enc" to "mika-call-history",
             "wechat/account.enc" to "mika-wechat-account",
             "telegram/account.enc" to "mika-telegram-account",
             "discord/account.enc" to "mika-discord-account",
             "slack/account.enc" to "mika-slack-account",
         )
+
+        /**
+         * Files under [filesDir] read through a per-alias [KeyCipher]: real secrets ([SECRET_FILES]) are one Keystore
+         * ciphertext (IV + data); the [PlainData.FILES] ones are plain now, their alias maps to [PlainData.codec]
+         * (reads a not-yet-migrated ciphertext too).
+         */
+        internal val ENCRYPTED_FILES: Map<String, String> = SECRET_FILES + PlainData.FILES
 
         /**
          * 每一个会进备份的 Keystore 别名：上面整份加密的文件、provider-keys.json、项目环境变量。

@@ -171,7 +171,8 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
 
     companion object {
         private const val KEY = "image_settings"
-        private const val KEYS_KEY = "image_service_keys"
+        /** 「服务 id → Key 密文」的 JSON，备份按 [com.wangzan101.mika.backup.BackupPrefs] 的登记逐项解密、重加密。 */
+        internal const val KEYS_KEY = "image_service_keys"
 
         fun get(context: Context) = ImageModelSettings(
             context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),

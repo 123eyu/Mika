@@ -825,8 +825,9 @@ REST 和长连接都经 `NetProxy`。
 设置 › 备份与数据里的备份(`app/backup/`,页面 `backup/ui/BackupScreen.kt`)把 App 数据导出成一个 zip、再从 zip 导入,用户说明见 [备份、导出与导入](../backup-export-import.md)。
 
 - **格式**(`BackupEngine`、`BackupManifest`):不加密的 zip,根目录 `manifest.json` 记格式版本,条目放在 `files/` 和 `shared_prefs/` 两个目录下;整个包不超过 128 MB。
-- **内容**:遍历整个 `filesDir` 和 `shared_prefs`;不带沙箱、文件库附件、语音包、通话录音、运行截图和个人助手的回放(太大或换机无用,语音包恢复后重新下载)。
-  用安卓密钥库加密的文件(各渠道的账号、MCP 访问令牌、远程网关配对、设备解锁凭据、外部 MCP 服务器密钥、代理设置、环境变量等)导出时解成明文,导入时先完整校验、再用新安装的密钥重新加密。
+- **内容**:遍历整个 `filesDir` 和 `shared_prefs`;不带沙箱、文件库附件、语音包、通话录音和运行截图(`BackupEngine.excludedDirs`,太大或换机无用,语音包恢复后重新下载)。
+  用安卓密钥库加密的文件(各渠道的账号、MCP 访问令牌、远程网关配对、设备解锁凭据、外部 MCP 服务器密钥、代理设置、环境变量等,登记在 `BackupEngine.SECRET_FILES`)导出时解成明文,导入时先完整校验、再用新安装的密钥重新加密。
+  偏好里的密文值只登记在 `BackupPrefs.encryptedKeys` 一张表:整个值是密文,或是 JSON 对象、每个值是密文(出图、视频服务的 Key);`PlainData` 那几份从它的清单派生。`BackupAliasRegistryTest` 核对每个用 cipher 写文件或偏好的存储都已登记、登记里没有过时的键,以及两份系统备份规则与秘密文件清单一致。
 - **安卓系统备份**:`allowBackup` 打开,规则在 `res/xml/data_extraction_rules.xml`(安卓 12 起)和 `res/xml/backup_rules.xml`(安卓 11 及以下),两份同一个清单。
   不是秘密的数据明文存、随云备份和换机迁移带走;以前也加密的那几份(记忆、画像、任务摘要、话题、联系人、归纳、通话记录、人设、模板、规则)登记在 `PlainData`,
   存储拿 `PlainData.codec(旧别名)` 当 `KeyCipher`:写明文,读时先按旧密钥解一次;启动时 `PlainData.migrate` 把旧密文改写成明文、删掉旧密钥。应用内备份按别名取 `PlainData.cipher`,这几份进出都是明文。
