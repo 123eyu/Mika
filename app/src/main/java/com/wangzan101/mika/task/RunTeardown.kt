@@ -35,7 +35,7 @@ import com.wangzan101.mika.settings.MemorySwitches
 import com.wangzan101.mika.ui.ToolLabels
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -147,7 +147,8 @@ internal class RunTeardown(
             screenMaps = memoryRuntime.screenMaps(),
             routes = routeStore,
             ids = { UUID.randomUUID().toString() },
-            yieldToForeground = { while (service.hasActiveRuns()) delay(500) },
+            // 等手上没有在跑的任务再学:任务名单一变就看一眼(排队的不算,和 hasActiveRuns 同一个口径)
+            yieldToForeground = { service.taskState.runs.first { !service.hasActiveRuns() } },
         )
         val notes = learning.learn(RunAftermath(
             conversationId, runId, k.agent.taskText ?: goal, end, k.utterances.takeIf { k.memory != null }?.all.orEmpty(), k.dispatcher.savedChanges, k.agent.usedMemoryIds,
