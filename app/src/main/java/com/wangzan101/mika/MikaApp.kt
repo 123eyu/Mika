@@ -781,6 +781,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
         // 内置浏览器:设了代理才给 WebView 设上(读设置要解密,放到后台;没设代理不为此加载 WebView)
         scope.launch(Dispatchers.IO) { runCatching { com.wangzan101.mika.cap.web.WebProxy.apply(this@MikaApp) } }
+        // 设备档案要起 getprop 读系统属性:在后台先读好,按话筒(识别兼容路径)等主线程用到时不用等
+        scope.launch(Dispatchers.IO) { com.wangzan101.mika.device.DeviceProfiles.current }
         t.step("capsule") { capsule.start() }
         // 内置助手的真实现,并开始看着助手(Mika 进程起来后,还活着的助手会自己交接 Binder)
         t.step("shell manager") { phone.shellManager.start() }

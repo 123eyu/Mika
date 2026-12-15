@@ -13,7 +13,6 @@ import com.wangzan101.mika.capsule.LaunchSlot
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.core.learn.knowledge.GuideCatalog
-import com.wangzan101.mika.cap.sandbox.Attachments
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -46,9 +45,6 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         SPEED_UPGRADES.forEach { (key, _) -> edit.putBoolean(key, true) }
         edit.commit()
     }
-
-    /** 单个上传文件的上限([Attachments.MAX_BYTES]);渠道收图时按它判断。 */
-    fun attachmentMaxBytes(): Long = Attachments.MAX_BYTES
 
     /** 在 App 里操作的节奏:快(默认)、标准、像人(见 [OperatingPace])。 */
     fun operatingPace(): OperatingPace = OperatingPace.parse(prefs.getString(OPERATING_PACE, null)) ?: OperatingPace.DEFAULT

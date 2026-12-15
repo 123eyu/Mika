@@ -15,7 +15,7 @@ import com.wangzan101.mika.core.run.ChannelPairing
 import com.wangzan101.mika.core.net.NetProxy
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.settings.FeatureFlags
+import com.wangzan101.mika.cap.sandbox.Attachments
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -58,8 +58,8 @@ class SlackRuntime(
     override val channel = SlackChannel(
         api = api,
         store = store,
-        images = androidSlackImages(context, api) { FeatureFlags.get(context).attachmentMaxBytes() },
-        imageDownloadLimit = { FeatureFlags.get(context).attachmentMaxBytes() },
+        images = androidSlackImages(context, api) { Attachments.MAX_BYTES },
+        imageDownloadLimit = { Attachments.MAX_BYTES },
         imageFailureText = { tr(R.string.slack_image_download_failed) },
         activeAsk = ::activeAsk,
         reportImageFailure = ::reportNotice,

@@ -11,7 +11,7 @@ import com.wangzan101.mika.core.cap.wechat.WechatAccount
 import com.wangzan101.mika.core.cap.wechat.WechatApi
 import com.wangzan101.mika.core.cap.wechat.WechatHttpException
 import com.wangzan101.mika.core.cap.wechat.WechatQrStart
-import com.wangzan101.mika.settings.FeatureFlags
+import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.task.TaskService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -35,7 +35,7 @@ class WechatRuntime(
 
     override val channel = WechatChannel(store, api,
         activeAsk = ::activeAsk,
-        imageFiles = androidWechatImages(context, api) { FeatureFlags.get(context).attachmentMaxBytes() },
+        imageFiles = androidWechatImages(context, api) { Attachments.MAX_BYTES },
         imageFailureText = { tr(R.string.wechat_image_receive_failed) },
         reportImageFailure = ::reportNotice)
 

@@ -12,7 +12,7 @@ import com.wangzan101.mika.core.run.ChannelPairing
 import com.wangzan101.mika.core.net.NetProxy
 import com.wangzan101.mika.core.run.ChannelPeer
 import com.wangzan101.mika.i18n.tr
-import com.wangzan101.mika.settings.FeatureFlags
+import com.wangzan101.mika.cap.sandbox.Attachments
 import com.wangzan101.mika.task.TaskService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +44,7 @@ class TelegramRuntime(
         store,
         api,
         activeAsk = ::activeAsk,
-        imageFiles = androidTelegramImages(context, api) { FeatureFlags.get(context).attachmentMaxBytes() },
+        imageFiles = androidTelegramImages(context, api) { Attachments.MAX_BYTES },
         imageFailureText = { tr(R.string.telegram_image_receive_failed) },
         reportImageFailure = ::reportNotice,
     )
