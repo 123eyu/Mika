@@ -42,7 +42,7 @@ class TaskGate(
     private val resumeTimeoutMs: Long? = null,
     /**
      * 这一步虽用了手机、但只读写 Mika 的隐藏虚拟屏、不碰主屏时,允许在手机锁着时照常进行(不唤醒、不物理解锁)。
-     * 电脑交来的任务开了「锁屏时照常在虚拟屏上办」开关时才放行;默认 false(锁屏仍要等解锁)。
+     * 开了「锁屏时在虚拟屏上办」开关(所有来源)才放行;默认 false(锁屏仍要等解锁)。
      */
     private val allowVirtualDisplayWhileLocked: () -> Boolean = { false },
     private val moveBack: suspend () -> Boolean,
