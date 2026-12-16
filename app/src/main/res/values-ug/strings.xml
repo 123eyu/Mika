@@ -184,4 +184,17 @@
     <string name="drawer_project_new_short">يېڭى قۇرۇش</string>
     <string name="drawer_project_new_desc">تۈر ئىچىدىكى سۆھبەتلەر ھۆججەتلەرنى ئورتاق ئىشلىتىدۇ: ئالدىنقى سۆھبەتتە چۈشۈرۈلگەن ياكى ھاسىل قىلىنغان ھۆججەتنى كېيىنكى سۆھبەتتە داۋاملىق ئىشلەتكىلى بولىدۇ. بىر نەچچە قېتىمغا بۆلۈپ قىلىدىغان ئىشلارغا ماس كېلىدۇ.</string>
     <string name="drawer_project_name_example">تۈر نامى، مەسىلەن «ئائىلە ھېسابات دەپتىرى»</string>
+    <string name="star_title">مۇكاغا Star بېرىڭ</string>
+    <string name="star_subtitle">ھەقسىز ۋە ئوچۇق كود — سانلىق مەلۇماتلىرىڭىز ئۆز تېلېفونىڭىزدا قالىدۇ. قوللىغىنىڭىزغا رەھمەت.</string>
+    <string name="star_head">دېسىڭىزلا، مۇكا ياردەم قىلىدۇ</string>
+    <string name="star_feat_app">App نى كونترول قىلىش</string>
+    <string name="star_feat_web">تور كۆرۈش</string>
+    <string name="star_feat_code">كود ئىجرا قىلىش</string>
+    <string name="star_feat_media">رەسىم ۋە سىن</string>
+    <string name="star_feat_call">تېلېفون قىلىش</string>
+    <string name="star_feat_data">تېلېفون سانلىق مەلۇماتى</string>
+    <string name="star_ask">سىز بەرگەن Star تېخىمۇ كۆپ كىشىنىڭ مۇكانى تېپىشىغا ياردەم قىلىدۇ، شۇنداقلا بىزنى داۋاملاشتۇرۇشقا كۈچ بېرىدۇ.</string>
+    <string name="star_go_github">GitHub دا Star بېرىش</string>
+    <string name="star_done">Star بېرىپ بولدۇم</string>
+    <string name="star_later">كېيىنرەك</string>
 </resources>

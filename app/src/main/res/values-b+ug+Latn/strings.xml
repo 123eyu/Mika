@@ -184,4 +184,17 @@
     <string name="drawer_project_new_short">Yëngi qurush</string>
     <string name="drawer_project_new_desc">Tür ichidiki söhbetler höjjetlerni ortaq ishlitidu: aldinqi söhbette chüshürülgen yaki hasil qilin\'ghan höjjetni këyinki söhbette dawamliq ishletkili bolidu. Bir nechche qëtimgha bölüp qilidighan ishlargha mas këlidu.</string>
     <string name="drawer_project_name_example">Tür nami, mesilen «a\'ile hësabat deptiri»</string>
+    <string name="star_title">Mukagha Star bëring</string>
+    <string name="star_subtitle">Heqsiz we ochuq kod — sanliq melumatliringiz öz tëlëfoningizda qalidu. Qollighiningizgha rehmet.</string>
+    <string name="star_head">Dësingizla, Muka yardem qilidu</string>
+    <string name="star_feat_app">App ni kontrol qilish</string>
+    <string name="star_feat_web">Tor körüsh</string>
+    <string name="star_feat_code">Kod ijra qilish</string>
+    <string name="star_feat_media">Resim we sin</string>
+    <string name="star_feat_call">Tëlëfon qilish</string>
+    <string name="star_feat_data">Tëlëfon sanliq melumati</string>
+    <string name="star_ask">Siz bergen Star tëximu köp kishining Mukani tépishigha yardem qilidu, shundaqla bizni dawamlashturushqa küch bëridu.</string>
+    <string name="star_go_github">GitHub da Star bërish</string>
+    <string name="star_done">Star bërip boldum</string>
+    <string name="star_later">Këyinrek</string>
 </resources>

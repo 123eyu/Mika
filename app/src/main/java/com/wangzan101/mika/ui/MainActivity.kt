@@ -54,6 +54,8 @@ import com.wangzan101.mika.about.DiagnosticsCollector
 import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.QrImage
 import com.wangzan101.mika.about.ReleaseInfo
+import com.wangzan101.mika.about.StarPromptPolicy
+import com.wangzan101.mika.about.StarPromptState
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.calls.CallStandbyRecoveryJob
 import com.wangzan101.mika.calls.activeVoiceProfile
@@ -99,6 +101,7 @@ import kotlinx.coroutines.withContext
 import com.wangzan101.mika.about.ui.AboutCopy
 import com.wangzan101.mika.about.ui.AboutScreen
 import com.wangzan101.mika.about.ui.LicensesScreen
+import com.wangzan101.mika.about.ui.StarPromptDialog
 import com.wangzan101.mika.about.ui.UpdateMirrorsScreen
 import com.wangzan101.mika.about.ui.UpdateReadyCapsule
 import com.wangzan101.mika.about.ui.UpdateSheet
@@ -530,6 +533,8 @@ private fun MikaRoot(
     var setupRepair by rememberSaveable { mutableStateOf(false) }
     // 首次上手正在走哪一步;为空时不在上手流程里。配置模型页从哪儿来就回哪儿去
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
+    // 升级后第一次打开弹「求 Star」;点过 Star 或看过了就不再弹
+    var starPrompt by remember { mutableStateOf(false) }
     // 别处要直接打开的设置子页(手机操作、侧栏的常用任务);设置页接手后清空
     var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     // 打开时要亮出的那一行(SettingsFocusKey);随 settingsOpen 一起交给设置页
@@ -632,6 +637,18 @@ private fun MikaRoot(
         if (requestedCallStandby) {
             focusedCallHistoryId = null
             nav.bringToTop(Route.Calls)
+        }
+    }
+    // 求 Star:升级(版本号变大)才弹;第一次全新安装不弹,只记下当前版本
+    LaunchedEffect(Unit) {
+        val state = StarPromptState(context)
+        val current = BuildConfig.VERSION_CODE
+        val existing = store.roles.value.hasMain
+        if (StarPromptPolicy.shouldShow(state.starred(), state.lastVersion(), current, existing)) {
+            state.markShown(current)
+            starPrompt = true
+        } else if (!state.starred() && state.lastVersion() == 0) {
+            state.markShown(current)
         }
     }
     LaunchedEffect(sharedDraft) {
@@ -1063,6 +1080,11 @@ private fun MikaRoot(
     restored?.let { manifest ->
         BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaRestart.closeForRestore(context) })
     }
+    if (starPrompt) StarPromptDialog(
+        onGoGitHub = { openInBrowser(context, MikaLinks.REPO) },
+        onStarred = { StarPromptState(context).markStarred(); starPrompt = false },
+        onDismiss = { starPrompt = false },
+    )
 }
 
 /** 自身工具能打开的 Mika 顶层页;只给这几页,不给权限/root/开发者子页。 */
