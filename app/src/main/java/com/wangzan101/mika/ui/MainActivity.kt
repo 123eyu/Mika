@@ -122,7 +122,6 @@ import com.wangzan101.mika.memory.ui.MemoryDataScreen
 import com.wangzan101.mika.memory.ui.rememberMemoryViewModel
 import com.wangzan101.mika.memory.ui.MemoryPart
 import com.wangzan101.mika.settings.ui.Fix
-import com.wangzan101.mika.settings.ui.LanguagePromptDialog
 import com.wangzan101.mika.settings.ui.PersonaScreen
 import com.wangzan101.mika.settings.ui.PhoneSetupScreen
 import com.wangzan101.mika.settings.ui.SettingsPage
@@ -1057,22 +1056,6 @@ private fun MikaRoot(
         // 标准通话缺的是听和说的模型,去「通话方式」;实时通话缺凭据,去电话页的语音设置
         nav.push(if (gate == com.wangzan101.mika.voicecall.ui.VoiceCallGateStage.NeedListenSpeak) Route.CallMode else Route.Calls)
     })
-
-    var showLanguagePrompt by rememberSaveable { mutableStateOf(!AppLanguage.hasPrompted(context)) }
-    if (showLanguagePrompt && onboarding == null) {
-        LanguagePromptDialog(
-            initial = AppLanguage.current(context),
-            onConfirm = { lang ->
-                showLanguagePrompt = false
-                AppLanguage.markPrompted(context)
-                AppLanguage.set(context, lang)
-            },
-            onDismiss = {
-                showLanguagePrompt = false
-                AppLanguage.markPrompted(context)
-            },
-        )
-    }
 
     // 备份恢复好了:进程里还是导入前那份服务商、对话和项目,盘上已经是恢复回来的数据。
     // 盖在最上面、只留「关闭 Mika」:不点它就够不着任何页面,再写的东西也就不会落在刚恢复的文件上。
