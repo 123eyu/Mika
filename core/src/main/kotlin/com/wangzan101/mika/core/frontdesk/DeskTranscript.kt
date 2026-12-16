@@ -25,13 +25,17 @@ object DeskTranscript {
         return reportOf?.let { "${turn.outcome}\n[task_id $it]" } ?: turn.outcome
     }
 
-    /** 一轮写成的几行:谁说了什么、Mika 说了什么(没说成的写原因)、这一轮派出的任务、带的文件。 */
+    /** 一轮写成的几行:谁说了什么、Mika 说了什么(没说成的、说了一半没回完的写原因)、这一轮派出的任务、带的文件。 */
     fun row(row: Row): String = buildList {
         val turn = row.turn
         if (turn.userText.isNotBlank()) add("User${turn.via?.let { " (via $it)" } ?: ""}: ${turn.userText}")
         val failure = DeskTurn.failure(turn) ?: turn.note?.takeIf { !DeskTurn.isDesk(turn) && turn.outcome.isBlank() }
         when {
-            turn.outcome.isNotBlank() -> add("Mika: ${mika(turn)}")
+            // 说了话又没回完的(后面一步出错):说过的话和原因都给,和界面上标成失败的一致
+            turn.outcome.isNotBlank() -> {
+                add("Mika: ${mika(turn)}")
+                DeskTurn.failure(turn)?.let { add("Mika could not finish its reply: $it") }
+            }
             failure != null -> add("Mika could not reply: $failure")
         }
         if (turn.status == DeskTurn.STATUS) turn.deskTasks.forEach { add("  started task_id $it") }

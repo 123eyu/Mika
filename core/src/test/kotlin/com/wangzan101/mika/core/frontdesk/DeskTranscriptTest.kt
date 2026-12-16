@@ -92,4 +92,27 @@ class DeskTranscriptTest {
         assertNull(DeskFeed.Cursor.decode("not a cursor"))
         assertNull(DeskFeed.Cursor.decode(null))
     }
+
+    // 说了话又没回完的(后面一步的模型出错):存下的一轮 outcome 和 note 并存,说过的话和原因都要给,和界面上标成失败的一致
+    @Test fun aReplyThatStoppedHalfwayKeepsTheReason() {
+        val halfway = Turn("打开设置", "好的,我来打开。", DeskTurn.STATUS, note = "网络连接失败", deskTasks = listOf("t1"), via = "Claude")
+        assertEquals(
+            """
+            User (via Claude): 打开设置
+            Mika: 好的,我来打开。
+            Mika could not finish its reply: 网络连接失败
+              started task_id t1
+            """.trimIndent(),
+            DeskTranscript.row(DeskTranscript.Row(halfway)),
+        )
+        // 没说一个字就失败的那种还是原来的一行
+        assertEquals("User: 再查一下价格\nMika could not reply: 模型没有回应", DeskTranscript.row(DeskTranscript.Row(typed)))
+    }
+
+    @Test fun theFeedCarriesTheReasonWhenAReplyStoppedHalfway() {
+        val halfway = DeskTranscript.Row(Turn("打开设置", "好的,我来打开。", DeskTurn.STATUS, note = "网络连接失败"))
+        val delta = DeskFeed.since(listOf(halfway), emptyList(), null)
+        assertTrue(delta.urgent)
+        assertEquals("User: 打开设置\nMika: 好的,我来打开。\nMika could not finish its reply: 网络连接失败", delta.text)
+    }
 }
