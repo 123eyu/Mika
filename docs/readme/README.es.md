@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ d593676c4d61 -->
+<!-- translated-from: README.md @ b119208f2c87 -->
 
 <div align="center">
 
@@ -89,6 +89,20 @@ También puedes decir:
 <tr>
 <td align="center" width="26%"><img src="../media/readme/remote-wechat.webp" width="180" alt="En WeChat le envías a Mika «mira cuántas estrellas tiene wangzan101/Mika en GitHub y mándame una captura»; Mika lo comprueba en segundo plano y devuelve el texto y la captura a WeChat" /><br/><b>¿Fuera de casa? Envía una frase por WeChat</b><br/><sub>Los resultados vuelven a WeChat; Feishu también funciona</sub></td>
 <td align="center" width="74%"><img src="../media/readme/remote-computer.webp" width="700" alt="A la izquierda, Claude en un ordenador encarga una tarea con una frase; a la derecha, Mika en el móvil abre un gráfico de ventas de SUV en su pantalla en segundo plano, y el resultado vuelve al ordenador" /><br/><b>Los agentes de IA de tu ordenador pueden encargarle tareas</b><br/><sub>Una frase en Claude Code o Codex y se hace en el móvil (<a href="../computer.en.md">usar Mika desde un ordenador</a>)</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<th colspan="2" align="center">🤖 Any AI product can call Mika</th>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-doubao.webp" width="360" alt="In Doubao, say &quot;use Mika MCP, open Settings and look up this phone's model&quot;; Mika opens Settings in the background and replies with the model, system, chip, memory and storage" /><br/><b>Doubao</b><br/><sub>"Open Settings and tell me this phone's model"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-workbuddy.webp" width="360" alt="In WorkBuddy, say &quot;use Mika MCP to open Xiaohongshu and see what's there&quot;; Mika opens the app and lists the posts on the feed" /><br/><b>WorkBuddy</b><br/><sub>"Open Xiaohongshu and see what's there"</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-today.webp" width="180" alt="In Today, say &quot;open the first three jobs and just say hi&quot;; Mika opens each job on the app, greets the recruiter and moves on, then reports all three as delivered" /><br/><b>Today</b><br/><sub>"Open the first three jobs and say hi"</sub></td>
+<td align="center" valign="top" width="50%"><img src="../media/readme/remote-manus.webp" width="180" alt="In Manus, ask to send a message to a test group; Mika opens WeChat, finds the group, sends the message and confirms it appeared" /><br/><b>Manus</b><br/><sub>"Send a message to the test group on WeChat"</sub></td>
 </tr>
 </table>
 
