@@ -491,6 +491,27 @@ internal fun openInSystemBrowser(context: Context, url: String) {
     }
 }
 
+/** GitHub 安卓 App 的包名。 */
+private const val GITHUB_APP_PACKAGE = "com.github.android"
+
+/** 打开 GitHub 链接:装了 GitHub App 就跳 App(点 Star 更顺手),没装或打不开才退回内置浏览器。 */
+internal fun openGitHub(context: Context, url: String) {
+    if (context.packageManager.getLaunchIntentForPackage(GITHUB_APP_PACKAGE) != null) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            setPackage(GITHUB_APP_PACKAGE)
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        try {
+            context.startActivity(intent)
+            return
+        } catch (_: ActivityNotFoundException) {
+            // 装了但这一版认不了这个链接,退回内置浏览器
+        }
+    }
+    openInBrowser(context, url)
+}
+
 /** 依次试 [candidates],第一个 [start] 成功的就停;都不行返回 false。系统设置页各家不一定都有,靠这个退回通用页。 */
 internal fun <T> firstThatStarts(candidates: List<T>, start: (T) -> Boolean): Boolean = candidates.any(start)
 
@@ -928,6 +949,7 @@ private fun MikaRoot(
             mirrorCount = mirrors.size,
             onOpenMirrors = { nav.push(Route.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
+            onOpenRepo = { openGitHub(context, MikaLinks.REPO) },
             onSaveQr = { QrImage.saveToPictures(context) },
             onOpenLicense = { nav.push(Route.License) },
             onBack = back,
@@ -1081,7 +1103,7 @@ private fun MikaRoot(
         BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaRestart.closeForRestore(context) })
     }
     if (starPrompt) StarPromptDialog(
-        onGoGitHub = { openInBrowser(context, MikaLinks.REPO) },
+        onGoGitHub = { openGitHub(context, MikaLinks.REPO) },
         onStarred = { StarPromptState(context).markStarred(); starPrompt = false },
         onDismiss = { starPrompt = false },
     )
