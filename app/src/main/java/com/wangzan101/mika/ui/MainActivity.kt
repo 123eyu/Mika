@@ -556,6 +556,22 @@ private fun MikaRoot(
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     // 升级后第一次打开弹「求 Star」;点过 Star 或看过了就不再弹
     var starPrompt by remember { mutableStateOf(false) }
+    // 点「去 GitHub」后先收起弹窗,等用户回到对话页再弹最后一次
+    var starAwaitingReturn by remember { mutableStateOf(false) }
+    // 走内置浏览器:从浏览器返回对话页(导航变回 Chat)就重弹一次
+    LaunchedEffect(nav.current) {
+        if (starAwaitingReturn && nav.current == Route.Chat) {
+            starPrompt = true
+            starAwaitingReturn = false
+        }
+    }
+    // 跳外部 GitHub App:切回 Mika、且已在对话页就重弹一次
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (starAwaitingReturn && nav.current == Route.Chat) {
+            starPrompt = true
+            starAwaitingReturn = false
+        }
+    }
     // 别处要直接打开的设置子页(手机操作、侧栏的常用任务);设置页接手后清空
     var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
     // 打开时要亮出的那一行(SettingsFocusKey);随 settingsOpen 一起交给设置页
@@ -1103,7 +1119,11 @@ private fun MikaRoot(
         BackupRestoredDialog(manifest, onCloseApp = { com.wangzan101.mika.MikaRestart.closeForRestore(context) })
     }
     if (starPrompt) StarPromptDialog(
-        onGoGitHub = { openGitHub(context, MikaLinks.REPO) },
+        onGoGitHub = {
+            starPrompt = false
+            starAwaitingReturn = true
+            openGitHub(context, MikaLinks.REPO)
+        },
         onStarred = { StarPromptState(context).markStarred(); starPrompt = false },
         onDismiss = { starPrompt = false },
     )
