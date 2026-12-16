@@ -34,6 +34,7 @@
     <string name="external_no_model">مۇكادا تېخى مودېل تەڭشەلمىگەن. تېلېفوندا مۇكانىڭ تەڭشىكىنى ئېچىڭ.</string>
     <string name="external_conversation_gone">بۇ سۆھبەت تېلېفوندا ئۆچۈرۈلگەن.</string>
     <string name="external_conversation_replaced">ئالدىنقى سۆھبەت تېلېفوندا ئۆچۈرۈلگەن، بۇ يېڭى سۆھبەت.</string>
+    <string name="external_save_failed">مۇكا بۇ جاۋابنى ساقلىيالمىدى. قايتا سىناشتىن بۇرۇن تېلېفون ساقلىغۇچى ۋە ۋەزىپە ھالىتىنى تەكشۈرۈڭ.</string>
     <string name="external_file_gone">بۇ ھۆججەت تېلېفوندا ئەمدى يوق.</string>
     <string name="external_no_files">بۇ تېلېفون ھۆججەت قوبۇل قىلالمايدۇ.</string>
     <string name="mcp_external_title">مۇكا بىلەن بولغان سۆھبەت</string>

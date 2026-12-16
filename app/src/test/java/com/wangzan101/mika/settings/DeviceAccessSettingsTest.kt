@@ -94,4 +94,16 @@ class DeviceAccessSettingsTest {
         assertFalse(settings().enabled)
         assertNull(settings().credential())
     }
+
+    /** 「锁屏时在虚拟屏上办」默认关、随重启存活,与「亮屏和解锁」互不带动。 */
+    @Test fun virtualDisplayWhileLockedPersistsIndependently() {
+        val s = settings()
+        assertFalse(s.config.value.virtualDisplayWhileLocked)
+        s.setVirtualDisplayWhileLocked(true)
+        assertTrue(s.config.value.virtualDisplayWhileLocked)
+        assertTrue(settings().config.value.virtualDisplayWhileLocked)
+        s.setEnabled(false)
+        assertTrue(s.config.value.virtualDisplayWhileLocked)
+        assertFalse(s.enabled)
+    }
 }

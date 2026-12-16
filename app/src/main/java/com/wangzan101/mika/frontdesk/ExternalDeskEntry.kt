@@ -268,9 +268,14 @@ class ExternalDeskEntry(
             val whole = mime.startsWith("image/")
             uri?.let { u ->
                 val size = item.size ?: 0
-                val bytes = app.contentResolver.openInputStream(Uri.parse(u))?.use { input ->
-                    if (whole) input.readBytes() else chunk(input, offset)
-                } ?: throw ExternalDesk.Refused(tr(R.string.external_file_gone))
+                // 交给用户的文件按地址读:文件被外部挪走/清掉、或 App 数据清空重装后,系统可能不再放行这条
+                // MediaStore 地址(它不是 SAF 授权,重申请不到)。这类情况按「文件已不在了」降级,别把
+                // SecurityException/FileNotFoundException 冒给调用方(#1382)。
+                val bytes = runCatching {
+                    app.contentResolver.openInputStream(Uri.parse(u))?.use { input ->
+                        if (whole) input.readBytes() else chunk(input, offset)
+                    }
+                }.getOrNull() ?: throw ExternalDesk.Refused(tr(R.string.external_file_gone))
                 val from = if (whole) 0 else offset
                 val next = (from + bytes.size).takeIf { !whole && it < size }
                 return ExternalDesk.FileChunk(item.name, mime, size, null, from, bytes, next)

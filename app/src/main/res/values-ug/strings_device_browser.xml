@@ -11,4 +11,9 @@
     <string name="device_browser_history_hint">ئەكىرىش تارىخىدىكى كۆپەيتىلمە نۇسخىلار ئۆچۈرۈلۈپ كەتكەن بولۇشى مۇمكىن، ھۆججەتلەرنى ھۆججەت ئامبىرىدىن كۆرگىلى بولىدۇ.</string>
     <string name="device_browser_search">ھۆججەت ئىزدەش</string>
     <string name="device_browser_truncated">ئىزدەش چوڭقۇرلۇق، ۋاقىت ياكى ھۆججەت سانى چەكلىمىسىگە ئۇچرىدى، نەتىجە تولۇق بولماسلىقى مۇمكىن.</string>
+    <string name="device_browser_manage">قىسقۇچلارنى باشقۇرۇش</string>
+    <string name="device_browser_no_folders">قىسقۇچ قوشقاندىن كېيىن، تېلېفوننىڭ ھۆججەتلىرىنى مۇشۇ يەردىن تاللاپ قوشقىلى بولىدۇ.</string>
+    <string name="device_browser_no_history">بۇ سۆھبەتكە تېخى ھۆججەت ئەكىرىلمىگەن</string>
+    <string name="device_browser_partial">بەزى تۈرلەر كۆرسىتىلمىگەن بولۇشى مۇمكىن.</string>
+    <string name="device_browser_download">پەقەت بىۋاسىتە بۇ يەردە ساقلانغان ھۆججەتلەرنى كۆرسىتىدۇ</string>
 </resources>

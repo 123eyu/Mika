@@ -34,6 +34,7 @@
     <string name="external_no_model">Mukada tëxi modël tengshelmigen. Tëlëfonda Mukaning tengshikini ëching.</string>
     <string name="external_conversation_gone">Bu söhbet tëlëfonda öchürülgen.</string>
     <string name="external_conversation_replaced">Aldinqi söhbet tëlëfonda öchürülgen, bu yëngi söhbet.</string>
+    <string name="external_save_failed">Muka bu jawabni saqliyalmidi. Qayta sinashtin burun tëlëfon saqlighuchi we wezipe halitini tekshürüng.</string>
     <string name="external_file_gone">Bu höjjet tëlëfonda emdi yoq.</string>
     <string name="external_no_files">Bu tëlëfon höjjet qobul qilalmaydu.</string>
     <string name="mcp_external_title">Muka bilen bolghan söhbet</string>
@@ -78,7 +79,7 @@
     <string name="connect_use">Almashturush</string>
     <string name="mcp_cli_token_hint">Ziyaret belgisi %1$s. Sim ulanmighanda, Wi-Fi yaki xususiy VPN arqiliq ulinishqa ishliting. Belgini xususiy belge höjjitige saqlang; uni körsetmeng yaki söhbetke qayta chaplimang.</string>
     <string name="connect_text_has_token">Adrës bilen ziyaret belgisi ichide bar</string>
-<string name="connect_text_token_only">Ziyaret belgisi ichide bar; yiraqtin ulinish échilghanda adrèsimu bar</string>
+    <string name="connect_text_token_only">Ziyaret belgisi ichide bar; yiraqtin ulinish ëchilghanda adrësimu bar</string>
     <string name="connect_via_usb">USB arqiliq</string>
     <string name="connect_via_wifi">Wi-Fi arqiliq</string>
     <string name="connect_via_remote">Yiraqtin</string>
