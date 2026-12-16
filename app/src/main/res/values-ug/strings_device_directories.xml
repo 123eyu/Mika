@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_dirs_title">قىسقۇچ زىيارىتى</string>
+    <string name="device_dirs_group">مۇكا ئوقۇيالايدىغان قىسقۇچلار</string>
+    <string name="device_dirs_entry">قىسقۇچ زىيارىتى</string>
+    <string name="device_dirs_add">قىسقۇچ قوشۇش</string>
+    <string name="device_dirs_recursive">تارماق مۇندەرىجىلەرنى ئۆز ئىچىگە ئالىدۇ</string>
+    <string name="device_dirs_available">ئوقۇغىلى بولىدۇ</string>
+    <string name="device_dirs_unreadable">ئوقۇغىلى بولمايدۇ</string>
+    <string name="device_dirs_repick">قايتا تاللاش</string>
+    <string name="device_dirs_remove">چىقىرىۋېتىش</string>
+    <string name="device_dirs_manual">يولنى قولدا تولدۇرۇش</string>
+    <string name="device_dirs_path_invalid">تېلېفوننىڭ ئورتاق ساقلىغۇچىدىكى مۇندەرىجىنى تولدۇرۇڭ، مەسىلەن /sdcard/Download</string>
+    <string name="device_dirs_save">ساقلاش</string>
+    <string name="device_dirs_cancel">بىكار قىلىش</string>
+    <string name="device_dirs_footer">تاللانغان قىسقۇچلارنى مۇكا ئوقۇيالايدۇ؛ يېزىشقا ئىجازەت بېرىلگەنلىرىگە تېكىستنىمۇ ساقلىيالايدۇ.</string>
+    <string name="device_dirs_write_failed">مۇندەرىجە تەڭشىكىنى ساقلىغىلى بولمىدى، ئەپنى قايتا قوزغىتىپ قايتا سىناڭ.</string>
+    <plurals name="device_dirs_count">
+        <item quantity="one">%1$d قىسقۇچ</item>
+        <item quantity="other">%1$d قىسقۇچ</item>
+    </plurals>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_dirs_title">Qisquch ziyariti</string>
+    <string name="device_dirs_group">Muka oquyalaydighan qisquchlar</string>
+    <string name="device_dirs_entry">Qisquch ziyariti</string>
+    <string name="device_dirs_add">Qisquch qoshush</string>
+    <string name="device_dirs_recursive">Tarmaq munderijilerni öz ichige alidu</string>
+    <string name="device_dirs_available">Oqughili bolidu</string>
+    <string name="device_dirs_unreadable">Oqughili bolmaydu</string>
+    <string name="device_dirs_repick">Qayta tallash</string>
+    <string name="device_dirs_remove">Chiqiriwëtish</string>
+    <string name="device_dirs_manual">Yolni qolda toldurush</string>
+    <string name="device_dirs_path_invalid">Tëlëfonning ortaq saqlighuchidiki munderijini toldurung, mesilen /sdcard/Download</string>
+    <string name="device_dirs_save">Saqlash</string>
+    <string name="device_dirs_cancel">Bikar qilish</string>
+    <string name="device_dirs_footer">Tallan\'ghan qisquchlarni Muka oquyalaydu; yëzishqa ijazet bërilgenlirige tëkistnimu saqliyalaydu.</string>
+    <string name="device_dirs_write_failed">Munderije tengshikini saqlighili bolmidi, epni qayta qozghitip qayta sinang.</string>
+    <plurals name="device_dirs_count">
+        <item quantity="one">%1$d qisquch</item>
+        <item quantity="other">%1$d qisquch</item>
+    </plurals>
+</resources>
