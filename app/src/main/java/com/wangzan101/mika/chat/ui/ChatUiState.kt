@@ -262,7 +262,7 @@ data class ChatUi(
     val sharedDraft: SharedDraft? = null,
     /** 当前会话已有草稿时,后台收到的系统分享先挂在这里,等用户确认替换或取消。 */
     val pendingSharedDraft: SharedDraft? = null,
-    /** 输入框上方要随下一句话发出去的引用(长按消息选「引用」);没有为 null。随会话草稿保留。 */
+    /** 输入框上方要随下一句话发出去的引用(滑动消息或长按选「引用」);没有为 null。随会话草稿保留。 */
     val quote: QuoteMessage.Quote? = null,
     /** Active in-place edit session for a previously sent user message (`u<turn>`). */
     val editing: EditingMessage? = null,

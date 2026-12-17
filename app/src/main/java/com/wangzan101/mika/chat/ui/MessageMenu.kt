@@ -74,7 +74,11 @@ internal class MessageTarget(
 )
 
 /** 对话页给消息的长按菜单:[selecting] 是此刻处在「选择文字」里的那一条,[open] 弹出菜单。 */
-internal class MessageMenuHost(val selecting: String?, val open: (MessageTarget) -> Unit)
+internal class MessageMenuHost(
+    val selecting: String?,
+    val quote: (QuoteMessage.From, String) -> Unit,
+    val open: (MessageTarget) -> Unit,
+)
 
 /** 没有时(单独测某个部件)消息照旧长按就选中文字。 */
 internal val LocalMessageMenu = compositionLocalOf<MessageMenuHost?> { null }
@@ -111,6 +115,7 @@ internal fun MessageArea(
     Box(
         Modifier
             .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
+            .swipeToQuote(bounds) { host.quote(from, text) }
             .then(modifier)
             .pointerInput(Unit) {
                 detectTapGestures(onLongPress = {
