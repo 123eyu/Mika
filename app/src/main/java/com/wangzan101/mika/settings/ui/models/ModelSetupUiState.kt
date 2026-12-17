@@ -22,6 +22,7 @@ import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.markVerified
 import com.wangzan101.mika.settings.openRouterAccount
 import com.wangzan101.mika.settings.rememberModels
+import com.wangzan101.mika.settings.withEffectiveVision
 import com.wangzan101.mika.voice.SpeechChoice
 import com.wangzan101.mika.voice.SystemCapability
 import com.wangzan101.mika.voice.model.VoiceCatalogSnapshot
@@ -275,7 +276,9 @@ data class ModelSetupUi(
 
     /** 组能不能用于这个用途(主模型要求全员支持工具,看图要求至少一个能看图)。 */
     fun usable(group: ModelGroup, role: ModelRole): Boolean =
-        group.usableFor(role) { id -> configOf(id)?.capabilities }
+        group.usableFor(role) { id ->
+            configOf(id)?.let { cfg -> cfg.withEffectiveVision(providerOf(cfg)).capabilities }
+        }
 
     fun providerOf(cfg: ProviderConfig): Provider? = providers.firstOrNull { it.id == cfg.providerId }
 
@@ -292,6 +295,12 @@ data class ModelSetupUi(
 
     /** 实际在用这个服务商的用途。 */
     fun rolesOf(p: Provider): List<ModelRole> = ModelRole.entries.filter { configFor(it)?.providerId == p.id }
+
+    /** 只有看图用途解析到具体模型时才隐含能看图,包括「用主模型」跟随单模型时。 */
+    fun usedForVision(providerId: String, model: String): Boolean {
+        val id = roles.resolveConfig(ModelRole.Vision) ?: return false
+        return configOf(id)?.let { it.providerId == providerId && it.model == model } == true
+    }
 
     /** 这家正在使用的对话模型，包括各用途的备援。 */
     fun usedChatModels(p: Provider): List<String> =
