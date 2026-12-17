@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ b119208f2c87 -->
+<!-- translated-from: README.md @ d60b87d92489 -->
 <div align="center">
 
 <img src="../media/logo.png" alt="Mika" width="88" />
