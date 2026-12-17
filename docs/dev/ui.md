@@ -2,6 +2,8 @@
 
 从 [architecture.md](architecture.md) 第 15 节拆出,按代码现状写,带类名和文件路径。
 
+用户能打开的页面(`Route` 的枚举项、清单里的 activity)这里都要写到,`UiPagesDocumentedTest` 守着;写别的说法指它时在那张 `NAMED` 表里登记一行。
+
 - **样式**:颜色(浅色、深色两套,跟随系统;强调色可在设置 › 语言与外观里换,`ThemeAccent`,只替换 `accent` / `accentSoft` / `onAccent`,默认蓝色即原来两套,`Colors.kt` 的 `palette`;还可以设背景图片,见下)、字号、尺寸、圆角、动效时长都是令牌,在 `app/ui/theme/`(`Theme.kt` 的 `MikaTheme`、`Colors.kt`、`Tokens.kt`);线条图标在 `app/ui/theme/Icons.kt`;分组卡片、列表行、开关、按钮、顶栏、玻璃输入栏等通用组件在 `app/ui/components/`。
 - **颜色用在哪**:设置和各功能页只用黑白灰——按钮(`Controls.kt` 里的各种按钮、Material 自带的文字按钮、滑块,`scheme()` 里 `primary` 是 `ink`)、文字链接(`ValueTone.Link`)、「添加」这类动作行(`TileTone.Accent`)都不上强调色;页面顶部说明(`Surfaces.kt`)是一行灰字。强调色只留在对话里明写 `c.accent` 的地方(发送、选中、进度)和定位高亮。状态色(`ok` / `warn` / `bad`)照旧只给要你处理的状态。
   页面只从这里取色和取组件,不写死色值。
