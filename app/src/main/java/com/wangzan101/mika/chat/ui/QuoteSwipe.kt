@@ -10,6 +10,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -58,7 +59,12 @@ internal class QuoteSwipe(room: Float) {
 
 /** 和侧栏反向。只移动绘制内容,按下的位置、长按菜单的锚点都留在原处。 */
 @Composable
-internal fun Modifier.swipeToQuote(bounds: State<Rect>, onQuote: () -> Unit): Modifier {
+internal fun Modifier.swipeToQuote(
+    host: MessageMenuHost,
+    key: String,
+    bounds: State<Rect>,
+    onQuote: () -> Unit,
+): Modifier {
     val direction = LocalLayoutDirection.current
     val sign = if (direction == LayoutDirection.Rtl) 1f else -1f
     val view = LocalView.current
@@ -67,9 +73,11 @@ internal fun Modifier.swipeToQuote(bounds: State<Rect>, onQuote: () -> Unit): Mo
     val reduceMotion = MikaTheme.reduceMotion
     val colors = MikaTheme.colors
     val icon = rememberVectorPainter(MikaIcons.Quote)
-    var progress by remember(onQuote, direction, reduceMotion) { mutableFloatStateOf(0f) }
+    // 同一条消息重组时只更新松手回调,拖动和回弹接着走。换对话时行 key 会复用,由 host 区分。
+    val latestQuote by rememberUpdatedState(onQuote)
+    var progress by remember(host, key, direction, reduceMotion) { mutableFloatStateOf(0f) }
     var hintY by remember { mutableFloatStateOf(0f) }
-    return pointerInput(onQuote, direction, reduceMotion) {
+    return pointerInput(host, key, direction, reduceMotion) {
         val edge = 24.dp.roundToPx()
         val slop = viewConfiguration.touchSlop
         coroutineScope {
@@ -109,7 +117,7 @@ internal fun Modifier.swipeToQuote(bounds: State<Rect>, onQuote: () -> Unit): Mo
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         }
                         progress = swipe.progress
-                        if (swipe.shouldQuote) onQuote()
+                        if (swipe.shouldQuote) latestQuote()
                         if (!change.pressed) break
                     }
                 } finally {

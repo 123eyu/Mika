@@ -115,7 +115,7 @@ internal fun MessageArea(
     Box(
         Modifier
             .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
-            .swipeToQuote(bounds) { host.quote(from, text) }
+            .swipeToQuote(host, key, bounds) { host.quote(from, text) }
             .then(modifier)
             .pointerInput(Unit) {
                 detectTapGestures(onLongPress = {
