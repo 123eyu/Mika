@@ -23,8 +23,6 @@
     <string name="relay_notif_body">Удалённый доступ включён. Откройте Mika, чтобы проверить подключение.</string>
     <string name="relay_incompatible">Обновите Mika и шлюз до одинаковых версий</string>
     <string name="relay_intro">Шлюз передаёт на ваш телефон запросы CLI и MCP, которые обычно идут по Wi-Fi / локальной сети, для удалённого доступа. Перед сопряжением разверните его на собственном публичном сервере.</string>
-    <string name="relay_unpaired">Не сопряжён</string>
-    <string name="relay_web_code">Код авторизации</string>
     <string name="relay_web_new_code">Другой код</string>
     <string name="relay_web_approved">авторизован %1$s</string>
     <string name="relay_web_used">использован %1$s</string>

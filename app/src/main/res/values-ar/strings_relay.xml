@@ -23,8 +23,6 @@
     <string name="relay_notif_body">الوصول عن بُعد مفعّل. افتح Mika للاطلاع على الاتصال.</string>
     <string name="relay_incompatible">حدّث Mika والبوابة إلى إصدارين متوافقين</string>
     <string name="relay_intro">تحوّل البوابة إلى هاتفك طلبات CLI وMCP التي تُرسل عادةً عبر Wi-Fi / LAN لتمكين الوصول عن بُعد. انشرها على خادم عام تملكه قبل الإقران.</string>
-    <string name="relay_unpaired">غير مقترنة</string>
-    <string name="relay_web_code">رمز التفويض</string>
     <string name="relay_web_new_code">رمز جديد</string>
     <string name="relay_web_approved">فُوِّض %1$s</string>
     <string name="relay_web_used">استُخدم %1$s</string>

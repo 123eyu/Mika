@@ -23,8 +23,6 @@
     <string name="relay_notif_body">دسترسی از راه دور روشن است. برای دیدن اتصال، Mika را باز کنید.</string>
     <string name="relay_incompatible">میکا و درگاه را به نسخه‌های سازگار به‌روزرسانی کنید</string>
     <string name="relay_intro">درگاه درخواست‌های CLI و MCP را که معمولاً از طریق Wi-Fi / LAN ارسال می‌شوند، برای دسترسی از راه دور به گوشی شما منتقل می‌کند. پیش از جفت‌سازی، آن را روی سرور عمومی خود راه‌اندازی کنید.</string>
-    <string name="relay_unpaired">جفت نشده</string>
-    <string name="relay_web_code">کد مجوز</string>
     <string name="relay_web_new_code">کد دیگر</string>
     <string name="relay_web_approved">مجوز %1$s</string>
     <string name="relay_web_used">استفاده %1$s</string>

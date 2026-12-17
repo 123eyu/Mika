@@ -23,8 +23,6 @@
     <string name="relay_notif_body">リモートアクセスがオンです。Mika を開くと接続状態を確認できます。</string>
     <string name="relay_incompatible">Mika とゲートウェイを、対応するバージョンにアップデートしてください</string>
     <string name="relay_intro">ゲートウェイは、通常 Wi-Fi / LAN で送られる CLI と MCP のリクエストを、リモートアクセス用にスマホへ転送します。ペア設定の前に、ご自身の公開サーバーに設置してください。</string>
-    <string name="relay_unpaired">未ペアリング</string>
-    <string name="relay_web_code">認可コード</string>
     <string name="relay_web_new_code">別のコード</string>
     <string name="relay_web_approved">%1$s に認可</string>
     <string name="relay_web_used">%1$s に使用</string>

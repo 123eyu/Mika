@@ -23,8 +23,6 @@
     <string name="relay_notif_body">Truy cập từ xa đang bật. Mở Mika để xem kết nối.</string>
     <string name="relay_incompatible">Cập nhật Mika và cổng lên phiên bản khớp nhau</string>
     <string name="relay_intro">Cổng chuyển tiếp các yêu cầu CLI và MCP thường gửi qua Wi-Fi / LAN tới điện thoại của bạn để truy cập từ xa. Hãy triển khai nó trên máy chủ công cộng của riêng bạn trước khi ghép nối.</string>
-    <string name="relay_unpaired">Chưa ghép nối</string>
-    <string name="relay_web_code">Mã ủy quyền</string>
     <string name="relay_web_new_code">Mã khác</string>
     <string name="relay_web_approved">ủy quyền %1$s</string>
     <string name="relay_web_used">dùng %1$s</string>

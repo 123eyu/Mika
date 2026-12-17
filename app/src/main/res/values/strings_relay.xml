@@ -23,8 +23,6 @@
     <string name="relay_notif_body">Remote access is on. Open Mika to check the connection.</string>
     <string name="relay_incompatible">Update Mika and the gateway to matching versions</string>
     <string name="relay_intro">The gateway forwards the CLI and MCP requests normally sent over Wi-Fi / LAN to your phone for remote access. Deploy it on your own public server before pairing.</string>
-    <string name="relay_unpaired">Not paired</string>
-    <string name="relay_web_code">Authorization code</string>
     <string name="relay_web_new_code">New code</string>
     <string name="relay_web_approved">authorized %1$s</string>
     <string name="relay_web_used">used %1$s</string>
