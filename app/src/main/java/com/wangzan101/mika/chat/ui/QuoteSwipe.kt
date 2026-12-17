@@ -38,9 +38,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
-/** 短回答贴着起始边,给手指留 8dp 松手。所有距离都按 dp 算。 */
+/** 通常滑过 88dp 才引用。短回答贴着起始边时尽量留 8dp 松手。所有距离都按 dp 算。 */
 internal class QuoteSwipe(room: Float) {
-    private val threshold = (room - 8f).coerceIn(32f, 64f)
+    private val threshold = (room - 8f).coerceIn(36f, 88f)
+    val travelAtThreshold = minOf(60f, threshold)
     var progress = 0f
         private set
     var shouldQuote = false
@@ -76,6 +77,7 @@ internal fun Modifier.swipeToQuote(
     // 同一条消息重组时只更新松手回调,拖动和回弹接着走。换对话时行 key 会复用,由 host 区分。
     val latestQuote by rememberUpdatedState(onQuote)
     var progress by remember(host, key, direction, reduceMotion) { mutableFloatStateOf(0f) }
+    var travel by remember { mutableFloatStateOf(0f) }
     var hintY by remember { mutableFloatStateOf(0f) }
     return pointerInput(host, key, direction, reduceMotion) {
         val edge = 24.dp.roundToPx()
@@ -110,6 +112,7 @@ internal fun Modifier.swipeToQuote(
                             if (distance < slop || distance < 1.5f * abs(delta.y)) break
                             rebound?.cancel()
                             dragging = true
+                            travel = minOf(size.width.toFloat(), swipe.travelAtThreshold * density)
                             hintY = down.position.y
                         }
                         change.consume()
@@ -134,7 +137,7 @@ internal fun Modifier.swipeToQuote(
             return@drawWithContent
         }
         // 达标后只再让出一小段。长回答的箭头贴近落指处,不会跑到屏幕外。
-        val shift = minOf(size.width, 44.dp.toPx() * minOf(p, 1f) + 12.dp.toPx() * maxOf(0f, p - 1f))
+        val shift = minOf(size.width, travel * minOf(p, 1f) + 12.dp.toPx() * maxOf(0f, p - 1f))
         val radius = minOf(16.dp.toPx(), size.height / 2)
         val x = if (sign < 0) size.width - shift / 2 else shift / 2
         val center = Offset(x, hintY.coerceIn(radius, size.height - radius))
