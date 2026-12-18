@@ -579,7 +579,7 @@ fun ChatScreen(
             onDismissRejected = vm::dismissRejected,
             onFieldFocusChanged = { composerFocused = it },
             quote = ui.quote,
-            onRemoveQuote = vm::clearQuote,
+            onRemoveQuote = vm::removeQuote,
             editing = ui.editing,
             onCancelEdit = { confirmEditSave = false; vm.cancelEditMessage() },
             mainModel = ui.mainModel,
