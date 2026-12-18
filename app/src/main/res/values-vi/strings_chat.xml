@@ -224,6 +224,8 @@
     <string name="chat_retry_failed">%1$s: không sao chép được</string>
     <string name="chat_select_hint">Nhấn giữ văn bản để chọn</string>
     <string name="chat_quote_remove">Xóa trích dẫn</string>
+    <string name="chat_quote_note_hint">Thêm ghi chú</string>
+    <string name="chat_quote_select">Trích dẫn và ghi chú</string>
     <string name="chat_quoting_mika">Đang trích dẫn Mika: %1$s</string>
     <string name="chat_quoting_you">Đang trích dẫn bạn: %1$s</string>
     <string name="chat_edit_message">Sửa tin nhắn</string>

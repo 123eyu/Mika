@@ -257,6 +257,8 @@
     <string name="chat_retry_failed">%1$s: не удалось скопировать</string>
     <string name="chat_select_hint">Нажмите на текст и удерживайте, чтобы выделить его</string>
     <string name="chat_quote_remove">Убрать цитату</string>
+    <string name="chat_quote_note_hint">Добавьте примечание</string>
+    <string name="chat_quote_select">Цитировать и отметить</string>
     <string name="chat_quoting_mika">Цитата Mika: %1$s</string>
     <string name="chat_quoting_you">Ваша цитата: %1$s</string>
     <string name="chat_edit_message">Изменить сообщение</string>
