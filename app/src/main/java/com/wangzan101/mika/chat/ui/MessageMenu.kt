@@ -1,3 +1,5 @@
+@file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+
 package com.wangzan101.mika.chat.ui
 
 import android.content.ClipData
@@ -20,11 +22,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.LocalSelectionRegistrar
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.text.selection.SelectionRegistrar
+import androidx.compose.foundation.text.selection.SelectionRegistrarImpl
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -45,6 +51,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
@@ -77,11 +84,12 @@ internal class MessageTarget(
     val lifted: @Composable () -> Unit,
 )
 
-/** 对话页给消息的长按菜单:[selecting] 是此刻处在「选择文字」里的那一条,[open] 弹出菜单。 */
+/** 对话页给消息的长按菜单:[selecting] 是此刻处在「选择文字」里的那一条,[open] 弹出菜单,[quoteSelection] 把选中文字加进待发引用。 */
 internal class MessageMenuHost(
     val selecting: String?,
     val quote: (QuoteMessage.From, String) -> Unit,
     val open: (MessageTarget) -> Unit,
+    val quoteSelection: (QuoteMessage.From, String) -> Unit = { _, _ -> },
 )
 
 /** 没有时(单独测某个部件)消息照旧长按就选中文字。 */
@@ -89,6 +97,53 @@ internal val LocalMessageMenu = compositionLocalOf<MessageMenuHost?> { null }
 
 /** Callback when the user taps the Resend action under an edited user message bubble. */
 internal val LocalResendEditedTurn = compositionLocalOf<((Int) -> Unit)?> { null }
+
+/** 从选区范围切出文字:没有范围、范围重合、或切出来全是空白 → null(等于没选中)。 */
+internal fun sliceSelection(text: String, range: TextRange?): String? =
+    range?.let { text.substring(it.min, it.max) }?.trim()?.takeIf { it.isNotEmpty() }
+
+/** 当前 registrar 里唯一一条非空选区的文字;没有选区或 registrar 不是标准实现 → null。Compose 1.7 里 Selection / SelectionRegistrarImpl 都是 internal,这里和 Compose 自己一样抑制可见性去读。 */
+@Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+private fun SelectionRegistrar?.currentSelectedText(): String? {
+    val impl = this as? SelectionRegistrarImpl ?: return null
+    var result: String? = null
+    impl.subselections.forEach { id, sel ->
+        if (result != null) return@forEach
+        val selectable = impl.selectableMap[id] ?: return@forEach
+        val text = selectable.getText().text
+        val lo = minOf(sel.start.offset, sel.end.offset).coerceAtLeast(0)
+        val hi = maxOf(sel.start.offset, sel.end.offset).coerceAtMost(text.length)
+        if (lo < hi) result = sliceSelection(text, TextRange(lo, hi))
+    }
+    return result
+}
+
+/** 选中文字时浮在消息上的「引用并批注」按钮:点一下把选中文字加进待发列表并退出选择态。 */
+@Composable
+private fun SelectQuoteButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MikaTheme.colors
+    val label = stringResource(R.string.chat_quote_select)
+    Row(
+        modifier
+            .cardSurface(c, QuoteShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .testTag("quote-select-button")
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(MikaIcons.Quote, null, Modifier.size(14.dp), tint = c.accent)
+        Text(label, Modifier.padding(start = 6.dp), style = MikaType.Caption, color = c.accent, maxLines = 1)
+    }
+}
+
+/** 当前这条 SelectionContainer 里选中的文字;没选中或选中全是空白 → null。LocalSelectionRegistrar 在 Compose 1.7 是 internal,这里和 Compose 自己一样抑制可见性去读。 */
+@Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+@Composable
+private fun rememberSelectedQuote(): String? {
+    val registrar = LocalSelectionRegistrar.current
+    val state = remember(registrar) { derivedStateOf { registrar.currentSelectedText() } }
+    return state.value
+}
 
 /**
  * 一条消息的文字部分:长按(振一下)弹出复制 / 引用 / 选择文字的菜单;选了「选择文字」的那条换回系统的长按选中([selectTag] 标在选区上)。
@@ -106,8 +161,25 @@ internal fun MessageArea(
     content: @Composable () -> Unit,
 ) {
     val host = LocalMessageMenu.current
-    if (host == null || host.selecting == key || text.isBlank()) {
+    if (host == null || text.isBlank()) {
         SelectionContainer(modifier.testTag(selectTag)) { content() }
+        return
+    }
+    if (host.selecting == key) {
+        SelectionContainer(Modifier.testTag(selectTag).then(modifier)) {
+            val selected = rememberSelectedQuote()
+            Box {
+                content()
+                if (selected != null) {
+                    SelectQuoteButton(
+                        onClick = { host.quoteSelection(from, selected) },
+                        modifier = Modifier
+                            .align(if (from == QuoteMessage.From.You) Alignment.BottomEnd else Alignment.BottomStart)
+                            .padding(8.dp),
+                    )
+                }
+            }
+        }
         return
     }
     val haptic = LocalHapticFeedback.current

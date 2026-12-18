@@ -424,7 +424,10 @@ fun ChatScreen(
         }
     }
     val menuHost = remember(vm, ui.conversationId, selecting) {
-        MessageMenuHost(selecting, vm::quote) { menu = it }
+        MessageMenuHost(selecting, vm::quote, open = { menu = it }, quoteSelection = { from, text ->
+            selecting = null
+            vm.addAnnotated(from, text)
+        })
     }
     val menuOpen = menu != null
     /** 空对话:只有问候和推荐卡片,左右不套消息列表那圈留白,由卡片自己和输入栏对齐。 */
