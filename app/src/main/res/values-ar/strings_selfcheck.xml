@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">تعذّرت على المتصفح المضمّن قراءة صفحة الاختبار المحلية أو النقر عليها. يُرجى الإبلاغ عن ذلك.</string>
     <string name="selfcheck_advice_sandbox_unsupported">لا تتوفر بيئة العزل إلا على هواتف ARM ذات 64 بت.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">لم تُجهّز بيئة العزل بعد. تصبح جاهزة عند استخدامها لأول مرة في مهمة؛ بعدها أعد الفحص.</string>
-    <string name="selfcheck_advice_sandbox_failed">لم تُنتج أوامر بيئة العزل النتيجة المتوقعة. يمكنك إعادة ضبط البيئة من الملفات وبيئة الحوسبة ثم المحاولة مجددًا.</string>
+    <string name="selfcheck_advice_sandbox_failed">لم تُنتج أوامر بيئة العزل النتيجة المتوقعة. يمكنك إعادة ضبط البيئة من بيئة التشغيل ثم المحاولة مجددًا.</string>
     <string name="selfcheck_advice_timeout">استغرق هذا الفحص وقتًا طويلًا. أعد تشغيله؛ وإذا استمر انتهاء المهلة، يُرجى الإبلاغ عن ذلك.</string>
     <string name="selfcheck_advice_error">واجه هذا الفحص خطأ. يُرجى الإبلاغ عنه.</string>
     <string name="selfcheck_advice_out_of_time">انتهت مهلة الفحص الذاتي قبل إجراء هذا الفحص.</string>

@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">مرورگر داخلی نتوانست صفحهٔ آزمایشی محلی را بخواند یا در آن لمس کند. لطفاً این مورد را گزارش کنید.</string>
     <string name="selfcheck_advice_sandbox_unsupported">محیط اجرا فقط در گوشی‌های ARM شصت‌وچهار بیتی در دسترس است.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">محیط اجرا هنوز آماده نشده است. اولین بار که کاری از آن استفاده کند آماده می‌شود؛ سپس این بررسی را دوباره اجرا کنید.</string>
-    <string name="selfcheck_advice_sandbox_failed">دستورهای محیط اجرا نتیجهٔ مورد انتظار را ندادند. می‌توانید محیط را در بخش «محیط فایل‌ها و پردازش» بازنشانی کنید و دوباره تلاش کنید.</string>
+    <string name="selfcheck_advice_sandbox_failed">دستورهای محیط اجرا نتیجهٔ مورد انتظار را ندادند. می‌توانید محیط را در بخش «محیط اجرا» بازنشانی کنید و دوباره تلاش کنید.</string>
     <string name="selfcheck_advice_timeout">این بررسی بیش از حد طول کشید. دوباره اجرا کنید؛ اگر همچنان زمان آن تمام می‌شود، لطفاً گزارش دهید.</string>
     <string name="selfcheck_advice_error">این بررسی با خطا روبه‌رو شد. لطفاً آن را گزارش کنید.</string>
     <string name="selfcheck_advice_out_of_time">زمان بررسی سازگاری پیش از رسیدن به این مرحله تمام شد.</string>

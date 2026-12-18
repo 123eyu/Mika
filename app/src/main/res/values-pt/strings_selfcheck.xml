@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">O navegador integrado não conseguiu ler nem tocar na página de teste local. Relate este problema.</string>
     <string name="selfcheck_advice_sandbox_unsupported">O sandbox só está disponível em celulares ARM de 64 bits.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">O sandbox ainda não foi preparado. Ele fica pronto na primeira vez que uma tarefa o usa; depois execute isto de novo.</string>
-    <string name="selfcheck_advice_sandbox_failed">Os comandos do sandbox não deram o resultado esperado. Você pode redefinir o ambiente em Arquivos e ambiente de computação e tentar de novo.</string>
+    <string name="selfcheck_advice_sandbox_failed">Os comandos do sandbox não deram o resultado esperado. Você pode redefinir o ambiente em Ambiente de execução e tentar de novo.</string>
     <string name="selfcheck_advice_timeout">Esta verificação demorou demais. Execute de novo; se continuar expirando, relate o problema.</string>
     <string name="selfcheck_advice_error">Esta verificação encontrou um erro. Relate o problema.</string>
     <string name="selfcheck_advice_out_of_time">A autoverificação ficou sem tempo antes desta verificação.</string>

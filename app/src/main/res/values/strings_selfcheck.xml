@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">The built-in browser couldn’t read or tap the local test page. Please report this.</string>
     <string name="selfcheck_advice_sandbox_unsupported">The sandbox is only available on 64-bit ARM phones.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">The sandbox isn’t prepared yet. It gets ready the first time a task uses it; then run this again.</string>
-    <string name="selfcheck_advice_sandbox_failed">The sandbox commands didn’t give the expected result. You can reset the environment in Files &amp; computing environment and try again.</string>
+    <string name="selfcheck_advice_sandbox_failed">The sandbox commands didn’t give the expected result. You can reset the environment on the Runtime page and try again.</string>
     <string name="selfcheck_advice_timeout">This check took too long. Run it again; if it keeps timing out, please report it.</string>
     <string name="selfcheck_advice_error">This check ran into an error. Please report it.</string>
     <string name="selfcheck_advice_out_of_time">The self-check ran out of time before this check.</string>

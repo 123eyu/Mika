@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">内置浏览器没能读出或点到本地测试页，请反馈给我们。</string>
     <string name="selfcheck_advice_sandbox_unsupported">沙箱只在 64 位 ARM 手机上有。</string>
     <string name="selfcheck_advice_sandbox_not_prepared">沙箱的运行环境还没准备好，第一次有任务用到时会自动准备；准备好后再查一次。</string>
-    <string name="selfcheck_advice_sandbox_failed">沙箱里的命令没跑出预期的结果。可以在「文件与计算环境」里重置运行环境后再试。</string>
+    <string name="selfcheck_advice_sandbox_failed">沙箱里的命令没跑出预期的结果。可以在「运行环境」里重置运行环境后再试。</string>
     <string name="selfcheck_advice_timeout">这一项用时太长。再查一次；总是超时请反馈给我们。</string>
     <string name="selfcheck_advice_error">这一项出错了，请反馈给我们。</string>
     <string name="selfcheck_advice_out_of_time">整次自检的时间用完了，这一项没来得及查。</string>

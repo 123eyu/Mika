@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">ئىچكى توركۆرگۈ يەرلىك سىناق بېتىنى ئوقۇيالمىدى ياكى چېكەلمىدى، بىزگە ئىنكاس قايتۇرۇڭ.</string>
     <string name="selfcheck_advice_sandbox_unsupported">قۇم ساندۇقى پەقەت 64 بىتلىق ARM تېلېفونلىرىدىلا بار.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">قۇم ساندۇقىنىڭ ئىجرا مۇھىتى تېخى تەييار ئەمەس، تۇنجى قېتىم ۋەزىپە ئۇنى ئىشلەتكەندە ئاپتوماتىك تەييارلىنىدۇ؛ تەييار بولغاندىن كېيىن يەنە بىر قېتىم تەكشۈرۈڭ.</string>
-    <string name="selfcheck_advice_sandbox_failed">قۇم ساندۇقىدىكى بۇيرۇق كۈتۈلگەن نەتىجىنى بەرمىدى. «ھۆججەت ۋە ھېسابلاش مۇھىتى» دىن ئىجرا مۇھىتىنى ئەسلىگە قايتۇرغاندىن كېيىن قايتا سىناڭ.</string>
+    <string name="selfcheck_advice_sandbox_failed">قۇم ساندۇقىدىكى بۇيرۇق كۈتۈلگەن نەتىجىنى بەرمىدى. «ئىجرا مۇھىتى» دىن ئىجرا مۇھىتىنى ئەسلىگە قايتۇرغاندىن كېيىن قايتا سىناڭ.</string>
     <string name="selfcheck_advice_timeout">بۇ تۈرگە بەك ئۇزۇن ۋاقىت كەتتى. يەنە بىر قېتىم تەكشۈرۈڭ؛ دائىم ۋاقىت ئېشىپ كەتسە بىزگە ئىنكاس قايتۇرۇڭ.</string>
     <string name="selfcheck_advice_error">بۇ تۈردە خاتالىق كۆرۈلدى، بىزگە ئىنكاس قايتۇرۇڭ.</string>
     <string name="selfcheck_advice_out_of_time">پۈتكۈل تەكشۈرۈشنىڭ ۋاقتى تۈگىدى، بۇ تۈرنى تەكشۈرۈشكە ئۈلگۈرمىدى.</string>

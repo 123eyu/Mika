@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">Ichki torkörgü yerlik sinaq bëtini oquyalmidi yaki chëkelmidi, bizge inkas qayturung.</string>
     <string name="selfcheck_advice_sandbox_unsupported">Qum sanduqi peqet 64 bitliq ARM tëlëfonliridila bar.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">Qum sanduqining ijra muhiti tëxi teyyar emes, tunji qëtim wezipe uni ishletkende aptomatik teyyarlinidu; teyyar bolghandin këyin yene bir qëtim tekshürüng.</string>
-    <string name="selfcheck_advice_sandbox_failed">Qum sanduqidiki buyruq kütülgen netijini bermidi. «Höjjet we hësablash muhiti» din ijra muhitini eslige qayturghandin këyin qayta sinang.</string>
+    <string name="selfcheck_advice_sandbox_failed">Qum sanduqidiki buyruq kütülgen netijini bermidi. «Ijra muhiti» din ijra muhitini eslige qayturghandin këyin qayta sinang.</string>
     <string name="selfcheck_advice_timeout">Bu türge bek uzun waqit ketti. Yene bir qëtim tekshürüng; da\'im waqit ëship ketse bizge inkas qayturung.</string>
     <string name="selfcheck_advice_error">Bu türde xataliq körüldi, bizge inkas qayturung.</string>
     <string name="selfcheck_advice_out_of_time">Pütkül tekshürüshning waqti tügidi, bu türni tekshürüshke ülgürmidi.</string>

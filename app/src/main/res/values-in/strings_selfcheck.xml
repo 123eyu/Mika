@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">Browser bawaan tidak bisa membaca atau mengetuk halaman uji lokal. Mohon laporkan.</string>
     <string name="selfcheck_advice_sandbox_unsupported">Sandbox hanya tersedia di ponsel ARM 64-bit.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">Sandbox belum disiapkan. Ia siap saat pertama kali dipakai tugas; lalu jalankan lagi.</string>
-    <string name="selfcheck_advice_sandbox_failed">Perintah sandbox tidak memberi hasil yang diharapkan. Anda bisa mereset lingkungan di Berkas &amp; lingkungan komputasi dan mencoba lagi.</string>
+    <string name="selfcheck_advice_sandbox_failed">Perintah sandbox tidak memberi hasil yang diharapkan. Anda bisa mereset lingkungan di Runtime dan mencoba lagi.</string>
     <string name="selfcheck_advice_timeout">Pemeriksaan ini terlalu lama. Jalankan lagi; jika terus kehabisan waktu, mohon laporkan.</string>
     <string name="selfcheck_advice_error">Pemeriksaan ini mengalami galat. Mohon laporkan.</string>
     <string name="selfcheck_advice_out_of_time">Waktu pemeriksaan habis sebelum pemeriksaan ini.</string>

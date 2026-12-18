@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">Yerleşik tarayıcı yerel test sayfasını okuyamadı veya dokunamadı. Lütfen bildirin.</string>
     <string name="selfcheck_advice_sandbox_unsupported">Korumalı alan yalnızca 64 bit ARM telefonlarda kullanılabilir.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">Korumalı alan henüz hazır değil. Bir görev onu ilk kullandığında hazır olur; sonra bunu tekrar çalıştırın.</string>
-    <string name="selfcheck_advice_sandbox_failed">Korumalı alan komutları beklenen sonucu vermedi. Dosyalar ve bilgi işlem ortamında ortamı sıfırlayıp tekrar deneyebilirsiniz.</string>
+    <string name="selfcheck_advice_sandbox_failed">Korumalı alan komutları beklenen sonucu vermedi. Çalışma zamanında ortamı sıfırlayıp tekrar deneyebilirsiniz.</string>
     <string name="selfcheck_advice_timeout">Bu denetim çok uzun sürdü. Tekrar çalıştırın; sürekli zaman aşımına uğrarsa lütfen bildirin.</string>
     <string name="selfcheck_advice_error">Bu denetim bir hatayla karşılaştı. Lütfen bildirin.</string>
     <string name="selfcheck_advice_out_of_time">Öz denetimin süresi bu denetimden önce doldu.</string>

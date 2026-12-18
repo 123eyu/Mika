@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">内蔵ブラウザが、ローカルのテストページを読み取れないか、タップできませんでした。ご報告ください。</string>
     <string name="selfcheck_advice_sandbox_unsupported">サンドボックスは、64 ビット ARM のスマホでのみ使えます。</string>
     <string name="selfcheck_advice_sandbox_not_prepared">サンドボックスはまだ準備されていません。最初にタスクで使うときに準備されます。そのあと、もう一度実行してください。</string>
-    <string name="selfcheck_advice_sandbox_failed">サンドボックスのコマンドが、期待した結果を返しませんでした。「ファイルと計算環境」で環境をリセットして、もう一度お試しください。</string>
+    <string name="selfcheck_advice_sandbox_failed">サンドボックスのコマンドが、期待した結果を返しませんでした。「ランタイム」で環境をリセットして、もう一度お試しください。</string>
     <string name="selfcheck_advice_timeout">このチェックに時間がかかりすぎました。もう一度実行してください。何度もタイムアウトする場合は、ご報告ください。</string>
     <string name="selfcheck_advice_error">このチェックでエラーが発生しました。ご報告ください。</string>
     <string name="selfcheck_advice_out_of_time">このチェックの前に、セルフチェックの制限時間を超えました。</string>

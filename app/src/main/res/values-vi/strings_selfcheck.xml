@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">Trình duyệt tích hợp không đọc hoặc nhấn được trang kiểm tra cục bộ. Vui lòng báo cáo việc này.</string>
     <string name="selfcheck_advice_sandbox_unsupported">Sandbox chỉ khả dụng trên điện thoại ARM 64-bit.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">Sandbox chưa được chuẩn bị. Nó sẽ sẵn sàng vào lần đầu tiên một tác vụ dùng nó; sau đó chạy lại mục này.</string>
-    <string name="selfcheck_advice_sandbox_failed">Các lệnh sandbox không cho kết quả như mong đợi. Bạn có thể đặt lại môi trường trong mục Tệp &amp; môi trường tính toán và thử lại.</string>
+    <string name="selfcheck_advice_sandbox_failed">Các lệnh sandbox không cho kết quả như mong đợi. Bạn có thể đặt lại môi trường trong mục Môi trường chạy và thử lại.</string>
     <string name="selfcheck_advice_timeout">Mục kiểm tra này mất quá lâu. Chạy lại; nếu nó liên tục hết thời gian, vui lòng báo cáo.</string>
     <string name="selfcheck_advice_error">Mục kiểm tra này gặp lỗi. Vui lòng báo cáo.</string>
     <string name="selfcheck_advice_out_of_time">Việc tự kiểm tra đã hết thời gian trước mục kiểm tra này.</string>

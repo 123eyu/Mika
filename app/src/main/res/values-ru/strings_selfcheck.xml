@@ -64,7 +64,7 @@
     <string name="selfcheck_advice_web">Встроенный браузер не смог прочитать локальную тестовую страницу или нажать на ней. Сообщите об этом.</string>
     <string name="selfcheck_advice_sandbox_unsupported">Песочница доступна только на 64-разрядных телефонах ARM.</string>
     <string name="selfcheck_advice_sandbox_not_prepared">Песочница ещё не подготовлена. Она готовится при первом использовании в задаче; после этого запустите проверку снова.</string>
-    <string name="selfcheck_advice_sandbox_failed">Команды песочницы дали не тот результат. Можно сбросить среду в разделе «Файлы и среда вычислений» и повторить.</string>
+    <string name="selfcheck_advice_sandbox_failed">Команды песочницы дали не тот результат. Можно сбросить среду в разделе «Среда выполнения» и повторить.</string>
     <string name="selfcheck_advice_timeout">Эта проверка заняла слишком много времени. Запустите её снова; если время опять истечёт, сообщите об этом.</string>
     <string name="selfcheck_advice_error">При этой проверке произошла ошибка. Сообщите о ней.</string>
     <string name="selfcheck_advice_out_of_time">Время проверки совместимости истекло до этого шага.</string>
