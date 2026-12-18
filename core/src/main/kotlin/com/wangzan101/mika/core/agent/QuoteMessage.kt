@@ -119,6 +119,7 @@ object QuoteMessage {
             it.startsWith("> ") && it.substring(2).trimStart(' ').startsWith(NOTE_MARK)
         }
         // 只有一条、没有批注的行,可能是旧单条格式里首行恰好以「1. 」开头;按旧格式读,不丢那个序号。
+        // 取舍:旧单条引用若内容本身就是编号列表(≥2 个「N. 」行),和新的多段编号格式逐字节相同,这里只能按多段读——序号当条目序号、列表文字保留;同理,引文自身以「批注：」开头的行也会被当成批注行。格式本身无歧义消解手段。
         if (itemLines < 2 && !hasNote) {
             val p = parse(text)
             return ParsedQuotes(p.quote?.let { Quotes(it.from, listOf(AnnotatedQuote(it.text))) }, p.words)

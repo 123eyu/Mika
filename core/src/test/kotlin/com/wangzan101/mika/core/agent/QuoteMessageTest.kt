@@ -169,6 +169,20 @@ class QuoteMessageTest {
         assertEquals("那要带伞吗", p.words)
     }
 
+    // 取舍:旧单条引用若内容本身就是编号列表,和新的多段编号格式逐字节相同,只能按多段读——序号当条目序号、列表文字保留。
+    // 钉住这个行为,提醒「旧编号列表引文」会失去原来的序号标记。
+    @Test fun oldNumberedListQuoteIsReadAsMultipleItems() {
+        val p = QuoteMessage.parseQuotes("> [Quoting your earlier reply]\n> 1. 首先\n> 2. 其次\n\n话")
+        assertEquals(
+            QuoteMessage.Quotes(
+                QuoteMessage.From.Mika,
+                listOf(QuoteMessage.AnnotatedQuote("首先"), QuoteMessage.AnnotatedQuote("其次")),
+            ),
+            p.quotes,
+        )
+        assertEquals("话", p.words)
+    }
+
     @Test fun parseQuotesWithoutQuoteReturnsNull() {
         val p = QuoteMessage.parseQuotes("查天气")
         assertNull(p.quotes)

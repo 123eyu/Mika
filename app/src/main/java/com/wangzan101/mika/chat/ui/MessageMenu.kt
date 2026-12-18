@@ -38,10 +38,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -102,20 +104,27 @@ internal val LocalResendEditedTurn = compositionLocalOf<((Int) -> Unit)?> { null
 internal fun sliceSelection(text: String, range: TextRange?): String? =
     range?.let { text.substring(it.min, it.max) }?.trim()?.takeIf { it.isNotEmpty() }
 
-/** 当前 registrar 里唯一一条非空选区的文字;没有选区或 registrar 不是标准实现 → null。Compose 1.7 里 Selection / SelectionRegistrarImpl 都是 internal,这里和 Compose 自己一样抑制可见性去读。 */
+/** 把跨多个文本块选中的片段按阅读顺序(上到下、同行左到右)拼成一段;空列表或拼出来是空 → null。 */
+internal fun readingOrderText(parts: List<Pair<Offset, String>>): String? =
+    parts.sortedWith(compareBy({ it.first.y }, { it.first.x }))
+        .joinToString("\n") { it.second }
+        .takeIf { it.isNotEmpty() }
+
+/** 当前 registrar 里非空选区的文字(跨块时按阅读顺序拼);没有选区或 registrar 不是标准实现 → null。Compose 1.7 里 Selection / SelectionRegistrarImpl 都是 internal,这里和 Compose 自己一样抑制可见性去读。 */
 @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
 private fun SelectionRegistrar?.currentSelectedText(): String? {
     val impl = this as? SelectionRegistrarImpl ?: return null
-    var result: String? = null
+    val parts = mutableListOf<Pair<Offset, String>>()
     impl.subselections.forEach { id, sel ->
-        if (result != null) return@forEach
         val selectable = impl.selectableMap[id] ?: return@forEach
         val text = selectable.getText().text
         val lo = minOf(sel.start.offset, sel.end.offset).coerceAtLeast(0)
         val hi = maxOf(sel.start.offset, sel.end.offset).coerceAtMost(text.length)
-        if (lo < hi) result = sliceSelection(text, TextRange(lo, hi))
+        if (lo >= hi) return@forEach
+        val frag = sliceSelection(text, TextRange(lo, hi)) ?: return@forEach
+        parts += (selectable.getLayoutCoordinates()?.positionInRoot() ?: Offset.Zero) to frag
     }
-    return result
+    return readingOrderText(parts)
 }
 
 /** 选中文字时浮在消息上的「引用并批注」按钮:点一下把选中文字加进待发列表并退出选择态。 */

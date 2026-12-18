@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.TextRange
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -18,5 +19,16 @@ class QuoteSelectionTest {
         assertNull(sliceSelection("abc", TextRange(2, 2)))
         assertNull(sliceSelection("abc", TextRange(1, 1)))
         assertNull(sliceSelection("   ", TextRange(0, 3)))
+    }
+
+    @Test fun multipleSelectedBlocksJoinInReadingOrder() {
+        val parts = listOf(
+            Offset(0f, 30f) to "第二段",
+            Offset(0f, 10f) to "第一段",
+            Offset(20f, 10f) to "同行的后段",
+        )
+        assertEquals("第一段\n同行的后段\n第二段", readingOrderText(parts))
+        assertEquals("只有一段", readingOrderText(listOf(Offset.Zero to "只有一段")))
+        assertNull(readingOrderText(emptyList()))
     }
 }
