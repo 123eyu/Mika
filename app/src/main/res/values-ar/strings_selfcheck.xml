@@ -46,7 +46,7 @@
     <string name="selfcheck_advice_a11y_off">إمكانية الوصول متوقفة. فعّل إمكانية الوصول الخاصة بـ Mika من الإعدادات › التحكم بالهاتف.</string>
     <string name="selfcheck_advice_a11y_restart">إمكانية الوصول مفعّلة لكنها لا تعمل. أوقف إمكانية الوصول الخاصة بـ Mika ثم أعد تشغيلها من إعدادات النظام.</string>
     <string name="selfcheck_advice_notifications">الإشعارات محظورة، لذا لن ترى تقدّم المهام أو تنبيهات «تحتاج إليك».</string>
-    <string name="selfcheck_advice_battery">استخدام البطارية مقيّد، لذا قد يتوقف Mika في الخلفية. يمكنك إلغاء هذا القيد من الاستعادة والإصلاح.</string>
+    <string name="selfcheck_advice_battery">استخدام البطارية مقيّد، لذا قد يتوقف Mika في الخلفية. يمكنك إلغاء هذا القيد من الإعدادات › الأذونات.</string>
     <string name="selfcheck_advice_setup">المساعد المضمّن لا يعمل. أكمل الإعداد من الإعدادات › التحكم بالهاتف، ثم أعد الفحص.</string>
     <string name="selfcheck_advice_display">تعذّر إنشاء الشاشة الافتراضية لـ Mika. أعد توصيل المساعد وحاول مجددًا؛ وإذا استمر الإخفاق، يُرجى الإبلاغ عنه.</string>
     <string name="selfcheck_advice_root_helper">يعمل مساعد Mika بصلاحية root، ولا يسمح Android لـ root بإنشاء شاشات افتراضية. شغّل Shizuku عبر التصحيح اللاسلكي بدلًا من root، أو اضبط «طريقة الاتصال» في Mika على «التصحيح اللاسلكي».</string>

@@ -46,7 +46,7 @@
     <string name="selfcheck_advice_a11y_off">Aksesibilitas nonaktif. Aktifkan aksesibilitas Mika di Pengaturan › Kontrol ponsel.</string>
     <string name="selfcheck_advice_a11y_restart">Aksesibilitas aktif tetapi tidak berjalan. Matikan lalu aktifkan lagi aksesibilitas Mika di setelan sistem.</string>
     <string name="selfcheck_advice_notifications">Notifikasi diblokir, jadi Anda tidak akan melihat kemajuan tugas atau peringatan “perlu Anda”.</string>
-    <string name="selfcheck_advice_battery">Penggunaan baterai dibatasi, jadi Mika mungkin dihentikan di latar belakang. Anda bisa melonggarkannya di Pemulihan &amp; perbaikan.</string>
+    <string name="selfcheck_advice_battery">Penggunaan baterai dibatasi, jadi Mika mungkin dihentikan di latar belakang. Anda bisa melonggarkannya di Pengaturan › Izin.</string>
     <string name="selfcheck_advice_setup">Pembantu bawaan tidak berjalan. Selesaikan penyiapan di Pengaturan › Kontrol ponsel, lalu jalankan ini lagi.</string>
     <string name="selfcheck_advice_display">Layar virtual Mika gagal dibuat. Sambungkan ulang pembantu dan coba lagi; jika masih gagal, mohon laporkan.</string>
     <string name="selfcheck_advice_root_helper">Pembantu Mika berjalan sebagai root, dan Android tidak mengizinkan root membuat layar virtual. Mulai Shizuku lewat debugging nirkabel, bukan root; atau di Mika setel Koneksi ke Wireless debugging.</string>
