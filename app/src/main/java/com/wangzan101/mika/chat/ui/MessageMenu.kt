@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -246,20 +247,27 @@ private fun QuoteRow(
     }
 }
 
-/** 用户的话里引的那条:气泡上方一小块淡色,最多两行。 */
+/** 用户的话里引的那条:气泡上方一小块淡色;多段时逐条列出,有批注时下面一行小字。 */
 @Composable
-internal fun SentQuote(quote: QuoteMessage.Quote, maxWidth: Dp) {
+internal fun SentQuote(quotes: QuoteMessage.Quotes, maxWidth: Dp) {
     val c = MikaTheme.colors
-    val said = quoteDescription(quote)
-    Row(
+    val said = quoteDescription(QuoteMessage.Quote(quotes.from, quotes.items.joinToString("；") { it.text }))
+    Column(
         Modifier.padding(bottom = 4.dp).widthIn(max = maxWidth).background(c.ink.copy(alpha = 0.05f), QuoteShape)
             .padding(horizontal = 10.dp, vertical = 6.dp)
             .semantics(mergeDescendants = true) { contentDescription = said }
             .testTag("sent-quote"),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(2.dp).height(16.dp).background(c.ink3, CircleShape))
-        Text(quote.text, Modifier.padding(start = 8.dp), style = MikaType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        quotes.items.forEachIndexed { index, item ->
+            if (index > 0) Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(2.dp).height(16.dp).background(c.ink3, CircleShape))
+                Text(item.text, Modifier.padding(start = 8.dp), style = MikaType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (item.note.isNotBlank()) {
+                Text(item.note, Modifier.padding(start = 10.dp, top = 2.dp), style = MikaType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 
