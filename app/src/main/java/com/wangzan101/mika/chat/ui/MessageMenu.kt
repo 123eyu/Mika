@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.wangzan101.mika.ui.components.GlassBlurSupported
+import com.wangzan101.mika.ui.components.MikaTextField
 import com.wangzan101.mika.ui.components.cardSurface
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -187,30 +190,59 @@ internal fun copyMessage(context: Context, text: String) {
 private fun quoteDescription(q: QuoteMessage.Quote): String =
     stringResource(if (q.from == QuoteMessage.From.Mika) R.string.chat_quoting_mika else R.string.chat_quoting_you, q.text)
 
-/** 输入框上方待发的引用:左边一道竖线,引的内容最多两行,右边 × 去掉。 */
+/** 输入框上方待发的引用列表:每条一道竖线、引文摘要(最多两行)、单行批注输入框、右侧 × 删掉。 */
 @Composable
-internal fun QuoteChip(quote: QuoteMessage.Quote, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+internal fun QuoteList(
+    quotes: QuoteMessage.Quotes,
+    onRemove: (Int) -> Unit,
+    onNote: (Int, String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth().testTag("quote-list"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        quotes.items.forEachIndexed { index, item ->
+            QuoteRow(quotes.from, item, index, onRemove, onNote)
+        }
+    }
+}
+
+@Composable
+private fun QuoteRow(
+    from: QuoteMessage.From,
+    item: QuoteMessage.AnnotatedQuote,
+    index: Int,
+    onRemove: (Int) -> Unit,
+    onNote: (Int, String) -> Unit,
+) {
     val c = MikaTheme.colors
     val remove = stringResource(R.string.chat_quote_remove)
-    val said = quoteDescription(quote)
-    Row(
-        modifier.fillMaxWidth().testTag("quote-chip").cardSurface(c, QuoteShape).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val said = quoteDescription(QuoteMessage.Quote(from, item.text))
+    Column(
+        Modifier.fillMaxWidth().testTag("quote-item-$index").cardSurface(c, QuoteShape).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
     ) {
-        Box(Modifier.width(3.dp).height(30.dp).background(c.accent, CircleShape))
-        Text(
-            quote.text, Modifier.weight(1f).padding(start = 10.dp).semantics { contentDescription = said },
-            style = MikaType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
-        Box(
-            Modifier.size(40.dp).clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = remove, onClick = onRemove)
-                .semantics { contentDescription = remove }
-                .testTag("quote-remove"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(MikaIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(3.dp).height(30.dp).background(c.accent, CircleShape))
+            Text(
+                item.text, Modifier.weight(1f).padding(start = 10.dp).semantics { contentDescription = said },
+                style = MikaType.Caption, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
+            Box(
+                Modifier.size(40.dp).clip(CircleShape)
+                    .clickable(role = Role.Button, onClickLabel = remove, onClick = { onRemove(index) })
+                    .semantics { contentDescription = remove }
+                    .testTag("quote-remove-$index"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(MikaIcons.Close, null, Modifier.size(14.dp), tint = c.ink3)
+            }
         }
+        MikaTextField(
+            value = item.note,
+            onValueChange = { onNote(index, it) },
+            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("quote-note-$index"),
+            textStyle = MikaType.Caption,
+            placeholder = { Text(stringResource(R.string.chat_quote_note_hint), style = MikaType.Caption, color = c.ink3, maxLines = 1) },
+            singleLine = true,
+        )
     }
 }
 
