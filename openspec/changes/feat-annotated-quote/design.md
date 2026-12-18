@@ -60,7 +60,7 @@ data class Quotes(val from: From, val items: List<AnnotatedQuote>)
 
 - 「选择文字」模式下（`selecting == key`），为消息提供 `LocalTextToolbar`，在系统选区工具栏里加一个「引用并批注」动作（保留复制 / 全选）。
 - 动作读取：消息的 `from` 与全文 `text` 已由 `MessageTarget` 持有；选中范围由工具栏状态里的 `TextRange` 得到 → 切片得到选中文字 → `AnnotatedQuote(选中文字, note = "")` 追加进列表 → 退出选择模式。
-- **风险点**：Compose 自定义选区工具栏（`LocalTextToolbar` / `TextToolbar`）读取 `TextRange` 的 API 形态需要先做一个 spike 确认。若不可行，备选是「选择文字模式下选区旁浮动一个『引用这段』按钮」，读取同一 `TextRange`。任务计划里先做这个 spike，再锁实现路径。
+- **入口（已由 spike 定）**：不用自定义选区工具栏——Compose 1.7.6 的 `TextToolbar.showMenu` 只给 `Rect` 和复制/粘贴等回调，不给选中范围。改为：在「选择文字」模式下，读 `LocalSelectionRegistrar.current.subselections` + `Selection.toTextRange()` 得到选中范围，用 `MessageTarget.text` 切片出选中文字，选区旁浮动一个「引用并批注」按钮，点按追加进列表并退出选择模式。
 
 ### D5 输入区 UI
 
