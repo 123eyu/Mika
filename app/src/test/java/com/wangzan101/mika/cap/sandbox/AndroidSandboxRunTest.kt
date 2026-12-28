@@ -123,6 +123,17 @@ class AndroidSandboxRunTest {
         }
     }
 
+    /** 加速方式起不来、关掉加速起得来:命令照样跑成,不管加速失败时是哪种样子(#1429、#1602)。加速能用时不关。 */
+    @Test fun fallsBackToPlainPtraceWhenAccelerationCannotStart() {
+        for (failure in listOf("exit 255", "echo 'proot error: execve(\"/bin/sh\"): Function not implemented'; exit 1")) {
+            val r = runWith("[ -z \"\$PROOT_NO_SECCOMP\" ] && { $failure; }\n[ \"\$last\" = job ] && { echo done; exit 0; }\nexec /bin/sh -c \"\$last\"")
+            assertEquals(0, r.exitCode)
+            assertEquals("done", r.output.trim())
+        }
+        val r = runWith("[ \"\$last\" = job ] && { echo \"off=\$PROOT_NO_SECCOMP\"; exit 0; }\nexec /bin/sh -c \"\$last\"")
+        assertEquals("off=", r.output.trim())
+    }
+
     /** 同样的退出码和输出,但别的命令跑得起来:是这条命令自己失败,原样交回。 */
     @Test fun commandFailuresStayCommandResultsWhenTheLauncherWorks() {
         for ((out, code) in listOf("" to 255, "proot error: no such program" to 1, "proot warning: x" to 255)) {

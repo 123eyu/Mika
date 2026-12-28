@@ -486,6 +486,7 @@ class AndroidSandbox internal constructor(
 
     override suspend fun prepare() {
         try { sync() } catch (e: CancellationException) { throw e } catch (e: Exception) { MikaLog.w(TAG, "skill sync failed", e) }
+        tree.shared { ProotAcceleration.settle(dirs) }
     }
 
     private val bundledClient: ByteArray? by lazy(clientScript)
