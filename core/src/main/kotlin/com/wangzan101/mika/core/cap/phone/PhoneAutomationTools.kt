@@ -75,9 +75,11 @@ internal object PhoneCollect : PhoneTool {
         var stopped = "page_limit"
         var finalScreen: JsonObject? = null
         val pageTops = mutableListOf<Map<String, Set<Int>>>()   // 每屏每行文字出现的高度,用来认吸附行
+        var scrolledScreen: JsonObject? = null // 上一次滚动结果已带整屏时,这一屏直接用,不再读第二次
         for (page in 0 until pages) {
-            val read = sub.run(Part.ToolCall("${ctx.callId}.read${page + 1}", "phone_list_elements", "{}"))
-            val content = read.content
+            val content = scrolledScreen
+                ?: sub.run(Part.ToolCall("${ctx.callId}.read${page + 1}", "phone_list_elements", "{}")).content
+            scrolledScreen = null
             if (content["ok"] != JsonPrimitive(true)) {
                 stopped = (content["error"] as? JsonPrimitive)?.contentOrNull ?: "read_failed"
                 break
@@ -123,6 +125,7 @@ internal object PhoneCollect : PhoneTool {
                 break
             }
             scrolled++
+            scrolledScreen = ScrolledScreen.asRead(effectiveScroll.content)
         }
         // 吸附行每屏都会带进来一份,输出里只留第一次
         val output = PhoneAutomationEngine.keepStickyOnce(collected, PhoneAutomationEngine.stickyLines(pageTops)).take(maxItems)
