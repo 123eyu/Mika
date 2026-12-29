@@ -189,6 +189,18 @@ class PhoneAutomationToolsTest {
         assertTrue(result["pageLimitNote"]!!.jsonPrimitive.content.contains("pages limit"))
     }
 
+    /** 读到条数上限才停:停下的那一屏刚加进来新行,列表同样多半没到底,#1631 只给页数上限加了说明。 */
+    @Test fun collectExplainsItemLimitWhenTheListIsCutByMaxItems() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        dispatcher.ctx.sub = pagedSub(listOf(listOf("甲", "乙", "丙", "丁", "戊"), listOf("己")))
+        val args = Args(PhoneCollect.def, Json.parseToJsonElement("""{"direction":"down","pages":3,"maxItems":4,"fromY":100,"toY":900}""").jsonObject)
+        val result = PhoneCollect.execute(args, dispatcher.ctx).content
+
+        assertEquals("item_limit", result["stoppedBecause"]!!.jsonPrimitive.content)
+        assertEquals(4, result["items"]!!.jsonPrimitive.content.toInt())
+        assertTrue(result["itemLimitNote"]!!.jsonPrimitive.content.contains("maxItems limit"))
+    }
+
     @Test fun collectHasNoPageLimitNoteWhenListStoppedChanging() = runTest {
         val dispatcher = toolDispatcher(FakeScreen())
         dispatcher.ctx.sub = pagedSub(listOf(listOf("甲", "乙"), listOf("甲", "乙"), listOf("甲", "乙")))

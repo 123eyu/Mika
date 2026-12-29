@@ -134,6 +134,11 @@ internal object PhoneCollect : PhoneTool {
             if (stopped == "page_limit" && noNewPages == 0) put("pageLimitNote",
                 "Stopped after $pages screens because of the pages limit; the list may continue. " +
                     "Call phone_collect again (it continues from the current screen) or with a larger pages value to read the rest.")
+            // 读到条数上限才停:停下的那一屏刚加进来新行,列表同样多半没到底;这一屏只取到上限,再叫一次会整屏重读
+            if (stopped == "item_limit") put("itemLimitNote",
+                "Stopped after $maxItems items because of the maxItems limit; the list may continue. " +
+                    "Call phone_collect again (it continues from the current screen, so rows already read on it will appear again) " +
+                    "or with a larger maxItems value to read the rest.")
             put("truncated", collected.size > maxItems || joined.length > 49_000)
             put("text", Untrusted.wrapWithin(joined, 50_000))
             finalScreen?.get("snapshotId")?.let { put("snapshotId", it) }
