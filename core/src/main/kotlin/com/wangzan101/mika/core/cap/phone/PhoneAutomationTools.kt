@@ -74,6 +74,7 @@ internal object PhoneCollect : PhoneTool {
         var noNewPages = 0
         var stopped = "page_limit"
         var finalScreen: JsonObject? = null
+        val pageTops = mutableListOf<Map<String, Set<Int>>>()   // 每屏每行文字出现的高度,用来认吸附行
         for (page in 0 until pages) {
             val read = sub.run(Part.ToolCall("${ctx.callId}.read${page + 1}", "phone_list_elements", "{}"))
             val content = read.content
@@ -93,10 +94,13 @@ internal object PhoneCollect : PhoneTool {
                 app = currentApp
             }
             else if (app != null && currentApp != app) { stopped = "app_switched"; break }
-            val lines = pageLines(content, fromY, toY)
+            val entries = pageEntries(content, fromY, toY)
+            val lines = entries.map(PageLine::text)
+            pageTops += entries.groupBy(PageLine::text, PageLine::top).mapValues { it.value.toSet() }
+            val sticky = PhoneAutomationEngine.stickyLines(pageTops)
             val before = collected.size
-            collected = if (direction == "down") PhoneAutomationEngine.appendPage(collected, lines)
-            else PhoneAutomationEngine.prependPage(collected, lines)
+            collected = if (direction == "down") PhoneAutomationEngine.appendPage(collected, lines, sticky)
+            else PhoneAutomationEngine.prependPage(collected, lines, sticky)
             inspected++
             finalScreen = content
             noNewPages = if (collected.size == before) noNewPages + 1 else 0
@@ -120,7 +124,8 @@ internal object PhoneCollect : PhoneTool {
             }
             scrolled++
         }
-        val output = collected.take(maxItems)
+        // 吸附行每屏都会带进来一份,输出里只留第一次
+        val output = PhoneAutomationEngine.keepStickyOnce(collected, PhoneAutomationEngine.stickyLines(pageTops)).take(maxItems)
         val joined = output.joinToString("\n")
         return ToolExecution(buildJsonObject {
             put("ok", inspected > 0)
@@ -145,16 +150,18 @@ internal object PhoneCollect : PhoneTool {
         })
     }
 
-    private fun pageLines(content: JsonObject, fromY: Int, toY: Int): List<String> {
-        data class Line(val text: String, val top: Int, val bottom: Int, val left: Int)
-        val out = mutableListOf<Line>()
+    internal data class PageLine(val text: String, val top: Int, val bottom: Int, val left: Int)
+
+    /** 这一屏区域内的文字行(按位置排序、去掉同位置重复),带位置,吸附行判断用同一份取字。 */
+    internal fun pageEntries(content: JsonObject, fromY: Int, toY: Int): List<PageLine> {
+        val out = mutableListOf<PageLine>()
         fun add(value: String?, bounds: JsonArray?) {
             val text = value?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
             if (text.isEmpty()) return
             val top = (bounds?.getOrNull(1) as? JsonPrimitive)?.intOrNull ?: 0
             val bottom = (bounds?.getOrNull(3) as? JsonPrimitive)?.intOrNull ?: 999
             val left = (bounds?.getOrNull(0) as? JsonPrimitive)?.intOrNull ?: 0
-            if (bottom >= fromY && top <= toY) out += Line(text, top, bottom, left)
+            if (bottom >= fromY && top <= toY) out += PageLine(text, top, bottom, left)
         }
         fun visit(node: JsonObject) {
             val bounds = node["bounds"] as? JsonArray
@@ -178,11 +185,11 @@ internal object PhoneCollect : PhoneTool {
             val obj = entry as? JsonObject ?: return@forEach
             add((obj["text"] as? JsonPrimitive)?.contentOrNull, obj["bounds"] as? JsonArray)
         }
-        val sorted = out.sortedWith(compareBy(Line::top, Line::left))
+        val sorted = out.sortedWith(compareBy(PageLine::top, PageLine::left))
         return sorted.filterIndexed { index, line ->
             val previous = sorted.getOrNull(index - 1)
             previous == null || previous.text != line.text || minOf(previous.bottom, line.bottom) <= maxOf(previous.top, line.top)
-        }.map(Line::text)
+        }
     }
 
     /** 由元素列表的 center+size 重建 bounds=[l,t,r,b](0–999),供回退路径复用统一的位置归并逻辑。 */
