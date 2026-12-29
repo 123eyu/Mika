@@ -90,4 +90,39 @@ class PhoneAutomationEngineMergeTest {
         val lines = listOf(banner, "好的收到", "9:01", banner, "好的收到", "10:01")
         assertEquals(listOf(banner, "好的收到", "9:01", "好的收到", "10:01"), PhoneAutomationEngine.keepStickyOnce(lines, setOf(banner)))
     }
+
+    // 顶端大标题栏展开把列表往下推:这一屏 = 上一屏少最后一行,画面没往前
+    private val contacts = listOf("王小明", "李大华", "张美玲", "陈志强", "林雅婷", "黄俊杰")
+
+    @Test fun aScreenThatIsPartOfWhatWasReadAddsNothing() {
+        val pushedDown = contacts.dropLast(1)
+        assertEquals(contacts, PhoneAutomationEngine.appendPage(contacts, pushedDown))
+        assertEquals(contacts, PhoneAutomationEngine.prependPage(contacts, contacts.drop(1)))
+        // 接着真的往前了:照常接上新的
+        assertEquals(contacts + "赵子龙", PhoneAutomationEngine.appendPage(PhoneAutomationEngine.appendPage(contacts, pushedDown), contacts.takeLast(3) + "赵子龙"))
+    }
+
+    @Test fun shortOrOutOfOrderScreensAreNotTreatedAsStalled() {
+        val two = listOf("王小明", "李大华")
+        assertEquals("不到 3 行不认", contacts + two, PhoneAutomationEngine.appendPage(contacts, two))
+        val reordered = listOf("李大华", "王小明", "张美玲")
+        assertEquals("不是连续的一段不认", contacts + reordered, PhoneAutomationEngine.appendPage(contacts, reordered))
+    }
+
+    /** 新一屏跟很早以前的某段一样(不在上一屏范围):是新消息,照接。 */
+    @Test fun aScreenMatchingAnOldSegmentFarBackIsStillNew() {
+        val early = listOf("好的收到", "9:01", "明天见吧", "9:02", "路上小心", "9:03")
+        val middle = (1..10).map { "第${it}条消息" }
+        val acc = early + middle
+        assertEquals(acc + early, PhoneAutomationEngine.appendPage(acc, early))
+        val newerFirst = middle + early
+        assertEquals(early + newerFirst, PhoneAutomationEngine.prependPage(newerFirst, early))
+    }
+
+    /** 只有状态行的 3 行(已读 / 时间)不认。 */
+    @Test fun threeStatusLinesAreNotTreatedAsStalled() {
+        val acc = contacts.take(3) + listOf("已读", "9:01", "10:01", "王小五")
+        val page = listOf("已读", "9:01", "10:01")
+        assertEquals(acc + page, PhoneAutomationEngine.appendPage(acc, page))
+    }
 }

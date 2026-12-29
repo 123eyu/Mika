@@ -95,6 +95,7 @@ internal object PhoneAutomationEngine {
         if (page.isEmpty()) return accumulated
         val overlap = (minOf(accumulated.size, page.size) downTo 1).firstOrNull { n -> accumulated.takeLast(n) == page.take(n) } ?: 0
         if (overlap == 0) contentOverlapAppend(accumulated, page, sticky)?.let { return it }
+        if (overlap == 0 && stalled(accumulated.takeLast(page.size + 2), page)) return accumulated
         return accumulated + page.drop(overlap)
     }
 
@@ -102,6 +103,7 @@ internal object PhoneAutomationEngine {
         if (page.isEmpty()) return accumulated
         val overlap = (minOf(accumulated.size, page.size) downTo 1).firstOrNull { n -> page.takeLast(n) == accumulated.take(n) } ?: 0
         if (overlap == 0) contentOverlapPrepend(accumulated, page, sticky)?.let { return it }
+        if (overlap == 0 && stalled(accumulated.take(page.size + 2), page)) return accumulated
         return page.dropLast(overlap) + accumulated
     }
 
@@ -145,6 +147,13 @@ internal object PhoneAutomationEngine {
 
     private fun status(sticky: Set<String>): (String) -> Boolean = { s -> statusLine(s) || s.trim() in sticky }
 
+    // 页面顶端的大标题栏滚动时收起 / 展开,展开那次列表被往下推:这一屏整屏就是上一屏范围里连续的一段(比如上一屏少了最后一行),
+    // 画面其实没往前。首尾对不上,原规则会把整屏再接一次、内容重复。
+    // 只在上一屏范围([recent]:已收内容靠这一侧的 page.size + 2 行)里找,整屏逐行相同、且非状态行至少 [MIN_STALLED_LINES] 行 → 不加行;
+    // 不在整份已收内容里找(「好的 / 已读 / 10:01」这种短段常撞到很早以前的旧段)。连续没有新内容照旧由「没有新内容」停下。
+    private fun stalled(recent: List<String>, page: List<String>): Boolean =
+        page.count { !statusLine(it) } >= MIN_STALLED_LINES && java.util.Collections.indexOfSubList(recent, page) >= 0
+
     // 聊天室里同一条气泡的「已读」和时间,两屏读出来的先后可能不一样(按纵坐标排,气泡挪了位置就换序),
     // 整行比对找不到重叠 → 第二屏整段接上,中间一段消息出现两次,数条数、找最后一条都会错。
     // 整行比对为 0 时才退一步:去掉状态行(空白 / 零宽、hh:mm、2 字以内如「已读」)只比内容行,连续至少 2 行内容相同才算重叠;其余照旧。
@@ -182,4 +191,5 @@ internal object PhoneAutomationEngine {
     private const val STICKY_TOL = 8
     private const val MAX_STICKY = 3
     private const val MIN_CONTENT_OVERLAP = 2
+    private const val MIN_STALLED_LINES = 3
 }
