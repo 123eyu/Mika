@@ -33,6 +33,7 @@ data class DiscordAccount(
 private data class DiscordState(
     /** 每个对话最近一条用户消息:回复时引用它,让回复挂在那条消息下面。 */
     val recentSources: Map<String, String> = emptyMap(),
+    val dmStoppedThrough: String? = null,
     val pending: List<PendingChannelMessage> = emptyList(),
     val acknowledgedMessages: List<String> = emptyList(),
     val dmHistoryCursor: String? = null,
@@ -117,6 +118,9 @@ class DiscordStore internal constructor(
 
     @Synchronized fun pending(): List<PendingChannelMessage> = state.pending
 
+    @Synchronized internal fun alreadyStopped(messageId: String): Boolean =
+        state.dmStoppedThrough?.let { messageId.toULongOrNull() != null && MESSAGE_ORDER.compare(messageId, it) <= 0 } == true
+
     /** 未补完时从原位置重试，实时私信仍可推进已落盘的最大消息编号。 */
     @Synchronized fun catchUpCursor(): String? = state.pendingHistoryFrom ?: state.dmHistoryCursor
 
@@ -137,7 +141,10 @@ class DiscordStore internal constructor(
         val dmCursor = if (privateMessage) latestMessageId(state.dmHistoryCursor, messageId) else state.dmHistoryCursor
         val ledger = state.ledger()
         if (dmCursor == state.dmHistoryCursor && ledger.settled(listOf(messageId))) return
-        writeState(state.copy(dmHistoryCursor = dmCursor).with(ledger.acknowledge(listOf(messageId))))
+        // 和确认一起保存，进程重启后也不能重新启动停止指令之前的离线任务。
+        val stopped = messageId.toULongOrNull() != null && state.pending.any { it.messageId == messageId && it.stopsDirectMessages() }
+        val stop = if (stopped) latestMessageId(state.dmStoppedThrough, messageId) else state.dmStoppedThrough
+        writeState(state.copy(dmHistoryCursor = dmCursor, dmStoppedThrough = stop).with(ledger.acknowledge(listOf(messageId))))
     }
 
     @Synchronized fun clear() {
