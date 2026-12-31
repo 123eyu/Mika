@@ -37,11 +37,16 @@ internal data class SlackIncoming(val message: SlackMessage, val askId: String?)
 internal data class SlackCatchUpState(
     val dmCursor: String?,
     val threadCursors: Map<String, String> = emptyMap(),
+    val pendingThreads: Map<String, String> = emptyMap(),
     val lastDmThread: String? = null,
     val activeAskId: String? = null,
     val activeAskThreadTs: String? = null,
 ) {
-    fun threadCursor(threadTs: String): String? = threadCursors[threadTs]
+    fun threadCursor(threadTs: String): String? = pendingThreads[threadTs] ?: threadCursors[threadTs]
+    fun threadOldest(threadTs: String): String {
+        val base = threadCursor(threadTs) ?: dmCursor ?: threadTs
+        return if (slackTsAfter(threadTs, base)) threadTs else base
+    }
     fun askThread(askId: String?): String? = if (askId != null && askId == activeAskId) activeAskThreadTs else null
 }
 
@@ -63,6 +68,10 @@ private data class SlackState(
     val pendingHistorySeen: Set<String> = emptySet(),
     /** 私信里各个消息列收过的最大回复 ts:重连补收 replies 时只取这之后的,避免反复拉旧回复。 */
     val dmThreadCursors: Map<String, String> = emptyMap(),
+    /** 补收未结束的消息列单独保留起点，实时回复只推进 dmThreadCursors。 */
+    val pendingThreadFrom: Map<String, String> = emptyMap(),
+    /** 每列的补收可单独失败。与起点一起保留已收回复，不能随顶层私信补完而丢掉。 */
+    val pendingThreadSeen: Map<String, Set<String>> = emptyMap(),
     /** 私信里最近发出追问的编号和所在消息列(顶层追问记它自己的 ts),断线补收据此追回列里的回复。 */
     val activeAskId: String? = null,
     val activeAskThreadTs: String? = null,
@@ -135,26 +144,28 @@ class SlackStore internal constructor(
     @Synchronized internal fun stage(incoming: SlackIncoming, peer: ChannelPeer, account: SlackAccount): Boolean {
         if (current() != account || !accepts(peer) || hasMessage(incoming.message.eventId)) return false
         val ts = incoming.message.ts
-        if (ts.isNotBlank() && (ts in state.seenTs || (peer.group == null && ts in state.pendingHistorySeen))) return false
+        val dm = peer.group == null && ts.isNotBlank()
+        val thread = incoming.message.threadTs?.takeIf { dm && it.isNotBlank() && it != ts }
+        if (ts in state.seenTs || (dm && ts in state.pendingHistorySeen) ||
+            (thread != null && ts in state.pendingThreadSeen[thread].orEmpty())) return false
         val seen = if (ts.isBlank()) state.seenTs else (state.seenTs + ts).takeLast(ChannelLedger.MAX_ACKNOWLEDGED)
         val previous = state.dmHistoryCursor
-        val threadTs = incoming.message.threadTs?.takeIf { it.isNotBlank() }
-        val dmCursor = if (peer.group == null && (threadTs == null || threadTs == ts) && ts.isNotBlank() &&
-            (previous == null || slackTsAfter(ts, previous))) ts else previous
-        val threadCursors = if (peer.group == null && threadTs != null && threadTs != ts && ts.isNotBlank()) {
-            putThreadCursor(state.dmThreadCursors, threadTs, ts)
-        } else {
-            state.dmThreadCursors
-        }
+        val dmCursor = if (dm && thread == null && (previous == null || slackTsAfter(ts, previous))) ts else previous
+        // 拉取顶层历史时，实时回复可能先于父消息到达，等补收完才知道哪些列还要重试。
+        val catchingUp = state.pendingHistoryFrom != null
+        val threadSeen = if (thread != null && (catchingUp || thread in state.pendingThreadFrom)) {
+            state.pendingThreadSeen + (thread to (state.pendingThreadSeen[thread].orEmpty() + ts))
+        } else state.pendingThreadSeen
         writeState(
             state.copy(
                 incoming = state.incoming + incoming,
                 seenTs = seen,
-                pendingHistorySeen = if (state.pendingHistoryFrom != null && peer.group == null && ts.isNotBlank()) {
+                pendingHistorySeen = if (catchingUp && dm && thread == null) {
                     state.pendingHistorySeen + ts
                 } else state.pendingHistorySeen,
                 dmHistoryCursor = dmCursor,
-                dmThreadCursors = threadCursors,
+                dmThreadCursors = if (thread == null) state.dmThreadCursors else putThreadCursor(state.dmThreadCursors, thread, ts),
+                pendingThreadSeen = threadSeen,
             ),
         )
         return true
@@ -164,17 +175,39 @@ class SlackStore internal constructor(
     @Synchronized internal fun catchUpCursor(): String? = state.pendingHistoryFrom ?: state.dmHistoryCursor
 
     /** 先存起点再接 Socket，失败、取消或进程重启时从同一位置补收。 */
-    @Synchronized internal fun beginCatchUp(account: SlackAccount): SlackCatchUpState {
+    @Synchronized internal fun beginCatchUp(account: SlackAccount, askId: String? = null): SlackCatchUpState {
         val snapshot = catchUpState(account)
-        if (current() == account && snapshot.dmCursor != state.pendingHistoryFrom) {
-            writeState(state.copy(pendingHistoryFrom = snapshot.dmCursor))
+        if (current() != account) return snapshot
+        val tracked = listOfNotNull(snapshot.lastDmThread, snapshot.askThread(askId))
+        val pending = state.pendingThreadFrom + tracked.associateWith(snapshot::threadOldest)
+        if (snapshot.dmCursor != state.pendingHistoryFrom || pending != state.pendingThreadFrom) {
+            writeState(state.copy(pendingHistoryFrom = snapshot.dmCursor, pendingThreadFrom = pending))
         }
-        return snapshot
+        return snapshot.copy(pendingThreads = pending)
+    }
+
+    /** 本轮从历史中新发现的消息列，也在发请求前保存起点。 */
+    @Synchronized internal fun beginThreadCatchUp(account: SlackAccount, threadTs: String, from: String) {
+        if (current() != account || threadTs in state.pendingThreadFrom) return
+        writeState(state.copy(pendingThreadFrom = state.pendingThreadFrom + (threadTs to from)))
+    }
+
+    @Synchronized internal fun completeThreadCatchUp(account: SlackAccount, completed: Map<String, String>) {
+        if (current() != account || completed.isEmpty()) return
+        val pending = state.pendingThreadFrom.filterNot { (thread, from) -> completed[thread] == from }
+        if (pending != state.pendingThreadFrom) {
+            val finished = state.pendingThreadFrom.keys - pending.keys
+            writeState(state.copy(pendingThreadFrom = pending, pendingThreadSeen = state.pendingThreadSeen - finished))
+        }
     }
 
     @Synchronized internal fun completeCatchUp(account: SlackAccount, from: String?) {
         if (from != null && current() == account && state.pendingHistoryFrom == from) {
-            writeState(state.copy(pendingHistoryFrom = null, pendingHistorySeen = emptySet()))
+            writeState(state.copy(
+                pendingHistoryFrom = null,
+                pendingHistorySeen = emptySet(),
+                pendingThreadSeen = state.pendingThreadSeen.filterKeys { it in state.pendingThreadFrom },
+            ))
         }
     }
 
@@ -184,6 +217,7 @@ class SlackStore internal constructor(
         return SlackCatchUpState(
             dmCursor = catchUpCursor(),
             threadCursors = state.dmThreadCursors,
+            pendingThreads = state.pendingThreadFrom,
             lastDmThread = lastThread,
             activeAskId = state.activeAskId,
             activeAskThreadTs = state.activeAskThreadTs,
