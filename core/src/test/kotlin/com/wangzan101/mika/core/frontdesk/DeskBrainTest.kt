@@ -541,4 +541,21 @@ class DeskBrainTest {
         assertEquals(1, model.seen.size)
         assertEquals(0, strict.asked)
     }
+
+    // 说自己做不了却什么也没试(#1633):同样退回一次,提醒的是「派出去的工作做得到」;再推就照它说的收下
+    @Test
+    fun refusalWithoutTryingIsSentBackOnceAndThenStarted() = runBlocking {
+        val refusal = listOf(Part.Text("抱歉，我没法操作你的手机。"))
+        val model = Scripted(refusal, listOf(Part.Text("我来打开微信。")) + dispatch, listOf(Part.Text("")))
+        val ctx = ToolRecorder()
+        LlmBrain(model, "rules", deskTools, judge = Judge("REFUSED")).reply("打开微信回复他", ctx)
+        assertEquals(listOf(DeskTools.DISPATCH), ctx.calls)
+        assertEquals(LlmBrain.REFUSED_NOTE, model.seen[1].last().text())
+
+        val stubborn = Scripted(refusal)
+        val judge = Judge("REFUSED")
+        LlmBrain(stubborn, "rules", deskTools, judge = judge).reply("打开微信回复他", ToolRecorder())
+        assertEquals(2, stubborn.seen.size)
+        assertEquals(1, judge.asked)
+    }
 }

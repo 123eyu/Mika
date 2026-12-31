@@ -1,6 +1,6 @@
 package com.wangzan101.mika.core.frontdesk
 
-import com.wangzan101.mika.core.model.RoleCall
+import com.wangzan101.mika.core.agent.FollowThrough
 import com.wangzan101.mika.core.agent.ContextBuilder
 import com.wangzan101.mika.core.agent.ContextKind
 import com.wangzan101.mika.core.agent.Turn
@@ -14,7 +14,6 @@ import com.wangzan101.mika.core.model.TokenEstimate
 import com.wangzan101.mika.core.model.ToolSpec
 import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.model.usage.ConversationMeter
-import com.wangzan101.mika.core.prompt.Prompts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -77,8 +76,9 @@ interface DeskBrain {
  * Earlier turns trimmed off the history are folded into one reference note that also trails the history and is
  * likewise [Message.uncached]: it changes as the conversation goes on, without invalidating the cached prefix.
  * When the brain can start work ([DeskTools.DISPATCH] is among [tools]) and a reply to the user ends having called
- * no tool, [judge] checks whether that reply told the user work is under way; if so the brain is sent back once
- * ([NOT_STARTED_NOTE]) to start it or say plainly it has not.
+ * no tool, [judge] checks whether that reply told the user work is under way, or that it cannot be done
+ * ([FollowThrough]); if so the brain is sent back once ([NOT_STARTED_NOTE], [REFUSED_NOTE]) to start it or say
+ * plainly why not.
  */
 class LlmBrain(
     private val model: ChatModel,
@@ -91,10 +91,11 @@ class LlmBrain(
     private val log: (String) -> Unit = { System.err.println(it) },
     /** Whether requests from this brain update [ConversationUsage.latest]. */
     private val recordRequest: Boolean = true,
-    /** Judges whether a reply that called no tool still told the user work is under way; a light model will do. */
-    private val judge: ChatModel = model,
+    /** Judges whether a reply that called no tool left the request undone ([FollowThrough]); a light model will do. */
+    judge: ChatModel = model,
 ) : DeskBrain {
     private val canStartWork = tools.any { it.name == DeskTools.DISPATCH }
+    private val followThrough = FollowThrough(judge, log = log)
     private val history = mutableListOf<Message>()
     private val opening = StringBuilder()
     private val lock = Any()
@@ -188,7 +189,7 @@ class LlmBrain(
 
     /**
      * One reply: model rounds until one calls no tool. [userText] is set when the user is the one being answered;
-     * then a reply that called no tool at all but told the user work is under way is sent back once to start it.
+     * then a reply that called no tool at all but told the user work is under way, or cannot be done, is sent back once.
      * Notes and late results never are: an `[update]` must not start anything on its own.
      */
     private suspend fun run(ctx: ReplyContext, userText: String? = null) {
@@ -202,9 +203,10 @@ class LlmBrain(
             if (calls.isEmpty()) {
                 if (userText == null || calledTool || sentBack || round == maxToolRounds - 1) return
                 val said = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
-                if (!promisedWithoutStarting(userText, said)) return
+                val gap = if (canStartWork) followThrough.gap(userText, said) else null
+                if (gap == null) return
                 sentBack = true
-                addUser(NOT_STARTED_NOTE, Author.Mika)
+                addUser(if (gap == FollowThrough.Gap.Refused) REFUSED_NOTE else NOT_STARTED_NOTE, Author.Mika)
                 return@repeat
             }
             calledTool = true
@@ -274,19 +276,6 @@ class LlmBrain(
             if (text.length > spoken && text.isNotBlank()) ctx.say(text.substring(spoken))
             reply.parts
         }
-    }
-
-    /**
-     * Whether [said], a reply to [userText] that called no tool, tells the user work is being done or about to be
-     * (so nothing will happen unless it is started). Judged on the whole reply by [judge]; a failed judgement keeps
-     * the reply as it is.
-     */
-    private suspend fun promisedWithoutStarting(userText: String, said: String): Boolean {
-        if (!canStartWork || said.isBlank()) return false
-        val input = "<request>\n$userText\n</request>\n<reply>\n$said\n</reply>"
-        val verdict = RoleCall(judge, log = log).ask("desk_follow_through", Prompts.role("desk_follow_through"), input) { it }
-            ?: return false
-        return verdict.trim().removePrefix("`").uppercase().startsWith("STARTED_NOTHING")
     }
 
     /** A background that fails to render only drops this note; the reply itself still goes out. */
@@ -432,6 +421,12 @@ class LlmBrain(
             "nothing has started. Start it now with dispatch_task (or add_to_task for work already running), without " +
             "repeating what you already said. If it should not be started, tell the user plainly that you have not " +
             "started it and why."
+
+        /** Sent back after a reply told the user it cannot be done although nothing was tried (see [run]). */
+        const val REFUSED_NOTE = "[not started] Your reply told the user this cannot be done, but nothing was tried. What " +
+            "you can call here is not the limit: the work you start operates apps on the phone, browses the web and runs " +
+            "commands. Start it now with dispatch_task and tell the user in a few words that you are on it. If it really " +
+            "should not be started, tell the user plainly why."
         private const val LATE_RESULT_MARK = " result arrived] "
 
         /** The note a tool result that finished after its turn arrives as. */

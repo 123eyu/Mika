@@ -28,6 +28,9 @@ const val DISPATCH_DEDUPE_MS = 30_000L
  * 任务编号只认 [ledger] 里这次对话派过的。派出的任务挂在 [conversationId] 下,开始或排上队后交给 [onDispatched]。[DeskTools.ASK_OWNER] 由电话适配层自己处理,这里不接;
  * 其他不认识的工具名(包括已去掉的查询类工具)一律回 unsupported。
  *
+ * 有任务停下来等用户回答时,用户的下一句多半就是回答。这时派新任务先不派,把那个问题退给前台,让它改用 [DeskTools.ANSWER];
+ * 它认定这句和问题无关、同一句再派一次才放行。只靠提示词时模型常另开一件,原来那件就一直挂着等(#1675)。
+ *
  * 任务结果不截断:前台看到的是任务写给用户的回答(结论和要点),长材料在它交给用户的文档里;[DeskTools.READ_RESULT]
  * 整篇给出结果和文档。派单、补话带上 [DeskTools.RESULT_OF] 时,那件任务的结果作为引用的「你之前的回答」放在原话前面
  * 交过去,不经前台转抄;派单时它交给用户的文件也放进新任务的工作区。
@@ -42,6 +45,10 @@ class DeskToolExecutor(
 ) {
     /** 查重和登记要连着做,否则同一句话并发派两次会都派出去。 */
     private val dispatching = Mutex()
+
+    /** 每次追问都会创建新的 WaitingInput。只有同一任务的同一次追问才放行重复派单。 */
+    private class HeldDispatch(val taskId: String, val question: TaskState.WaitingInput, val words: String)
+    private var heldForAnswer: HeldDispatch? = null
 
     suspend fun execute(name: String, args: JsonObject): JsonObject = when (name) {
         DeskTools.DISPATCH -> dispatch(args)
@@ -114,6 +121,16 @@ class DeskToolExecutor(
             ledger.find(words, since = now - DISPATCH_DEDUPE_MS)?.takeIf { isUnfinished(it.taskId) }?.let {
                 return@withLock buildJsonObject { put("status", "already_dispatched"); put("task_id", it.taskId) }
             }
+            waitingQuestion()?.let { (id, question) ->
+                val previous = heldForAnswer
+                if (previous == null || previous.taskId != id || previous.question !== question || previous.words != words) {
+                    heldForAnswer = HeldDispatch(id, question, words)
+                    return@withLock buildJsonObject {
+                        put("status", "waiting_for_answer"); put("task_id", id); put("question", question.prompt); put("next", WAITING_HINT)
+                    }
+                }
+            }
+            heldForAnswer = null
             val passed = withResult(words, args)
             val resultRef = args.scalar(DeskTools.RESULT_OF)?.trim()?.takeIf { passed.second == "attached" }
             val outcome = try {
@@ -185,6 +202,13 @@ class DeskToolExecutor(
         onDispatched(entry)
     }
 
+    /** 最近一件停下来等用户回答的任务和它的问题;没有为 null。 */
+    private fun waitingQuestion(): Pair<String, TaskState.WaitingInput>? = ledger.all().asReversed().firstNotNullOfOrNull { entry ->
+        (tasks.state(entry.taskId)?.value as? TaskState.WaitingInput)
+            ?.takeUnless { it.ownerOnly }
+            ?.let { entry.taskId to it }
+    }
+
     private fun isUnfinished(taskId: String): Boolean = tasks.state(taskId)?.value?.let { it !is TaskState.Terminal } ?: false
 
     private inline fun withVerifiedTask(args: JsonObject, action: (String, String) -> JsonObject): JsonObject {
@@ -210,4 +234,11 @@ class DeskToolExecutor(
     private fun wordsRejected() = buildJsonObject { put("status", "rejected"); put("reason", "words_not_verified") }
 
     private fun status(value: String) = buildJsonObject { put("status", value) }
+
+    private companion object {
+        /** 有问题在等回答时派单被退回,告诉前台接下来怎么办。 */
+        const val WAITING_HINT = "Nothing was started: this task is waiting for the user's answer. If what they said replies to the " +
+            "question, helps with it or tells it another way to go, pass it on with answer_task. If it plainly has nothing to do " +
+            "with the question, call dispatch_task again with the same words, and tell the user the question is still waiting."
+    }
 }

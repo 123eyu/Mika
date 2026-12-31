@@ -152,6 +152,8 @@ class AgentLoop(
     retry: RetryPolicy = RetryPolicy(),
     /** 不带调用的回复收下当最终回答之前问一次(见 [BeforeAccept]);默认照收。步数用完后的最后一轮不问。 */
     internal val beforeAccept: suspend (answer: String) -> BeforeAccept = { BeforeAccept.Accept },
+    /** 没动过手就交的回答先判一次有没有把事落下(见 [FollowThrough]);为 null 时不判。 */
+    internal val followThrough: FollowThrough? = null,
     internal val interaction: Interaction = LocalInteraction,
     internal val profileSnapshot: List<ProfileEntry> = emptyList(),
     internal val autonomous: Boolean = false,
@@ -455,6 +457,8 @@ class AgentLoop(
         // 用户回答了追问、还没做别的事:这时就要交回答,先提醒一次照做(见 [owedFollowUp])
         private var answered: String? = null
         private var followUpNudged = false
+        // 没动过手的回答判过一次有没有把事落下(见 [FollowThrough]);只判一次
+        private var followThroughAsked = false
         private var resultReadNudged = false
         private var languageNudged = false
         // 工具调用漏成文字的回复刚退回过一次(见 [LeakedToolCall]);正常调了工具就重新算
@@ -612,6 +616,16 @@ class AgentLoop(
                 emit(RunEvent.State(now(), "tool_call_as_text", RunEvent.clip(leaked)))
                 TurnPolicy.leakedToolCall(leaked).let { history += ctx.notice(it.source, it.text) }
                 return null
+            }
+            // 一直没动过手,回答却说在做或说做不了:退回一次去做
+            if (!handsOn && !followThroughAsked && followThrough != null) {
+                followThroughAsked = true
+                val gap = followThrough.gap(latestWords, text)
+                if (gap != null) {
+                    emit(RunEvent.State(now(), "answered_without_acting", gap.name))
+                    TurnPolicy.followThrough(gap).let { history += ctx.notice(it.source, it.text) }
+                    return null
+                }
             }
             // 用户刚同意或回答了什么、之后却什么也没做:先提醒一次照做或说明为什么不做;之后照常核对
             val owed = owedFollowUp(answered).takeIf { !followUpNudged }

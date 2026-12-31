@@ -1,5 +1,6 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.core.agent.FollowThrough
 import com.wangzan101.mika.core.agent.RetryingChatModel
 import com.wangzan101.mika.diag.MikaLog
 import android.content.Context
@@ -138,6 +139,9 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         },
         skills = catalog,
         memory = memory,
+        // 条件检查只读不做,群成员的任务本来就限着,不判
+        followThrough = if (conditionCheck || guest) null else FollowThrough(light?.let { RetryingChatModel(listOf(it) + lightFallbacks) } ?: model,
+            timeoutMs = 10_000L, log = { MikaLog.w(TAG, it) }),
         interaction = service.interaction(conversationId, askPeer().also { askThread = it?.threadId }, key),
         profileSnapshot = profileSnapshot,
         streamReplies = true,
