@@ -263,6 +263,15 @@ class DeskLine internal constructor(
             fresh = reply.isNotEmpty()
         }
 
+        override suspend fun retractRefusal(text: String) {
+            // 只派单没再开口时,别让「我不能操作」跟已开始的任务卡一起留在聊天记录里。
+            if (fresh && reply.toString() == text) {
+                reply.setLength(0)
+                fresh = false
+                sink.said("")
+            }
+        }
+
         override suspend fun say(delta: String) {
             if (fresh && delta.isNotBlank()) {
                 reply.setLength(0)

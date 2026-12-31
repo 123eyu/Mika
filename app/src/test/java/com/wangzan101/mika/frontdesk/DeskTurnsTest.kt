@@ -131,6 +131,28 @@ class DeskTurnsTest {
         assertEquals("已经开始了:点「我」进主页,读昵称和数据。", live[1])
     }
 
+    @Test fun aSilentSuccessfulRetryClearsOnlyTheSupersededRefusal() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        val line = turns(store).line("c")
+        val live = mutableListOf<String>()
+        val sink = object : DeskTurnSink { override suspend fun said(now: String) { live += now } }
+        suspend fun turn(id: String, correction: String) = line.queue.withLock {
+            val brain = object : DeskBrain by SaysBrain("") {
+                override suspend fun reply(userText: String, ctx: ReplyContext) {
+                    ctx.say("不能操作")
+                    ctx.nextRound()
+                    if (correction.isNotEmpty()) ctx.say(correction)
+                    ctx.retractRefusal("不能操作")
+                }
+            }
+            line.reply(brain, "打开微信", id, 1L, sink).spoken
+        }
+        assertEquals("", turn("d1", ""))
+        assertEquals(listOf("不能操作", ""), live)
+        assertEquals("", store.turns("c").single { it.runId == "d1" }.outcome)
+        assertEquals("正在打开", turn("d2", "正在打开"))
+    }
+
     // 删除后旧入口的迟到回话不写回;删后复用编号时换新入口,迟到的删除通知不把新入口丢掉
     @Test fun deletingAConversationDropsLateRepliesAndStartsAFreshLineWhenTheIdIsReused() = runTest {
         val store = ConversationStore(tmp.newFolder())

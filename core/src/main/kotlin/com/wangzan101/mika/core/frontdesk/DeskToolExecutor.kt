@@ -53,6 +53,11 @@ class DeskToolExecutor(
     suspend fun execute(name: String, args: JsonObject): JsonObject = when (name) {
         DeskTools.DISPATCH -> dispatch(args)
         DeskTools.ADD -> withVerifiedTask(args) { id, words ->
+            // 等待输入的任务不再收插话。提示前台用回答通道,仍须经过原话和来源核对。
+            val question = tasks.state(id)?.value as? TaskState.WaitingInput
+            if (question != null) {
+                return@withVerifiedTask if (question.ownerOnly) status("owner_required") else waitingForAnswer(id, question)
+            }
             val passed = withResult(words, args)
             withResultStatus(accepted(tasks.steer(id, passed.first)), passed.second)
         }
@@ -125,9 +130,7 @@ class DeskToolExecutor(
                 val previous = heldForAnswer
                 if (previous == null || previous.taskId != id || previous.question !== question || previous.words != words) {
                     heldForAnswer = HeldDispatch(id, question, words)
-                    return@withLock buildJsonObject {
-                        put("status", "waiting_for_answer"); put("task_id", id); put("question", question.prompt); put("next", WAITING_HINT)
-                    }
+                    return@withLock waitingForAnswer(id, question)
                 }
             }
             heldForAnswer = null
@@ -200,6 +203,10 @@ class DeskToolExecutor(
         // 派单时的名字存下来:重开对话、重启之后这件事还叫这个名字,不再另起一个
         tasks.named(entry.taskId, entry.title)
         onDispatched(entry)
+    }
+
+    private fun waitingForAnswer(id: String, question: TaskState.WaitingInput) = buildJsonObject {
+        put("status", "waiting_for_answer"); put("task_id", id); put("question", question.prompt); put("next", WAITING_HINT)
     }
 
     /** 最近一件停下来等用户回答的任务和它的问题;没有为 null。 */

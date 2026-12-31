@@ -392,6 +392,7 @@ fun ChatScreen(
     /** 长按了的那条消息;菜单开着(收起的动画放完才清掉)。 */
     var menu by remember(ui.conversationId) { mutableStateOf<MessageTarget?>(null) }
     var showAutoRead by remember(ui.conversationId) { mutableStateOf(false) }
+    var questionActions by remember(ui.conversationId) { mutableStateOf<DeskTaskView?>(null) }
     val canSpeak by vm.canSpeak.collectAsState()
     val reading by vm.reading.collectAsState()
     var queueActions by remember(ui.conversationId) { mutableStateOf<com.wangzan101.mika.task.QueuedFollowUp?>(null) }
@@ -618,7 +619,11 @@ fun ChatScreen(
             onVoiceHolding = { voiceHolding = it },
             editRequest = editRequest,
             deskHidden = deskHidden,
-            onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
+            onTaskOpen = { id ->
+                val question = ui.deskTasks.firstOrNull { it.taskId == id && it.isPendingQuestion() }
+                if (question != null) questionActions = question
+                else if (!jumpToTask(id)) openDeskTask(id)
+            },
         )
 
         val composerBottomDp = with(density) { composerHeight.toDp() }
@@ -775,6 +780,26 @@ fun ChatScreen(
                 ),
                 onDismiss = { showAutoRead = false },
             )
+        }
+
+        questionActions?.let { question ->
+            // 一旦任务已经继续、结束或换了问题,旧菜单不能再停掉它。
+            if (question !in ui.deskTasks) {
+                LaunchedEffect(question) { questionActions = null }
+            } else {
+                ActionSheet(
+                    question.need?.prompt ?: question.title,
+                    listOf(
+                        SheetAction(stringResource(R.string.desk_need_answer, question.title)) {
+                            if (!jumpToTask(question.taskId)) openDeskTask(question.taskId)
+                        },
+                        SheetAction(stringResource(R.string.desk_need_stop), destructive = true) {
+                            vm.cancelDeskTask(question.taskId)
+                        },
+                    ),
+                    onDismiss = { questionActions = null },
+                )
+            }
         }
 
         queueActions?.let { item ->

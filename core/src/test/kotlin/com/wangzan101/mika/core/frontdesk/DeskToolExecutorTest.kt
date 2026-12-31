@@ -483,6 +483,29 @@ class DeskToolExecutorTest {
     }
 
     @Test
+    fun addingAClueToAWaitingTaskPromptsAnAnswerWithoutDeferringOrAnsweringForTheOwner() = runBlocking {
+        val desk = executor()
+        dispatch("查一下包裹到哪了")
+        val state = port.states.getValue("t1")
+        state.value = TaskState.WaitingInput("请提供运单号")
+        val input = args("task_id" to "t1", "words" to "去二手 App 里找找")
+        val hint = desk.execute(DeskTools.ADD, input)
+        assertEquals("waiting_for_answer", hint.str("status"))
+        assertEquals("t1", hint.str("task_id"))
+        assertTrue(hint.str("next").orEmpty().contains("answer_task"))
+        assertTrue(port.steered.isEmpty() && port.answered.isEmpty())
+        assertEquals("ok", desk.execute(DeskTools.ANSWER, input).str("status"))
+        assertEquals(listOf("t1" to "去二手 App 里找找"), port.answered)
+        state.value = TaskState.WaitingInput("private setting", ownerOnly = true)
+        val denied = desk.execute(DeskTools.ADD, input)
+        assertEquals("owner_required", denied.str("status"))
+        assertFalse(denied.containsKey("question"))
+        assertEquals(1, port.dispatched.size)
+        assertEquals(1, port.answered.size)
+        assertTrue(port.steered.isEmpty())
+    }
+
+    @Test
     fun theSameWordsMustBeCheckedAgainForANewQuestion() = runBlocking {
         val desk = executor()
         dispatch("预订会议室")

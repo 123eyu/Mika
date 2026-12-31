@@ -99,8 +99,9 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     /** 到过的每个界面状态(元素表指纹)。 */
     private val seenStates = HashSet<Long>()
-    /** 自上次到过新状态起,回到各状态的次数与已提醒到的门槛。 */
+    /** 回访次数决定何时提醒。只有没取得新进展的回访才计入叫停门槛。 */
     private val visits = HashMap<Long, Int>()
+    private val staleVisits = HashMap<Long, Int>()
     private val visitsWarnedAt = HashMap<Long, Int>()
     /** 先后看到的各状态(相邻的不同),最近几个。 */
     private val trail = ArrayDeque<Long>()
@@ -199,7 +200,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
             pageChanged()
             if (trail.lastOrNull() != hash) {
                 trail.addLast(hash)
-                while (trail.size > TRAIL_KEEP) trail.removeFirst()
+                while (trail.size > GuardRules.TRAIL_KEEP) trail.removeFirst()
             }
             if (seenStates.add(hash)) progress() else out += arrived(hash)
             out += cycle()
@@ -216,8 +217,12 @@ class OperationGuards(private val stepBudget: Int? = null) {
     private fun arrived(hash: Long): List<GuardVerdict> {
         val n = (visits[hash] ?: 1) + 1
         visits[hash] = n
+        val stale = (staleVisits[hash] ?: 1) + 1
+        staleVisits[hash] = stale
         if (GuardRules.cycle(trail.toList()) != null) return emptyList()
-        val rung = GuardRules.climb(n, GuardRules.sameStateLadder(stepBudget), visitsWarnedAt[hash] ?: 0, canStop = true) ?: return emptyList()
+        val ladder = GuardRules.sameStateLadder(stepBudget)
+        if (n >= ladder.last() && stale < ladder.last()) return emptyList()
+        val rung = GuardRules.climb(n, ladder, visitsWarnedAt[hash] ?: 0, canStop = true) ?: return emptyList()
         visitsWarnedAt[hash] = rung.threshold
         return verdict(GuardCode.SameState, rung.severity, buildJsonObject { put("visits", n) }, n)
     }
@@ -244,7 +249,13 @@ class OperationGuards(private val stepBudget: Int? = null) {
      */
     fun read(tool: String, fresh: Boolean, window: GuardScope = reads, fingerprint: Long? = null): List<GuardVerdict> {
         if (fresh) {
-            if (fingerprint == null || taskReads.add(fingerprint)) progress()
+            if (fingerprint == null || taskReads.add(fingerprint)) {
+                // 同样的列表和详情页之间可能读到了新内容。从当前页重新数圈。
+                progress()
+                trail.clear()
+                frameHash?.let { trail.addLast(it) }
+                cycleWarnedAt = 0
+            }
             return emptyList()
         }
         window.sync(epoch)
@@ -270,6 +281,7 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     private fun progress() {
         progressVersion += 1
+        staleVisits.clear()
         resetNoEffect()
         sinceNewState = 0
         sinceNewWarnedAt = 0
@@ -301,8 +313,6 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     private companion object {
         const val NO_EFFECT = "no_effect"
-        /** 记最近多少个状态(够看出最长的兜圈安全网)。 */
-        const val TRAIL_KEEP = 64
 
         /** 各条提醒开头说卡在哪的那句(prompts/feedback/tools.md)。沙箱的守卫另管,不在这里。 */
         val LEADS = mapOf(

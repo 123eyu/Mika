@@ -39,6 +39,7 @@ import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
+import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.PageIntro
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.RadioRow
@@ -268,7 +269,7 @@ internal fun callVoiceSummary(runtime: CallRuntime): String {
 @Composable
 internal fun CallAudioScreen(
     config: CallConfig, audioDetail: String?, canConfigure: Boolean,
-    onMode: (CallAudioMode) -> Unit, onBack: () -> Unit,
+    onMode: (CallAudioMode) -> Unit, onRetry: (() -> Unit)?, onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val audioNote = listOfNotNull(audioDetail, CallAudioConflicts.hint(context)).joinToString("\n")
@@ -286,5 +287,8 @@ internal fun CallAudioScreen(
                 )
             }
         }
+        if (onRetry != null) MikaButton(
+            stringResource(R.string.retry), onRetry, Modifier.testTag("call-audio-retry"), enabled = canConfigure,
+        )
     }
 }

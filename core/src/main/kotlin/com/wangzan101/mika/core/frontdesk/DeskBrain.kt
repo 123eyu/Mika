@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -43,6 +44,9 @@ interface ReplyContext {
      * if any, replaces what earlier rounds said — that was the way there. Rounds that say nothing leave it as it is.
      */
     suspend fun nextRound() {}
+
+    /** A retry actually started the work. A text UI can drop the superseded refusal if it is still showing. */
+    suspend fun retractRefusal(text: String) {}
 }
 
 /** The conversational brain: the "think" step of a standard call, and the front desk that talks while tasks run behind it. */
@@ -75,8 +79,8 @@ interface DeskBrain {
  * and old notes never pile up.
  * Earlier turns trimmed off the history are folded into one reference note that also trails the history and is
  * likewise [Message.uncached]: it changes as the conversation goes on, without invalidating the cached prefix.
- * When the brain can start work ([DeskTools.DISPATCH] is among [tools]) and a reply to the user ends having called
- * no tool, [judge] checks whether that reply told the user work is under way, or that it cannot be done
+ * When the brain can start work ([DeskTools.DISPATCH] is among [tools]) and a reply to the user ends with no tool
+ * or only dispatches rejected for misquoted words, [judge] checks for a promise or refusal
  * ([FollowThrough]); if so the brain is sent back once ([NOT_STARTED_NOTE], [REFUSED_NOTE]) to start it or say
  * plainly why not.
  */
@@ -189,11 +193,13 @@ class LlmBrain(
 
     /**
      * One reply: model rounds until one calls no tool. [userText] is set when the user is the one being answered;
-     * then a reply that called no tool at all but told the user work is under way, or cannot be done, is sent back once.
+     * a promise or refusal without an accepted attempt is sent back at most once.
      * Notes and late results never are: an `[update]` must not start anything on its own.
      */
     private suspend fun run(ctx: ReplyContext, userText: String? = null) {
-        var calledTool = false
+        var attemptedWork = false
+        var misquoted = false
+        var refusal: String? = null
         var sentBack = false
         repeat(maxToolRounds) { round ->
             if (round > 0) ctx.nextRound()
@@ -201,21 +207,37 @@ class LlmBrain(
             val calls = reply.filterIsInstance<Part.ToolCall>()
             add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.Mika))
             if (calls.isEmpty()) {
-                if (userText == null || calledTool || sentBack || round == maxToolRounds - 1) return
+                if (userText == null || attemptedWork || sentBack || round == maxToolRounds - 1) return
                 val said = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
                 val gap = if (canStartWork) followThrough.gap(userText, said) else null
                 if (gap == null) return
+                if (gap == FollowThrough.Gap.Refused) refusal = said
                 sentBack = true
-                addUser(if (gap == FollowThrough.Gap.Refused) REFUSED_NOTE else NOT_STARTED_NOTE, Author.Mika)
+                val note = when {
+                    misquoted -> MISQUOTED_NOTE
+                    gap == FollowThrough.Gap.Refused -> REFUSED_NOTE
+                    else -> NOT_STARTED_NOTE
+                }
+                addUser(note, Author.Mika)
                 return@repeat
             }
-            calledTool = true
             val results = mutableListOf<Part>()
             try {
                 for (call in calls) {
                     val args = runCatching { Json.parseToJsonElement(call.argsJson).jsonObject }.getOrElse { JsonObject(emptyMap()) }
                     val result = ctx.callTool(call.name, args) ?: buildJsonObject { put("status", "no_result") }
+                    // 原话不符时根本没派出去。真正尝试过、等待用户或结果不明时都不重派。
+                    val dispatchStatus = if (call.name == DeskTools.DISPATCH) (result["status"] as? JsonPrimitive)?.content else null
+                    if (dispatchStatus == "rejected" && result["reason"] == JsonPrimitive("words_not_verified")) {
+                        misquoted = true
+                    } else {
+                        attemptedWork = true
+                    }
                     results += Part.ToolResult(call.id, result.toString(), isError = false)
+                    if (dispatchStatus == "started" || dispatchStatus == "queued") {
+                        refusal?.let { ctx.retractRefusal(it) }
+                        refusal = null
+                    }
                 }
             } finally {
                 // A cancelled reply must still leave every tool call answered, or the next request is invalid.
@@ -415,6 +437,10 @@ class LlmBrain(
     companion object {
         /** Opens a status note the app hands the brain between user turns. */
         const val UPDATE_PREFIX = "[update] "
+
+        const val MISQUOTED_NOTE = "[not started] The task was rejected because the words did not match. If action is " +
+            "requested, pass the user's latest words verbatim to dispatch_task. Keep earlier context in note. " +
+            "If the request is unclear or should not be started, explain or ask instead."
 
         /** Sent back after a reply told the user work is under way but started nothing (see [run]). */
         const val NOT_STARTED_NOTE = "[not started] Your reply told the user you are on it, but you called no tool, so " +

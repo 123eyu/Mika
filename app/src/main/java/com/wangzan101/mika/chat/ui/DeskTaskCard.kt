@@ -98,7 +98,8 @@ internal fun TaskCard(
     val c = MikaTheme.colors
     val waiting = phase == DeskTaskPhase.NeedsYou
     var expanded by rememberSaveable(stateKey) { mutableStateOf(true) }
-    val now = rememberNow(startedAt != null)
+    val clockStart = taskClockStart(phase, startedAt)
+    val now = rememberNow(clockStart != null)
     val shape = MikaShapes.Card
     Column(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
@@ -131,7 +132,7 @@ internal fun TaskCard(
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
-            startedAt?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }
+            clockStart?.let { Text(ChatCopy.clock((now - it).coerceAtLeast(0L)), style = ClockText, color = c.ink3, maxLines = 1) }
             // 有步骤才有东西可展开
             if (steps.isNotEmpty()) Icon(MikaIcons.Chevron, null, Modifier.size(16.dp).rotate(if (expanded) 90f else -90f), tint = c.ink3)
         }
