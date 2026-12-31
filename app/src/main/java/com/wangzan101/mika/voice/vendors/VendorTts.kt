@@ -249,13 +249,14 @@ internal object VendorTts {
      * does not have. Looked up once per synthesizer.
      */
     fun elevenLabs(
-        model: String, apiKey: String, providerHeaders: Map<String, String> = emptyMap(), base: String = "https://api.elevenlabs.io",
+        model: String, apiKey: String, providerHeaders: Map<String, String> = emptyMap(), base: String = "",
     ): PieceSynthesizer {
+        val endpoint = base.trim().ifBlank { "https://api.elevenlabs.io" }.trimEnd('/')
         val accountVoices = HashMap<String, String>()
         return PieceSynthesizer { text, voice, speed ->
             val spoken = if (voice.isNotBlank() && voice !in RetiredVoiceModels.ELEVENLABS_PRESET_VOICES) voice
-                else accountVoices.getOrPut(voice) { elevenLabsAccountVoice(base, apiKey, providerHeaders, voice) }
-            elevenLabsPiece(base, model, apiKey, providerHeaders, text, spoken, speed)
+                else accountVoices.getOrPut(voice) { elevenLabsAccountVoice(endpoint, apiKey, providerHeaders, voice) }
+            elevenLabsPiece(endpoint, model, apiKey, providerHeaders, text, spoken, speed)
         }
     }
 
