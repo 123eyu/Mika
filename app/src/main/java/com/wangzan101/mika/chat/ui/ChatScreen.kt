@@ -511,9 +511,10 @@ fun ChatScreen(
                     }
                     GlassSurface(haze = haze, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
                         Row(Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
-                            .testTag("chat-usage-title").height(MikaSize.IconButton + 4.dp).padding(horizontal = 16.dp),
+                            .testTag("chat-usage-title").height(MikaSize.IconButton + 4.dp).padding(horizontal = 10.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(ChatCopy.APP_TITLE, style = MikaType.Title.copy(fontWeight = WordmarkWeight), color = c.ink, maxLines = 1)
+                            ui.conversationId?.let { id -> ChatContextPercent(id, vm.store, vm.deskFor(id) != null) }
                         }
                     }
                     GlassSurface(haze = haze, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
@@ -709,7 +710,7 @@ fun ChatScreen(
 
         // 面板里的「当前模型」跟着本对话在主模型入口里存的选择走,和这个对话下一次任务用的一致
         if (showUsage) ConversationUsageSheet(ui.conversationId, onDismiss = { showUsage = false }, onOpenUsage = openUsage,
-            mainOverride = ui.mainModel.override)
+            mainOverride = ui.mainModel.override, desk = vm.deskFor(ui.conversationId) != null)
     if (showExport) {
         ui.conversationId?.let { id ->
             ExportConversationDialog(id, ChatCopy.title(ui.exchanges), onDismiss = { showExport = false })

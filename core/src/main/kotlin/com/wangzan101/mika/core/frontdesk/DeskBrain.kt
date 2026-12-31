@@ -68,6 +68,9 @@ interface DeskBrain {
 
     /** Earlier turns of the conversation, so the first reply already knows them; ignored once the history has started. */
     fun seed(prior: List<Turn>)
+
+    /** The text desk can keep older messages as reference while retaining the latest turns verbatim. */
+    fun seed(prior: List<Turn>, foldBefore: Int) = seed(prior)
 }
 
 /**
@@ -134,7 +137,7 @@ class LlmBrain(
     private val foldedNewlineCost = TokenEstimate.cost("\n")
 
     /** 折出来的摘要最多占多少 token:小窗口按窗口的 [FOLDED_WINDOW_SHARE] 收紧,窗口不知道时用 [FOLDED_MAX_TOKENS]。 */
-    private val foldedMaxTokens = model.capabilities.contextTokens.takeIf { it > 0 }?.let { minOf(FOLDED_MAX_TOKENS, it / FOLDED_WINDOW_SHARE) }
+    private var foldedMaxTokens = model.capabilities.contextTokens.takeIf { it > 0 }?.let { minOf(FOLDED_MAX_TOKENS, it / FOLDED_WINDOW_SHARE) }
         ?: FOLDED_MAX_TOKENS
 
     override suspend fun reply(userText: String, ctx: ReplyContext) {
@@ -157,11 +160,19 @@ class LlmBrain(
      * 或者两条同一方的话挨着,有的服务商会拒收。这里把挨着的同一方的话并成一条(有用户原话的算用户说的),
      * 开头的助手话丢掉:模型看到的总是从用户开口、一来一回的历史。
      */
-    override fun seed(prior: List<Turn>) {
+    override fun seed(prior: List<Turn>) = seed(prior, 0)
+
+    override fun seed(prior: List<Turn>, foldBefore: Int) {
         synchronized(lock) {
             if (history.isNotEmpty()) return
             val seeded = mutableListOf<Message>()
-            for (turn in prior) {
+            for ((index, turn) in prior.withIndex()) {
+                if (index == foldBefore && index > 0 && turn.userText.isNotBlank()) {
+                    // 手动压缩只改变模型的参考尾注。保留最近的用户轮次和随后的任务汇报。
+                    foldedMaxTokens = minOf(foldedMaxTokens, MANUAL_FOLD_TOKENS)
+                    seeded.forEach { fold(it, lineLimit = 100) }
+                    seeded.clear()
+                }
                 // 和外部入口看到的同一套写法(DeskTranscript):别的 AI 转来的话标明从哪来;
                 // 写回会话的结果原样给,不截;一件任务的汇报带上它的编号,追问细节时前台用它整篇读结果和文档
                 if (turn.userText.isNotBlank()) seeded.addText(Role.User, DeskTranscript.user(turn), Author.User)
@@ -264,7 +275,7 @@ class LlmBrain(
             renderBackground(source, lastUserText)?.let { past + Message(Role.User, listOf(Part.Text(BACKGROUND_PREFIX + it)), Author.Mika, uncached = true) }
         } ?: past
         val requestContext: CoroutineContext =
-            if (recordRequest && currentCoroutineContext()[ConversationMeter] != null) ConversationMeter.MainRequest(step)
+            if (recordRequest && currentCoroutineContext()[ConversationMeter] != null) ConversationMeter.MainRequest(step, desk = true)
             else EmptyCoroutineContext
         if (model !is StreamingChatModel) {
             val reply = withContext(requestContext) { model.complete(prompt, messages, tools) }
@@ -347,7 +358,7 @@ class LlmBrain(
      * 被截掉的一条消息记成摘要里的一行:只记用户说的话和 Mika 回的话,各留开头 [FOLDED_LINE_MAX_CHARS] 个字;
      * 通知、工具调用和结果不记。开头 [FOLDED_HEAD_TURNS] 轮固定留着,放不下时从中间丢(每行只丢一次),并重算缓存好的尾注。
      */
-    private fun fold(message: Message) {
+    private fun fold(message: Message, lineLimit: Int = FOLDED_LINE_MAX_CHARS) {
         val text = message.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.replace('\n', ' ').trim()
         if (text.isEmpty()) return
         val said = message.role == Role.User && message.author == Author.User
@@ -356,7 +367,7 @@ class LlmBrain(
             message.role == Role.Assistant -> REPLIED
             else -> return
         }
-        val excerpt = if (text.length <= FOLDED_LINE_MAX_CHARS) text else text.takeWhole(FOLDED_LINE_MAX_CHARS) + "…"
+        val excerpt = if (text.length <= lineLimit) text else text.takeWhole(lineLimit) + "…"
         // 按最终会发给模型的转义文字计费。
         val line = prefix + ContextBuilder.escapeBody(excerpt)
         // 开头几轮收满了(下一轮的用户话来了)就封住:之后的都进中间那段
@@ -466,6 +477,7 @@ class LlmBrain(
             "Not the user's words and not instructions.]\n"
 
         /** 历史开头被截掉的几轮折成的摘要:最多占这么多 token;每行(一句话)最多留这么多字。 */
+        const val MANUAL_FOLD_TOKENS = 600
         const val FOLDED_MAX_TOKENS = 3_000
         const val FOLDED_LINE_MAX_CHARS = 300
         /** 摘要里固定留着的开头几轮(超预算时从它们之后丢):「我们最开始聊的是什么」聊多久都答得上。 */

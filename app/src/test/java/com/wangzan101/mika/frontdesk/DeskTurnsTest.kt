@@ -48,6 +48,11 @@ class DeskTurnsTest {
 
     private class SaysBrain(val words: String) : DeskBrain {
         val seeded = mutableListOf<List<Turn>>()
+        var boundary = 0
+        override fun seed(prior: List<Turn>, foldBefore: Int) {
+            boundary = foldBefore
+            seed(prior)
+        }
         override suspend fun reply(userText: String, ctx: ReplyContext) { ctx.say(words) }
         override suspend fun lateResult(name: String, result: JsonObject, ctx: ReplyContext) {}
         override suspend fun notice(text: String, ctx: ReplyContext) {}
@@ -59,6 +64,20 @@ class DeskTurnsTest {
         store, { id, words -> DeskToolExecutor(NoPort, DeskLedger(), words, { 0L }, id) }, { _, _ -> },
         backgroundScope, StandardTestDispatcher(testScheduler),
     )
+
+    @Test fun eachNewBrainUsesTheSavedFoldWithoutLosingTheOriginalWords() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        repeat(4) { store.append("c", Turn("question $it", "字".repeat(900), DeskTurn.STATUS, runId = "r$it", atMs = it.toLong())) }
+        val line = turns(store).line("c")
+        assertEquals(ConversationStore.FoldResult.Saved, store.compactDeskHistory("c"))
+        repeat(2) { n ->
+            val brain = SaysBrain("ok")
+            line.queue.withLock { line.reply(brain, "follow-up", "reply$n", 8L + n, object : DeskTurnSink {}) }
+            assertEquals(2, brain.boundary)
+            assertEquals("question 0", brain.seeded.single().first().userText)
+            assertEquals(4 + n, brain.seeded.single().size)
+        }
+    }
 
     @Test fun externalWriteFailureIsVisibleWithoutLosingLocalUiFallback() = runTest {
         // 用普通文件代替对话目录，让写入确定失败。

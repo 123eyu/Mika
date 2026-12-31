@@ -298,9 +298,9 @@ class DeskLine internal constructor(
 
     /** 每一轮回话、汇报前:重读这条对话存下的轮次(别的入口写进来的也在),垫给这一轮新造的前台,记下其中用户说过的话。 */
     private suspend fun prepare(brain: DeskBrain) {
-        val prior = withContext(io) { runCatching { store.turns(conversationId) }.getOrDefault(emptyList()) }
+        val (prior, foldBefore) = withContext(io) { runCatching { store.deskHistory(conversationId) }.getOrDefault(emptyList<Turn>() to 0) }
         said.addAllAbsent(prior.map { UserWords.saidToDesk(it.userText) }.filter { it.isNotBlank() })
-        brain.seed(prior)
+        brain.seed(prior, foldBefore)
     }
 
     /** 和前台共用账本的工具执行器:[check] 是用户开口的一轮用的 [words],或汇报一轮用的 [DeskWords.None];各建一次。 */

@@ -70,6 +70,26 @@ class DeskBrainTest {
         assertEquals("订好了，七点。", ctx.said.toString())
     }
 
+    @Test fun manualFoldKeepsTheLatestTurnsAndOnlySendsOlderTextAsBoundedReference() = runBlocking {
+        val prior = (1..10).map { Turn("user $it", "answer $it " + "字".repeat(850) + "end $it", "desk") }
+        val model = FakeModel()
+        val brain = LlmBrain(model, "rules", emptyList())
+        brain.seed(prior, foldBefore = 8)
+        brain.reply("next", Recorder())
+        val sent = model.seen.single()
+        assertEquals(listOf("user 9", prior[8].outcome, "user 10", prior[9].outcome, "next"), sent.dropLast(1).map { it.text() })
+        val note = sent.last()
+        assertTrue(note.uncached)
+        assertEquals(Author.Mika, note.author)
+        assertEquals(ContextKind.PriorTurns, ContextBuilder.kindOf(note.text()))
+        assertTrue(note.text().contains("user 1"))
+        assertFalse(note.text().contains("end 8"))
+        assertTrue(TokenEstimate.of(note.text()) <= LlmBrain.MANUAL_FOLD_TOKENS)
+        val control = FakeModel()
+        LlmBrain(control, "rules", emptyList()).apply { seed(prior); reply("next", Recorder()) }
+        assertTrue(TokenEstimate.of(sent) < TokenEstimate.of(control.seen.single()))
+    }
+
     @Test
     fun seedPutsPriorTurnsBeforeFirstReply() = runBlocking {
         val model = FakeModel()
@@ -410,6 +430,7 @@ class DeskBrainTest {
         assertEquals(180L, totals.cached)
         assertEquals(250L, totals.cacheReportedInput)
         val latest = totals.latest!!
+        assertEquals(latest, totals.latestDesk)
         assertEquals("desk-main", latest.model)
         assertEquals(2, latest.step)
         assertEquals(32_000, latest.window)

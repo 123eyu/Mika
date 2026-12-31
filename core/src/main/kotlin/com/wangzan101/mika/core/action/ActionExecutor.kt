@@ -31,6 +31,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -284,17 +286,21 @@ class ActionExecutor(
         }
         data class ReadResult(val raw: ToolExecution?, val timer: StepTimer, val durationMs: Long, val denied: com.wangzan101.mika.core.device.access.AppAccessDenied?)
         suspend fun runReads() = coroutineScope {
+            // 服务商可能一次给出很多调用。排队不占工具超时,也不丢结果。
+            val slots = Semaphore(4)
             steps.mapIndexed { i, s ->
                 val exhausted = offScreen?.exhausted(s.call.name)
                 val timer = StepTimer()
                 async(timer) {
-                    val started = recorder.now()
-                    try {
-                        tools.interfaces.checkAppAccess(tools.declared(s.call.name))
-                        val raw = exhausted?.let { ToolExecution(it) } ?: timed(s) { reads[i].execute() }
-                        ReadResult(raw, timer, recorder.now() - started, null)
-                    } catch (e: com.wangzan101.mika.core.device.access.AppAccessDenied) {
-                        ReadResult(null, timer, recorder.now() - started, e)
+                    slots.withPermit {
+                        val started = recorder.now()
+                        try {
+                            tools.interfaces.checkAppAccess(tools.declared(s.call.name))
+                            val raw = exhausted?.let { ToolExecution(it) } ?: timed(s) { reads[i].execute() }
+                            ReadResult(raw, timer, recorder.now() - started, null)
+                        } catch (e: com.wangzan101.mika.core.device.access.AppAccessDenied) {
+                            ReadResult(null, timer, recorder.now() - started, e)
+                        }
                     }
                 }
             }.awaitAll()
