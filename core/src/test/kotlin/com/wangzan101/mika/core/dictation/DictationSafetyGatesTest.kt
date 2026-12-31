@@ -151,6 +151,45 @@ class DictationSafetyGatesTest {
     }
 
     @Test
+    fun rejectsNegationFlipInLanguagesWithoutWordSpaces() {
+        // 粤语、泰语都在语言选择器里;中文单独的「不」也要认
+        val yue = gates.evaluate("唔好送俾阿明", "送俾阿明")
+        assertFalse(yue.accepted)
+        assertEquals("negation_flipped", yue.rejectionReason)
+        assertEquals("唔好送俾阿明", yue.text)
+
+        val th = gates.evaluate("อย่าส่งข้อความนี้", "ส่งข้อความนี้")
+        assertFalse(th.accepted)
+        assertEquals("negation_flipped", th.rejectionReason)
+
+        val zh = gates.evaluate("我今天不去了", "我今天去了")
+        assertFalse(zh.accepted)
+        assertEquals("negation_flipped", zh.rejectionReason)
+
+        // 否定还留着的清理输出照常采用
+        val kept = gates.evaluate("我今天不去了", "我今天不去了。")
+        assertTrue(kept.accepted)
+    }
+
+    @Test
+    fun judgesTruncationAndExpansionOfUnspacedScriptsByCharacter() {
+        // 一句中文没有空格,按空格数词时整句只算一个词:删成半截不判截断,凭空扩写不判扩写
+        val long = "请帮我把这份二十页的报告整理成会议纪要明天发给张伟"
+        val truncated = gates.evaluate(long, "发给张伟")
+        assertFalse(truncated.accepted)
+        assertEquals("over_truncated", truncated.rejectionReason)
+        assertEquals(long, truncated.text)
+
+        val expanded = gates.evaluate("买牛奶", "好的这是你整理后的听写内容请记得今天去超市买一些新鲜有机牛奶")
+        assertFalse(expanded.accepted)
+        assertEquals("over_expanded", expanded.rejectionReason)
+
+        // 只补了个标点的照常采用
+        val punctuated = gates.evaluate(long, "$long。")
+        assertTrue(punctuated.accepted)
+    }
+
+    @Test
     fun recognizesMultilingualSelfCorrectionMarkers() {
         // EN
         assertTrue(gates.hasSelfCorrectionMarker("4 apples oh no wait 5 apples"))

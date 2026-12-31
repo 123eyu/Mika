@@ -151,8 +151,25 @@ class DictationSafetyGates {
         return text.substring(lastMatch.range.last + 1)
     }
 
+    /**
+     * 词数。不以空格分词的文字(汉字、假名、谚文、泰文)一个字算一个词:不然一句中文只算一个词,
+     * 扩写和截断两道门对它们永远不触发。
+     */
     private fun countWords(text: String): Int =
-        WORD_REGEX.findAll(text).count()
+        WORD_REGEX.findAll(text).sumOf { match ->
+            var words = 0
+            var inSpacedWord = false
+            for (ch in match.value) {
+                if (UNSPACED_SCRIPT.containsMatchIn(ch.toString())) {
+                    words += 1
+                    inSpacedWord = false
+                } else {
+                    if (!inSpacedWord) words += 1
+                    inSpacedWord = true
+                }
+            }
+            words
+        }
 
     private fun extractNumbers(text: String): List<String> =
         NUMBER_REGEX.findAll(text).map { it.value }.toList()
@@ -188,10 +205,13 @@ class DictationSafetyGates {
             "(?iu)(?<![\\p{L}\\p{N}_])(?:${NEGATION_TERMS.joinToString("|")})(?![\\p{L}\\p{N}_])",
         )
 
-        // Languages without word-boundary spaces (Chinese, Japanese, Korean).
+        // 不以空格分词的文字(中文、粤语、日语、韩语、泰语):没有词边界,只能按字面认。
         private val CJK_NEGATION_REGEX = Regex(
-            "(?:不要|不是|没有|沒有|不能|不会|不會|别|別|勿|ない|ません|ず|なく|안|않|못)",
+            "(?:不要|不是|没有|沒有|不能|不会|不會|不|没|沒|别|別|勿|唔|冇|ない|ません|ず|なく|안|않|못|ไม่|อย่า|ห้าม)",
         )
+
+        // 一个字算一个词的文字,见 [countWords]。
+        private val UNSPACED_SCRIPT = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsHangul}\\p{IsThai}]")
 
         private val SELF_CORRECTION_PATTERNS = listOf(
             // EN
