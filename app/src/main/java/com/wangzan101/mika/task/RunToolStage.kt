@@ -288,6 +288,9 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         originAccess.settingsRead -> fullSelfConfig?.let { ReadOnlySelfConfig(it) }
         else -> null
     }
+    val ownerSelfDiag = if (originAccess.diagnosticsRead) {
+        com.wangzan101.mika.diag.SelfDiagImpl.full(service, ownerSelfConfig.takeIf { originAccess.settingsRead })
+    } else null
     val tools = toolDispatcher(effectivePhone, model.capabilities.vision, catalog, recordFrames = true,
         vision = visionService,
         phoneData = (service.application as MikaApp).phoneData.takeIf { !conditionCheck && phoneAllowed },
@@ -303,8 +306,9 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         phoneCalls = (service.application as MikaApp).callPort.takeIf {
             !conditionCheck && phoneAllowed && (service.application as MikaApp).calls.settings.state.value.enabled
         },
-        // Settings registry gated by OriginAccessPolicy.
+        // Settings registry and self-debugging diagnostics gated by OriginAccessPolicy.
         selfConfig = ownerSelfConfig,
+        selfDiag = ownerSelfDiag,
         stableRefs = true, inlineScreen = true,
         adaptiveVision = true,
         deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,
