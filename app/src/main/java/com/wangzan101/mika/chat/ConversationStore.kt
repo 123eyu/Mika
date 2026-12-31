@@ -338,6 +338,10 @@ class ConversationStore private constructor(
      * 任务运行带代次的写回还要过 [append] 的 runEpoch 一关,过期的不算重新开始。
      */
     private val deleted = mutableSetOf<String>()
+
+    /** 未发过消息的对话本来就没有历史文件。只有完成删除才算删掉。 */
+    @Synchronized internal fun wasDeleted(id: String): Boolean = safe(id) in deleted
+
     // 只在本进程、这把锁内使用，防止筛选后发生写入的对话被旧快照归档。
     private val archiveVersions = mutableMapOf<String, Long>()
     private data class MessageTime(val modified: Long, val size: Long, val time: Long?)
