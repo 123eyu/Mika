@@ -154,6 +154,9 @@ internal class ToolContext(
 
     /** 这次调用里停留时轻轻滚了几下页面(见 [com.wangzan101.mika.core.screen.uistate.IdleScroll]);和 [pacedWaitMs] 一样每次调用清零,只进运行记录。 */
     var idleScrolls = 0
+
+    /** phone_collect 正在跑:里面只是滚动读同一个列表,能力可以按 App 决定这类滚动要不要补停留(见 PhoneCapability.collectSkipsDwell);跑完还原。 */
+    var collecting = false
 }
 
 /** 模型写的申报字段截短到界面原样显示得下。 */

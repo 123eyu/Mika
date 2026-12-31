@@ -56,7 +56,15 @@ internal object PhoneCollect : PhoneTool {
         "toY" to int("Bottom of the content area, normalized 0-999 (default 950).", 0, 999),
     ), listOf("direction"))
 
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.session.textOnly { collect(a, ctx) }
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.session.textOnly {
+        val was = ctx.collecting
+        ctx.collecting = true
+        try {
+            collect(a, ctx)
+        } finally {
+            ctx.collecting = was
+        }
+    }
 
     private suspend fun collect(a: Args, ctx: ToolContext): ToolExecution {
         val direction = a.str("direction")!!
