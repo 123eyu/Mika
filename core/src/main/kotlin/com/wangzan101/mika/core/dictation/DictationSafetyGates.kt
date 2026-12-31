@@ -152,7 +152,18 @@ class DictationSafetyGates {
     }
 
     private fun countWords(text: String): Int =
-        WORD_REGEX.findAll(text).count()
+        WORD_REGEX.findAll(text).sumOf { match ->
+            // A single unspaced run may contain a whole sentence. Keep Latin words and numbers intact.
+            var count = 0
+            var inWord = false
+            for (ch in match.value) {
+                val cjk = ch in '\u4e00'..'\u9fff' || ch in '\u3400'..'\u4dbf' ||
+                    ch in '\u3040'..'\u30ff' || ch in '\uac00'..'\ud7a3'
+                if (cjk || !inWord) count++
+                inWord = !cjk
+            }
+            count
+        }
 
     private fun extractNumbers(text: String): List<String> =
         NUMBER_REGEX.findAll(text).map { it.value }.toList()

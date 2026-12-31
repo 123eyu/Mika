@@ -33,6 +33,14 @@ class DictationSafetyGatesTest {
     }
 
     @Test
+    fun unspacedChineseSentencesAreLengthChecked() {
+        val raw = "今天下午麻烦你把昨天开会的所有记录整理成一份文档然后发给小王"
+        assertEquals("over_truncated", gates.evaluate(raw, "发给小王。").gateName)
+        assertEquals("over_expanded", gates.evaluate("你好", raw).gateName)
+        assertTrue(gates.evaluate(raw, "$raw。").accepted)
+    }
+
+    @Test
     fun rejectsOverExpandedOutput() {
         val raw = "buy milk"
         val candidate = "Sure, here is your cleaned dictation transcript: please remember to buy some fresh organic milk from the grocery store today."
