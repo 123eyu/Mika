@@ -193,6 +193,42 @@ class RunMetricsTest {
         assertEquals(700L, m.actMs)
     }
 
+    @Test fun replayStepsAreSequentialEvenWhenTheyShareStepZero() {
+        val m = RunMetrics.of(listOf(
+            started(0),
+            result(600, 0, "phone_launch_app", 600, "r1", source = "replay"),
+            activity(600, 0, "act", "phone_launch_app", "r1", source = "replay"),
+            result(1000, 0, "phone_tap", 400, "r2", source = "replay"),
+            activity(1000, 0, "act", "phone_tap", "r2", source = "replay"),
+            result(1300, 0, "phone_read", 300, "r3", source = "replay"),
+            activity(1300, 0, "observe", "phone_read", "r3", source = "replay"),
+            result(1500, 0, "phone_read", 200, "r4", source = "replay"),
+            activity(1500, 0, "observe", "phone_read", "r4", source = "replay"),
+            RunEvent.TaskEnded(1500, "succeeded", "x"),
+        ))!!
+        assertEquals(1000L, m.actMs)
+        assertEquals(500L, m.observeMs)
+        assertEquals(0L, m.otherMs)
+    }
+
+    /** 同一步的并行读取只计最长一次的耗时和分段，次数照实数。 */
+    @Test fun parallelReadsInTheSameStepCountOnce() {
+        val m = RunMetrics.of(listOf(
+            started(0),
+            reply(2_000, 1, "web_search", latency = 2_000),
+            RunEvent.ToolResult(4_000, 1, "web_search", "{}", null, null, 2_000, source = "model", callId = "a", timing = StepTiming(readMs = 1_500)),
+            RunEvent.ToolResult(4_000, 1, "read_file", "{}", null, null, 1_800, source = "model", callId = "b", timing = StepTiming(readMs = 900, shotMs = 300)),
+            activity(4_000, 1, "observe", "web_search", "a"),
+            activity(4_000, 1, "observe", "read_file", "b"),
+            RunEvent.TaskEnded(5_000, "succeeded", "x"),
+        ))!!
+        assertEquals(2_000L, m.observeMs)
+        assertEquals(1_500L, m.readMs)
+        assertEquals(0L, m.shotMs)
+        assertEquals(2, m.observeCalls)
+        assertEquals(1_000L, m.otherMs)
+    }
+
     @Test fun pacedDwellCountsAsWaitNotAction() {
         // 网页换页前补的停留记在 waitMs:算等待,不算操作
         val m = RunMetrics.of(listOf(
