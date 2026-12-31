@@ -190,7 +190,7 @@ class DictationSafetyGates {
 
         // Languages without word-boundary spaces (Chinese, Japanese, Korean).
         private val CJK_NEGATION_REGEX = Regex(
-            "(?:不要|不是|没有|沒有|不能|不会|不會|别|別|勿|ない|ません|ず|なく|안|않|못)",
+            "(?:不|没有|沒有|别|別|勿|ない|ません|ず|なく|안|않|못)",
         )
 
         private val SELF_CORRECTION_PATTERNS = listOf(
