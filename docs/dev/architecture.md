@@ -80,7 +80,8 @@
 | `search/`、`net/` | 网页搜索服务商;HTTP、代理、本机地址与限流 |
 | `export/` | 对话导出:Markdown、JSON 后端,脱敏与带附件时的 zip 打包(`ExportPackage`);警告文案和文档里的时间格式在 `ExportLabels`,各后端共用 |
 | `prompt/` | 提示词加载与人格 |
-| `self/`、`selfcheck/` | Mika 读自己的设置、打开自己页面的工具;兼容性自检 |
+| `self/`、`selfcheck/` | Mika 在对话里读改自己的设置(`SelfConfig`,设置注册表 `SettingsRegistry`)、诊断自己(`SelfDiag`)、按任务来源判能用到什么(`OriginAccessPolicy`)、打开自己页面的工具;兼容性自检 |
+| `dictation/` | 听写:识别阶梯 `DictationLadder`、清理 `DictationCleanup` 和它的安全门 `DictationSafetyGates`、语言和个人词典、每次尝试的记录;App 侧的入口是 `DictationController` |
 | `workspace/` | 沙箱工作区的路径与文件读写 |
 | `eval/` | 评测的核对与打分 |
 
