@@ -232,6 +232,65 @@ class DictationSafetyGatesTest {
     }
 
     @Test
+    fun checksEachNegationEvenWhenAnotherOneSurvives() {
+        val raw = "不要取消，通知小李"
+        val changed = "不要取消，不通知小李。"
+        assertEquals("negation_flipped", gates.evaluate(raw, changed).gateName)
+        assertEquals("negation_flipped", gates.evaluate(changed, raw).gateName)
+        assertEquals("negation_flipped", gates.evaluate("我不是不去", "我不是去").gateName)
+        assertEquals("negation_flipped", gates.evaluate("别发消息，没收到", "别发消息，收到").gateName)
+        assertEquals("negation_flipped", gates.evaluate("唔好送，冇时间", "唔好送，有时间").gateName)
+    }
+
+    @Test
+    fun detectsMovedNegationWhileAllowingPunctuation() {
+        val raw = "不发给小王发给小李"
+        val moved = gates.evaluate(raw, "发给小王，不发给小李。")
+        assertEquals("negation_flipped", moved.gateName)
+        assertEquals(raw, moved.text)
+        assertFalse(gates.evaluate("不要发给小王，发给小李", "发给小王，不要发给小李").accepted)
+        assertTrue(gates.evaluate("嗯，今天不去", "今天不去。").accepted)
+        assertTrue(gates.evaluate(raw, "不发给小王，发给小李。").accepted)
+        assertTrue(gates.evaluate("我没时间不去了", "我没时间，不去了。").accepted)
+        assertTrue(gates.evaluate("don't send it", "Do not send it.").accepted)
+    }
+
+    @Test
+    fun detectsNegationsAtEitherEndOfUnspacedText() {
+        for ((raw, flipped) in listOf(
+            "我沒去" to "我去",
+            "冇時間" to "有時間",
+            "今日は行かない" to "今日は行く",
+            "오늘은 안 가" to "오늘은 가",
+            "ไม่ไป" to "ไป",
+            "ห้ามส่ง" to "ส่ง",
+        )) {
+            assertEquals(raw, "negation_flipped", gates.evaluate(raw, flipped).gateName)
+            assertEquals(raw, "negation_flipped", gates.evaluate(flipped, raw).gateName)
+            assertTrue(raw, gates.evaluate(raw, "$raw!").accepted)
+        }
+    }
+
+    @Test
+    fun countsSupplementaryHanByCodePoint() {
+        val long = "𠮷".repeat(10)
+        assertEquals("over_truncated", gates.evaluate(long, "𠮷").gateName)
+        assertEquals("over_expanded", gates.evaluate("𠮷", long).gateName)
+        assertTrue(gates.evaluate("𠮷".repeat(5), "𠮷").accepted)
+    }
+
+    @Test
+    fun lengthChecksCoverKanaHangulAndThaiAndKeepLatinWordsIntact() {
+        for (sentence in listOf("あしたのよてい", "カタカナテスト", "내일회의준비해", "กรอกเอกสาร")) {
+            assertEquals(sentence, "over_truncated", gates.evaluate(sentence, sentence.take(1)).gateName)
+            assertTrue(gates.evaluate(sentence, "$sentence!").accepted)
+        }
+        assertTrue(gates.evaluate("用speech-to-text模型", "用 Speech-to-text 模型。").accepted)
+        assertTrue(gates.evaluate("看１２３４５６７８９", "看 １２３４５６７８９").accepted)
+        assertTrue(gates.evaluate("请整理今天会议的全部记录", "请-整-理-今-天-会-议-的-全-部-记-录").accepted)
+    }
+
+    @Test
     fun recognizesMultilingualSelfCorrectionMarkers() {
         // EN
         assertTrue(gates.hasSelfCorrectionMarker("4 apples oh no wait 5 apples"))

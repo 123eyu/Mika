@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.dictation
 
+import java.lang.Character.UnicodeScript
+
 // Deterministic dictation cleanup safety gates; design inspired by WhimprFlow (MIT License).
 
 data class GateVerdict(
@@ -106,7 +108,7 @@ class DictationSafetyGates {
 
         // Gate 6: Negation polarity preservation
         val negationSpan = if (selfCorrected) textAfterLastSelfCorrectionMarker(trimmedRaw) else trimmedRaw
-        if (hasNegation(negationSpan) != hasNegation(trimmedCandidate)) {
+        if (negationChanged(negationSpan, trimmedCandidate)) {
             return GateVerdict(
                 accepted = false,
                 text = raw,
@@ -137,32 +139,44 @@ class DictationSafetyGates {
         }
     }
 
-    fun hasNegation(text: String): Boolean =
-        NEGATION_REGEX.containsMatchIn(text) || CJK_NEGATION_REGEX.containsMatchIn(text)
+    fun hasNegation(text: String): Boolean = NEGATION_REGEX.containsMatchIn(text)
+
+    private fun negationChanged(raw: String, candidate: String): Boolean {
+        // A second negation can disappear even when both strings still contain one.
+        val before = NEGATION_REGEX.split(raw)
+        val after = NEGATION_REGEX.split(candidate)
+        if (before.size != after.size) return true
+        if (before.size == 1) return false
+
+        // Detect a negation moved between otherwise unchanged words, even without spaces
+        // or punctuation. Don't treat ordinary cleanup (e.g. removing a filler) as a move.
+        val left = before.map { PUNCTUATION_AND_SPACES.replace(it, "").lowercase() }
+        val right = after.map { PUNCTUATION_AND_SPACES.replace(it, "").lowercase() }
+        return left != right && left.joinToString("") == right.joinToString("")
+    }
 
     private fun textAfterLastSelfCorrectionMarker(text: String): String {
         val lastMatch = SELF_CORRECTION_REGEX.findAll(text).lastOrNull() ?: return text
         return text.substring(lastMatch.range.last + 1)
     }
 
-    /**
-     * 词数。不以空格分词的文字(汉字、假名、谚文、泰文)一个字算一个词:不然一句中文只算一个词,
-     * 扩写和截断两道门对它们永远不触发。
-     */
+    // Count each letter in unspaced scripts, keeping Latin words and numbers intact.
+    // Walk code points so that supplementary Han characters such as 𠮷 count exactly once.
     private fun countWords(text: String): Int =
         WORD_REGEX.findAll(text).sumOf { match ->
-            var words = 0
-            var inSpacedWord = false
-            for (ch in match.value) {
-                if (UNSPACED_SCRIPT.containsMatchIn(ch.toString())) {
-                    words += 1
-                    inSpacedWord = false
-                } else {
-                    if (!inSpacedWord) words += 1
-                    inSpacedWord = true
-                }
+            var count = 0
+            var inWord = false
+            var index = match.range.first
+            while (index <= match.range.last) {
+                val cp = text.codePointAt(index)
+                index += Character.charCount(cp)
+                // Apostrophes and hyphens inside a match only join adjacent letters.
+                if (cp == '-'.code || cp == '\''.code || cp == '’'.code) continue
+                val unspaced = Character.isLetter(cp) && UnicodeScript.of(cp) in UNSPACED_SCRIPTS
+                if (unspaced || !inWord) count++
+                inWord = !unspaced
             }
-            words
+            count
         }
 
     private fun extractNumbers(text: String): List<String> =
@@ -224,17 +238,15 @@ class DictationSafetyGates {
             "tidak", "bukan", "jangan", "không", "chưa", "đừng", "नहीं", "मत",
         )
 
+        // Only the space-delimited terms require word boundaries.
         private val NEGATION_REGEX = Regex(
-            "(?iu)(?<![\\p{L}\\p{N}_])(?:${NEGATION_TERMS.joinToString("|")})(?![\\p{L}\\p{N}_])",
+            "(?iu)(?<![\\p{L}\\p{N}_])(?:${NEGATION_TERMS.joinToString("|")})(?![\\p{L}\\p{N}_])" +
+                "|不要|不是|没有|沒有|不能|不会|不會|不|没|沒|别|別|勿|唔|冇|ない|ません|ず|なく|안|않|못|ไม่|อย่า|ห้าม",
         )
-
-        // 不以空格分词的文字(中文、粤语、日语、韩语、泰语):没有词边界,只能按字面认。
-        private val CJK_NEGATION_REGEX = Regex(
-            "(?:不要|不是|没有|沒有|不能|不会|不會|不|没|沒|别|別|勿|唔|冇|ない|ません|ず|なく|안|않|못|ไม่|อย่า|ห้าม)",
+        private val PUNCTUATION_AND_SPACES = Regex("""[\p{P}\s]+""")
+        private val UNSPACED_SCRIPTS = setOf(
+            UnicodeScript.HAN, UnicodeScript.HIRAGANA, UnicodeScript.KATAKANA, UnicodeScript.HANGUL, UnicodeScript.THAI,
         )
-
-        // 一个字算一个词的文字,见 [countWords]。
-        private val UNSPACED_SCRIPT = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsHangul}\\p{IsThai}]")
 
         private val SELF_CORRECTION_PATTERNS = listOf(
             // EN
