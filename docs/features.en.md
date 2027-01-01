@@ -52,7 +52,7 @@ Without opening an app, Mika reads and writes SMS (verification codes included),
 
 - Mika can open its Settings, Browser, Memory, Scheduled tasks and other pages for you. It can also open a report, image or PDF from the workspace in Mika's built-in viewer, post a notification, or put a piece of text on the clipboard.
 - After you approve it, it can also put a link or search results in your visible browser; for a site that needs a sign-in, it can open the "sign in for Mika" page so you can sign in yourself and then carry on.
-- Mika never taps its own UI and cannot change its permissions, model or budget; it only opens the page, and you still do the operating.
+- Mika never taps its own UI, and operating a page is still up to you. It can change its own settings (models, providers, scheduled tasks, app access and so on) when you ask in chat; destructive changes ask you first, and every change is listed in Settings › Advanced › Settings change log. Tasks that do not come from you (external MCP, group chats and so on) cannot read or change settings unless you allow it in Settings › Origin access; by default they cannot.
 
 ## The screen you are looking at
 
