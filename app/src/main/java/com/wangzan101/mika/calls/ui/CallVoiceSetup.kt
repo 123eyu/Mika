@@ -60,10 +60,12 @@ import com.wangzan101.mika.voice.model.VoiceVoices
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.wangzan101.mika.settings.ui.models.use
+import com.wangzan101.mika.voice.ui.VoiceCatalogScreen
 import com.wangzan101.mika.voice.ui.VoiceCatalogViewModel
 import com.wangzan101.mika.voice.ui.VoiceMoreServices
 import com.wangzan101.mika.voice.ui.VoiceOptionList
 import com.wangzan101.mika.voice.ui.VoicePickerSheet
+import com.wangzan101.mika.voice.ui.catalogNeedsRepair
 import com.wangzan101.mika.voice.ui.ensureInCatalog
 import com.wangzan101.mika.voice.ui.modelOf
 import com.wangzan101.mika.voice.ui.nameOf
@@ -82,6 +84,11 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     val viewModel = rememberVoiceCatalogViewModel(voiceModels)
     val snapshot by viewModel.snapshot.collectAsState()
+    // 目录已迁移却读不出来：这一页的选和试都要先写目录，先去修复（和朗读页同一条路由）
+    if (catalogNeedsRepair(snapshot)) {
+        VoiceCatalogScreen(voiceModels, onBack)
+        return
+    }
     val providers by remember { ProviderStore.get(context) }.providers.collectAsState()
     val scope = rememberCoroutineScope()
     val failureText = stringResource(R.string.calls_action_failed)

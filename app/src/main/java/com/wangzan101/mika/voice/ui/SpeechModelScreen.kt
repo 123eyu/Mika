@@ -220,6 +220,8 @@ fun SpeechModelScreen(
                 onClearBailian = { region -> settings?.clearBailian(region); funAsrDone() },
             ) { funAsrOpen = false }
         }
+        // 目录已迁移却读不出来：这一页每一行都去写目录，先去修复（和朗读页同一条路由）
+        ui.sttCatalog?.let(::catalogNeedsRepair) == true -> VoiceCatalogScreen(voiceModels, onBack)
         ui.sttCatalog != null -> SpeechInputPage(ui, actions, onBack, onOpenVoicePacks, onAsk)
         else -> SpeechModelContent(ui, probe, actions, onBack, doubaoConfigured, funAsrLast != null)
     }
