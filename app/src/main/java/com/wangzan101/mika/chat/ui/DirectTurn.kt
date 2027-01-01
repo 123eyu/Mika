@@ -122,7 +122,7 @@ private fun DirectTaskCard(
     TaskCard(
         key, "$conversationId/${ex.runId ?: key}", title, phase, line, ex.seatHolder?.let { to -> { vm.openConversation(to) } },
         ex.startedAt.takeIf { it > 0L && phase != DeskTaskPhase.Queued }, steps, reduceMotion,
-        onStop = vm::cancel, onDetail = onDetail,
+        onStop = vm::cancel, onDetail = onDetail, todos = ex.todos,
         need = if (phase == DeskTaskPhase.NeedsYou) ({ DirectNeed(status, title, conversationId, stage, vm) }) else null,
     )
 }

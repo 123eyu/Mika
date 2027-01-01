@@ -3,6 +3,9 @@ package com.wangzan101.mika.core.agent
 import com.wangzan101.mika.core.safety.gate.ConfirmationRequest
 import com.wangzan101.mika.core.safety.verify.AnswerSource
 
+/** 当前执行方案,随本次运行替换,不计入目标完成证据。 */
+data class TaskTodo(val text: String, val done: Boolean)
+
 /** 按首轮清单的顺序编号（从 1 开始）；仅包含模型已用证据确认的目标。 */
 data class GoalChecklist(val items: List<String>, val confirmed: Set<Int>, val stale: Boolean)
 
@@ -46,6 +49,7 @@ sealed interface TaskState {
         val narration: String? = null,
         val preview: String? = null,
         val mcpConnector: String? = null,
+        val todos: List<TaskTodo> = emptyList(),
     ) : TaskState
     /** 一个能力的前置条件此刻不满足,停在这里等(见 [GateReason]);条件满足或用户点了继续后恢复 Running。 */
     data class Held(val reason: GateReason) : TaskState

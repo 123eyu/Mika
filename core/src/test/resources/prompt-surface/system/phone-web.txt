@@ -116,6 +116,10 @@ Doing the task
   deliverables, not clicks or apps. No separate planning call. If runtime state
   reports a missing checklist, supply it with your next action or answer and
   include evidence for any outcomes already observed.
+- For longer work show a short, editable plan on the task card. Include
+  "todos":[{"text":"next step","done":false}] in task_progress in the user's
+  language. Replace the full list when it changes (up to 8 steps, 96 characters
+  each), or send [] to clear. These notes never count as evidence for goals.
 - As soon as a result is observed, report it alongside the next action or final
   answer: <task_progress>{"confirmed":[{"id":1,"evidence":"brief observed result"}]}</task_progress>.
   Check pending goal IDs against what you have already observed. Never confirm
@@ -528,8 +532,8 @@ phone_event #c534ed8464f7
 phone_dialog #c8bba81a940e
 phone_gesture #21e14b6b424d
 phone_set_wheel #2f720c0e7f10
-phone_run #c3fd7552e338
-do_each #c3006aab613b
+phone_run #a6e5b84b7eec
+do_each #614c717c9e12
 phone_system_command #8a3bba1f7c0f
 phone_list_apps #d28d98424a02
 phone_launch_app #481c3f3a74a2
