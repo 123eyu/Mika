@@ -151,6 +151,13 @@ class DictationSafetyGatesTest {
     }
 
     @Test
+    fun preservesSingleChineseNegation() {
+        assertEquals("negation_flipped", gates.evaluate("不发给小王", "发给小王。").gateName)
+        assertEquals("negation_flipped", gates.evaluate("发给小王", "不发给小王。").gateName)
+        assertTrue(gates.evaluate("不发给小王", "不发给小王。").accepted)
+    }
+
+    @Test
     fun rejectsNegationFlipAcrossLanguages() {
         // English
         val en = gates.evaluate("do not send the invoice", "Send the invoice.")
