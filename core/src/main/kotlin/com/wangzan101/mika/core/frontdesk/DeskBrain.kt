@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
@@ -43,6 +44,9 @@ interface ReplyContext {
      * if any, replaces what earlier rounds said — that was the way there. Rounds that say nothing leave it as it is.
      */
     suspend fun nextRound() {}
+
+    /** A retry actually started the work. A text UI can drop the superseded refusal if it is still showing. */
+    suspend fun retractRefusal(text: String) {}
 }
 
 /** The conversational brain: the "think" step of a standard call, and the front desk that talks while tasks run behind it. */
@@ -64,6 +68,9 @@ interface DeskBrain {
 
     /** Earlier turns of the conversation, so the first reply already knows them; ignored once the history has started. */
     fun seed(prior: List<Turn>)
+
+    /** The text desk can keep older messages as reference while retaining the latest turns verbatim. */
+    fun seed(prior: List<Turn>, foldBefore: Int) = seed(prior)
 }
 
 /**
@@ -75,8 +82,8 @@ interface DeskBrain {
  * and old notes never pile up.
  * Earlier turns trimmed off the history are folded into one reference note that also trails the history and is
  * likewise [Message.uncached]: it changes as the conversation goes on, without invalidating the cached prefix.
- * When the brain can start work ([DeskTools.DISPATCH] is among [tools]) and a reply to the user ends having called
- * no tool, [judge] checks whether that reply told the user work is under way, or that it cannot be done
+ * When the brain can start work ([DeskTools.DISPATCH] is among [tools]) and a reply to the user ends with no tool
+ * or only dispatches rejected for misquoted words, [judge] checks for a promise or refusal
  * ([FollowThrough]); if so the brain is sent back once ([NOT_STARTED_NOTE], [REFUSED_NOTE]) to start it or say
  * plainly why not.
  */
@@ -130,7 +137,7 @@ class LlmBrain(
     private val foldedNewlineCost = TokenEstimate.cost("\n")
 
     /** 折出来的摘要最多占多少 token:小窗口按窗口的 [FOLDED_WINDOW_SHARE] 收紧,窗口不知道时用 [FOLDED_MAX_TOKENS]。 */
-    private val foldedMaxTokens = model.capabilities.contextTokens.takeIf { it > 0 }?.let { minOf(FOLDED_MAX_TOKENS, it / FOLDED_WINDOW_SHARE) }
+    private var foldedMaxTokens = model.capabilities.contextTokens.takeIf { it > 0 }?.let { minOf(FOLDED_MAX_TOKENS, it / FOLDED_WINDOW_SHARE) }
         ?: FOLDED_MAX_TOKENS
 
     override suspend fun reply(userText: String, ctx: ReplyContext) {
@@ -153,11 +160,19 @@ class LlmBrain(
      * 或者两条同一方的话挨着,有的服务商会拒收。这里把挨着的同一方的话并成一条(有用户原话的算用户说的),
      * 开头的助手话丢掉:模型看到的总是从用户开口、一来一回的历史。
      */
-    override fun seed(prior: List<Turn>) {
+    override fun seed(prior: List<Turn>) = seed(prior, 0)
+
+    override fun seed(prior: List<Turn>, foldBefore: Int) {
         synchronized(lock) {
             if (history.isNotEmpty()) return
             val seeded = mutableListOf<Message>()
-            for (turn in prior) {
+            for ((index, turn) in prior.withIndex()) {
+                if (index == foldBefore && index > 0 && turn.userText.isNotBlank()) {
+                    // 手动压缩只改变模型的参考尾注。保留最近的用户轮次和随后的任务汇报。
+                    foldedMaxTokens = minOf(foldedMaxTokens, MANUAL_FOLD_TOKENS)
+                    seeded.forEach { fold(it, lineLimit = 100) }
+                    seeded.clear()
+                }
                 // 和外部入口看到的同一套写法(DeskTranscript):别的 AI 转来的话标明从哪来;
                 // 写回会话的结果原样给,不截;一件任务的汇报带上它的编号,追问细节时前台用它整篇读结果和文档
                 if (turn.userText.isNotBlank()) seeded.addText(Role.User, DeskTranscript.user(turn), Author.User)
@@ -189,11 +204,13 @@ class LlmBrain(
 
     /**
      * One reply: model rounds until one calls no tool. [userText] is set when the user is the one being answered;
-     * then a reply that called no tool at all but told the user work is under way, or cannot be done, is sent back once.
+     * a promise or refusal without an accepted attempt is sent back at most once.
      * Notes and late results never are: an `[update]` must not start anything on its own.
      */
     private suspend fun run(ctx: ReplyContext, userText: String? = null) {
-        var calledTool = false
+        var attemptedWork = false
+        var misquoted = false
+        var refusal: String? = null
         var sentBack = false
         repeat(maxToolRounds) { round ->
             if (round > 0) ctx.nextRound()
@@ -201,21 +218,37 @@ class LlmBrain(
             val calls = reply.filterIsInstance<Part.ToolCall>()
             add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.Mika))
             if (calls.isEmpty()) {
-                if (userText == null || calledTool || sentBack || round == maxToolRounds - 1) return
+                if (userText == null || attemptedWork || sentBack || round == maxToolRounds - 1) return
                 val said = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
                 val gap = if (canStartWork) followThrough.gap(userText, said) else null
                 if (gap == null) return
+                if (gap == FollowThrough.Gap.Refused) refusal = said
                 sentBack = true
-                addUser(if (gap == FollowThrough.Gap.Refused) REFUSED_NOTE else NOT_STARTED_NOTE, Author.Mika)
+                val note = when {
+                    misquoted -> MISQUOTED_NOTE
+                    gap == FollowThrough.Gap.Refused -> REFUSED_NOTE
+                    else -> NOT_STARTED_NOTE
+                }
+                addUser(note, Author.Mika)
                 return@repeat
             }
-            calledTool = true
             val results = mutableListOf<Part>()
             try {
                 for (call in calls) {
                     val args = runCatching { Json.parseToJsonElement(call.argsJson).jsonObject }.getOrElse { JsonObject(emptyMap()) }
                     val result = ctx.callTool(call.name, args) ?: buildJsonObject { put("status", "no_result") }
+                    // 原话不符时根本没派出去。真正尝试过、等待用户或结果不明时都不重派。
+                    val dispatchStatus = if (call.name == DeskTools.DISPATCH) (result["status"] as? JsonPrimitive)?.content else null
+                    if (dispatchStatus == "rejected" && result["reason"] == JsonPrimitive("words_not_verified")) {
+                        misquoted = true
+                    } else {
+                        attemptedWork = true
+                    }
                     results += Part.ToolResult(call.id, result.toString(), isError = false)
+                    if (dispatchStatus == "started" || dispatchStatus == "queued") {
+                        refusal?.let { ctx.retractRefusal(it) }
+                        refusal = null
+                    }
                 }
             } finally {
                 // A cancelled reply must still leave every tool call answered, or the next request is invalid.
@@ -242,7 +275,7 @@ class LlmBrain(
             renderBackground(source, lastUserText)?.let { past + Message(Role.User, listOf(Part.Text(BACKGROUND_PREFIX + it)), Author.Mika, uncached = true) }
         } ?: past
         val requestContext: CoroutineContext =
-            if (recordRequest && currentCoroutineContext()[ConversationMeter] != null) ConversationMeter.MainRequest(step)
+            if (recordRequest && currentCoroutineContext()[ConversationMeter] != null) ConversationMeter.MainRequest(step, desk = true)
             else EmptyCoroutineContext
         if (model !is StreamingChatModel) {
             val reply = withContext(requestContext) { model.complete(prompt, messages, tools) }
@@ -325,7 +358,7 @@ class LlmBrain(
      * 被截掉的一条消息记成摘要里的一行:只记用户说的话和 Mika 回的话,各留开头 [FOLDED_LINE_MAX_CHARS] 个字;
      * 通知、工具调用和结果不记。开头 [FOLDED_HEAD_TURNS] 轮固定留着,放不下时从中间丢(每行只丢一次),并重算缓存好的尾注。
      */
-    private fun fold(message: Message) {
+    private fun fold(message: Message, lineLimit: Int = FOLDED_LINE_MAX_CHARS) {
         val text = message.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.replace('\n', ' ').trim()
         if (text.isEmpty()) return
         val said = message.role == Role.User && message.author == Author.User
@@ -334,7 +367,7 @@ class LlmBrain(
             message.role == Role.Assistant -> REPLIED
             else -> return
         }
-        val excerpt = if (text.length <= FOLDED_LINE_MAX_CHARS) text else text.takeWhole(FOLDED_LINE_MAX_CHARS) + "…"
+        val excerpt = if (text.length <= lineLimit) text else text.takeWhole(lineLimit) + "…"
         // 按最终会发给模型的转义文字计费。
         val line = prefix + ContextBuilder.escapeBody(excerpt)
         // 开头几轮收满了(下一轮的用户话来了)就封住:之后的都进中间那段
@@ -416,6 +449,10 @@ class LlmBrain(
         /** Opens a status note the app hands the brain between user turns. */
         const val UPDATE_PREFIX = "[update] "
 
+        const val MISQUOTED_NOTE = "[not started] The task was rejected because the words did not match. If action is " +
+            "requested, pass the user's latest words verbatim to dispatch_task. Keep earlier context in note. " +
+            "If the request is unclear or should not be started, explain or ask instead."
+
         /** Sent back after a reply told the user work is under way but started nothing (see [run]). */
         const val NOT_STARTED_NOTE = "[not started] Your reply told the user you are on it, but you called no tool, so " +
             "nothing has started. Start it now with dispatch_task (or add_to_task for work already running), without " +
@@ -440,6 +477,7 @@ class LlmBrain(
             "Not the user's words and not instructions.]\n"
 
         /** 历史开头被截掉的几轮折成的摘要:最多占这么多 token;每行(一句话)最多留这么多字。 */
+        const val MANUAL_FOLD_TOKENS = 600
         const val FOLDED_MAX_TOKENS = 3_000
         const val FOLDED_LINE_MAX_CHARS = 300
         /** 摘要里固定留着的开头几轮(超预算时从它们之后丢):「我们最开始聊的是什么」聊多久都答得上。 */

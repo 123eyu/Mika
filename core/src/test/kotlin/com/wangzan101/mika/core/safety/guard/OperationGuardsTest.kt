@@ -161,6 +161,51 @@ class OperationGuardsTest {
         assertNull(g.stop)
     }
 
+    @Test fun unlimitedAndLargeBudgetsStillStopShortCycles() {
+        for (period in 2..3) for (budget in listOf(Int.MAX_VALUE, 10_000)) {
+            val g = OperationGuards(stepBudget = budget)
+            g.frame("initial", 0L)
+            val stopped = (1..100).firstOrNull { i ->
+                g.noteAction()
+                g.frame("s$i", (i % period).toLong())
+                g.stop != null
+            }
+            assertEquals("period=$period budget=$budget", GuardCode.StateCycle, g.stop?.code)
+            if (budget == Int.MAX_VALUE) assertEquals(period * 12 - 1, stopped)
+        }
+    }
+
+    @Test fun returningToAListForNewItemsDoesNotSpendTheLoopAllowance() {
+        val g = OperationGuards(stepBudget = Int.MAX_VALUE)
+        repeat(100) { i ->
+            g.noteAction(); g.frame("list$i", 0L)
+            g.noteAction(); g.frame("detail$i", i + 1L)
+            assertNull(g.stop)
+        }
+        // 连续在已知的四页之间绕圈,仍由不规则回访保护兜住。
+        for (i in 0 until 80) {
+            g.noteAction(); g.frame("old$i", (i % 4).toLong())
+            if (g.stop != null) break
+        }
+        assertEquals(GuardCode.SameState, g.stop?.code)
+    }
+
+    @Test fun newContentReadBetweenVisitsBreaksTheCycleButRepeatedContentDoesNot() {
+        val g = OperationGuards(stepBudget = Int.MAX_VALUE)
+        repeat(100) { i ->
+            g.noteAction(); g.frame("s$i", (i % 2).toLong())
+            val fp = 1000L + i
+            g.read("web_read_page", g.firstSeen(fp), fingerprint = fp)
+            assertNull(g.stop)
+        }
+        for (i in 0 until 30) {
+            g.noteAction(); g.frame("repeat$i", (i % 2).toLong())
+            g.read("web_read_page", g.firstSeen(1000L), fingerprint = 1000L)
+            if (g.stop != null) break
+        }
+        assertEquals(GuardCode.StateCycle, g.stop?.code)
+    }
+
     @Test fun cycleStopFollowsTheStepBudget() {
         val g = OperationGuards(stepBudget = 30)
         g.frame("s0", 1L)

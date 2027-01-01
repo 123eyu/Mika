@@ -96,6 +96,10 @@ Doing the task
   deliverables, not clicks or apps. No separate planning call. If runtime state
   reports a missing checklist, supply it with your next action or answer and
   include evidence for any outcomes already observed.
+- For longer work show a short, editable plan on the task card. Include
+  "todos":[{"text":"next step","done":false}] in task_progress in the user's
+  language. Replace the full list when it changes (up to 8 steps, 96 characters
+  each), or send [] to clear. These notes never count as evidence for goals.
 - As soon as a result is observed, report it alongside the next action or final
   answer: <task_progress>{"confirmed":[{"id":1,"evidence":"brief observed result"}]}</task_progress>.
   Check pending goal IDs against what you have already observed. Never confirm

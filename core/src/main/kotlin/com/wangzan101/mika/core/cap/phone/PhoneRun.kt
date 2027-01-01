@@ -3,6 +3,7 @@ package com.wangzan101.mika.core.cap.phone
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.prompt.Prompts
 import com.wangzan101.mika.core.run.SKIPPED_FOR_NEW_MESSAGE
+import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.run.waitOrSteer
 import com.wangzan101.mika.core.tool.failCode
 import com.wangzan101.mika.core.tool.ArgError
@@ -72,6 +73,8 @@ internal object PhoneRun : PhoneTool {
                 steps += row(index, op, false, stop, executed = false)
                 break
             }
+            // 有筛选条件的 observe 复用已有查询与脱敏,只带回当时的可访问名称,不把下一屏误认成这一步。
+            val collect = op == "observe" && listOf("targetText", "resourceId", "role").any { command.string(it) != null }
             val result = when (op) {
                 "launch" -> {
                     val pkg = command.string("packageName") ?: throw ArgError("commands[$index].packageName", "required")
@@ -130,14 +133,22 @@ internal object PhoneRun : PhoneTool {
                     if (found == null) failCode(SKIPPED_FOR_NEW_MESSAGE)
                     else ToolExecution(buildJsonObject { put("ok", found); if (!found) put("error", "condition_unmet") })
                 }
-                else -> run(sub, ctx, index, "phone_list_elements", JsonObject(emptyMap()))
+                else -> if (collect) {
+                    run(sub, ctx, index, "phone_query", buildJsonObject {
+                        command.string("targetText")?.let { put("text", it) }
+                        command.string("resourceId")?.let { put("resourceId", it) }
+                        command.string("role")?.let { put("role", it) }
+                        put("limit", 3)
+                    })
+                } else run(sub, ctx, index, "phone_list_elements", JsonObject(emptyMap()))
             }
             val content = result.content
             val ok = content["ok"] == JsonPrimitive(true)
             val error = (content["error"] as? JsonPrimitive)?.contentOrNull
-            steps += row(index, op, ok, error, content["executed"] != JsonPrimitive(false))
+            val step = row(index, op, ok, error, content["executed"] != JsonPrimitive(false))
+            steps += if (collect && ok) withValues(step, content) else step
             (content["screen"] as? JsonObject)?.let { finalScreen = it }
-            if (op == "observe") finalScreen = content
+            if (op == "observe" && !collect) finalScreen = content
             if (!ok) { stop = error ?: "failed"; break }
             if (content["app_switched"] != null) { stop = "app_switched"; break }
             if (content["opened"] != null) { stop = "opened_elsewhere"; break }
@@ -217,6 +228,15 @@ internal object PhoneRun : PhoneTool {
     private suspend fun hasText(ctx: ToolContext, text: String): Boolean {
         val snapshot = ctx.session.peek() ?: return false
         return PhoneAutomationEngine.find(snapshot, PhoneAutomationEngine.Query(text = text), 1)["total"] != JsonPrimitive(0)
+    }
+
+    private fun withValues(step: JsonObject, result: JsonObject) = buildJsonObject {
+        step.forEach { (key, value) -> put(key, value) }
+        val matches = (result["matches"] as? JsonArray).orEmpty()
+        val rows = matches.take(3)
+        val labels = rows.mapNotNull { (it as? JsonObject)?.string("name") }
+        put("values", JsonArray(labels.map { JsonPrimitive(it.takeWhole(96)) }))
+        if (matches.size > 3 || labels.any { it.length > 96 } || result["truncated"] == JsonPrimitive(true)) put("truncated", true)
     }
 
     private fun row(index: Int, op: String, ok: Boolean, error: String?, executed: Boolean) = buildJsonObject {

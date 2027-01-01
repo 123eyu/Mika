@@ -48,14 +48,6 @@ internal class ModelCaller(
     /** 主模型的备援(项目 3):主模型这一步失败且 [Failover] 说换,就按序接手;默认没有,行为和原来一样。 */
     private val fallbacks: List<ChatModel> = emptyList(),
 ) {
-    /**
-     * 这次请求放不放开并行工具调用,按这次发出去的工具定:里面有作用在屏幕上的工具(手机、网页)就保持每轮一个调用——
-     * 主循环对屏幕动作每轮只执行第一个,其余回 parallel_tool_call_skipped,放开了模型会一次写好几个动作、白写还以为做了;
-     * 没有屏幕工具、又有可并行的只读工具时才放开,让模型一轮里并发查资料、读文件。
-     */
-    internal fun parallelToolCalls(specs: List<ToolSpec>): Boolean =
-        specs.none { tools.surfaceOf(it.name) != null } && specs.any { tools.parallelSafe(it.name) }
-
     /** 每个模型一份压缩状态:各自的上下文、各自发出的那份历史,轻量模型那次压缩不连累主模型的请求前缀。 */
     private val compressors = java.util.IdentityHashMap<ChatModel, ContextCompressor>()
     private fun compressorFor(m: ChatModel) =
@@ -368,7 +360,14 @@ internal class ModelCaller(
         // Pre-flight check: exclude any malformed non-JSON tool schemas before calling any adapter.
         recordExclusions(ToolSchemaGuard.findInvalidJsonTools(specs.filterNot { it.name in excludedTools }, tools::capabilityOf, ::isProtectedTool))
         while (true) {
-            val activeSpecs = if (excludedTools.isEmpty()) specs else specs.filterNot { it.name in excludedTools }
+            val activeSpecs = if (excludedTools.isEmpty()) specs else specs.mapNotNull { spec ->
+                when {
+                    isToolExcluded(spec.name) -> null
+                    spec.name == DO_STEPS_TOOL -> allowedBatchTools(tools.batchable(), ::isToolExcluded)
+                        .takeIf { it.isNotEmpty() }?.let { BatchRunner.spec(it) }
+                    else -> spec
+                }
+            }
             val overhead = TokenEstimate.of(systemPrompt) + activeSpecs.sumOf { TokenEstimate.of(it.name + it.description + it.parametersJsonSchema) }
             val current = ContextRecovery.ensure(history, compressor.current(history, contextTokens))
             val currentTokens = requestTokens(current, using, overhead, compressor.scale)
@@ -395,7 +394,7 @@ internal class ModelCaller(
                 val sentAt = now()
                 lastRetryWaitMs = clock.firstAttemptAt?.let { sentAt - it } ?: 0L
                 if (clock.firstAttemptAt == null) clock.firstAttemptAt = sentAt
-                val mode = if (parallelToolCalls(activeSpecs)) kotlin.coroutines.EmptyCoroutineContext else SingleToolCall()
+                val mode = if (tools.parallelReadsOffered(activeSpecs).isNotEmpty()) kotlin.coroutines.EmptyCoroutineContext else SingleToolCall()
                 suspend fun invokeModel(): ModelReply = withContext(mode) {
                     val prompt = promptTransform?.invoke(systemPrompt) ?: systemPrompt
                     if (onText == null) using.complete(prompt, requestMessages, activeSpecs)

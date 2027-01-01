@@ -86,9 +86,13 @@ internal object PhoneCollect : PhoneTool {
         val pageTops = mutableListOf<Map<String, Set<Int>>>()   // 每屏每行文字出现的高度,用来认吸附行
         var scrolledScreen: JsonObject? = null // 上一次滚动结果已带整屏时,这一屏直接用,不再读第二次
         for (page in 0 until pages) {
-            val content = scrolledScreen
+            var content = scrolledScreen
                 ?: sub.run(Part.ToolCall("${ctx.callId}.read${page + 1}", "phone_list_elements", "{}")).content
             scrolledScreen = null
+            // 读取期间界面在变(动画、还在加载):这一帧可能是过渡画面,再读一次;还在变就用读到的
+            if (content["screenChangedDuringRead"] == JsonPrimitive(true)) {
+                content = sub.run(Part.ToolCall("${ctx.callId}.read${page + 1}.again", "phone_list_elements", "{}")).content
+            }
             if (content["ok"] != JsonPrimitive(true)) {
                 stopped = (content["error"] as? JsonPrimitive)?.contentOrNull ?: "read_failed"
                 break

@@ -60,6 +60,27 @@ class CapsuleLauncherTest {
         assertEquals(LaunchSlot(LaunchEntry.AskScreen), gone[0])
     }
 
+    @Test fun compactShortcutsRoundTripAndKeepOriginalReorderKeys() {
+        var slots = CapsuleLauncher.DEFAULT
+        repeat(3) { slots = CapsuleLauncher.remove(slots, 0) }
+        assertEquals(listOf(LaunchSlot(LaunchEntry.Favorites)), slots)
+        assertEquals("Favorites", CapsuleLauncher.key(slots.single()))
+        assertEquals(slots, CapsuleLauncher.parse(CapsuleLauncher.format(slots)))
+        assertEquals(slots, CapsuleLauncher.remove(slots, 0))
+        assertEquals(slots, CapsuleLauncher.add(slots, slots.single()))
+        val next = CapsuleLauncher.add(slots, LaunchSlot(LaunchEntry.Saved, "abc"))
+        assertEquals(next, CapsuleLauncher.parse(CapsuleLauncher.format(next)))
+        assertEquals(next.reversed(), CapsuleLauncher.reorder(next, listOf("Saved:abc", "Favorites")))
+        assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.add(CapsuleLauncher.DEFAULT, LaunchSlot(LaunchEntry.Teach)))
+        assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("short:Talk,Talk"))
+        val voiceOnly = CapsuleLauncher.parse("short:Talk")
+        fun entry(canTalk: Boolean) = CapsuleLauncher.items(idle, null, voiceOnly, emptyList(), canTalk)
+            .filterIsInstance<ArcItem.Slot>().single().slot.entry
+        assertEquals(LaunchEntry.OpenMika, entry(false))
+        assertEquals(LaunchEntry.Talk, entry(true))
+        assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("short:"))
+    }
+
     @Test fun brokenStringFallsBackToDefault() {
         // 不是四个、有重复、认不出:整份回默认,不拼半份
         assertEquals(CapsuleLauncher.DEFAULT, CapsuleLauncher.parse("AskScreen,Talk"))

@@ -7,8 +7,14 @@ import android.content.pm.PackageManager
 import com.wangzan101.mika.core.dictation.DictationAttemptStore
 import com.wangzan101.mika.core.dictation.DictationEngine
 import com.wangzan101.mika.core.dictation.DictationTier
+import com.wangzan101.mika.core.dictation.CleanupProvider
+import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.ListedModel
+import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.settings.KeyCipher
+import com.wangzan101.mika.settings.ProviderConfig
+import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.connect
 import com.wangzan101.mika.voice.Recorder
 import com.wangzan101.mika.voice.SpeechEngineSpec
 import com.wangzan101.mika.voice.SpeechEvent
@@ -37,6 +43,27 @@ class DictationSettingsAndControllerTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
+    @Test fun cancellationAfterHeadersStopsBodyRead() = runBlocking {
+        okhttp3.mockwebserver.MockWebServer().use { server ->
+            server.enqueue(okhttp3.mockwebserver.MockResponse().setBody("late")
+                .setBodyDelay(2, java.util.concurrent.TimeUnit.SECONDS))
+            val call = okhttp3.OkHttpClient().newCall(okhttp3.Request.Builder().url(server.url("/")).build())
+            val reading = CompletableDeferred<Unit>()
+            val pending = async {
+                with(DictationController) {
+                    call.awaitCancellable { response ->
+                        reading.complete(Unit)
+                        response.body?.string()
+                    }
+                }
+            }
+            withTimeout(5_000L) { reading.await() }
+            pending.cancel()
+            withTimeout(1_000L) { pending.join() }
+            assertTrue(call.isCanceled())
+        }
+    }
+
     private class PlainCipher : KeyCipher {
         override fun encrypt(plain: ByteArray): ByteArray = plain.reversedArray()
         override fun decrypt(data: ByteArray): ByteArray = data.reversedArray()
@@ -47,6 +74,15 @@ class DictationSettingsAndControllerTest {
             prefs = prefs,
             cipher = PlainCipher(),
         )
+
+    @Test
+    fun missingGoogleCleanupNeverUsesLightModel() {
+        val store = ProviderStore(tmp.newFolder(), PlainCipher())
+        val p = store.connect("Other", ProviderConfig.Kind.OpenAiResponses, "https://other.example/v1",
+            "test", listOf(ListedModel("m")))
+        assertTrue(store.use(ModelRole.Light, p.id, "m", Capabilities(true, false, 128_000, false)))
+        assertNull(DictationController.buildCleanupCaller(newDictationSettings(), store, CleanupProvider.Google))
+    }
 
     @Test
     fun dictationSettingsDefaultsMatchSpec() {
@@ -343,6 +379,14 @@ class DictationSettingsAndControllerTest {
         assertEquals("cleaned", record.cleanupOutcome)
         assertEquals("en", record.detectedLanguage)
         assertEquals("Raw first.", record.transcriptPreview)
+    }
+
+    @Test
+    fun googleTranscriptionOnlyHintsAnExplicitLanguage() {
+        val auto = DictationController.googleTranscriptionPrompt(null)
+        assertEquals(auto, DictationController.googleTranscriptionPrompt(" "))
+        assertTrue(auto.contains("spoken language(s)"))
+        assertTrue(DictationController.googleTranscriptionPrompt("zh-CN").contains("zh-CN"))
     }
 
     @Test

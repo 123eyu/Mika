@@ -12,6 +12,7 @@ import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.cap.phone.a11y.AppCopyReader
+import com.wangzan101.mika.cap.phone.a11y.WindowProbe
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
 import com.wangzan101.mika.cap.phone.setup.DeveloperSettings
 import com.wangzan101.mika.cap.phone.setup.PairingChannel
@@ -90,6 +91,11 @@ object DiagnosticsCollector {
                 appCopies = appCopies(app, phone),
                 adbKey = adbKey(app),
                 appsAfterTask = com.wangzan101.mika.task.AppsAfterTaskEnd.lastLine,
+                focusedWindow = app.taskState.shownRun?.let { run ->
+                    run.phone?.screen?.let { screen ->
+                        WindowProbe.sample(screen) { app.taskState.shownRun === run && run.phone?.screen === screen }
+                    }
+                },
                 helperLaunchStage = phone.shellManager.lastHelperLaunchStage,
                 helperHandoffRejection = phone.hub.lastHandoffRejection,
                 keyInjection = KeyInjection.diagnostics(phone.hub.shell.value?.let { runCatching { it.keyInjectState() }.getOrNull() }),

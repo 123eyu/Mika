@@ -27,7 +27,9 @@ import com.wangzan101.mika.voice.model.VoiceCapability
 import com.wangzan101.mika.voice.model.VoiceCatalogStore
 import com.wangzan101.mika.voice.model.VoiceModelRef
 import com.wangzan101.mika.voice.model.VoiceSelections
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -41,6 +43,8 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 
 private val registryJson = Json { ignoreUnknownKeys = true }
 
@@ -62,7 +66,7 @@ internal fun buildModelsAndVoiceEntries(deps: MikaSettingsDeps): List<SettingEnt
         addAll(voiceTtsEntries(vs))
     }
     deps.voiceCatalog?.let { vc ->
-        addAll(voiceCatalogEntries(vc))
+        addAll(voiceCatalogEntries(vc, deps.voiceSettings))
     }
     deps.callSettings?.let { cs ->
         addAll(callEntries(cs))
@@ -167,7 +171,7 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                     id = "model.fallbacks.$roleWire",
                     name = "$roleTitle fallback models",
                     category = "models",
-                    description = "Ordered backup models for the $roleWire role (up to $MAX_FALLBACKS). Set comma-separated '<provider>/<model>' entries or 'none' to clear.",
+                    description = "Ordered backup models for the $roleWire role (up to $MAX_FALLBACKS). Use a comma-separated list or JSON array of '<provider>/<model>' entries. Clear with 'none' or [].",
                     type = SettingType.String,
                     sensitivity = SettingSensitivity.Normal,
                     effect = SettingEffect.NextTask,
@@ -348,7 +352,7 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                 id = "providers.remove",
                 name = "Remove AI provider",
                 category = "models",
-                description = "Permanently remove a connected provider, its API key/service account, custom headers, and model assignments. Pass provider ID or name.",
+                description = "Permanently remove a connected provider, its API key/service account, custom headers, and model assignments. Pass a provider ID or unique full name or nickname.",
                 type = SettingType.Action,
                 sensitivity = SettingSensitivity.Destructive,
                 effect = SettingEffect.Immediate,
@@ -357,8 +361,8 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
             read = { store.providers.value.joinToString(", ") { "${it.name} (${it.id})" }.ifBlank { "none" } },
             choicesProvider = { store.providers.value.map { it.id } },
             validate = { _, raw ->
-                val p = findProvider(store, raw)
-                    ?: return@SettingEntry SettingValidation.Invalid("Provider '${raw.trim()}' not found. Connected providers: ${store.providers.value.joinToString(", ") { "${it.name} (${it.id})" }.ifBlank { "none" }}.")
+                val p = findProvider(store, raw, exactOnly = true)
+                    ?: return@SettingEntry SettingValidation.Invalid("No unique exact provider match for '${raw.trim()}'. Use the provider ID. Connected providers: ${store.providers.value.joinToString(", ") { "${it.name} (${it.id})" }.ifBlank { "none" }}.")
                 SettingValidation.Ok(p.id, displayValue = "remove ${p.name} (${p.id})")
             },
             confirmationSummary = { _, pid ->
@@ -384,7 +388,7 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                     id = "providers.sign_out",
                     name = "Sign out account provider",
                     category = "credentials",
-                    description = "Sign out an OAuth/account-signed-in provider (ChatGPT, xAI, OpenRouter OAuth) and clear its stored session.",
+                    description = "Sign out an OAuth/account-signed-in provider (ChatGPT, xAI, OpenRouter OAuth) and clear its stored session. Pass a provider ID or unique full name or nickname.",
                     type = SettingType.Action,
                     sensitivity = SettingSensitivity.Destructive,
                     effect = SettingEffect.Immediate,
@@ -392,8 +396,8 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                 read = { oauthProviders.joinToString(", ") { "${it.name} (${it.id})" } },
                 choicesProvider = { oauthProviders.map { it.id } },
                 validate = { _, raw ->
-                    val p = findProvider(store, raw)
-                        ?: return@SettingEntry SettingValidation.Invalid("Provider '${raw.trim()}' not found.")
+                    val p = findProvider(store, raw, exactOnly = true)
+                        ?: return@SettingEntry SettingValidation.Invalid("No unique exact provider match for '${raw.trim()}'. Use the provider ID.")
                     if (!p.isAccountSignIn()) {
                         return@SettingEntry SettingValidation.Invalid("Provider '${p.name}' does not use account sign-in; use providers.remove or provider.${p.id}.key instead.")
                     }
@@ -418,9 +422,15 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
     }
 
     // 11. Per-provider dynamic entries (API key, key pool add, nickname, baseUrl, headers)
-    for (p in store.providers.value) {
+    val connected = store.providers.value
+    val slugCounts = connected.groupingBy { slugOf(it.name) }.eachCount()
+    for (p in connected) {
         val displayLabel = p.nickname?.takeIf { it.isNotBlank() }?.let { "${p.name} ($it)" } ?: p.name
         val slug = slugOf(p.name)
+        // Ambiguous aliases must never select the first key in registry order.
+        val keyAliases = if (slug.isNotEmpty() && p.name.all { it.code < 128 } && slugCounts[slug] == 1) {
+            listOf("api_key.$slug", "key.$slug")
+        } else emptyList()
 
         // API key entry
         if (p.isAccountSignIn()) {
@@ -435,7 +445,7 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                         sensitivity = SettingSensitivity.ReadOnly,
                         effect = SettingEffect.ReadOnly,
                         readOnlyReason = "OAuth account sign-in requires an interactive browser flow in Settings > Models. To sign out, use providers.sign_out.",
-                        aliases = listOf("api_key.$slug", "key.$slug"),
+                        aliases = keyAliases,
                     ),
                     read = { if (store.hasKey(p.id)) "signed in (session active)" else "not signed in" },
                 ),
@@ -451,7 +461,7 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                         type = SettingType.Secret,
                         sensitivity = SettingSensitivity.Sensitive,
                         effect = SettingEffect.Immediate,
-                        aliases = listOf("api_key.${p.id}", "api_key.$slug", "key.$slug"),
+                        aliases = listOf("api_key.${p.id}") + keyAliases,
                     ),
                     read = { describeProviderKeyStatus(store, p) },
                     effectiveSensitivity = { _, normalized ->
@@ -732,12 +742,27 @@ private fun decisionEntries(decision: DecisionSettings): List<SettingEntry> = li
     ),
 )
 
+private data class MediaModelInput(val provider: String, val model: String, val option: String?)
+
+// After a colon the whole path is a model ID. In the legacy slash form the last
+// segment, when present, is always an explicit protocol or backend to validate.
+private fun parseMediaModelInput(raw: String): MediaModelInput? {
+    val separator = raw.indexOfFirst { it == '/' || it == ':' }
+    if (separator <= 0 || '|' in raw) return null
+    val provider = raw.substring(0, separator).trim()
+    val path = raw.substring(separator + 1).split('/').map { it.trim() }
+    if (provider.isEmpty() || path.any { it.isEmpty() }) return null
+    val explicit = raw[separator] == '/' && path.size > 1
+    val model = if (explicit) path.dropLast(1).joinToString("/") else path.joinToString("/")
+    return MediaModelInput(provider, model, if (explicit) path.last() else null)
+}
+
 private fun imageModelEntry(image: ImageModelSettings, providers: ProviderStore?): SettingEntry = SettingEntry(
     definition = SettingDefinition(
         id = "model.image",
         name = "Image generation model",
         category = "models",
-        description = "Provider and model for image generation. Set 'off' to disable, or '<provider>/<model>/<protocol>' (protocols: ${ImageProtocol.entries.joinToString(", ") { it.wire }}).",
+        description = "Provider and model for image generation. Set 'off' to disable, or '<provider>:<model/path>' for defaults, or '<provider>/<model>/<protocol>' (protocols: ${ImageProtocol.entries.joinToString(", ") { it.wire }}).",
         type = SettingType.String,
         sensitivity = SettingSensitivity.Normal,
         effect = SettingEffect.NextTask,
@@ -753,21 +778,16 @@ private fun imageModelEntry(image: ImageModelSettings, providers: ProviderStore?
         if (trimmed.equals("off", ignoreCase = true) || trimmed.equals("none", ignoreCase = true)) {
             return@SettingEntry SettingValidation.Ok("off")
         }
-        val parts = trimmed.split('/').map { it.trim() }.filter { it.isNotEmpty() }
-        if (parts.size < 2 || parts.size > 3) {
-            return@SettingEntry SettingValidation.Invalid("Format: 'off' or '<provider>/<model>' or '<provider>/<model>/<protocol>'.")
-        }
-        val p = providers?.let { findProvider(it, parts[0]) }
-        val legacy = image.service(parts[0]) ?: image.state.value.services.firstOrNull { it.name.equals(parts[0], ignoreCase = true) }
+        val (ref, model, option) = parseMediaModelInput(trimmed)
+            ?: return@SettingEntry SettingValidation.Invalid("Use '<provider>:<model/path>' or '<provider>/<model>/<protocol>'.")
+        val p = providers?.let { findProvider(it, ref) }
+        val legacy = image.service(ref) ?: image.state.value.services.singleOrNull { it.name.equals(ref, ignoreCase = true) }
         val pid = p?.id ?: legacy?.id
-            ?: return@SettingEntry SettingValidation.Invalid("Provider '${parts[0]}' not found.")
-        val protocol = if (parts.size == 3) {
-            ImageProtocol.of(parts[2].lowercase(Locale.ROOT))
-                ?: return@SettingEntry SettingValidation.Invalid("Unknown image protocol '${parts[2]}'. Allowed: ${ImageProtocol.entries.joinToString(", ") { it.wire }}.")
-        } else {
-            legacy?.protocol ?: defaultImageProtocol(p)
-        }
-        SettingValidation.Ok("$pid|${parts[1]}|${protocol.wire}", displayValue = "${p?.name ?: legacy?.name ?: pid}/${parts[1]} (${protocol.wire})")
+            ?: return@SettingEntry SettingValidation.Invalid("Provider '$ref' not found.")
+        val protocol = if (option == null) legacy?.protocol ?: defaultImageProtocol(p)
+        else ImageProtocol.of(option.lowercase(Locale.ROOT))
+            ?: return@SettingEntry SettingValidation.Invalid("Unknown image protocol '$option'. Use '<provider>:<model/path>' for a model ID containing slashes.")
+        SettingValidation.Ok("$pid|$model|${protocol.wire}", displayValue = "${p?.name ?: legacy?.name ?: pid}/$model (${protocol.wire})")
     },
     write = { normalized ->
         if (normalized == "off") {
@@ -788,7 +808,7 @@ private fun videoModelEntry(video: VideoSettings, providers: ProviderStore?): Se
         id = "model.video",
         name = "Video generation model",
         category = "models",
-        description = "Provider and model for video generation. Set 'off' to disable, or '<provider>/<model>/<backend>' (backends: ${VideoBackends.all.joinToString(", ") { it.id }}).",
+        description = "Provider and model for video generation. Set 'off' to disable, or '<provider>:<model/path>' for defaults, or '<provider>/<model>/<backend>' (backends: ${VideoBackends.all.joinToString(", ") { it.id }}).",
         type = SettingType.String,
         sensitivity = SettingSensitivity.Normal,
         effect = SettingEffect.NextTask,
@@ -804,22 +824,18 @@ private fun videoModelEntry(video: VideoSettings, providers: ProviderStore?): Se
         if (trimmed.equals("off", ignoreCase = true) || trimmed.equals("none", ignoreCase = true)) {
             return@SettingEntry SettingValidation.Ok("off")
         }
-        val parts = trimmed.split('/').map { it.trim() }.filter { it.isNotEmpty() }
-        if (parts.size < 2 || parts.size > 3) {
-            return@SettingEntry SettingValidation.Invalid("Format: 'off' or '<provider>/<model>' or '<provider>/<model>/<backend>'.")
-        }
-        val p = providers?.let { findProvider(it, parts[0]) }
-        val legacy = video.service(parts[0]) ?: video.state.value.services.firstOrNull { it.name.equals(parts[0], ignoreCase = true) }
+        val (ref, model, option) = parseMediaModelInput(trimmed)
+            ?: return@SettingEntry SettingValidation.Invalid("Use '<provider>:<model/path>' or '<provider>/<model>/<backend>'.")
+        val p = providers?.let { findProvider(it, ref) }
+        val legacy = video.service(ref) ?: video.state.value.services.singleOrNull { it.name.equals(ref, ignoreCase = true) }
         val pid = p?.id ?: legacy?.id
-            ?: return@SettingEntry SettingValidation.Invalid("Provider '${parts[0]}' not found.")
-        val backendId = if (parts.size == 3) {
-            VideoBackends.of(parts[2])?.id
-                ?: return@SettingEntry SettingValidation.Invalid("Unknown video backend '${parts[2]}'. Allowed: ${VideoBackends.all.joinToString(", ") { it.id }}.")
-        } else {
+            ?: return@SettingEntry SettingValidation.Invalid("Provider '$ref' not found.")
+        val backendId = if (option == null) {
             legacy?.backendId ?: p?.baseUrl?.let { VideoBackends.forBaseUrl(it)?.id }
-                ?: return@SettingEntry SettingValidation.Invalid("Specify a video backend: '<provider>/<model>/<backend>'. Allowed: ${VideoBackends.all.joinToString(", ") { it.id }}.")
-        }
-        SettingValidation.Ok("$pid|${parts[1]}|$backendId", displayValue = "${p?.name ?: legacy?.name ?: pid}/${parts[1]} ($backendId)")
+                ?: return@SettingEntry SettingValidation.Invalid("Specify a video backend using '<provider>/<model>/<backend>'.")
+        } else VideoBackends.of(option)?.id
+            ?: return@SettingEntry SettingValidation.Invalid("Unknown video backend '$option'. Use '<provider>:<model/path>' for a model ID containing slashes.")
+        SettingValidation.Ok("$pid|$model|$backendId", displayValue = "${p?.name ?: legacy?.name ?: pid}/$model ($backendId)")
     },
     write = { normalized ->
         if (normalized == "off") {
@@ -981,7 +997,7 @@ private fun voiceTtsEntries(vs: VoiceSettings): List<SettingEntry> = listOf(
     ),
 )
 
-private fun voiceCatalogEntries(vc: VoiceCatalogStore): List<SettingEntry> = listOf(
+private fun voiceCatalogEntries(vc: VoiceCatalogStore, settings: VoiceSettings?): List<SettingEntry> = listOf(
     SettingEntry(
         definition = SettingDefinition(
             id = "voice.stt",
@@ -1049,8 +1065,11 @@ private fun voiceCatalogEntries(vc: VoiceCatalogStore): List<SettingEntry> = lis
             }
         },
         write = { n ->
-            if (n == "off") vc.setTtsSelection(null)
-            else vc.setTtsSelection(VoiceModelRef(n.substringBefore(':'), n.substringAfter(':'), VoiceCapability.TTS))
+            val ref = if (n == "off") null else VoiceModelRef(n.substringBefore(':'), n.substringAfter(':'), VoiceCapability.TTS)
+            val before = vc.state.value
+            vc.setTtsSelection(ref)
+            // Match the read-aloud picker. Legacy settings still own the voice until migration succeeds.
+            if (before.legacyMigrationComplete && before.selections.tts != ref) settings?.setVoice("")
             SettingActionResult(newDisplay = n)
         },
     ),
@@ -1440,27 +1459,29 @@ private fun reasoningChoicesFor(store: ProviderStore, role: ModelRole): List<Str
     return if (levels.isEmpty()) listOf("default") else levels + "default"
 }
 
-private fun findProvider(store: ProviderStore, ref: String): Provider? {
+private fun findProvider(store: ProviderStore, ref: String, exactOnly: Boolean = false): Provider? {
     val q = ref.trim()
     if (q.isEmpty()) return null
     val all = store.providers.value
-    return all.firstOrNull { it.id.equals(q, ignoreCase = true) }
-        ?: all.firstOrNull { it.name.equals(q, ignoreCase = true) }
-        ?: all.firstOrNull { it.nickname?.equals(q, ignoreCase = true) == true }
-        ?: all.firstOrNull { it.kind.name.equals(q, ignoreCase = true) }
-        ?: all.firstOrNull { slugOf(it.name) == slugOf(q) }
-        ?: all.singleOrNull { it.name.contains(q, ignoreCase = true) || (it.nickname?.contains(q, ignoreCase = true) == true) }
+    all.singleOrNull { it.id.equals(q, ignoreCase = true) }?.let { return it }
+    val named = all.filter { it.name.equals(q, true) || it.nickname.equals(q, true) }
+    if (exactOnly || named.isNotEmpty()) return named.singleOrNull()
+    val kind = all.filter { it.kind.name.equals(q, true) }
+    if (kind.isNotEmpty()) return kind.singleOrNull()
+    // Slugging drops non-ASCII letters, so two distinct names can share even a non-empty slug.
+    val slug = slugOf(q)
+    if (slug.isNotEmpty() && q.all { it.code < 128 }) {
+        val matches = all.filter { p -> p.name.all { it.code < 128 } && slugOf(p.name) == slug }
+        if (matches.isNotEmpty()) return matches.singleOrNull()
+    }
+    return all.singleOrNull { it.name.contains(q, true) || it.nickname?.contains(q, true) == true }
 }
 
 private fun resolveProviderModel(store: ProviderStore, raw: String): Pair<Provider, String>? {
     val t = raw.trim()
     if (t.isEmpty()) return null
     // Try explicit provider/model or provider:model
-    val sep = when {
-        '/' in t -> '/'
-        ':' in t -> ':'
-        else -> null
-    }
+    val sep = t.firstOrNull { it == '/' || it == ':' }
     if (sep != null) {
         val left = t.substringBefore(sep).trim()
         val right = t.substringAfter(sep).trim()
@@ -1533,6 +1554,13 @@ private fun validateRoleModelInput(store: ProviderStore, role: ModelRole, raw: S
     return SettingValidation.Ok("model:${provider.id}|$exactModel", displayValue = "${provider.name}/$exactModel")
 }
 
+internal fun mainModelProbePassed(timeoutMs: Long = 30_000L, probe: suspend () -> ProbeResult): Boolean {
+    val deadline = TimeSource.Monotonic.markNow() + timeoutMs.milliseconds
+    val result = runBlocking(Dispatchers.IO) { withTimeoutOrNull(timeoutMs) { probe() } }
+    // 阻塞式适配器可能在超时后才返回成功，期间没有挂起点来响应取消。
+    return result == ProbeResult.ToolCalled && !deadline.hasPassedNow()
+}
+
 private fun applyRoleModel(store: ProviderStore, role: ModelRole, normalized: String): SettingActionResult {
     when {
         normalized == "off" -> {
@@ -1551,8 +1579,27 @@ private fun applyRoleModel(store: ProviderStore, role: ModelRole, normalized: St
             val model = body.substringAfter('|')
             val p = store.provider(pid) ?: throw IllegalArgumentException("Provider '$pid' not found.")
             val caps = capabilitiesFor(store, p, model, role)
-            if (!store.use(role, p.id, model, caps)) {
-                throw IllegalArgumentException("Failed to assign '${p.name}/$model' to ${role.name.lowercase(Locale.ROOT)} role.")
+            val previousChoice = store.roles.value[role]
+            val verifyMain = role == ModelRole.Main && !store.isMainModel(pid, model)
+            if (verifyMain) {
+                val passed = mainModelProbePassed {
+                    store.probe(
+                        p.kind, p.baseUrl, store.providerKeys(pid).firstOrNull(), p.sessionHeader,
+                        model, p.models?.firstOrNull { it.id == model }?.endpoint, caps, providerId = pid,
+                    )
+                }
+                require(passed) { "Main model tool call verification failed." }
+            }
+            // 网络探测不持锁。和手动切换共用同一把锁，避免迟到的结果覆盖新选择。
+            synchronized(store) {
+                if (verifyMain) {
+                    require(store.provider(pid) == p) { "Provider changed during verification. Please retry." }
+                    require(store.roles.value[role] == previousChoice) { "Main model changed during verification. Please retry." }
+                }
+                require(store.use(role, p.id, model, caps)) {
+                    "Failed to assign '${p.name}/$model' to ${role.name.lowercase(Locale.ROOT)} role."
+                }
+                if (verifyMain) store.markVerified(pid, model)
             }
         }
         else -> throw IllegalArgumentException("Unsupported model selection format.")
@@ -1587,11 +1634,16 @@ private fun validateFallbacksInput(store: ProviderStore, role: ModelRole, raw: S
     }
     val items = if (t.startsWith("[")) {
         runCatching {
-            (registryJson.parseToJsonElement(t) as? JsonArray)?.map { it.jsonPrimitive.content.trim() }.orEmpty()
-        }.getOrNull() ?: return SettingValidation.Invalid("Invalid JSON array for fallbacks.")
+            (registryJson.parseToJsonElement(t) as? JsonArray)?.map {
+                require(it.jsonPrimitive.isString)
+                it.jsonPrimitive.content.trim()
+            }
+        }.getOrNull() ?: return SettingValidation.Invalid("Expected a JSON array of fallback model names.")
     } else {
-        t.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        t.split(',').map { it.trim() }
     }
+    if (items.isEmpty()) return SettingValidation.Ok("clear", displayValue = "none")
+    if (items.any { it.isEmpty() }) return SettingValidation.Invalid("Empty fallback model.")
     if (items.size > MAX_FALLBACKS) {
         return SettingValidation.Invalid("At most $MAX_FALLBACKS fallback models are allowed.")
     }
@@ -1601,43 +1653,37 @@ private fun validateFallbacksInput(store: ProviderStore, role: ModelRole, raw: S
             ?: return SettingValidation.Invalid("Could not resolve fallback model '$item'. Use '<provider>/<model>'.")
         val exact = pair.first.models.orEmpty().firstOrNull { it.id.equals(pair.second, ignoreCase = true) }?.id ?: pair.second
         validateModelForProvider(store, pair.first, exact)?.let { return SettingValidation.Invalid(it) }
-        if (role == ModelRole.Main && store.isMainModel(pair.first.id, exact)) {
-            return SettingValidation.Invalid("'${pair.first.name}/$exact' is already the active main model and cannot be a main fallback.")
+        val active = store.configFor(role)
+        if (active?.providerId == pair.first.id && active.model == exact) {
+            return SettingValidation.Invalid("A model cannot be its own fallback.")
+        }
+        if (resolved.any { it.first.id == pair.first.id && it.second == exact }) {
+            return SettingValidation.Invalid("Duplicate fallback model.")
         }
         resolved += pair.first to exact
     }
-    val encoded = resolved.joinToString(";") { "${it.first.id}|${it.second}" }
+    val encoded = buildJsonArray {
+        for ((provider, model) in resolved) add(buildJsonObject {
+            put("providerId", provider.id)
+            put("model", model)
+        })
+    }.toString()
     return SettingValidation.Ok(encoded, displayValue = resolved.joinToString(", ") { "${it.first.name}/${it.second}" })
 }
 
-private fun applyFallbacks(store: ProviderStore, role: ModelRole, normalized: String): SettingActionResult {
-    // Clear existing slots from end to start
-    repeat(MAX_FALLBACKS) {
-        if (store.roles.value.fallbacks(role).isNotEmpty()) {
-            store.setFallback(role, store.roles.value.fallbacks(role).lastIndex, null)
-        }
+private fun applyFallbacks(store: ProviderStore, role: ModelRole, normalized: String): SettingActionResult = synchronized(store) {
+    val entries = if (normalized == "clear") emptyList() else registryJson.parseToJsonElement(normalized) as JsonArray
+    val configs = entries.map { entry ->
+        val target = entry as JsonObject
+        val pid = target.getValue("providerId").jsonPrimitive.content
+        val model = target.getValue("model").jsonPrimitive.content
+        val p = requireNotNull(store.provider(pid)) { "Provider '$pid' not found." }
+        validateModelForProvider(store, p, model)?.let { throw IllegalArgumentException(it) }
+        store.configs.value.firstOrNull { it.providerId == pid && it.model == model }
+            ?: ProviderConfig(store.newId(), p.kind, p.baseUrl, model, capabilitiesFor(store, p, model, role), p.name, pid)
     }
-    if (normalized != "clear") {
-        val pairs = normalized.split(';').filter { it.isNotBlank() }
-        pairs.forEachIndexed { idx, entry ->
-            val pid = entry.substringBefore('|')
-            val model = entry.substringAfter('|')
-            val p = store.provider(pid) ?: throw IllegalArgumentException("Provider '$pid' not found.")
-            val caps = capabilitiesFor(store, p, model, role)
-            val cfgId = ensureConfigId(store, p, model, caps)
-                ?: throw IllegalArgumentException("Could not create config for '${p.name}/$model'.")
-            if (!store.setFallback(role, idx, cfgId)) {
-                throw IllegalArgumentException("Could not set fallback slot $idx to '${p.name}/$model'.")
-            }
-        }
-    }
-    return SettingActionResult(newDisplay = describeFallbacks(store, role))
-}
-
-private fun ensureConfigId(store: ProviderStore, p: Provider, model: String, caps: Capabilities): String? {
-    val existing = store.configs.value.firstOrNull { it.providerId == p.id && it.model == model }
-    if (existing != null) return existing.id
-    return store.ensureConfigId(p.id, model, caps)
+    store.replaceFallbacks(role, configs)
+    SettingActionResult(newDisplay = describeFallbacks(store, role))
 }
 
 private fun describeModelContext(store: ProviderStore, role: ModelRole): String {
@@ -1661,6 +1707,14 @@ private fun validateModelContext(store: ProviderStore, role: ModelRole, raw: Str
     }
     val obj = parseJsonObj(t)
         ?: return SettingValidation.Invalid("Pass 'default' or JSON {\"windowTokens\": int|null, \"triggerTokens\": int|null, \"readTimeoutSeconds\": int|null}.")
+    for (key in listOf("windowTokens", "triggerTokens", "readTimeoutSeconds")) {
+        val value = obj[key] ?: continue
+        if (value === kotlinx.serialization.json.JsonNull) continue
+        if (value !is JsonPrimitive || value.isString || value.intOrNull == null) {
+            return SettingValidation.Invalid("$key must be an integer or null.")
+        }
+    }
+
     val cur = store.provider(cfg.providerId)?.contextSettings?.get(cfg.model) ?: ModelContextSettings()
     val window = if ("windowTokens" in obj) obj.intOrNull("windowTokens") else cur.windowTokens
     val trigger = if ("triggerTokens" in obj) obj.intOrNull("triggerTokens") else cur.triggerTokens

@@ -26,12 +26,7 @@ import com.wangzan101.mika.core.dictation.DictationLadder
 import com.wangzan101.mika.core.dictation.DictationLanguages
 import com.wangzan101.mika.core.dictation.DictationSafetyGates
 import com.wangzan101.mika.core.dictation.DictationTier
-import com.wangzan101.mika.core.model.Author
 import com.wangzan101.mika.core.model.ListedModel
-import com.wangzan101.mika.core.model.Message
-import com.wangzan101.mika.core.model.ModelRole
-import com.wangzan101.mika.core.model.Part
-import com.wangzan101.mika.core.model.Role
 import com.wangzan101.mika.core.model.takeWhole
 import com.wangzan101.mika.core.run.record.Redactor
 import com.wangzan101.mika.diag.MikaLog
@@ -40,7 +35,6 @@ import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.activeApiKey
 import com.wangzan101.mika.settings.hasKey
-import com.wangzan101.mika.settings.modelFor
 import com.wangzan101.mika.voice.model.VoiceModelEnvironment
 import com.wangzan101.mika.voice.ondevice.OnDeviceEngines
 import kotlinx.coroutines.CancellationException
@@ -543,7 +537,13 @@ class DictationController(
                 p.kind == ProviderConfig.Kind.Gemini && store.hasKey(p.id)
             }
 
-        private fun googleSttEngine(store: ProviderStore): DictationEngine = DictationEngine { pcm, _, _ ->
+        internal fun googleTranscriptionPrompt(language: String?): String {
+            val hint = language?.trim()?.takeIf { it.isNotEmpty() }
+            val instruction = if (hint == null) "in the spoken language(s)" else "in the original language (expected language: $hint)"
+            return "Transcribe this audio verbatim $instruction. Output only the spoken text."
+        }
+
+        private fun googleSttEngine(store: ProviderStore): DictationEngine = DictationEngine { pcm, language, _ ->
             withContext(Dispatchers.IO) {
                 val provider = findGoogleProvider(store)
                     ?: throw IllegalStateException("google_not_configured")
@@ -553,7 +553,7 @@ class DictationController(
                 val url = googleGenerateContentUrl(provider.baseUrl, model)
                 val wavBytes = encodePcm16kMonoWav(pcm)
                 val audioB64 = Base64.getEncoder().encodeToString(wavBytes)
-                val prompt = "Transcribe this audio verbatim in the spoken language(s). Output only the spoken text."
+                val prompt = googleTranscriptionPrompt(language)
                 val payload = buildJsonObject {
                     put("contents", buildJsonArray {
                         add(buildJsonObject {
@@ -576,7 +576,7 @@ class DictationController(
                     .header("x-goog-api-key", apiKey)
                     .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
                     .build()
-                httpClient.newCall(request).awaitCancellable().use { resp ->
+                httpClient.newCall(request).awaitCancellable { resp ->
                     val bodyStr = resp.body?.string().orEmpty()
                     if (!resp.isSuccessful) {
                         throw IllegalStateException("Gemini STT HTTP ${resp.code}")
@@ -617,7 +617,7 @@ class DictationController(
                     .header("Authorization", "Bearer $apiKey")
                     .post(multipart)
                     .build()
-                httpClient.newCall(request).awaitCancellable().use { resp ->
+                httpClient.newCall(request).awaitCancellable { resp ->
                     val bodyStr = resp.body?.string().orEmpty()
                     if (!resp.isSuccessful) {
                         throw IllegalStateException("Groq STT HTTP ${resp.code}")
@@ -744,7 +744,7 @@ class DictationController(
             }
         }
 
-        private fun buildCleanupCaller(
+        internal fun buildCleanupCaller(
             settings: DictationSettings,
             providers: ProviderStore?,
             provider: CleanupProvider,
@@ -757,18 +757,7 @@ class DictationController(
             CleanupProvider.Google -> {
                 if (providers != null && findGoogleProvider(providers) != null) {
                     { system, user -> callGoogleFastCleanup(providers, system, user) }
-                } else {
-                    val light = providers?.modelFor(ModelRole.Light)
-                    if (light == null) null
-                    else { system, user ->
-                        val reply = light.complete(
-                            system = system,
-                            messages = listOf(Message(Role.User, listOf(Part.Text(user)), Author.User)),
-                            tools = emptyList(),
-                        )
-                        reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
-                    }
-                }
+                } else null // Only the selected service may receive the transcript.
             }
         }
 
@@ -811,7 +800,7 @@ class DictationController(
                 .header("x-goog-api-key", apiKey)
                 .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
                 .build()
-            httpClient.newCall(request).awaitCancellable().use { resp ->
+            httpClient.newCall(request).awaitCancellable { resp ->
                 val bodyStr = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
                     throw IllegalStateException("Gemini cleanup HTTP ${resp.code}")
@@ -846,7 +835,7 @@ class DictationController(
                     .header("Authorization", "Bearer $apiKey")
                     .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
                     .build()
-                httpClient.newCall(req).awaitCancellable().use { resp ->
+                httpClient.newCall(req).awaitCancellable { resp ->
                     val bodyStr = resp.body?.string().orEmpty()
                     if (!resp.isSuccessful) throw IllegalStateException("Groq cleanup HTTP ${resp.code}")
                     val root = json.parseToJsonElement(bodyStr).jsonObject
@@ -881,7 +870,7 @@ class DictationController(
             return out.toByteArray()
         }
 
-        private suspend fun okhttp3.Call.awaitCancellable(): okhttp3.Response =
+        internal suspend fun <T> okhttp3.Call.awaitCancellable(read: (okhttp3.Response) -> T): T =
             suspendCancellableCoroutine { cont ->
                 cont.invokeOnCancellation { runCatching { cancel() } }
                 enqueue(object : okhttp3.Callback {
@@ -890,11 +879,17 @@ class DictationController(
                     }
 
                     override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
-                        if (cont.isActive) {
-                            cont.resume(response)
-                        } else {
-                            response.close()
+                        // Keep cancellation attached to the call until the body has been consumed.
+                        val result = try {
+                            response.use {
+                                if (!cont.isActive) return
+                                read(it)
+                            }
+                        } catch (e: Exception) {
+                            if (cont.isActive) cont.resumeWithException(e)
+                            return
                         }
+                        if (cont.isActive) cont.resume(result)
                     }
                 })
             }

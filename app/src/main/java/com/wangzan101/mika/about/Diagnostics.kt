@@ -87,6 +87,7 @@ data class DiagnosticsSnapshot(
         val helperHandoffRejection: String? = null,
         /** 内置助手注入按键的状况([com.wangzan101.mika.core.device.shell.KeyInjection.diagnostics]);旧的调用处不给就不写。 */
         val keyInjection: String? = null,
+        val focusedWindow: String? = null,
     )
 
     data class Recovery(
@@ -303,6 +304,7 @@ object Diagnostics {
         line("adb key status", p.adbKey ?: "unknown")
         line("app copies", p.appCopies ?: "unknown")
         p.appsAfterTask?.let { line("apps after task", it) }
+        p.focusedWindow?.let { line("task window", it) }
     }
 
     private fun StringBuilder.section(name: String) {
