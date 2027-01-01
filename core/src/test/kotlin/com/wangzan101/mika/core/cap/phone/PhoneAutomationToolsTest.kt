@@ -202,6 +202,37 @@ class PhoneAutomationToolsTest {
         assertEquals(JsonPrimitive("page_limit"), collect(2, 6)["stoppedBecause"])
     }
 
+    @Test fun collectRereadsAPageThatChangedWhileItWasBeingRead() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        fun read(vararg names: String, changed: Boolean = false): ToolExecution {
+            val elements = names.mapIndexed { index, name -> buildJsonObject {
+                put("name", name)
+                put("center", buildJsonObject { put("x", 500); put("y", 145 + index * 100) })
+                put("size", JsonArray(listOf(999, 90).map(::JsonPrimitive)))
+            } }
+            return ToolExecution(buildJsonObject {
+                put("ok", true); put("currentApp", "com.example.app"); put("snapshotId", "p${names.size}$changed")
+                put("elements", JsonArray(elements))
+                // 读的时候列表还在加载:只读到占位的那一行,界面就变了
+                if (changed) put("screenChangedDuringRead", true)
+            })
+        }
+        val results = ArrayDeque(listOf(read("加载中…", changed = true), read("甲", "乙", "丙"), read("甲", "乙", "丙"), read("甲", "乙", "丙")))
+        var reads = 0
+        dispatcher.ctx.sub = SubActions { call ->
+            if (call.name == "phone_scroll") ToolExecution(buildJsonObject { put("ok", true) })
+            else { reads++; results.removeFirst() }
+        }
+        val args = Args(PhoneCollect.def, Json.parseToJsonElement("""{"direction":"down","pages":10}""").jsonObject)
+        val result = PhoneCollect.execute(args, dispatcher.ctx).content
+
+        val text = result["text"]!!.jsonPrimitive.content
+        assertFalse("the loading placeholder read mid-change must not be collected: $text", text.contains("加载中…"))
+        assertTrue(text.contains("甲\n乙\n丙"))
+        // 第一屏读了两次(变了再读一次),之后两屏各一次
+        assertEquals(4, reads)
+    }
+
     @Test fun collectExplainsPageLimitWhenLastPageStillHadNewRows() = runTest {
         val dispatcher = toolDispatcher(FakeScreen())
         dispatcher.ctx.sub = pagedSub(listOf(listOf("甲", "乙"), listOf("乙", "丙")))
