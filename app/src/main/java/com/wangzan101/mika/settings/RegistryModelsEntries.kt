@@ -171,7 +171,7 @@ private fun providerAndRoleEntries(store: ProviderStore): List<SettingEntry> = b
                     id = "model.fallbacks.$roleWire",
                     name = "$roleTitle fallback models",
                     category = "models",
-                    description = "Ordered backup models for the $roleWire role (up to $MAX_FALLBACKS). Set comma-separated '<provider>/<model>' entries or 'none' to clear.",
+                    description = "Ordered backup models for the $roleWire role (up to $MAX_FALLBACKS). Use a comma-separated list or JSON array of '<provider>/<model>' entries. Clear with 'none' or [].",
                     type = SettingType.String,
                     sensitivity = SettingSensitivity.Normal,
                     effect = SettingEffect.NextTask,
@@ -1632,11 +1632,16 @@ private fun validateFallbacksInput(store: ProviderStore, role: ModelRole, raw: S
     }
     val items = if (t.startsWith("[")) {
         runCatching {
-            (registryJson.parseToJsonElement(t) as? JsonArray)?.map { it.jsonPrimitive.content.trim() }.orEmpty()
-        }.getOrNull() ?: return SettingValidation.Invalid("Invalid JSON array for fallbacks.")
+            (registryJson.parseToJsonElement(t) as? JsonArray)?.map {
+                require(it.jsonPrimitive.isString)
+                it.jsonPrimitive.content.trim()
+            }
+        }.getOrNull() ?: return SettingValidation.Invalid("Expected a JSON array of fallback model names.")
     } else {
-        t.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        t.split(',').map { it.trim() }
     }
+    if (items.isEmpty()) return SettingValidation.Ok("clear", displayValue = "none")
+    if (items.any { it.isEmpty() }) return SettingValidation.Invalid("Empty fallback model.")
     if (items.size > MAX_FALLBACKS) {
         return SettingValidation.Invalid("At most $MAX_FALLBACKS fallback models are allowed.")
     }
@@ -1646,43 +1651,37 @@ private fun validateFallbacksInput(store: ProviderStore, role: ModelRole, raw: S
             ?: return SettingValidation.Invalid("Could not resolve fallback model '$item'. Use '<provider>/<model>'.")
         val exact = pair.first.models.orEmpty().firstOrNull { it.id.equals(pair.second, ignoreCase = true) }?.id ?: pair.second
         validateModelForProvider(store, pair.first, exact)?.let { return SettingValidation.Invalid(it) }
-        if (role == ModelRole.Main && store.isMainModel(pair.first.id, exact)) {
-            return SettingValidation.Invalid("'${pair.first.name}/$exact' is already the active main model and cannot be a main fallback.")
+        val active = store.configFor(role)
+        if (active?.providerId == pair.first.id && active.model == exact) {
+            return SettingValidation.Invalid("A model cannot be its own fallback.")
+        }
+        if (resolved.any { it.first.id == pair.first.id && it.second == exact }) {
+            return SettingValidation.Invalid("Duplicate fallback model.")
         }
         resolved += pair.first to exact
     }
-    val encoded = resolved.joinToString(";") { "${it.first.id}|${it.second}" }
+    val encoded = buildJsonArray {
+        for ((provider, model) in resolved) add(buildJsonObject {
+            put("providerId", provider.id)
+            put("model", model)
+        })
+    }.toString()
     return SettingValidation.Ok(encoded, displayValue = resolved.joinToString(", ") { "${it.first.name}/${it.second}" })
 }
 
-private fun applyFallbacks(store: ProviderStore, role: ModelRole, normalized: String): SettingActionResult {
-    // Clear existing slots from end to start
-    repeat(MAX_FALLBACKS) {
-        if (store.roles.value.fallbacks(role).isNotEmpty()) {
-            store.setFallback(role, store.roles.value.fallbacks(role).lastIndex, null)
-        }
+private fun applyFallbacks(store: ProviderStore, role: ModelRole, normalized: String): SettingActionResult = synchronized(store) {
+    val entries = if (normalized == "clear") emptyList() else registryJson.parseToJsonElement(normalized) as JsonArray
+    val configs = entries.map { entry ->
+        val target = entry as JsonObject
+        val pid = target.getValue("providerId").jsonPrimitive.content
+        val model = target.getValue("model").jsonPrimitive.content
+        val p = requireNotNull(store.provider(pid)) { "Provider '$pid' not found." }
+        validateModelForProvider(store, p, model)?.let { throw IllegalArgumentException(it) }
+        store.configs.value.firstOrNull { it.providerId == pid && it.model == model }
+            ?: ProviderConfig(store.newId(), p.kind, p.baseUrl, model, capabilitiesFor(store, p, model, role), p.name, pid)
     }
-    if (normalized != "clear") {
-        val pairs = normalized.split(';').filter { it.isNotBlank() }
-        pairs.forEachIndexed { idx, entry ->
-            val pid = entry.substringBefore('|')
-            val model = entry.substringAfter('|')
-            val p = store.provider(pid) ?: throw IllegalArgumentException("Provider '$pid' not found.")
-            val caps = capabilitiesFor(store, p, model, role)
-            val cfgId = ensureConfigId(store, p, model, caps)
-                ?: throw IllegalArgumentException("Could not create config for '${p.name}/$model'.")
-            if (!store.setFallback(role, idx, cfgId)) {
-                throw IllegalArgumentException("Could not set fallback slot $idx to '${p.name}/$model'.")
-            }
-        }
-    }
-    return SettingActionResult(newDisplay = describeFallbacks(store, role))
-}
-
-private fun ensureConfigId(store: ProviderStore, p: Provider, model: String, caps: Capabilities): String? {
-    val existing = store.configs.value.firstOrNull { it.providerId == p.id && it.model == model }
-    if (existing != null) return existing.id
-    return store.ensureConfigId(p.id, model, caps)
+    store.replaceFallbacks(role, configs)
+    SettingActionResult(newDisplay = describeFallbacks(store, role))
 }
 
 private fun describeModelContext(store: ProviderStore, role: ModelRole): String {
