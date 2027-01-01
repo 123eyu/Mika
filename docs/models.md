@@ -50,12 +50,13 @@ Mika 不带模型，用你自己选的模型服务商：填一把 API Key，或�
 
 | 服务商 | 完整请求地址 | 默认模型 ID |
 |---|---|---|
+| Google | `https://generativelanguage.googleapis.com/v1beta/decisions` | `gemini-decision-2` |
 | TypeSafe | `https://api.typesafe.ai/v1/systemone` | `jev-1.14.0` |
 | OpenRouter | `https://openrouter.ai/api/v1/systemone` | `typesafe/jev-1.14` |
 | 阿里云百炼 Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone` | `decision-model` |
 | 自定义 | 填完整的 System One 兼容接口地址 | 按服务商填写 |
 
-填入这家服务商的 API Key，打开开关并点「保存」，从下一次任务生效。切换服务商预设时重新填写对应的 Key。「测试连接」只发送固定的问候语做分类，不发送聊天或屏幕，不保存或开启配置；这次测试也可能计入服务商用量。自定义地址须使用 HTTPS，本机和局域网服务允许 HTTP；聊天接口 `/chat/completions` 不能直接用在这里。
+填入这家服务商的 API Key，打开开关并点「保存」，从下一次任务生效。默认预设是 Google，走 Gemini Developer API：Key 可以留空，沿用「模型」里 Gemini 的密钥；gemini-decision-2 出错时自动改用 gemini-decision-1。切换服务商预设时重新填写对应的 Key。「测试连接」只发送固定的问候语做分类，不发送聊天或屏幕，不保存或开启配置；这次测试也可能计入服务商用量。自定义地址须使用 HTTPS，本机和局域网服务允许 HTTP；聊天接口 `/chat/completions` 不能直接用在这里。
 
 开启后，Jev 用于已开启经验回放时的历史路线选择，会发送请求、候选路线模板及从原话提取的参数。API Key 与配置加密保存在手机上。主模型仍负责规划、文字生成和工具调用，Jev 不直接操作手机，也不替代确认关卡。
 

@@ -50,12 +50,13 @@ Configure it separately in **Settings › Model › Advanced settings › Decisi
 
 | Provider | Complete request URL | Default model ID |
 |---|---|---|
+| Google | `https://generativelanguage.googleapis.com/v1beta/decisions` | `gemini-decision-2` |
 | TypeSafe | `https://api.typesafe.ai/v1/systemone` | `jev-1.14.0` |
 | OpenRouter | `https://openrouter.ai/api/v1/systemone` | `typesafe/jev-1.14` |
 | Alibaba Cloud Bailian Token Plan | `https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone` | `decision-model` |
 | Custom | A complete System One-compatible endpoint | As specified by the provider |
 
-Enter that provider's API key, enable the switch and choose **Save**. Changes apply to the next task. Selecting a different provider preset clears the previous key. **Test connection** classifies a fixed greeting without sending conversations or screenshots, saving settings, or enabling the service. The provider may charge for this test. Custom endpoints require HTTPS, except for local or LAN services; a chat `/chat/completions` endpoint is not compatible.
+Enter that provider's API key, enable the switch and choose **Save**. Changes apply to the next task. The default preset is Google, which uses the Gemini Developer API: its key can be left empty to reuse the Gemini key from Model, and if gemini-decision-2 fails, gemini-decision-1 is used instead. Selecting a different provider preset clears the previous key. **Test connection** classifies a fixed greeting without sending conversations or screenshots, saving settings, or enabling the service. The provider may charge for this test. Custom endpoints require HTTPS, except for local or LAN services; a chat `/chat/completions` endpoint is not compatible.
 
 When enabled, Jev selects saved routes while experience replay is on. It sends the request, the candidate route templates and parameters extracted from the user's exact words. The API key and settings are encrypted on the phone. The main model still plans, generates text and calls tools; Jev never operates the phone directly or replaces confirmation gates.
 
