@@ -1,5 +1,6 @@
 package com.wangzan101.mika.chat.ui
 
+import com.wangzan101.mika.task.ui.labelRes
 import com.wangzan101.mika.core.agent.TaskTodo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -147,7 +148,8 @@ internal fun TaskCard(
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 8.dp)) {
                 for (todo in todos) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(if (todo.done) "☑" else "☐", style = TrayText, color = if (todo.done) c.accent else c.ink2)
+                        Text(stringResource(todo.status.labelRes()), style = TrayText,
+                            color = if (todo.status == TaskTodo.Status.InProgress) c.accent else c.ink2)
                         Text(todo.text, style = TrayText, color = if (todo.done) c.ink3 else c.ink)
                     }
                 }

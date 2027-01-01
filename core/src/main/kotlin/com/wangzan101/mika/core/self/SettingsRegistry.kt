@@ -329,7 +329,15 @@ class SettingsRegistry(
         val verified = if (result.skipReadBack || def.type == SettingType.Action || isSecret) {
             result.newDisplay
         } else {
-            runCatching { safeRead(entry) }.getOrNull()?.takeIf { it.isNotBlank() } ?: result.newDisplay
+            // 写入后无法回读时不能用请求值冒充实际值，更不能向调用方报告成功。
+            val actual = readDisplay(entry)
+            if (actual == null || (def.type == SettingType.Boolean && actual in setOf("true", "false") && actual != normalized)) {
+                val reason = "The write was attempted but its result could not be verified. Check the setting before retrying."
+                logAudit(def, effSensitivity, oldDisplay, "[unverified]", SettingsAuditOutcome.BlockedGuardrail,
+                    def.effect, reason, source)
+                return SettingWriteOutcome.Blocked(def.id, def.name, reason)
+            }
+            actual
         }
         val finalNewDisplay = if (isSecret) {
             sanitizeSecretResultDisplay(oldDisplay, result.newDisplay, value)
@@ -404,8 +412,10 @@ class SettingsRegistry(
         note = entry.noteProvider?.invoke(),
     )
 
-    private fun safeRead(entry: SettingEntry): String {
-        val raw = runCatching { entry.read() }.getOrElse { "(unavailable)" }
+    private fun safeRead(entry: SettingEntry): String = readDisplay(entry) ?: "(unavailable)"
+
+    private fun readDisplay(entry: SettingEntry): String? {
+        val raw = runCatching { entry.read() }.getOrNull() ?: return null
         return if (isSecretBearing(entry.definition, entry.definition.sensitivity)) {
             Redactor.text(sanitizeSecretReadValue(raw))
         } else {

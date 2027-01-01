@@ -152,6 +152,22 @@ class SettingsToolsTest {
         assertEquals("applied", audit[0].outcome)
     }
 
+    @Test fun failedReadBackNeverReportsSuccessfulWrite() {
+        var written = false
+        val reg = SettingsRegistry(entriesProvider = {
+            listOf(SettingEntry(
+                definition = SettingDefinition("phone.example", "Example", "phone", "Example",
+                    SettingType.Boolean, SettingSensitivity.Normal, SettingEffect.Immediate),
+                read = { if (written) error("private failure") else "false" },
+                write = { written = true; SettingActionResult("true") },
+            ))
+        })
+        val result = reg.apply("phone.example", "true")
+        assertTrue(written)
+        assertTrue(result is SettingWriteOutcome.Blocked)
+        assertFalse(result.toString().contains("private failure"))
+    }
+
     @Test fun cancellingModelSwitchStopsTheBlockingProbeBeforeWrite() = runBlocking {
         val started = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()

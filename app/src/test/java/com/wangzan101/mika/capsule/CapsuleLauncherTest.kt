@@ -308,6 +308,14 @@ class CapsuleLauncherTest {
         assertEquals(null, fill.text)
     }
 
+    @Test fun settingsIsOptionalAndCanBeTheOnlyShortcut() {
+        val one = listOf(LaunchSlot(LaunchEntry.Settings))
+        assertFalse(CapsuleLauncher.DEFAULT.contains(one.single()))
+        assertEquals(one, CapsuleLauncher.parse(CapsuleLauncher.format(one)))
+        assertEquals(one, slots(CapsuleLauncher.items(idle, null, one, emptyList(), false)))
+        assertFalse(CapsuleLauncher.candidates(one, emptyList()).contains(one.single()))
+    }
+
     @Test fun candidatesSkipWhatIsAlreadyInTheFour() {
         val saved = listOf(RecommendedTask("t1", "查快递", "查快递"), RecommendedTask("t2", "订外卖", "订外卖"))
         val mine = listOf(LaunchSlot(LaunchEntry.Type), LaunchSlot(LaunchEntry.NewChat), LaunchSlot(LaunchEntry.Saved, "t2"), LaunchSlot(LaunchEntry.Favorites))
@@ -315,6 +323,7 @@ class CapsuleLauncherTest {
         assertEquals(
             listOf(
                 LaunchSlot(LaunchEntry.VoiceCall), LaunchSlot(LaunchEntry.Teach), LaunchSlot(LaunchEntry.OpenMika),
+                LaunchSlot(LaunchEntry.Settings),
                 LaunchSlot(LaunchEntry.Saved, "t1"), LaunchSlot(LaunchEntry.AskScreen), LaunchSlot(LaunchEntry.Talk),
             ),
             CapsuleLauncher.candidates(mine, saved),

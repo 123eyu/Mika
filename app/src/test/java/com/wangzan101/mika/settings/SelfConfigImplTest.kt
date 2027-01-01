@@ -614,6 +614,29 @@ class SelfConfigImplTest {
         assertEquals("vendor/model:free", fx.providers.configFor(ModelRole.Light)?.model)
     }
 
+    @Test fun capsuleShortcutsValidateAndReadBackWithoutInventingSavedTasks() {
+        val fx = fullFixture()
+        val key = "capsule.shortcuts"
+        assertTrue(fx.config.apply(key, "settings, Talk") is SettingWriteOutcome.Applied)
+        assertEquals("Settings,Talk", fx.config.get(key)!!.currentValue)
+        for (bad in listOf("", "Talk,talk", "Talk,Type,Teach,Settings,Favorites", "Saved:made-up", "MiniApp:missing")) {
+            assertTrue(fx.config.apply(key, bad) is SettingWriteOutcome.Invalid)
+            assertEquals("Settings,Talk", fx.config.get(key)!!.currentValue)
+        }
+    }
+
+    @Test fun deletingMcpServerRequiresCompleteReferenceAndDoesNotShowEndpoint() {
+        val fx = fullFixture()
+        val added = fx.config.apply("mcp.server.add",
+            """{"name":"Work GitHub","url":"https://mcp.example.com/private-path","transport":"streamable-http"}""")
+        assertTrue(added is SettingWriteOutcome.Applied)
+        assertTrue(fx.config.apply("mcp.server.remove", "GitHub", confirmed = true) is SettingWriteOutcome.Invalid)
+        val ask = fx.config.apply("mcp.server.remove", "Work GitHub")
+        assertTrue(ask is SettingWriteOutcome.ConfirmationRequired)
+        assertFalse(ask.toString().contains("private-path"))
+        assertEquals(1, fx.mcpServers.servers.value.size)
+    }
+
     @Test fun mcpServerLifecycleAddEditToggleTokenAndDestructiveRemove() {
         val fx = fullFixture()
         val mcpSecret = "mcp-bearer-secret-token-5555"

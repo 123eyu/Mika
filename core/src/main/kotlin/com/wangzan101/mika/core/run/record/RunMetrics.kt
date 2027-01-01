@@ -67,6 +67,10 @@ data class RunMetrics(
     val failKind: String? = null,
     val judged: String? = null,
     @kotlinx.serialization.json.JsonNames("deepSeekCost") val cost: TaskCost? = null,
+    /** 旧小结没有重试计数，不能把未知当作没有重试。 */
+    val origin: String? = null,
+    val modelRetries: Int? = null,
+    val modelFailure: String? = null,
 ) {
     val otherMs: Long get() = (totalMs - modelMs - observeMs - actMs).coerceAtLeast(0)
 
@@ -97,6 +101,9 @@ data class RunMetrics(
         private var all: RunEvent.ModelCalls? = null
         private var modelMs = 0L
         private var retryMs = 0L
+        private var origin: String? = null
+        private var retries = 0
+        private var modelFailure: String? = null
         private var steps = 0
         private var judged: String? = null
         private val tools = mutableListOf<Tool>()
@@ -106,7 +113,15 @@ data class RunMetrics(
         fun add(e: RunEvent) {
             last = maxOf(last, e.atMs)
             when (e) {
-                is RunEvent.TaskStarted -> if (started == null) { started = e.atMs; goal = e.goal.takeWhole(GOAL_MAX) }
+                is RunEvent.TaskStarted -> if (started == null) {
+                    started = e.atMs
+                    goal = e.goal.takeWhole(GOAL_MAX)
+                    origin = e.origin ?: "ui"
+                }
+                is RunEvent.State -> when (e.name) {
+                    "model_retry" -> retries++
+                    "model_failure" -> modelFailure = e.detail
+                }
                 is RunEvent.ModelReply -> {
                     calls++
                     if (e.role == ROLE_LIGHT || !e.acted) light++
@@ -202,6 +217,9 @@ data class RunMetrics(
                 failKind = end?.kind,
                 judged = judged,
                 cost = all?.cost,
+                origin = origin,
+                modelRetries = retries,
+                modelFailure = modelFailure,
             )
         }
     }

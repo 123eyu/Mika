@@ -116,7 +116,10 @@ internal class ModelCaller(
         }
     }
 
-    fun reset(prompt: String) {
+    private var scheduledStart = false
+
+    fun reset(prompt: String, scheduled: Boolean = false) {
+        scheduledStart = scheduled
         systemPrompt = prompt
         compactions.clear()
         taskRetryWaitMs = 0
@@ -350,7 +353,8 @@ internal class ModelCaller(
         history: List<Message>, specs: List<ToolSpec>, using: ChatModel, policy: RetryPolicy, step: Int,
         onText: ((String) -> Unit)?, clock: AttemptClock, maxRetries: Int, hasNext: Boolean,
     ): ModelReply {
-        val retrier = ModelRetry(policy, maxRetries, hasNext)
+        val retrier = ModelRetry(policy, maxRetries, hasNext,
+            waking = scheduledStart && step == 1 && !hasNext && maxRetries == policy.maxRetries && roleOf(using) == ROLE_MAIN)
         val contextTokens = using.capabilities.contextTokens
         val compressor = compressorFor(using)
         var compaction = compactions[using] ?: CompactionState()

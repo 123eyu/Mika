@@ -90,8 +90,8 @@ internal class TaskProgressTracker(private val now: () -> Long, private val emit
     fun pending(step: Int, afterFirstTool: Boolean = false): String? {
         val goals = pendingGoals(step, afterFirstTool)
         if (todos.isEmpty()) return goals
-        val list = todos.joinToString("\n") { (text, done) ->
-            val mark = if (done) "x" else " "
+        val list = todos.joinToString("\n") { (text, status) ->
+            val mark = status.mark
             "[$mark] ${JsonPrimitive(text)}"
         }
         return listOfNotNull(goals, "Working todos (model notes only):\n$list").joinToString("\n")
@@ -131,7 +131,10 @@ internal class TaskProgressTracker(private val now: () -> Long, private val emit
                 invalid(e.message ?: "invalid progress")
                 continue
             }
-            update.todos?.let { todos = it }
+            update.todos?.takeIf { it != todos }?.let {
+                todos = it
+                emit(TaskTodo.event(now(), it))
+            }
             if (next == plan) continue
             if (next.confirmedIds != plan.confirmedIds || next.criteria != plan.criteria) lastChange = step
             plan = next
@@ -218,9 +221,17 @@ internal object CompletionPlanBlock {
             require(items.size <= 8) { "too many todos" }
             items.map { item ->
                 val obj = item as? JsonObject ?: throw IllegalArgumentException("invalid todo")
-                require(obj.keys == setOf("text", "done")) { "todo needs text and done" }
+                require(obj.keys == setOf("text", "done") || obj.keys == setOf("text", "status")) {
+                    "todo needs text and either status or done"
+                }
                 val text = obj.string("text").orEmpty().trim()
                 require(text.length in 1..96 && text.none(Char::isISOControl)) { "invalid todo text" }
+                if ("status" in obj) {
+                    val status = obj.string("status")
+                    val state = TaskTodo.Status.entries.firstOrNull { it.wire == status }
+                        ?: throw IllegalArgumentException("invalid todo.status")
+                    return@map TaskTodo(text, state)
+                }
                 val done = (obj["done"] as? JsonPrimitive)?.takeUnless { it.isString }?.booleanOrNull
                     ?: throw IllegalArgumentException("todo.done must be boolean")
                 TaskTodo(text, done)

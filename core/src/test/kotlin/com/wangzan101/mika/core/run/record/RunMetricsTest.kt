@@ -7,6 +7,20 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RunMetricsTest {
+    @Test fun scheduledFailureBeforeFirstReplyKeepsRetryCountAndCategory() {
+        val m = RunMetrics.of(listOf(
+            RunEvent.TaskStarted(1000, "private", "m", origin = "trigger"),
+            RunEvent.State(1001, "model_retry", "main network #1 1000ms"),
+            RunEvent.State(2001, "model_retry", "main network #2 2000ms"),
+            RunEvent.State(4001, "model_failure", "network"),
+            RunEvent.TaskEnded(4002, "failed", "private detail", "model"),
+        ))!!
+        assertEquals("trigger", m.origin)
+        assertEquals(2, m.modelRetries)
+        assertEquals("network", m.modelFailure)
+        assertEquals(0, m.steps)
+    }
+
     private fun started(at: Long = 1_000) = RunEvent.TaskStarted(at, "查一下天气", "m1")
 
     private fun reply(

@@ -11,7 +11,7 @@ import com.wangzan101.mika.settings.TaskTemplate
  * 点开胶囊后扇形里能放进快捷入口的入口;[Saved] 是某一条常用任务、[MiniApp] 是某一个小应用(编号都在 [LaunchSlot.taskId])。
  * 只往后加:存下的写法按名字认,旧的写法照旧读得回。
  */
-enum class LaunchEntry { AskScreen, Talk, Type, Favorites, NewChat, VoiceCall, Teach, OpenMika, Saved, MiniApp;
+enum class LaunchEntry { AskScreen, Talk, Type, Favorites, NewChat, VoiceCall, Teach, OpenMika, Saved, MiniApp, Settings;
     /** 这一格要带编号([LaunchSlot.taskId]):常用任务、小应用。 */
     val hasId: Boolean get() = this == Saved || this == MiniApp
 }
@@ -212,10 +212,10 @@ object CapsuleLauncher {
         if (task.fillIn && TaskTemplate.fields(task.prompt).isNotEmpty()) SavedAction.Fill else SavedAction.Send
 
     /** 能换进快捷入口、又不在默认四个里的入口(常用任务另算,见 [candidates])。 */
-    private val EXTRA = listOf(LaunchEntry.NewChat, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika).map { LaunchSlot(it) }
+    private val EXTRA = listOf(LaunchEntry.NewChat, LaunchEntry.VoiceCall, LaunchEntry.Teach, LaunchEntry.OpenMika, LaunchEntry.Settings).map { LaunchSlot(it) }
 
     /**
-     * 设置里点了一格时能换成什么:新对话、语音通话、教 Mika、打开 Mika、每条常用任务([saved])、默认四个里此刻不在快捷入口的。
+     * 设置里点了一格时能换成什么:新对话、语音通话、教 Mika、打开 Mika、悬浮窗设置、每条常用任务([saved])、默认四个里此刻不在快捷入口的。
      * 已在快捷入口里的(包括点的这一格自己)不列,换上去不会和别格撞。
      */
     fun candidates(slots: List<LaunchSlot>, saved: List<RecommendedTask>): List<LaunchSlot> =
@@ -254,6 +254,7 @@ object CapsuleLauncher {
         LaunchEntry.VoiceCall -> tr(R.string.capsule_arc_voice_call)
         LaunchEntry.Teach -> tr(R.string.capsule_arc_teach)
         LaunchEntry.OpenMika -> tr(R.string.capsule_arc_open_mika)
+        LaunchEntry.Settings -> tr(R.string.settings_title)
         // 常用任务那格用任务标题,见 [items];走到这里说明调用方没带标题
         LaunchEntry.Saved -> tr(R.string.recommendations_title)
         // 小应用那格用它的名字,见 [items];名字还没读到时用这个

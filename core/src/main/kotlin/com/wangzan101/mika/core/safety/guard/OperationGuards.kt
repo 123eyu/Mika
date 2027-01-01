@@ -109,6 +109,15 @@ class OperationGuards(private val stepBudget: Int? = null) {
     /** 自上次到过新状态起做了几个动作。 */
     private var sinceNewState = 0
     private var sinceNewWarnedAt = 0
+    // 只计算本轮没有新界面或新内容时的消耗。正常推进的长任务没有固定额度。
+    private var staleReplies = 0
+    private var staleTokens = 0L
+
+    fun noteModelReply(input: Int?, output: Int?) {
+        staleReplies++
+        staleTokens += (input ?: 0).coerceAtLeast(0).toLong() + (output ?: 0).coerceAtLeast(0)
+    }
+
 
     /** 任务的计数;画面每变一次 [epoch] 加一,各段读的计数据此作废。 */
     private val reads = GuardScope(canStop = true)
@@ -236,6 +245,16 @@ class OperationGuards(private val stepBudget: Int? = null) {
     }
 
     private fun noNewState(): List<GuardVerdict> {
+        // 不规则地在旧界面间切换不一定构成短周期。至少两轮提醒后，同时核对动作与开销。
+        if (stop == null && sinceNewWarnedAt >= 16 &&
+            (staleReplies >= 40 || staleTokens >= 300_000L)
+        ) {
+            return verdict(GuardCode.NoNewState, Severity.Stop, buildJsonObject {
+                put("actions", sinceNewState)
+                put("replies", staleReplies)
+                put("tokens", staleTokens)
+            }, sinceNewState)
+        }
         val rung = GuardRules.climb(sinceNewState, GuardRules.noNewStateLadder(stepBudget), sinceNewWarnedAt, canStop = false) ?: return emptyList()
         sinceNewWarnedAt = rung.threshold
         return verdict(GuardCode.NoNewState, rung.severity, buildJsonObject { put("actions", sinceNewState) }, sinceNewState)
@@ -281,6 +300,8 @@ class OperationGuards(private val stepBudget: Int? = null) {
 
     private fun progress() {
         progressVersion += 1
+        staleReplies = 0
+        staleTokens = 0
         staleVisits.clear()
         resetNoEffect()
         sinceNewState = 0

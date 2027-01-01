@@ -231,9 +231,15 @@ object DiagnosticsCollector {
     /** 最近几次运行:结局和步数取小结,模型取概要;目标、回答、失败原话都不取。 */
     private fun runs(app: MikaApp): List<DiagnosticsSnapshot.Run> = runCatching {
         val store = app.runRecords
-        val models = store.list().take(RECENT_RUNS * 2).associate { it.id to it.model }
+        val summaries = store.list().take(RECENT_RUNS * 2).associateBy { it.id }
         store.metrics.recent(RECENT_RUNS).reversed().map { m ->
-            DiagnosticsSnapshot.Run(m.startedAtMs, m.outcome, m.failKind, m.judged, m.steps, models[m.runId])
+            val summary = summaries[m.runId]
+            DiagnosticsSnapshot.Run(
+                m.startedAtMs, m.outcome, m.failKind, m.judged, m.steps, summary?.model,
+                origin = m.origin ?: summary?.origin, retries = m.modelRetries, failure = m.modelFailure,
+                calls = m.allCalls, httpCalls = m.allHttpCalls,
+                reportedTokens = m.allInputTokens?.let { it + (m.allOutputTokens ?: 0L) },
+            )
         }
     }.getOrDefault(emptyList())
 }

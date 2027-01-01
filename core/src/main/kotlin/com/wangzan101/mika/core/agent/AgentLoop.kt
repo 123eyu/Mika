@@ -283,7 +283,7 @@ class AgentLoop(
             override suspend fun handBack(result: HandBack, askId: String?) = user.resumeAfterTakeover(result, askId)
             override fun cancel() = this@AgentLoop.cancel()
         })
-        caller.reset(basePrompt)
+        caller.reset(basePrompt, scheduled = runProvenance.origin == RunOrigin.Trigger)
         caller.promptTransform = if (requestContext == null) promptTransform else { system ->
             val base = promptTransform?.invoke(system) ?: system
             val references = try {
@@ -538,6 +538,9 @@ class AgentLoop(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                if (e is com.wangzan101.mika.core.model.ModelError) {
+                    emit(RunEvent.State(now(), "model_failure", RetryPolicy.label(e)))
+                }
                 return StopRules.modelFailed(e)
             }
             if (routed == null) {
@@ -550,6 +553,7 @@ class AgentLoop(
                 return null
             }
             val (reply, used) = routed
+            guards.noteModelReply(reply.usage?.inputTokens, reply.usage?.outputTokens)
             val rawText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
             val parsed = CompletionPlanBlock.extract(rawText)
             parsed.stage?.let { stages?.reported(it) }

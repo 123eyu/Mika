@@ -37,6 +37,24 @@ class TaskProgressTest {
         assertEquals(setOf(1), tracker.plan.confirmedIds)
     }
 
+    @Test fun todoStatusSurvivesUpdatesAndHistoryButNeverConfirmsGoals() {
+        val events = mutableListOf<RunEvent>()
+        val tracker = TaskProgressTracker({ 1L }, events::add)
+        fun report(rows: String) = tracker.acceptParsed(CompletionPlanBlock.fromCall("""{"todos":$rows}"""), 2)
+        val rows = """[{"text":"A","status":"in_progress"},{"text":"B","status":"blocked"},{"text":"C","status":"done"},{"text":"D","status":"pending"}]"""
+        assertTrue(report(rows))
+        assertTrue(report(rows))
+        assertEquals(1, events.size)
+        assertEquals(listOf("in_progress", "blocked", "done", "pending"), tracker.todos.map { it.status.wire })
+        assertTrue(tracker.pending(3)!!.contains("[!]"))
+        assertFalse(tracker.plan.complete)
+        assertFalse(report("""[{"text":"A","status":"done","done":false}]"""))
+        assertFalse(report("""[{"text":"A","status":"invented"}]"""))
+        assertEquals(tracker.todos, TaskTodo.latest(events.map { RunEvent.decode(RunEvent.encode(it)) }))
+        assertTrue(report("[]"))
+        assertTrue(TaskTodo.latest(events).isEmpty())
+    }
+
     @Test fun malformedOrUnboundedTodoListsAreRejected() {
         val row = """{"text":"read","done":true}"""
         for (invalid in listOf("{}", """[{"text":" ","done":true}]""", """[{"text":"ok","done":"true"}]""",

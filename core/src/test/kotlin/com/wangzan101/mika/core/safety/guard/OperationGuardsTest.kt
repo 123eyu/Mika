@@ -15,6 +15,28 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OperationGuardsTest {
+    @Test fun costlyIrregularRevisitsStopWithoutCappingUsefulWork() {
+        fun run(input: Int?, useful: Boolean): Int? {
+            val g = OperationGuards(Int.MAX_VALUE)
+            repeat(9) { g.frame("seed-$it", it.toLong()) }
+            for (i in 1..97) {
+                g.noteModelReply(input, null)
+                g.noteAction()
+                g.effect("small_change")
+                g.frame("again-$i", (i % 9).toLong())
+                if (useful) g.read("phone_observe", true, fingerprint = i.toLong())
+                if (g.stop != null) {
+                    assertEquals(GuardCode.NoNewState, g.stop?.code)
+                    return i
+                }
+            }
+            return null
+        }
+        assertEquals(17, run(20_000, false))
+        assertEquals(40, run(null, false))
+        assertNull(run(20_000, true))
+    }
+
     private fun obj(s: String) = Json.parseToJsonElement(s).jsonObject
 
     @Test fun coordinateBucketing() {
